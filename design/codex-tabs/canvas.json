@@ -1,6 +1,13 @@
 {
   "attachments": {},
   "boards": {
+    "All.dc.html": {
+      "h": 844,
+      "title": "All \u2014 threads first",
+      "w": 390,
+      "x": 940,
+      "y": 3856
+    },
     "Desktop.dc.html": {
       "h": 760,
       "title": "Desktop \u2014 rail wraps, filters inline",
@@ -56,6 +63,13 @@
       "w": 390,
       "x": 1410,
       "y": 0
+    },
+    "Thread.dc.html": {
+      "h": 844,
+      "title": "Story thread as a sheet",
+      "w": 390,
+      "x": 1410,
+      "y": 3856
     },
     "Treasure-plunder.dc.html": {
       "h": 844,
