@@ -1,0 +1,44 @@
+/* 29-orgs.css — v41.79 Codex organisations. Unlayered, like the other
+   post-v41 files, so no @layer juggling and no !important. */
+.org-card { display: grid; gap: 10px; }
+.org-head { display: flex; align-items: center; gap: 12px; }
+.org-emblem {
+  flex: 0 0 auto; width: 64px; height: 64px; border-radius: 14px; padding: 0;
+  border: 1px solid rgba(120, 92, 43, .34); background: rgba(120, 92, 43, .10);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 1.6rem; color: #6e5b40; overflow: hidden; cursor: pointer;
+}
+.org-emblem-empty { cursor: default; }
+.org-emblem img { width: 100%; height: 100%; object-fit: cover; }
+.org-name { font-weight: var(--fw-head); font-size: var(--t2); }
+.org-meta { color: var(--muted); font-size: var(--t0); }
+.org-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.org-line-stack { align-items: flex-start; flex-direction: column; gap: 6px; }
+.org-label {
+  font-size: var(--t0); font-weight: var(--fw-head); letter-spacing: .04em;
+  text-transform: uppercase; color: var(--muted);
+}
+.org-label small { font-weight: var(--fw-emph); letter-spacing: 0; }
+.org-empty-inline { color: var(--muted); font-size: var(--t0); }
+.org-member-list, .npc-org-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.org-person-link {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px;
+  padding: 6px 11px; border-radius: 999px; cursor: pointer; font: inherit;
+  font-size: var(--t0); font-weight: var(--fw-emph);
+  border: 1px solid rgba(120, 92, 43, .34); background: rgba(120, 92, 43, .10); color: #3f3018;
+}
+.org-person-link:hover { background: rgba(120, 92, 43, .18); }
+.org-notes { margin: 0; white-space: pre-wrap; }
+.org-form-preview {
+  height: 120px; border-radius: 12px; background-size: cover; background-position: center;
+  border: 1px solid rgba(120, 92, 43, .3);
+}
+.org-pick-list { display: grid; gap: 4px; max-height: 46vh; overflow-y: auto; }
+.org-pick { display: flex; align-items: center; gap: 9px; padding: 7px 8px; border-radius: 10px; }
+/* v41.88: a row is hidden with the `hidden` attribute, and `display: flex`
+   overrides it — which is why searching the member list appeared to do
+   nothing. The rows were being hidden; they just kept showing. */
+.org-pick[hidden] { display: none; }
+.org-pick:nth-child(odd) { background: rgba(120, 92, 43, .07); }
+.org-pick-search { width: 100%; }
+.npc-org-block { display: grid; gap: 6px; margin-top: 10px; }

@@ -1,0 +1,9 @@
+.codex-search-hit { border-bottom: 1px solid var(--line); }
+.codex-match-context { margin: 0; padding: 0 16px 12px 72px; color: var(--ink-soft); font-size: var(--ui-meta); line-height: 1.5; overflow-wrap: anywhere; }
+.codex-search-progress { color: var(--ink-soft); font-size: 14px; }
+.codex-load-more { display: block; min-height: 44px; margin: 16px auto; }
+.codex-recent-views { margin: 20px 0; }
+#modal .npc-detail-actions { display:flex; flex-wrap:wrap; gap:10px; }
+#modal .npc-detail-actions .button { flex:0 1 auto; width:auto; min-width:0; min-height:44px; padding:10px 18px; }
+#modal .npc-detail-notes { line-height:1.65; }
+@media(max-width:390px){.codex-match-context {padding-left:16px;}}

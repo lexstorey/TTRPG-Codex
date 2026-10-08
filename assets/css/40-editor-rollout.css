@@ -1,0 +1,7 @@
+#modal.codex-editor .form-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.codex-create{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:10px;background:#eee0b9}
+.codex-create summary{font-weight: var(--fw-emph);cursor:pointer;min-height:32px}
+.codex-create label:not(.check-row){display:block;margin-top:12px}
+.codex-create [data-create=matches] button{margin:6px 4px 0 0}
+.codex-create input,.codex-create select,.codex-create textarea{max-width:100%;font-size:16px}
+.editor-danger{margin-top:24px}.editor-danger button{margin-top:12px}

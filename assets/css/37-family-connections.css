@@ -1,0 +1,12 @@
+.family-connection-option{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.family-connection-option>div:first-child{min-width:0}
+.family-connection-option small{display:block;color:var(--muted);font-size: var(--ui-meta)}
+.family-connection-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.family-connection-option[hidden],.family-connection-section[hidden]{display:none}
+.family-connection-section h3{font-size:.95rem;margin-top:20px}
+@media(max-width:430px){.family-connection-option{align-items:flex-start;flex-direction:column}.family-connection-actions{justify-content:flex-start}}
+
+#qNewGiverDuplicateRow[hidden]{display:none}
+#questGiverCreate{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+
+#qGiverSelection{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0}

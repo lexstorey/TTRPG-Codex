@@ -1,0 +1,31 @@
+/* Editing an existing character tie uses one commit and canonical ownership. */
+(() => {
+ const key=ref=>CodexRelations.key(ref);
+ CodexRelations.normalized=function(source,role,target){let d=this.definitions[source.type]?.[role];if(d?.inverseRole){role=d.inverseRole;[source,target]=[target,source];d=this.definitions[source.type]?.[role];}if(target.type==='player'&&['family','partner'].includes(role)&&source.type!=='player'){[source,target]=[target,source];d=this.definitions.player[role];}else if(d?.symmetric&&!d.field&&source.type===target.type&&String(source.id)>String(target.id))[source,target]=[target,source];return {source,role,target,definition:this.definitions[source.type]?.[role]};};
+ CodexRelations.contradiction=function(source,role,target,exclude){const edge=this.normalized(source,role,target),d=edge.definition;if(!d||d.symmetric)return false;const group=d.group==='Family'?'family':role==='mentor'?'mentor':role;return this.facts().some(f=>!(exclude&&key(f.source)===key(exclude.source)&&f.role===exclude.role&&key(f.target)===key(exclude.target))&&!f.definition.symmetric&&(f.definition.group==='Family'?'family':f.role==='mentor'?'mentor':f.role)===group&&key(f.source)===key(edge.target)&&key(f.target)===key(edge.source));};
+ CodexRelations.beginEdit=function(source,role,target){const box=document.querySelector('.character-relationship-panel');if(!box)return;const ref={type:box.dataset.type,id:box.dataset.id};if(!this.editable(ref))return;
+  const forward=key(source)===key(ref),other=forward?target:source;
+  const pickerRole=forward?role:Object.keys(this.definitions[ref.type]).find(k=>this.definitions[ref.type][k].inverseRole===role)||role;
+  box._relationshipEdit={source,role,target,ref,selected:{...other}};
+  const add=box.querySelector('.character-relationship-add');add.open=true;add.querySelector('summary span').textContent='Edit relationship';box.querySelector('#relationRole').value=pickerRole;box.querySelector('#relationSearch').value=CodexEntries.name(other.type,this.record(other));
+  let controls=box.querySelector('.relationship-edit-actions');if(!controls){controls=document.createElement('div');controls.className='relationship-edit-actions';controls.innerHTML='<button type="button" class="button primary" onclick="CodexRelations.saveEdit()">Save changes</button><button type="button" class="button secondary" onclick="CodexRelations.cancelEdit()">Cancel</button>';add.lastElementChild.append(controls);}this.search();add.scrollIntoView({block:'nearest',behavior:'smooth'});
+ };
+ CodexRelations.cancelEdit=function(){const box=document.querySelector('.character-relationship-panel');if(!box)return;delete box._relationshipEdit;this.open(box.dataset.type,box.dataset.id);};
+ const change=CodexRelations.change;
+ CodexRelations.change=function(source,role,target,mode){const box=document.querySelector('.character-relationship-panel');if(mode==='add'&&box?._relationshipEdit&&key(source)===key(box._relationshipEdit.ref)){box._relationshipEdit.selected={...target};box.querySelector('#relationSearch').value=CodexEntries.name(target.type,this.record(target));this.search();App.toast('Character selected. Press Save changes.');return;}return change.call(this,source,role,target,mode);};
+ CodexRelations.saveEdit=async function(){const box=document.querySelector('.character-relationship-panel'),edit=box?._relationshipEdit;if(!edit||this.saving||!this.editable(edit.ref))return;
+  const role=box.querySelector('#relationRole').value,next=this.normalized(edit.ref,role,edit.selected);
+  if(!this.targets(edit.ref,role).some(t=>key(t)===key(edit.selected)))return App.toast('Select an available character.');
+  const facts=this.facts(),old=facts.find(f=>key(f.source)===key(edit.source)&&f.role===edit.role&&key(f.target)===key(edit.target));if(!old)return App.toast('This relationship changed. Reopen its options.');
+  if(key(next.source)===key(old.source)&&next.role===old.role&&key(next.target)===key(old.target))return this.cancelEdit();
+  if(this.contradiction(next.source,next.role,next.target,old))return App.toast('These characters already have the opposite relationship.');
+  if(facts.some(f=>f!==old&&key(f.source)===key(next.source)&&f.role===next.role&&key(f.target)===key(next.target)))return App.toast('That relationship is already recorded.');
+  const records=[...new Set([this.record(old.source),this.record(next.source)])],before=new Map(records.map(r=>[r,Utils.clone(r)]));const now=new Date().toISOString();let attempted;
+  const controls=[...box.querySelectorAll('button,select,input')];controls.forEach(e=>e.disabled=true);this.saving=true;
+  const apply=(edge,remove)=>{const r=this.record(edge.source),d=this.definitions[edge.source.type][edge.role];if(d.refs){const rows=r[d.field]||[];if(!remove&&rows.length>=80)throw Error('Profile relationship limit reached.');r[d.field]=remove?rows.filter(t=>key(t)!==key(edge.target)):[...rows,{...edge.target}];}else{const rows=r.codexRelations||[];r.codexRelations=remove?rows.filter(t=>!(t.kind===edge.role&&key(t.target)===key(edge.target))):[...rows,{id:Utils.uid('relation'),kind:edge.role,target:{...edge.target},createdAt:now}];}r.updatedAt=now;};
+  try{apply(old,true);apply(next,false);for(const edge of [...new Map([old,next].map(e=>[key(e.source)+':'+e.role,e])).values()])CodexHistory.recordChange(edge.source,edge.role,before.get(this.record(edge.source)),this.record(edge.source),'edit',now);attempted=new Map(records.map(r=>[r,Utils.clone(r)]));await Actions.commit('Edited Codex relationship',{type:edit.ref.type,role:next.role});Utils.invalidateDerivedCaches();delete box._relationshipEdit;this.open(edit.ref.type,edit.ref.id);App.toast('Relationship updated.');}
+  catch(error){for(const r of records)for(const field of ['codexRelations','familyLinks','romanceLinks','updatedAt','codexRelationshipHistory']){if(attempted&&JSON.stringify(r[field])!==JSON.stringify(attempted.get(r)[field]))continue;const previous=before.get(r);if(Object.hasOwn(previous,field))r[field]=previous[field];else delete r[field];}Utils.invalidateDerivedCaches();App.toast('Relationship could not be saved. Your existing relationship is unchanged.');console.error(error);}
+  finally{this.saving=false;controls.forEach(e=>{if(e.isConnected)e.disabled=false;});}
+ };
+})();
+

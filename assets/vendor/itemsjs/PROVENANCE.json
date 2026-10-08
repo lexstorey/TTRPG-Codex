@@ -1,0 +1,100 @@
+{
+  "repository": "https://github.com/itemsapi/itemsjs",
+  "tag": "v2.4.3",
+  "commit": "67f8a80ae70c76d3e8d82d2fddada7fca5188b68",
+  "build": "Unchanged source bundled as UMD global ItemsJS using Rollup 4.1.0, @rollup/plugin-node-resolve 15.3.0, @rollup/plugin-commonjs 25.0.8",
+  "dependencies": [
+    {
+      "name": "boolean-parser",
+      "version": "0.0.2",
+      "license": "MIT"
+    },
+    {
+      "name": "fastbitset",
+      "version": "0.4.1",
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "lodash-es",
+      "version": "4.17.21",
+      "license": "MIT"
+    },
+    {
+      "name": "lunr",
+      "version": "1.0.0",
+      "license": "MIT"
+    }
+  ],
+  "files": [
+    {
+      "file": "itemsjs.js",
+      "sha256": "703ab9c7f07e01970275d2cd2e02d64abca403117b29c9f018e740f3c76f80ad"
+    },
+    {
+      "file": "LICENSE",
+      "sha256": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1"
+    }
+  ],
+  "sources": [
+    {
+      "path": "LICENSE",
+      "gitBlob": "8dada3edaf50dbc082c9a125058f25def75e625a",
+      "sha256": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1"
+    },
+    {
+      "path": "src/facets.js",
+      "gitBlob": "12b397c31a8bf43ee897ff2779e92f62423b1dcf",
+      "sha256": "2df5b6a58aaeb084c7b3b265777894a54cef7fbd63f2c51bdceddbcd6465450b"
+    },
+    {
+      "path": "src/fulltext.js",
+      "gitBlob": "94e9216a9962b5c3a48a817db5ddb12ea9655409",
+      "sha256": "308e2120c30383535a85e2bb3d53c323e4d08de95990e7e1a82597d732ab70ed"
+    },
+    {
+      "path": "src/helpers.js",
+      "gitBlob": "1d6148b1678f38b192f86e003ca6b9095790a2dc",
+      "sha256": "4cccf891cf4e5c1d4046f6b015fc800bb1e237cebc523c5d91f1722812a69d2e"
+    },
+    {
+      "path": "src/index.js",
+      "gitBlob": "5925d7b38abd4ae7b29bfb316eaef4d6e964e2ab",
+      "sha256": "b5335f74c6e15c4f9ae022379258d0f2de1e0c391c87f5c570983e9d9ab37615"
+    },
+    {
+      "path": "src/lib.js",
+      "gitBlob": "2c99efbb58b86b2406461510b9251b7f24d98b3e",
+      "sha256": "26172a988abbac09f084461576026fe7c487427c2bf9ec05f075e082be60eb3b"
+    },
+    {
+      "path": "src/utils/aggregation.js",
+      "gitBlob": "48fa51f05c404f614fdbe9fb3be31f92ef42ce73",
+      "sha256": "b5c98631ef6512c52fc1f085acd4b8ab37a47f43b83282721fda18f854199055"
+    },
+    {
+      "path": "src/utils/config.js",
+      "gitBlob": "b1e761354af62de7257fe44a42921bb7f13fb122",
+      "sha256": "38ef3da1133e3cb7e76dcb340c879c5d5ee90899148a230b7ea23b70244f3a34"
+    },
+    {
+      "path": "src/utils/facets.js",
+      "gitBlob": "b8473232eeba0fede39a1e47e8945c3e3a4bbdf3",
+      "sha256": "c52157c40bad16b417c048ac690bbbe570dce4917e0fcbf2680cb743a1ecc322"
+    },
+    {
+      "path": "src/utils/facetsCore.js",
+      "gitBlob": "1d95cd866220ddb5307ca22e550a555904b4dece",
+      "sha256": "1171e0486eb6b87c440dc1aa827483430683d5d6e16c7366e53759c30ddd152d"
+    },
+    {
+      "path": "src/utils/indexBuilder.js",
+      "gitBlob": "2a3edc6a51d33646a8be2ecb79729130a1788cd2",
+      "sha256": "fec3cf2267e50bb2f8de1cdbcb0aafe7a1db711364ee435edd0f5e38c6ec02dc"
+    },
+    {
+      "path": "src/utils/object.js",
+      "gitBlob": "506e26196008d2c36185067cd3528a82256e2619",
+      "sha256": "b0b75c98e522e398a00a6d47138e277973c1feba8455a74fa2f80e795317875d"
+    }
+  ]
+}

@@ -1,0 +1,244 @@
+/*
+  sw.js — offline support for Shackles Web.
+
+  Strategy:
+  - The app shell (HTML/CSS/JS/manifest/icons) is precached on install, so
+    the whole tool works with no connection. Campaign state already lives in
+    localStorage/IndexedDB, and Supabase sync degrades gracefully (the pill
+    shows "Offline"), so a cached shell is all that's needed at a wifi-less
+    table.
+  - Navigations are network-first (so a deploy is picked up immediately when
+    online) with the cached index.html as the offline fallback.
+  - Versioned static assets (?v=web-vXX.Y) are cache-first: their URL changes
+    on every release, so a cache hit is always the right bytes.
+  - Same-origin images/audio are cached lazily as they're fetched (map images,
+    seed art) so previously viewed maps also work offline.
+  - Everything cross-origin (Supabase API + CDN) is left completely alone.
+
+  IMPORTANT: bump VERSION in lockstep with APP_VERSION in 00-config.js and the
+  ?v= stamps in index.html. The version bump is what evicts the old cache.
+*/
+
+const VERSION = 'web-v42.56';
+const SHELL_CACHE = `shackles-shell-${VERSION}`;
+const MEDIA_CACHE = `shackles-media-${VERSION}`;
+
+const SHELL_ASSETS = [
+  `assets/vendor/itemsjs/itemsjs.js?v=${VERSION}`,
+  `assets/js/80-codex-facets.js?v=${VERSION}`,
+  `assets/js/82-record-sheet.js?v=${VERSION}`,
+  `assets/js/83-sheet-rules.js?v=${VERSION}`,
+  `assets/js/84-editor-rules.js?v=${VERSION}`,
+  `assets/js/85-codex-tab-icons.js?v=${VERSION}`,
+  `assets/js/86-connection-rows.js?v=${VERSION}`,
+  `assets/js/87-codex-rows.js?v=${VERSION}`,
+  `assets/js/89-codex-condense.js?v=${VERSION}`,
+  `assets/vendor/minisearch/minisearch.umd.js?v=${VERSION}`,
+ `assets/vendor/tom-select/tom-select.css?v=${VERSION}`,
+ `assets/vendor/tom-select/tom-select.complete.js?v=${VERSION}`,
+ `assets/css/42-searchable-dropdowns.css?v=${VERSION}`,
+ `assets/js/78-searchable-dropdowns.js?v=${VERSION}`,
+ `assets/js/79-image-viewer.js?v=${VERSION}`,
+ `assets/vendor/photoswipe/photoswipe.umd.min.js?v=${VERSION}`,
+ `assets/vendor/photoswipe/photoswipe.css?v=${VERSION}`,
+ `assets/css/44-image-viewer.css?v=${VERSION}`, 
+  `assets/css/45-record-sheet.css?v=${VERSION}`,
+  `assets/css/46-editor-connections.css?v=${VERSION}`,
+  `assets/css/47-codex-tabs.css?v=${VERSION}`,
+  `assets/css/48-codex-rows.css?v=${VERSION}`,
+  `assets/css/49-codex-filters.css?v=${VERSION}`,
+  `assets/js/77-personal-pins-items.js?v=${VERSION}`,
+  `assets/js/71-relationship-history.js?v=${VERSION}`,
+  `assets/js/72-codex-final-pass.js?v=${VERSION}`,
+  `assets/css/41-codex-refinement.css?v=${VERSION}`,
+  `assets/js/70-picker-editor-completion.js?v=${VERSION}`,
+  `assets/js/68-mobile-editor-rollout.js?v=${VERSION}`,
+  `assets/js/69-create-and-link.js?v=${VERSION}`,
+  `assets/css/40-editor-rollout.css?v=${VERSION}`,
+  `assets/js/60-romance-connections.js?v=${VERSION}`,
+  `assets/js/61-quest-givers.js?v=${VERSION}`,
+  `assets/js/62-quest-giver-create.js?v=${VERSION}`,
+  `assets/js/63-relationship-editor.js?v=${VERSION}`,
+  `assets/js/64-description-links.js?v=${VERSION}`,
+  `assets/css/38-codex-relations.css?v=${VERSION}`,
+  `assets/css/39-readable-links.css?v=${VERSION}`,
+  `assets/js/65-readable-links.js?v=${VERSION}`,
+  `assets/js/66-link-repair-passages.js?v=${VERSION}`,
+  `assets/js/67-relationship-sync.js?v=${VERSION}`, 
+  `assets/js/59-family-connections.js?v=${VERSION}`,
+  `assets/css/37-family-connections.css?v=${VERSION}`, 
+  `assets/vendor/embla-carousel-9.0.0-rc03.umd.js?v=${VERSION}`,
+  `assets/js/58-embla-albums.js?v=${VERSION}`,
+  `assets/css/36-embla-albums.css?v=${VERSION}`, 
+  `assets/js/57-character-albums.js?v=${VERSION}`,
+  `assets/css/35-character-albums.css?v=${VERSION}`, 
+  `assets/js/56-codex-navigation.js?v=${VERSION}`,
+  `assets/css/34-codex-navigation.css?v=${VERSION}`, 
+  `assets/js/03c-codex-entries.js?v=${VERSION}`,
+  `assets/js/55-item-pictures.js?v=${VERSION}`,
+  `assets/css/33-item-pictures.css?v=${VERSION}`,
+  `assets/js/54-codex-discovery.js?v=${VERSION}`,
+  `assets/css/32-codex-discovery.css?v=${VERSION}`,
+  `assets/js/53-editor-drafts.js?v=${VERSION}`,
+  `assets/css/31-codex-editor.css?v=${VERSION}`,
+  `assets/js/52-codex-editor.js?v=${VERSION}`,
+  './',
+  'index.html',
+  `assets/css/styles.css?v=${VERSION}`,
+  `assets/css/00-tokens.css?v=${VERSION}`,
+  `assets/css/02-shell.css?v=${VERSION}`,
+  `assets/css/03-components.css?v=${VERSION}`,
+  `assets/css/04-screens.css?v=${VERSION}`,
+  `assets/css/06-bastions.css?v=${VERSION}`,
+  `assets/css/07-bastion-ux.css?v=${VERSION}`,
+  `assets/css/08-forms.css?v=${VERSION}`,
+  `assets/css/05-overlays.css?v=${VERSION}`,
+  `assets/css/09-gates.css?v=${VERSION}`,
+  `assets/css/10-controls.css?v=${VERSION}`,
+  `assets/css/11-ship-tab.css?v=${VERSION}`,
+  `assets/css/12-spoils.css?v=${VERSION}`,
+  `assets/css/13-contrast.css?v=${VERSION}`,
+  `assets/css/14-loadout.css?v=${VERSION}`,
+  `assets/css/15-menu.css?v=${VERSION}`,
+  `assets/css/16-bastion.css?v=${VERSION}`,
+  `assets/css/17-facility.css?v=${VERSION}`,
+  `assets/css/18-codex-card.css?v=${VERSION}`,
+  `assets/css/19-bastion-sheet.css?v=${VERSION}`,
+  `assets/css/20-council.css?v=${VERSION}`,
+  `assets/css/21-map-levels.css?v=${VERSION}`,
+  `assets/css/22-fleet.css?v=${VERSION}`,
+  `assets/css/23-confirm.css?v=${VERSION}`,
+  `assets/css/24-motion.css?v=${VERSION}`,
+  `assets/css/25-reorder.css?v=${VERSION}`,
+  `assets/css/26-swipe.css?v=${VERSION}`,
+  `assets/css/27-sticky-headers.css?v=${VERSION}`,
+  `assets/css/28-handouts.css?v=${VERSION}`,
+  `assets/css/29-orgs.css?v=${VERSION}`,
+  `assets/css/30-crafting.css?v=${VERSION}`,
+  `assets/css/29-surfaces.css?v=${VERSION}`,
+  `assets/js/00-config.js?v=${VERSION}`,
+  `assets/js/00b-campaign.js?v=${VERSION}`,
+  `assets/js/00c-easter-eggs.js?v=${VERSION}`,
+  `assets/js/01-data.js?v=${VERSION}`,
+  `assets/js/data/facility-rules.js?v=${VERSION}`,
+  `assets/js/01b-map-seed.js?v=${VERSION}`,
+  `assets/js/02-runtime-state.js?v=${VERSION}`,
+  `assets/js/03-utils-rules.js?v=${VERSION}`,
+  `assets/js/03b-image-cache.js?v=${VERSION}`,
+  `assets/js/04-store-cloud.js?v=${VERSION}`,
+  `assets/js/05-app-shell.js?v=${VERSION}`,
+  `assets/js/05a-free-suggest.js?v=${VERSION}`,
+  `assets/js/06-modal-board.js?v=${VERSION}`,
+  `assets/js/07-render.js?v=${VERSION}`,
+  `assets/js/08-components-more.js?v=${VERSION}`,
+  `assets/js/08b-v37-components.js?v=${VERSION}`,
+  `assets/js/08c-codex-rows.js?v=${VERSION}`,
+  `assets/css/43-codex-rows.css?v=${VERSION}`, 
+  `assets/js/09-forms.js?v=${VERSION}`,
+  `assets/js/10-actions-images.js?v=${VERSION}`,
+  `assets/js/10b-map-editor.js?v=${VERSION}`,
+  `assets/js/11-bootstrap.js?v=${VERSION}`,
+  `assets/js/12-actions-screen.js?v=${VERSION}`,
+  `assets/js/13-dm-screen.js?v=${VERSION}`,
+  `assets/js/14-codex-overview.js?v=${VERSION}`,
+  `assets/js/15-v40.js?v=${VERSION}`,
+  `assets/js/16-codex-connections.js?v=${VERSION}`,
+  `assets/js/17-codex-modernization.js?v=${VERSION}`,
+  `assets/js/18-marker-location-aliases.js?v=${VERSION}`,
+  `assets/js/19-marker-polish.js?v=${VERSION}`,
+  `assets/js/20-chart-link-repair.js?v=${VERSION}`,
+  `assets/js/21-place-chart-canonical.js?v=${VERSION}`,
+  `assets/js/22a-captains-favour.js?v=${VERSION}`,
+  `assets/js/23-bastions.js?v=${VERSION}`,
+  `assets/js/24-bastion-ux.js?v=${VERSION}`,
+  `assets/js/25-features.js?v=${VERSION}`,
+  `assets/js/26-campaigns.js?v=${VERSION}`,
+  `assets/js/27-share-links.js?v=${VERSION}`,
+  `assets/js/28-ship-tab.js?v=${VERSION}`,
+  `assets/js/29-spoils.js?v=${VERSION}`,
+  `assets/js/30-loadout.js?v=${VERSION}`,
+  `assets/js/31-menu-customiser.js?v=${VERSION}`,
+  `assets/js/32-bastion-armaments.js?v=${VERSION}`,
+  `assets/js/33-facility-reference.js?v=${VERSION}`,
+  `assets/js/34-order-mechanics.js?v=${VERSION}`,
+  `assets/js/35-bastion-visibility.js?v=${VERSION}`,
+  `assets/js/36-chart-links.js?v=${VERSION}`,
+  `assets/js/37-council.js?v=${VERSION}`,
+  `assets/js/38-map-levels.js?v=${VERSION}`,
+  `assets/js/39-fleet.js?v=${VERSION}`,
+  `assets/js/40-haptics.js?v=${VERSION}`,
+  `assets/js/41-bastion-charts.js?v=${VERSION}`,
+  `assets/js/42-confirm.js?v=${VERSION}`,
+  `assets/js/43-motion.js?v=${VERSION}`,
+  `assets/js/44-reorder.js?v=${VERSION}`,
+  `assets/js/45-swipe.js?v=${VERSION}`,
+  `assets/js/46-sticky-headers.js?v=${VERSION}`,
+  `assets/js/47-handouts.js?v=${VERSION}`,
+  `assets/js/48-orgs.js?v=${VERSION}`,
+  `assets/js/49-crafting.js?v=${VERSION}`,
+  `assets/js/50-nav-rail.js?v=${VERSION}`,
+  `assets/js/51-image-rescue.js?v=${VERSION}`,
+  `assets/js/22-device-back.js?v=${VERSION}`,
+  `site.webmanifest?v=${VERSION}`,
+  `favicon.ico?v=${VERSION}`,
+  `favicon-32x32.png?v=${VERSION}`,
+  `favicon-16x16.png?v=${VERSION}`,
+  `apple-touch-icon.png?v=${VERSION}`
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(SHELL_CACHE)
+      .then(cache => cache.addAll(SHELL_ASSETS))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then(keys => Promise.all(
+      keys.filter(k => k !== SHELL_CACHE && k !== MEDIA_CACHE).map(k => caches.delete(k))
+    )).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return; // Supabase/CDN: hands off
+
+  // Navigations: try the network (fresh deploys win), fall back to cache.
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      fetch(req)
+        .then(res => {
+          const copy = res.clone();
+          caches.open(SHELL_CACHE).then(c => c.put('index.html', copy));
+          return res;
+        })
+        .catch(() => caches.match('index.html'))
+    );
+    return;
+  }
+
+  // Everything else same-origin: cache-first (versioned URLs make this safe),
+  // and lazily add media/asset fetches to the runtime cache for offline use.
+  event.respondWith(
+    caches.match(req).then(hit => {
+      if (hit) return hit;
+      return fetch(req).then(res => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          const bucket = /\.(png|jpe?g|webp|gif|svg|mp3|ogg|wav)(\?|$)/i.test(url.pathname)
+            ? MEDIA_CACHE : SHELL_CACHE;
+          caches.open(bucket).then(c => c.put(req, copy));
+        }
+        return res;
+      });
+    })
+  );
+});
+
+

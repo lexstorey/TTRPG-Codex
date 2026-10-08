@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bastion Redesign — Mockup</title>
+<style>
+:root{
+  --tar:#171210; --hull:#241811; --deck:#3b2c1d;
+  --chart:#efe4c3; --chart-2:#e2d2a8;
+  --brass:#c08a2e; --brass-bright:#e8c069;
+  --lagoon:#1e9e97; --lagoon-deep:#14615c;
+  --ink:#1d1711; --ink-soft:#4a3b28; --muted:#6e5b40; --faint:#948160;
+  --line:rgba(30,20,10,.18); --line-strong:rgba(30,20,10,.38);
+  --danger:#c23826; --danger-bg:rgba(194,56,38,.13);
+  --ok:#24733a; --ok-bg:rgba(36,115,58,.13);
+  --warn:#bd741b; --warn-bg:rgba(189,116,27,.16);
+  --e1:0 1px 2px rgba(18,11,4,.18);
+  --e2:0 4px 12px rgba(18,11,4,.22);
+  --e3:0 16px 44px rgba(10,6,2,.45);
+  --r-s:10px; --r-m:14px; --r-l:20px;
+  /* order palette */
+  --o-craft:#b3801f; --o-trade:#3f7a4a; --o-recruit:#2e6f8f;
+  --o-research:#6f4b8e; --o-harvest:#6d7f43; --o-empower:#a8455f;
+  --font-ui:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--deck);color:var(--ink);font-family:var(--font-ui);
+  font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.wrap{max-width:940px;margin:0 auto;padding:18px 14px 60px}
+h1{font-size:1.25rem;margin:0 0 4px;color:var(--brass-bright);font-weight:800;letter-spacing:.01em}
+.sub{color:#cbb68c;font-size:.83rem;margin:0 0 16px;line-height:1.5}
+.sub b{color:var(--brass-bright)}
+
+/* screen switcher */
+.switch{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;margin-bottom:14px;
+  scrollbar-width:thin;scrollbar-color:rgba(232,192,105,.35) transparent}
+.switch button{flex:0 0 auto;padding:8px 14px;border-radius:999px;cursor:pointer;
+  border:1px solid rgba(232,192,105,.3);background:rgba(255,255,255,.05);
+  color:#d9c69c;font:inherit;font-size:.8rem;font-weight:800;white-space:nowrap}
+.switch button.on{background:var(--brass);border-color:var(--brass-bright);color:#1d1408}
+
+.pane{display:none}
+.pane.on{display:block;animation:fade .18s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+.screen{background:var(--chart);border-radius:var(--r-l);padding:16px 14px 20px;
+  box-shadow:var(--e3);border:1px solid rgba(0,0,0,.25)}
+.screen-title{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.screen-title h2{margin:0 0 2px;font-size:1.28rem;font-weight:800}
+.screen-title p{margin:0;color:var(--muted);font-size:.8rem}
+
+.note{margin:0 0 14px;padding:9px 11px;border-left:3px solid var(--lagoon);
+  background:rgba(30,158,151,.08);border-radius:0 var(--r-s) var(--r-s) 0;
+  color:var(--ink-soft);font-size:.78rem;line-height:1.5}
+.note b{color:var(--lagoon-deep)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;
+  padding:8px 15px;border-radius:var(--r-s);border:1px solid var(--line-strong);
+  background:var(--chart-2);color:var(--ink);font:inherit;font-size:.84rem;font-weight:800;cursor:pointer}
+.btn:hover{border-color:var(--line-strong);filter:brightness(1.03)}
+.btn.primary{background:var(--brass);border-color:#9c6f21;color:#1d1408}
+.btn.ghost{background:transparent}
+.btn.sm{min-height:33px;padding:5px 11px;font-size:.76rem}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* order badge */
+.ob{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;
+  font-size:.68rem;font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:#fff;white-space:nowrap}
+.ob.craft{background:var(--o-craft)} .ob.trade{background:var(--o-trade)}
+.ob.recruit{background:var(--o-recruit)} .ob.research{background:var(--o-research)}
+.ob.harvest{background:var(--o-harvest)} .ob.empower{background:var(--o-empower)}
+.ob.maintain{background:#6b5a44}
+
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;
+  border:1px solid var(--line);background:rgba(255,255,255,.34);
+  color:var(--ink-soft);font-size:.7rem;font-weight:800}
+.chip.warn{border-color:rgba(189,116,27,.5);background:var(--warn-bg);color:#7b4208}
+.chip.ok{border-color:rgba(36,115,58,.45);background:var(--ok-bg);color:#1d5c2e}
+
+/* ---- status strip ---- */
+.strip{display:flex;align-items:center;gap:12px;padding:13px 14px;margin-bottom:12px;
+  border-radius:var(--r-m);border:1px solid rgba(192,138,46,.55);
+  background:linear-gradient(135deg,rgba(192,138,46,.16),var(--chart) 70%);box-shadow:var(--e1)}
+.strip .k{flex:1;min-width:0}
+.strip .lbl{color:var(--muted);font-size:.66rem;font-weight:900;letter-spacing:.07em;text-transform:uppercase}
+.strip .big{font-size:1.12rem;font-weight:800;line-height:1.25}
+.strip .small{color:var(--ink-soft);font-size:.76rem}
+.pill-alert{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:3px 10px;
+  border-radius:999px;border:1px solid rgba(189,116,27,.55);background:var(--warn-bg);
+  color:#7b4208;font-size:.72rem;font-weight:850;cursor:pointer}
+.pill-alert:hover{filter:brightness(1.05)}
+
+/* ---- bastion cards ---- */
+.bgrid{display:grid;gap:10px}
+@media(min-width:700px){.bgrid{grid-template-columns:1fr 1fr}}
+.bcard{border:1px solid var(--line);border-radius:var(--r-m);background:var(--chart);
+  padding:12px 13px;box-shadow:var(--e1);display:grid;gap:9px}
+.bcard .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.bcard .kind{color:var(--muted);font-size:.65rem;font-weight:900;letter-spacing:.07em;text-transform:uppercase}
+.bcard .nm{font-size:1.02rem;font-weight:800;line-height:1.25}
+.bcard .loc{color:var(--muted);font-size:.77rem}
+.chev{color:var(--faint);font-size:1.15rem;line-height:1}
+.obrow{display:flex;flex-wrap:wrap;gap:5px}
+.facts{display:flex;flex-wrap:wrap;gap:6px}
+.prog{display:flex;align-items:center;gap:8px;font-size:.76rem;color:var(--ink-soft)}
+.bar{flex:1;height:6px;border-radius:99px;background:rgba(0,0,0,.1);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--lagoon);border-radius:99px}
+
+/* ---- slot pips ---- */
+.slotbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:11px;
+  padding:11px 13px;margin:-4px -4px 12px;border-radius:var(--r-m);
+  border:1px solid rgba(30,158,151,.4);background:rgba(232,220,185,.97);
+  backdrop-filter:blur(6px);box-shadow:var(--e1)}
+.pips{display:flex;gap:5px}
+.pip{width:16px;height:16px;border-radius:4px;transform:rotate(45deg);
+  border:1.5px solid var(--lagoon-deep);background:transparent;transition:.15s}
+.pip.full{background:var(--brass);border-color:#8e6417}
+.slotbar.over{border-color:rgba(194,56,38,.6);background:rgba(247,222,214,.97)}
+.slotbar.over .pip.full{background:var(--danger);border-color:#8d2418}
+.slottxt{flex:1;min-width:0;font-size:.8rem;font-weight:850;color:var(--lagoon-deep)}
+.slotbar.over .slottxt{color:var(--danger)}
+.slottxt small{display:block;font-weight:600;color:var(--muted);font-size:.71rem}
+
+/* ---- filters ---- */
+.filters{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px}
+.fchip{flex:0 0 auto;padding:6px 12px;border-radius:999px;cursor:pointer;font:inherit;
+  font-size:.75rem;font-weight:800;border:1px solid var(--line);background:rgba(255,255,255,.4);color:var(--ink-soft)}
+.fchip.on{background:var(--ink);border-color:var(--ink);color:var(--chart)}
+.fchip[data-order="Craft"].on{background:var(--o-craft);border-color:var(--o-craft);color:#fff}
+.fchip[data-order="Trade"].on{background:var(--o-trade);border-color:var(--o-trade);color:#fff}
+.fchip[data-order="Recruit"].on{background:var(--o-recruit);border-color:var(--o-recruit);color:#fff}
+.fchip[data-order="Research"].on{background:var(--o-research);border-color:var(--o-research);color:#fff}
+.fchip[data-order="Harvest"].on{background:var(--o-harvest);border-color:var(--o-harvest);color:#fff}
+.fchip[data-order="Empower"].on{background:var(--o-empower);border-color:var(--o-empower);color:#fff}
+.toggle{display:flex;align-items:center;gap:7px;margin-bottom:12px;font-size:.79rem;
+  font-weight:800;color:var(--ink-soft);cursor:pointer}
+.toggle input{width:17px;height:17px;accent-color:var(--lagoon)}
+
+/* ---- tier + tiles ---- */
+.tier{margin-bottom:14px}
+.tierhd{display:flex;align-items:center;gap:9px;margin:0 2px 8px}
+.tierhd h3{margin:0;font-size:.88rem;font-weight:900;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.tierhd .ln{flex:1;height:1px;background:var(--line)}
+.tiles{display:grid;gap:9px}
+@media(min-width:640px){.tiles{grid-template-columns:1fr 1fr}}
+.tile{position:relative;border:1px solid var(--line);border-radius:var(--r-m);
+  background:var(--chart);padding:11px 12px;cursor:pointer;display:grid;gap:7px;
+  transition:.14s;box-shadow:var(--e1)}
+.tile:hover{border-color:rgba(192,138,46,.6);transform:translateY(-1px)}
+.tile.sel{border-color:#9c6f21;background:linear-gradient(150deg,rgba(192,138,46,.2),var(--chart) 75%);
+  box-shadow:0 0 0 2px rgba(192,138,46,.28),var(--e1)}
+.tile.locked{opacity:.55;border-style:dashed;cursor:not-allowed}
+.tile .th{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tile .nm{font-size:.97rem;font-weight:800;flex:1;min-width:0}
+.tile .does{color:var(--ink-soft);font-size:.8rem;line-height:1.4}
+.tile .meta{display:flex;flex-wrap:wrap;gap:9px;color:var(--muted);font-size:.71rem;font-weight:700}
+.tick{position:absolute;top:9px;right:9px;width:23px;height:23px;border-radius:50%;
+  background:var(--brass);color:#1d1408;display:none;align-items:center;justify-content:center;
+  font-size:.8rem;font-weight:900}
+.tile.sel .tick{display:flex}
+.info{position:absolute;top:9px;right:9px;width:23px;height:23px;border-radius:50%;
+  border:1px solid var(--line-strong);background:rgba(255,255,255,.5);color:var(--muted);
+  font-size:.75rem;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.tile.sel .info{display:none}
+.prereq{padding:5px 9px;border-radius:7px;background:var(--warn-bg);
+  border:1px solid rgba(189,116,27,.4);color:#7b4208;font-size:.72rem;font-weight:750}
+.stepper{display:flex;align-items:center;gap:0;border:1px solid var(--line-strong);
+  border-radius:8px;overflow:hidden;background:rgba(255,255,255,.45);width:fit-content}
+.stepper button{width:32px;height:31px;border:0;background:transparent;font:inherit;
+  font-size:1.02rem;font-weight:900;color:var(--ink);cursor:pointer}
+.stepper button:hover{background:rgba(192,138,46,.22)}
+.stepper span{min-width:30px;text-align:center;font-size:.86rem;font-weight:900;
+  border-inline:1px solid var(--line)}
+
+/* ---- detail ---- */
+.dhead{display:flex;align-items:flex-start;gap:11px;margin-bottom:13px}
+.dhead .nm{font-size:1.22rem;font-weight:800;line-height:1.2;margin:3px 0 4px}
+.sect{margin-bottom:15px}
+.sect h4{margin:0 0 8px;font-size:.75rem;font-weight:900;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--muted)}
+.orow{display:flex;align-items:center;gap:11px;padding:10px 12px;margin-bottom:7px;
+  border:1px solid var(--line);border-radius:var(--r-s);background:var(--chart-2);cursor:pointer;transition:.13s}
+.orow:hover{border-color:rgba(192,138,46,.6);background:rgba(192,138,46,.11)}
+.orow .k{flex:1;min-width:0}
+.orow .t{font-weight:800;font-size:.9rem}
+.orow .y{color:var(--muted);font-size:.76rem;line-height:1.35;margin-top:2px}
+.orow .cost{flex:0 0 auto;text-align:right;font-size:.73rem;font-weight:850;color:var(--ink-soft);white-space:nowrap}
+.orow .cost b{display:block;font-size:.84rem;color:var(--ink)}
+.pass{padding:10px 12px;margin-bottom:7px;border-radius:var(--r-s);
+  border:1px solid rgba(30,158,151,.34);background:rgba(30,158,151,.07)}
+.pass b{display:block;font-size:.85rem;margin-bottom:2px}
+.pass span{color:var(--ink-soft);font-size:.78rem;line-height:1.45}
+details.rules{border:1px solid var(--line);border-radius:var(--r-s);background:var(--chart-2)}
+details.rules summary{padding:10px 12px;cursor:pointer;font-size:.8rem;font-weight:800;color:var(--muted)}
+details.rules .body{padding:0 12px 12px;font-size:.79rem;line-height:1.55;color:var(--ink-soft)}
+
+/* ---- wizard ---- */
+.steps{display:flex;gap:6px;margin-bottom:14px}
+.step{flex:1;text-align:center;padding:8px 4px;border-radius:var(--r-s);
+  border:1px solid var(--line);background:var(--chart-2);font-size:.72rem;font-weight:850;color:var(--muted)}
+.step.on{background:var(--lagoon);border-color:var(--lagoon-deep);color:#fff}
+.step.done{background:rgba(30,158,151,.16);border-color:rgba(30,158,151,.45);color:var(--lagoon-deep)}
+.who{display:grid;gap:8px;margin-bottom:14px}
+.wcard{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:var(--r-m);
+  border:1px solid var(--line);background:var(--chart);cursor:pointer;transition:.13s}
+.wcard.sel{border-color:var(--lagoon-deep);background:rgba(30,158,151,.1);box-shadow:0 0 0 2px rgba(30,158,151,.2)}
+.av{flex:0 0 40px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(140deg,var(--brass),#8e6417);color:#fff;font-weight:900;font-size:1rem}
+.wcard .k{flex:1;min-width:0}
+.wcard .k b{display:block;font-size:.9rem}
+.wcard .k small{color:var(--muted);font-size:.74rem}
+.seg{display:flex;border:1px solid var(--line-strong);border-radius:9px;overflow:hidden;margin-bottom:11px}
+.seg button{flex:1;padding:9px 6px;border:0;background:transparent;font:inherit;
+  font-size:.8rem;font-weight:850;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--chart)}
+.seg button.on.maint{background:#6b5a44}
+.bsec{border:1px solid var(--line);border-radius:var(--r-m);background:rgba(255,255,255,.28);
+  padding:12px;margin-bottom:11px}
+.bsec>h3{margin:0 0 10px;font-size:1rem;font-weight:800}
+.otile{display:flex;align-items:center;gap:10px;padding:10px 11px;margin-bottom:7px;
+  border:1px solid var(--line);border-radius:var(--r-s);background:var(--chart);cursor:pointer;transition:.13s}
+.otile:hover{border-color:rgba(192,138,46,.55)}
+.otile.sel{border-color:#9c6f21;background:linear-gradient(150deg,rgba(192,138,46,.18),var(--chart) 75%)}
+.otile .k{flex:1;min-width:0}
+.otile .k b{display:block;font-size:.88rem}
+.otile .k small{color:var(--muted);font-size:.75rem}
+.otile .k em{display:block;font-style:normal;color:var(--lagoon-deep);font-size:.75rem;font-weight:800;margin-top:2px}
+.review{border:1px solid rgba(192,138,46,.5);border-radius:var(--r-m);
+  background:rgba(192,138,46,.1);padding:13px;margin-bottom:12px}
+.review .tot{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px}
+.review .tot div{min-width:0}
+.review .tot span{display:block;color:var(--muted);font-size:.67rem;font-weight:900;
+  letter-spacing:.06em;text-transform:uppercase}
+.review .tot b{font-size:1.1rem}
+.rline{display:flex;align-items:center;gap:9px;padding:7px 0;border-top:1px solid var(--line);font-size:.81rem}
+.rline .k{flex:1}
+.rline .d{color:var(--muted);font-size:.75rem;white-space:nowrap}
+
+/* ---- events ---- */
+.ev{border:1px solid var(--line);border-radius:var(--r-m);background:var(--chart);
+  padding:12px 13px;margin-bottom:10px;box-shadow:var(--e1)}
+.ev.attack{border-color:rgba(194,56,38,.45);background:linear-gradient(150deg,rgba(194,56,38,.09),var(--chart) 70%)}
+.ev.good{border-color:rgba(36,115,58,.4);background:linear-gradient(150deg,rgba(36,115,58,.08),var(--chart) 70%)}
+.ev .eh{display:flex;align-items:center;gap:9px;margin-bottom:7px;flex-wrap:wrap}
+.ev .eh b{font-size:1rem;flex:1;min-width:0}
+.die{display:inline-grid;place-items:center;min-width:38px;height:32px;padding:0 7px;
+  border-radius:8px;border:1px solid var(--line-strong);background:var(--chart-2);
+  font-size:.9rem;font-weight:900;font-variant-numeric:tabular-nums}
+.ev p{margin:0 0 9px;color:var(--ink-soft);font-size:.82rem;line-height:1.5}
+.calc{padding:9px 11px;margin-bottom:9px;border-radius:var(--r-s);
+  background:rgba(0,0,0,.05);border:1px dashed var(--line-strong);font-size:.77rem;line-height:1.6}
+.calc code{font-family:ui-monospace,Menlo,monospace;font-size:.75rem;background:rgba(255,255,255,.5);
+  padding:1px 5px;border-radius:4px}
+.calc .res{display:block;margin-top:5px;font-weight:900;color:var(--danger);font-size:.85rem}
+.evact{display:flex;gap:7px;flex-wrap:wrap}
+.done-msg{padding:14px;border-radius:var(--r-m);background:var(--ok-bg);
+  border:1px solid rgba(36,115,58,.4);color:#1d5c2e;font-weight:800;text-align:center}
+
+/* ---- sheet ---- */
+.scrim{position:fixed;inset:0;background:rgba(10,6,2,.6);display:none;z-index:50;
+  align-items:flex-end;justify-content:center;padding:0}
+.scrim.on{display:flex}
+.sheet{width:100%;max-width:600px;max-height:86vh;overflow:auto;background:var(--chart);
+  border-radius:var(--r-l) var(--r-l) 0 0;padding:16px 15px 22px;box-shadow:var(--e3);
+  animation:up .2s ease}
+@keyframes up{from{transform:translateY(30px)}to{transform:none}}
+.sheet .sh{display:flex;align-items:flex-start;gap:10px;margin-bottom:13px}
+.sheet .sh h3{margin:0;font-size:1.1rem;flex:1}
+.x{width:31px;height:31px;border-radius:50%;border:1px solid var(--line);
+  background:var(--chart-2);font-size:1rem;font-weight:900;cursor:pointer;color:var(--muted)}
+.before{padding:9px 11px;border-radius:var(--r-s);background:var(--danger-bg);
+  border:1px solid rgba(194,56,38,.35);color:#8d2418;font-size:.76rem;font-weight:750;margin-bottom:11px}
+.legend{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Bastion System — Redesign Mockup</h1>
+  <p class="sub">Interactive. Tap the tiles, the steppers, the filters, the wizard steps. Colour = order type throughout:
+    <b>Craft</b>, <b>Trade</b>, <b>Recruit</b>, <b>Research</b>, <b>Harvest</b>, <b>Empower</b>.</p>
+
+  <div class="switch">
+    <button class="on" data-p="p1">Bastions screen</button>
+    <button data-p="p2">Facility picker</button>
+    <button data-p="p3">Facility detail</button>
+    <button data-p="p4">Take turn</button>
+    <button data-p="p5">Event resolver</button>
+  </div>
+
+  <!-- ============ 1. BASTIONS ============ -->
+  <div class="pane on" id="p1"><div class="screen">
+    <div class="screen-title">
+      <div><h2>Holdings</h2><p>Fleet and party Bastions</p></div>
+      <button class="btn sm">+ Bastion</button>
+    </div>
+    <div class="note"><b>Replaces two stacked banners with one.</b> The event backlog is an amber
+      pill you can tap, never a disabled button. Taking a turn is no longer gated on the DM.</div>
+
+    <div class="strip">
+      <div class="k">
+        <div class="lbl">Group Bastion Turn</div>
+        <div class="big">Ready now · Day 84</div>
+        <div class="small">Cycle repeats every 7 campaign days.</div>
+        <span class="pill-alert" onclick="go('p5')">⚑ 2 events to review</span>
+      </div>
+      <button class="btn primary" onclick="go('p4')">Take Turn</button>
+    </div>
+
+    <div class="bgrid">
+      <div class="bcard">
+        <div class="top">
+          <div><div class="kind">Bastion · Level 5</div><div class="nm">Tidewater Rock</div>
+            <div class="loc">Active · Tidewater Isle</div></div>
+          <span class="chev">›</span>
+        </div>
+        <div class="obrow">
+          <span class="ob craft">Craft · Smithy</span>
+          <span class="ob harvest">Harvest · Garden</span>
+        </div>
+        <div class="facts">
+          <span class="chip">2/2 facilities</span><span class="chip">14 defenders</span>
+          <span class="chip ok">Armory stocked</span>
+        </div>
+        <div class="prog"><span>1 order running</span><div class="bar"><i style="width:57%"></i></div><span>Day 88</span></div>
+      </div>
+
+      <div class="bcard">
+        <div class="top">
+          <div><div class="kind">Bastion · Level 5</div><div class="nm">The Sunken Vault</div>
+            <div class="loc">Active · Drenchport</div></div>
+          <span class="chev">›</span>
+        </div>
+        <div class="obrow">
+          <span class="ob research">Research · Library</span>
+          <span class="ob recruit">Recruit · Barrack</span>
+        </div>
+        <div class="facts">
+          <span class="chip">2/2 facilities</span><span class="chip">6 defenders</span>
+          <span class="chip warn">Armory empty</span>
+        </div>
+        <div class="prog"><span>Idle</span><div class="bar"><i style="width:0%"></i></div><span>—</span></div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span class="ob craft">Craft</span><span class="ob trade">Trade</span>
+      <span class="ob recruit">Recruit</span><span class="ob research">Research</span>
+      <span class="ob harvest">Harvest</span><span class="ob empower">Empower</span>
+    </div>
+  </div></div>
+
+  <!-- ============ 2. PICKER ============ -->
+  <div class="pane" id="p2"><div class="screen">
+    <div class="screen-title"><div><h2>Special Facilities</h2><p>Tidewater Rock · Level 5</p></div></div>
+    <div class="before">This is the screen from your screenshot — 47 identical checkbox rows with the
+      order verb buried in grey 11px text. Below is the replacement.</div>
+
+    <div class="slotbar" id="slotbar">
+      <div class="pips" id="pips"></div>
+      <div class="slottxt" id="slottxt"></div>
+    </div>
+
+    <div class="filters" id="filters">
+      <button class="fchip on" data-order="">All</button>
+      <button class="fchip" data-order="Craft">Craft</button>
+      <button class="fchip" data-order="Trade">Trade</button>
+      <button class="fchip" data-order="Recruit">Recruit</button>
+      <button class="fchip" data-order="Research">Research</button>
+      <button class="fchip" data-order="Harvest">Harvest</button>
+      <button class="fchip" data-order="Empower">Empower</button>
+    </div>
+    <label class="toggle"><input type="checkbox" id="availOnly" checked onchange="paint()">
+      Available now — hide locked tiers (47 rows → 11)</label>
+
+    <div id="tiers"></div>
+
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <button class="btn primary" style="flex:1">Save Facilities</button>
+      <button class="btn ghost">Cancel</button>
+    </div>
+  </div></div>
+
+  <!-- ============ 3. DETAIL ============ -->
+  <div class="pane" id="p3"><div class="screen">
+    <div class="dhead">
+      <div style="flex:1">
+        <span class="ob craft">Craft</span>
+        <div class="nm">Arcane Study</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <span class="chip">Level 5</span><span class="chip">Roomy · 16 sq</span>
+          <span class="chip">1 hireling</span><span class="chip">DMG'24 p.336</span>
+        </div>
+      </div>
+    </div>
+    <div class="note"><b>The fix for "what does this even get me".</b> The three Craft options were
+      previously invisible — the app showed one summary sentence and one shared duration field.</div>
+
+    <div class="sect">
+      <h4>Orders you can issue here</h4>
+      <div class="orow" onclick="sheet('Craft: Arcane Focus','The facility\'s hireling crafts an Arcane Focus. It remains in your Bastion until you claim it.','7 days · no cost')">
+        <div class="k"><div class="t">Arcane Focus</div><div class="y">An Arcane Focus, held until claimed.</div></div>
+        <div class="cost"><b>7 days</b>free</div>
+      </div>
+      <div class="orow" onclick="sheet('Craft: Book','The hireling crafts a blank book, which remains in your Bastion until you claim it.','7 days · 10 GP')">
+        <div class="k"><div class="t">Blank book</div><div class="y">One blank book.</div></div>
+        <div class="cost"><b>7 days</b>10 GP</div>
+      </div>
+      <div class="orow" onclick="sheet('Craft: Magic Item (Arcana)','Commission a Common or Uncommon magic item from the Arcana tables. Time and money follow the crafting rules. If the item casts spells, you must craft it yourself with those spells prepared each day.','Variable · level 9+')">
+        <div class="k"><div class="t">Magic item (Arcana)</div><div class="y">Common or Uncommon Arcana item.</div></div>
+        <div class="cost"><b>Variable</b>level 9+</div>
+      </div>
+    </div>
+
+    <div class="sect">
+      <h4>Always active</h4>
+      <div class="pass"><b>Arcane Study Charm</b><span>After a Long Rest in your Bastion, gain a Charm
+        to cast <i>Identify</i> without a spell slot or Material components. Lasts 7 days or until used.</span></div>
+    </div>
+
+    <div class="sect">
+      <h4>Requirements</h4>
+      <div class="prereq">⚠ Arcane Focus or a tool used as a Spellcasting Focus</div>
+    </div>
+
+    <details class="rules"><summary>▸ Full rules text</summary>
+      <div class="body">An Arcane Study is a place of quiet research that contains one or more desks
+        and bookshelves.<br><br>When you issue the Craft order to this facility, choose one of the
+        options above. During the time required to craft an item, the facility can't be used to craft
+        anything else, even if a special ability allows the facility to carry out two orders at once.</div>
+    </details>
+  </div></div>
+
+  <!-- ============ 4. WIZARD ============ -->
+  <div class="pane" id="p4"><div class="screen">
+    <div class="screen-title"><div><h2>Take Group Bastion Turn</h2><p>Day 84 · one turn for the whole party</p></div></div>
+    <div class="steps">
+      <div class="step on" id="s1">1 · Who</div>
+      <div class="step" id="s2">2 · Orders</div>
+      <div class="step" id="s3">3 · Review</div>
+    </div>
+
+    <div id="w1">
+      <div class="note"><b>Your house rule, made visible.</b> One party turn, attributed to one
+        player, with the last three turn-takers shown so rotation is obvious.</div>
+      <div class="who">
+        <div class="wcard sel" onclick="pick(this,'Maren')"><div class="av">M</div>
+          <div class="k"><b>Maren · Sable Quinn</b><small>You — last took a turn on Day 63</small></div></div>
+        <div class="wcard" onclick="pick(this,'Tomas')"><div class="av" style="background:linear-gradient(140deg,#2e6f8f,#1a465c)">T</div>
+          <div class="k"><b>Tomas · Bilgewater</b><small>Last took a turn on Day 77</small></div></div>
+        <div class="wcard" onclick="pick(this,'Rue')"><div class="av" style="background:linear-gradient(140deg,#6f4b8e,#412c56)">R</div>
+          <div class="k"><b>Rue · Ashfen</b><small>Last took a turn on Day 70</small></div></div>
+      </div>
+      <button class="btn primary wide" onclick="step(2)">Continue</button>
+    </div>
+
+    <div id="w2" style="display:none">
+      <div class="bsec">
+        <h3>Tidewater Rock</h3>
+        <div class="seg">
+          <button class="on" onclick="mode(this,'tw',false)">Issue Orders</button>
+          <button onclick="mode(this,'tw',true)">Maintain</button>
+        </div>
+        <div id="tw">
+          <div class="otile" onclick="opt(this,'Smithy','Craft: Smith\'s Tools · 7 days')">
+            <span class="ob craft">Craft</span>
+            <div class="k"><b>Smithy</b><small>Tap to choose what to make</small>
+              <em class="sel-txt" style="display:none"></em></div>
+            <span class="chev">›</span>
+          </div>
+          <div class="otile" onclick="opt(this,'Garden','Harvest: Herb Garden · 7 days')">
+            <span class="ob harvest">Harvest</span>
+            <div class="k"><b>Garden <span style="color:var(--muted);font-weight:600">(Herb)</span></b>
+              <small>Tap to choose the harvest</small><em class="sel-txt" style="display:none"></em></div>
+            <span class="chev">›</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bsec">
+        <h3>The Sunken Vault</h3>
+        <div class="seg">
+          <button onclick="mode(this,'sv',false)">Issue Orders</button>
+          <button class="on maint" onclick="mode(this,'sv',true)">Maintain</button>
+        </div>
+        <div id="sv" style="display:none">
+          <div class="otile"><span class="ob research">Research</span>
+            <div class="k"><b>Library</b><small>Tap to choose a topic</small></div><span class="chev">›</span></div>
+          <div class="otile"><span class="ob recruit">Recruit</span>
+            <div class="k"><b>Barrack</b><small>6 of 12 quarters filled</small></div><span class="chev">›</span></div>
+        </div>
+        <div id="sv-m" class="calc" style="margin-bottom:0">
+          Maintain rolls a Bastion Event immediately — the party sees what happened while they were
+          away, in the same breath as taking the turn. No pending state, no DM bottleneck.
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px">
+        <button class="btn ghost" onclick="step(1)">Back</button>
+        <button class="btn primary" style="flex:1" onclick="step(3)">Review</button>
+      </div>
+    </div>
+
+    <div id="w3" style="display:none">
+      <div class="review">
+        <div class="tot">
+          <div><span>Orders</span><b>2</b></div>
+          <div><span>Total cost</span><b>0 GP</b></div>
+          <div><span>All complete by</span><b>Day 91</b></div>
+        </div>
+        <div class="rline"><span class="ob craft">Craft</span><span class="k">Smithy — Smith's Tools</span><span class="d">Day 91</span></div>
+        <div class="rline"><span class="ob harvest">Harvest</span><span class="k">Garden — Healing herbs</span><span class="d">Day 91</span></div>
+        <div class="rline"><span class="ob maintain">Maintain</span><span class="k">The Sunken Vault — event rolls now</span><span class="d">immediate</span></div>
+      </div>
+      <div class="wcard sel" style="margin-bottom:12px"><div class="av">M</div>
+        <div class="k"><b>Recorded by Maren · Sable Quinn</b><small>Group turn · Campaign Day 84</small></div></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn ghost" onclick="step(2)">Back</button>
+        <button class="btn primary" style="flex:1" onclick="go('p5')">Record Bastion Turn</button>
+      </div>
+    </div>
+  </div></div>
+
+  <!-- ============ 5. EVENTS ============ -->
+  <div class="pane" id="p5"><div class="screen">
+    <div class="screen-title"><div><h2>Bastion Events</h2><p>2 to review · pre-rolled</p></div>
+      <button class="btn sm" onclick="allDone()">Accept all</button></div>
+    <div class="note"><b>The lockout fix.</b> Events roll the moment Maintain is issued, arrive with
+      their flavour sub-roll already made and their mechanics pre-calculated. Reviewing is optional —
+      nothing here blocks the next turn.</div>
+
+    <div id="evlist">
+      <div class="ev attack">
+        <div class="eh"><span class="die">53</span><b>Attack</b><span class="chip">The Sunken Vault · Day 84</span></div>
+        <p>A hostile force attacks your Bastion but is defeated. Roll 6d6; each 1 kills one Bastion Defender.</p>
+        <div class="calc">
+          <code>6d6</code> → 4, 1, 6, 2, 1, 3 &nbsp;·&nbsp; no Armory (d6s) &nbsp;·&nbsp; no full walls &nbsp;·&nbsp; no lieutenants
+          <span class="res">2 defenders lost — roster 6 → 4</span>
+        </div>
+        <div class="evact">
+          <button class="btn primary sm" onclick="ok(this)">Accept &amp; apply</button>
+          <button class="btn sm">Reroll</button><button class="btn ghost sm">Edit</button>
+        </div>
+      </div>
+
+      <div class="ev good">
+        <div class="eh"><span class="die">68</span><b>Friendly Visitors</b><span class="chip">Tidewater Rock · Day 77</span></div>
+        <p>Visitors seek brief use of one of your special facilities — a knight wants the Smithy to
+          repair a damaged blade. Their use doesn't interrupt your orders.</p>
+        <div class="calc"><code>1d6 × 100</code> → 4 × 100<span class="res" style="color:#1d5c2e">+400 GP to the party purse</span></div>
+        <div class="evact">
+          <button class="btn primary sm" onclick="ok(this)">Accept &amp; apply</button>
+          <button class="btn sm">Reroll</button><button class="btn ghost sm">Edit</button>
+        </div>
+      </div>
+    </div>
+    <div id="evdone" class="done-msg" style="display:none">✓ All events resolved.</div>
+  </div></div>
+</div>
+
+<div class="scrim" id="scrim" onclick="if(event.target===this)closeSheet()">
+  <div class="sheet">
+    <div class="sh"><h3 id="shT"></h3><button class="x" onclick="closeSheet()">×</button></div>
+    <div style="margin-bottom:12px"><span class="chip" id="shM"></span></div>
+    <p id="shB" style="color:var(--ink-soft);font-size:.85rem;line-height:1.55;margin:0 0 16px"></p>
+    <button class="btn primary wide" onclick="closeSheet()">Choose this option</button>
+  </div>
+</div>
+
+<script>
+/* ---------- screen switch ---------- */
+function go(id){
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===id));
+  document.querySelectorAll('.switch button').forEach(b=>b.classList.toggle('on',b.dataset.p===id));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('.switch button').forEach(b=>b.onclick=()=>go(b.dataset.p));
+
+/* ---------- facility catalogue (level 5 + a locked sample) ---------- */
+const CAP=2;
+const FAC=[
+ {id:'arcane-study',n:'Arcane Study',o:'Craft',lv:5,sp:'Roomy',h:1,
+  d:'Craft an Arcane Focus, a blank book, or a magic item. Grants an Identify charm.',
+  pre:'Arcane Focus or spellcasting tool'},
+ {id:'armory',n:'Armory',o:'Trade',lv:5,sp:'Roomy',h:1,
+  d:'Stock arms and armour. While stocked, defenders survive attacks on d8s instead of d6s.'},
+ {id:'barrack',n:'Barrack',o:'Recruit',lv:5,sp:'Roomy',h:1,rep:true,
+  d:'Quarters for twelve Bastion Defenders. Recruits four at a time, free.'},
+ {id:'garden',n:'Garden',o:'Harvest',lv:5,sp:'Roomy',h:1,rep:true,
+  d:'Harvest rations, healing herbs, poison stock or decorative goods every 7 days.'},
+ {id:'library',n:'Library',o:'Research',lv:5,sp:'Roomy',h:1,
+  d:'Research a person, place, object or legend. Returns three facts you did not know.'},
+ {id:'rookery',n:'Rookery',o:'Craft',lv:5,sp:'Cramped',h:1,
+  d:'Send messenger ravens anywhere on the plane. Crafts a Mist talisman over 21 days.'},
+ {id:'sanctuary',n:'Sanctuary',o:'Craft',lv:5,sp:'Roomy',h:1,
+  d:'Craft a holy symbol or druidic focus. Grants a Healing Word charm.',
+  pre:'Holy Symbol or Druidic Focus'},
+ {id:'seance',n:'Séance Parlor',o:'Research',lv:5,sp:'Cramped',h:1,
+  d:'A fortune reading grants Heroic Inspiration. Speak with Dead after a Long Rest.'},
+ {id:'smithy',n:'Smithy',o:'Craft',lv:5,sp:'Roomy',h:2,
+  d:'Craft anything from Smith\'s Tools, and magic armaments at level 9+. Halves Armory costs.'},
+ {id:'storehouse',n:'Storehouse',o:'Trade',lv:5,sp:'Roomy',h:1,
+  d:'Buy and sell trade goods up to 500 GP, at a 10% markup when selling.'},
+ {id:'workshop',n:'Workshop',o:'Craft',lv:5,sp:'Roomy',h:3,
+  d:'Six artisan\'s tools for adventuring gear. A Short Rest here grants Heroic Inspiration.'},
+ /* locked sample */
+ {id:'gaming-hall',n:'Gaming Hall',o:'Trade',lv:9,sp:'Vast',h:4,
+  d:'Run a gambling den for 7 days and collect a share of the winnings.'},
+ {id:'greenhouse',n:'Greenhouse',o:'Harvest',lv:9,sp:'Roomy',h:1,
+  d:'Grow restorative fruit, greater healing potions, or rare poisons.'},
+ {id:'trophy-room',n:'Trophy Room',o:'Research',lv:9,sp:'Roomy',h:1,
+  d:'Research any legend or creature, or hunt the collection for a useful trinket.'}
+];
+const sel={}; let filter='';
+
+function used(){return Object.values(sel).reduce((a,b)=>a+b,0)}
+
+function paint(){
+  const availOnly=document.getElementById('availOnly').checked;
+  const tiers={};
+  FAC.forEach(f=>{
+    if(availOnly&&f.lv>5)return;
+    if(filter&&f.o!==filter)return;
+    (tiers[f.lv]=tiers[f.lv]||[]).push(f);
+  });
+  let html='';
+  Object.keys(tiers).sort((a,b)=>a-b).forEach(lv=>{
+    html+='<div class="tier"><div class="tierhd"><h3>Level '+lv+'</h3><div class="ln"></div>'+
+      '<span class="chip">'+tiers[lv].length+'</span></div><div class="tiles">';
+    tiers[lv].forEach(f=>{
+      const locked=f.lv>5, c=sel[f.id]||0, on=c>0;
+      html+='<div class="tile'+(on?' sel':'')+(locked?' locked':'')+'" '+
+        (locked||f.rep?'':'onclick="tog(\''+f.id+'\')"')+'>'+
+        (on?'<span class="tick">✓</span>':'<span class="info" onclick="event.stopPropagation();sheet(\''+
+          f.n.replace(/'/g,"\\'")+'\',\''+f.d.replace(/'/g,"\\'")+'\',\'Level '+f.lv+' · '+f.o+' · '+f.sp+'\')">i</span>')+
+        '<div class="th"><span class="ob '+f.o.toLowerCase()+'">'+f.o+'</span>'+
+        '<span class="nm">'+f.n+'</span></div>'+
+        '<div class="does">'+f.d+'</div>'+
+        (f.pre?'<div class="prereq">⚠ Needs: '+f.pre+'</div>':'')+
+        '<div class="meta"><span>◧ '+f.sp+'</span><span>☖ '+f.h+' hireling'+(f.h>1?'s':'')+'</span>'+
+        (f.rep?'<span>⟳ Repeatable</span>':'')+(locked?'<span>🔒 Level '+f.lv+'</span>':'')+'</div>'+
+        (f.rep&&!locked?'<div class="stepper" onclick="event.stopPropagation()">'+
+          '<button onclick="bump(\''+f.id+'\',-1)">−</button><span>'+c+'</span>'+
+          '<button onclick="bump(\''+f.id+'\',1)">+</button></div>':'')+
+        '</div>';
+    });
+    html+='</div></div>';
+  });
+  document.getElementById('tiers').innerHTML=html||'<div style="padding:24px;text-align:center;color:var(--muted)">No facilities match.</div>';
+  // pips
+  const u=used(),over=u>CAP;
+  let p='';for(let i=0;i<Math.max(CAP,u);i++)p+='<span class="pip'+(i<u?' full':'')+'"></span>';
+  document.getElementById('pips').innerHTML=p;
+  document.getElementById('slotbar').classList.toggle('over',over);
+  document.getElementById('slottxt').innerHTML=(over?'Over by '+(u-CAP):u+' of '+CAP+' slots used')+
+    '<small>Level 5 allows 2 special facilities per Bastion</small>';
+}
+function tog(id){sel[id]=sel[id]?0:1;paint()}
+function bump(id,d){sel[id]=Math.max(0,(sel[id]||0)+d);paint()}
+document.querySelectorAll('#filters .fchip').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#filters .fchip').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');filter=b.dataset.order;paint();
+});
+paint();
+
+/* ---------- sheet ---------- */
+function sheet(t,b,m){
+  document.getElementById('shT').textContent=t;
+  document.getElementById('shB').textContent=b;
+  document.getElementById('shM').textContent=m||'';
+  document.getElementById('scrim').classList.add('on');
+}
+function closeSheet(){document.getElementById('scrim').classList.remove('on')}
+
+/* ---------- wizard ---------- */
+function pick(el){document.querySelectorAll('.who .wcard').forEach(w=>w.classList.remove('sel'));el.classList.add('sel')}
+function step(n){
+  [1,2,3].forEach(i=>{
+    document.getElementById('w'+i).style.display=i===n?'':'none';
+    const s=document.getElementById('s'+i);
+    s.className='step'+(i===n?' on':i<n?' done':'');
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function mode(btn,id,maint){
+  btn.parentElement.querySelectorAll('button').forEach(b=>{b.classList.remove('on','maint')});
+  btn.classList.add('on'); if(maint)btn.classList.add('maint');
+  document.getElementById(id).style.display=maint?'none':'';
+  const m=document.getElementById(id+'-m'); if(m)m.style.display=maint?'':'none';
+}
+mode(document.querySelector('#w2 .seg button'),'tw',false);
+(function(){const m=document.getElementById('sv-m');if(m)m.style.display=''})();
+function opt(el,name,txt){
+  el.classList.add('sel');
+  const e=el.querySelector('.sel-txt'); e.style.display='block'; e.textContent='✓ '+txt;
+  el.querySelector('small').style.display='none';
+}
+
+/* ---------- events ---------- */
+function ok(btn){
+  const card=btn.closest('.ev');
+  card.style.transition='.25s';card.style.opacity='0';card.style.transform='translateX(14px)';
+  setTimeout(()=>{card.remove();check()},250);
+}
+function allDone(){document.querySelectorAll('#evlist .ev').forEach(e=>e.remove());check()}
+function check(){
+  if(!document.querySelectorAll('#evlist .ev').length)
+    document.getElementById('evdone').style.display='block';
+}
+</script>
+</body>
+</html>

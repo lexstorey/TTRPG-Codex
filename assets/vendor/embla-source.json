@@ -1,0 +1,9 @@
+{
+  "package": "embla-carousel",
+  "version": "9.0.0-rc03",
+  "license": "MIT",
+  "source": "https://github.com/davidjerleke/embla-carousel/tree/v9.0.0-rc03",
+  "tarball": "https://registry.npmjs.org/embla-carousel/-/embla-carousel-9.0.0-rc03.tgz",
+  "integrity": "sha512-f36OvPQVCJl54m4nEWfPRd2fe3NQNGY671RzWvvaz9Uai1dpNWO2A8YRUL4fj2KgcYizaO3Wxhu9p0dDPh8Mug==",
+  "umdSha256": "9556673c12e271c6ecdb9d94e2b1748faf4e0e4c8f22b1d50aff06c604cf6b7b"
+}

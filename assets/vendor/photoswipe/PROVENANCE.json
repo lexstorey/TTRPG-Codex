@@ -1,0 +1,22 @@
+{
+  "repository": "https://github.com/dimsemenov/PhotoSwipe",
+  "version": "5.4.4",
+  "release": "https://github.com/dimsemenov/PhotoSwipe/releases/tag/v5.4.4",
+  "files": [
+    {
+      "file": "photoswipe.umd.min.js",
+      "source": "https://raw.githubusercontent.com/dimsemenov/PhotoSwipe/v5.4.4/dist/umd/photoswipe.umd.min.js",
+      "sha256": "ba86fd2dadb31acd8e488540fedb5037c598bf86c63a2a804d5025271af6a323"
+    },
+    {
+      "file": "photoswipe.css",
+      "source": "https://raw.githubusercontent.com/dimsemenov/PhotoSwipe/v5.4.4/dist/photoswipe.css",
+      "sha256": "bb5e956812a813e1bd5be5d7641cc78d05d7e7d3f7ab10187bc2725d70b52c94"
+    },
+    {
+      "file": "LICENSE",
+      "source": "https://raw.githubusercontent.com/dimsemenov/PhotoSwipe/v5.4.4/LICENSE",
+      "sha256": "cde09603222c99259f63c7d082fe20ecf855e86b5a4c5bd7ebff1fa93c653bc1"
+    }
+  ]
+}

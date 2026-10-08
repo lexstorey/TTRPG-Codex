@@ -1,0 +1,115 @@
+/* 48-codex-rows.css — v42.52
+   The list rows and the sticky header, from the canvas boards. */
+
+/* ---------- the pin ---------- */
+/* Was a blue disc with an emoji: the only blue in the app, and louder than the
+   name it sat beside. Now brass, flat on the row, filled only when pinned. */
+/* Their own pin styling (including the blue disc on `.on` and `.shared`) wins
+   on specificity, so these are stated at the same weight or higher. */
+.lrow .codex-row-pin.row-pin-brass,
+.lrow .codex-row-pin.row-pin-brass.on,
+.lrow .codex-row-pin.row-pin-brass.shared {
+  width: 36px; height: 36px; min-width: 0; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 9px;
+  background: transparent;
+  color: rgba(120, 92, 43, .55);
+  cursor: pointer;
+}
+.codex-row-pin.row-pin-brass svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+.codex-row-pin.row-pin-brass:hover { background: rgba(120, 92, 43, .12); color: #6b5631; }
+.lrow .codex-row-pin.row-pin-brass.on,
+.lrow .codex-row-pin.row-pin-brass.on.shared {
+  color: #845c0f;
+  background: rgba(193, 138, 42, .18);
+  border: 0;                 /* their pinned state drew a blue border */
+  box-shadow: none;
+}
+.codex-row-pin.row-pin-brass.on svg { fill: currentColor; stroke: currentColor; }
+.codex-row-pin.row-pin-brass:focus-visible { outline: 2px solid var(--brass, #c18a2a); outline-offset: 2px; }
+/* A pinned row no longer gets a halo of its own; the filled pin says it. */
+.lrow.codex-entry-row:has(.codex-row-pin.on) { box-shadow: none; }
+
+/* ---------- the tag, under the name ---------- */
+.lrow .lrow-sub .row-tag-inline::before {
+  content: "·";
+  margin-right: 7px;
+  color: var(--muted);
+  font-weight: var(--fw-body);
+}
+.lrow .lrow-sub .row-tag-inline {
+  margin-left: 7px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: var(--t0);
+  font-weight: var(--fw-emph);
+  vertical-align: 1px;
+}
+/* The name now has the row to itself, so it can run to the chevron. */
+.lrow .lrow-text { min-width: 0; }
+.lrow .lrow-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lrow .lrow-sub { display: flex; align-items: baseline; min-width: 0; white-space: nowrap; }
+.lrow .lrow-sub .lrow-sub-text { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.lrow .lrow-sub .row-tag-inline { flex: 0 0 auto; }
+
+/* ---------- the sticky header ---------- */
+/* Search and the type rail stay put, so you can switch type from anywhere in a
+   long list instead of scrolling back to the top. */
+#screen-codex .codex-global-search {
+  position: sticky; top: 0; z-index: 4;
+  background: var(--deck, #2b2118);
+  padding-top: 6px; padding-bottom: 6px;
+}
+#screen-codex #codexCategoryRail {
+  position: sticky; top: 58px; z-index: 3;
+  background: var(--deck, #2b2118);
+  padding-bottom: 2px;
+}
+@media (min-width: 720px) {
+  /* Room for both on one line, so the rail sits beside the field. */
+  #screen-codex #codexCategoryRail { top: 54px; }
+}
+
+/* v42.54: list thumbnails crop from the top too — the same beheading problem
+   as the sheets, four rows at a time. */
+.lrow img, .lrow-media img, .codex-entry-row img { object-position: top center; }
+/* The row thumbnail is an <img> inside .avatar, whose own rule centres it and
+   wins on specificity — which is why heads were still being cut in the lists
+   after v42.54 fixed the sheets. */
+.lrow .avatar img,
+.codex-entry-row .avatar img,
+.lrow-main .avatar img { object-position: top center; }
+
+/* v42.56 — the tag in its own column, so tags line up down the list instead of
+   starting wherever the role happens to end. */
+.lrow .lrow-end { display: flex; align-items: center; gap: 8px; }
+.lrow .lrow-end .row-tag-column {
+  flex: 0 0 auto;
+  min-width: 92px;
+  text-align: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: var(--t0);
+  font-weight: var(--fw-emph);
+}
+@media (max-width: 420px) {
+  /* Narrower column on a phone, but still a column: shrinking it to content
+     put every tag at a different left edge, which is the thing being fixed. */
+  .lrow .lrow-end .row-tag-column { min-width: 76px; font-size: .72rem; padding: 2px 6px; }
+}
+
+/* Pinned for everyone and pinned for yourself are different things and now
+   look it: brass is the shared pin the table sees, teal is your own. */
+.lrow .codex-row-pin.row-pin-brass.on.shared {
+  color: #845c0f; background: rgba(193, 138, 42, .18);
+}
+.lrow .codex-row-pin.row-pin-brass.on:not(.shared) {
+  color: #14564c; background: rgba(31, 109, 95, .16);
+}
+.lrow .codex-row-pin.row-pin-brass.on:not(.shared) svg { fill: currentColor; }
+
+/* Dense rows: for a list you scan rather than read. */
+.lrow-list.is-dense .lrow { padding: 6px 9px; }
+.lrow-list.is-dense .lrow .avatar { width: 34px; height: 34px; }
+.lrow-list.is-dense .lrow .lrow-title { font-size: var(--t1); }
+.lrow-list.is-dense .lrow .codex-row-pin.row-pin-brass { width: 32px; height: 32px; }

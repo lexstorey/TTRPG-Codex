@@ -1,0 +1,48 @@
+{
+  "repository": "https://github.com/lucaong/minisearch",
+  "tag": "v7.2.0",
+  "commit": "3d239d1c3ae7aef1bf5d8945dd7b5f0709f646f5",
+  "build": "Unmodified TypeScript source; Rollup 4.1.0, TypeScript 5.2.2, @rollup/plugin-typescript 11.1.6; UMD global MiniSearch, target ES2015",
+  "files": [
+    {
+      "file": "minisearch.umd.js",
+      "sha256": "d8639b65b8f4f8152ef7cd1e681f7d243792e59a6722e856c859dada81bc4b8c"
+    },
+    {
+      "file": "LICENSE.txt",
+      "sha256": "70d37354d6395629fb99edb28cb37a5d356ffa24a48cd02a5def5b83a300a899"
+    }
+  ],
+  "sources": [
+    {
+      "path": "src/MiniSearch.ts",
+      "gitBlob": "20a9ed035d871545746a7c41f7b013c0c1b071ff",
+      "sha256": "f13e267bb854feb5e2e6f528baf5286db5efaf40f4e07baa2da2c158b2a22fc6"
+    },
+    {
+      "path": "src/SearchableMap/SearchableMap.ts",
+      "gitBlob": "99c9058baa78e299ec7fd2f5162f6dd8106a10c1",
+      "sha256": "d755ff87bc925afb70b83848ce1696a761fa9629338324518902f451c88faf03"
+    },
+    {
+      "path": "src/SearchableMap/TreeIterator.ts",
+      "gitBlob": "a550391466ae9f2f92939b01a551080be5cc3991",
+      "sha256": "be189fc12c073de09b079ee5aec05e7c00d3e6b27201118a654947a1175322d2"
+    },
+    {
+      "path": "src/SearchableMap/fuzzySearch.ts",
+      "gitBlob": "34b56e1212ef12574500fea7862b53d36197fe62",
+      "sha256": "e155d79e1dd4d73944028b0d1420954b09445f7cb3c4a0a43732f405a2df7ac1"
+    },
+    {
+      "path": "src/SearchableMap/types.ts",
+      "gitBlob": "37189c588085982f371596d530986e2cc7529012",
+      "sha256": "667261da0a9a18b506f6b7bc799c803c295d41e02d77774313794527ef98d7d8"
+    },
+    {
+      "path": "src/index.ts",
+      "gitBlob": "50bef7301f2a06eb2f1200e9c0643979ee7ee024",
+      "sha256": "f91dad4abddc77c53868ce4acebae7616e20acbcc2e1c60b9a50e58d39d2658f"
+    }
+  ]
+}

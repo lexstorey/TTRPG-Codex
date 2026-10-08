@@ -1,0 +1,135 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Desktop.dc.html": {
+      "h": 760,
+      "title": "Desktop — rail wraps, filters inline",
+      "w": 1280,
+      "x": 0,
+      "y": 964
+    },
+    "Filters.dc.html": {
+      "h": 844,
+      "title": "Filters, one sheet",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "Flair-C.dc.html": {
+      "h": 844,
+      "title": "C · Underline rail",
+      "w": 390,
+      "x": 940,
+      "y": 1928
+    },
+    "Main.dc.html": {
+      "h": 844,
+      "title": "Today — 253px of chrome",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "Proposed-phone.dc.html": {
+      "h": 844,
+      "title": "Proposed — 152px",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "Rows-ships.dc.html": {
+      "h": 844,
+      "title": "Rows — ships and density",
+      "w": 390,
+      "x": 940,
+      "y": 2892
+    },
+    "Scrolled-compact.dc.html": {
+      "h": 844,
+      "title": "Scrolled — condensed variant",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "Scrolled.dc.html": {
+      "h": 844,
+      "title": "Scrolled — search + types stay",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-10-04T12:44:44Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {
+    "audit": {
+      "fill": "red",
+      "text": "What the audit found\n\nMeasured at 412×915 on a type tab: 253px of chrome before the first record, 340px on All — 30–40% of the screen.\n\nThree stacked rows: search, nine type chips in a horizontal scroller with arrows, then the per-type filter chips. Ships adds a fourth (Status AND Relation).\n\nTwo Add buttons on screen at once: + Add and + Add NPC.\n\nThe section heading repeats the chip you just tapped.\n\nEvery chip carries a count, so nothing stands out.",
+      "w": 340,
+      "x": 2360,
+      "y": 560
+    },
+    "desk": {
+      "fill": "teal",
+      "text": "Desktop\n\nSame parts, no scroller: the rail wraps to the width and the arrows go.\n\nThe common filters sit inline, with More filters for the rest, because there is room for them.\n\nRecords go two across, matching Places.",
+      "w": 340,
+      "x": 1420,
+      "y": 964
+    },
+    "fix": {
+      "fill": "green",
+      "text": "The revision\n\nOne rail, not three. Search and + share a line; the type rail keeps its counts because they are the useful ones.\n\nPer-type filters collapse into one Filter button plus chips for what is ON. Tapping it opens a sheet with every facet for that type — Status, Attitude, Sort — so ships stop needing two rows.\n\nThe heading goes: the active chip is the heading. Add becomes one + that follows the tab.\n\n152px of chrome, three more records on screen.",
+      "w": 340,
+      "x": 2360,
+      "y": 1030
+    },
+    "flair": {
+      "fill": "orange",
+      "text": "Three looks for the rail\n\nAll three share: an icon per type, counts in tabular figures so they stop jittering as you switch, and no scroll arrows — the rail fades at its edges instead.\n\nA · Brass plaques. Most flair, most in keeping with the ship fittings elsewhere. Heaviest.\n\nB · Ribbon tabs. The active tab is cut from the same parchment as the list and joins it, so the rail reads as a folder. Strongest signal of what you are looking at; needs the list to be one card.\n\nC · Underline rail. No pills. Quietest, most modern, reads fastest at arm's length, and the cheapest to build.\n\nMy pick: C for the phone, B if you want the Codex to feel like a different place from the rest of the app.",
+      "w": 340,
+      "x": 1435,
+      "y": 1928
+    },
+    "rows": {
+      "fill": "red",
+      "maxH": 502,
+      "text": "What is wrong with the rows\n\nThe pin is a blue disc with an emoji in it — the only blue in the app, bigger than the chip, and the loudest thing in a row whose point is the name.\n\nA pinned row gets a blue halo too, so a pinned list reads as a different app.\n\nThe tag sits between the text and the chevron, so names truncate early: \"Cleric of Besmara · The Eter…\", \"Ambrose “Fishguts” Kr…\".\n\nPin and chevron both say tap me, pointing opposite ways.\n\nThe fix\n\nTag under the name beside the role. Pin becomes a brass outline on the row ground, filled when pinned. One chevron at the end. The name gets the width back.",
+      "w": 340,
+      "x": 1420,
+      "y": 2892
+    },
+    "sticky": {
+      "fill": "blue",
+      "text": "On scroll\n\nSearch, the type rail and the filter bar all stay, so you can jump from NPCs to Ships without scrolling back.\n\nThat costs 138px of permanent height. The condensed board beside this one is the same three rows at 96px: the search field shrinks and shares its line with the rail, which keeps three more records on screen.\n\nEither works. The full-size one is easier to hit; the condensed one gives the list more room.",
+      "w": 340,
+      "x": 2360,
+      "y": 0
+    },
+    "title": {
+      "kind": "title1",
+      "maxW": 1800,
+      "text": "Codex tabs",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Proposed-phone.dc.html",
+    "Filters.dc.html",
+    "Scrolled.dc.html",
+    "Desktop.dc.html",
+    "Scrolled-compact.dc.html",
+    "Flair-C.dc.html",
+    "Rows-ships.dc.html"
+  ],
+  "pages": [],
+  "title": "Codex tabs — revision"
+}

@@ -1,0 +1,854 @@
+/*
+  14-codex-overview.js — v39.46 Codex overview & relationship audit
+
+  Adds a unified Codex landing screen, note backreferences, lightweight edit
+  timestamps, and DM briefing filters. All indexes are derived from the same
+  campaign JSON row; no Supabase schema changes are required.
+*/
+(() => {
+  const TYPE_META = CodexEntries.types;
+  const CODEX_COLLECTIONS = Object.entries(TYPE_META).filter(([type])=>type!=='player').map(([type,meta])=>[type,meta.collection]);
+  const TYPE_ADD = Object.fromEntries(Object.entries(TYPE_META).filter(([,meta])=>meta.form).map(([type,meta])=>[type,`Forms.${meta.form}()`]));
+  const SESSION_KEY = 'shacklesCodexOverviewV1';
+  let codexSearch = '';
+  let codexResultLimit = 60;
+  let codexType = 'all';
+  let characterMode = 'active', otherMode = 'all';
+  const BROWSE = ['quest','npc','player','ship','location','org','handout','other'];
+  const browseLabel = type => type==='other'?'Other':TYPE_META[type].label;
+  const characterStatus = row => row.type==='player' ? (App.rosterIsActive(row.record)?'active':'retired') : (/^retired$/i.test(row.record.outcome||'')?'retired':'fallen');
+  const inScope = row => codexType==='all' || (codexType==='player' ? ['player','pc'].includes(row.type) : codexType==='other' ? ['loot','playerItem','event'].includes(row.type) : row.type===codexType);
+
+  let codexChartKind = 'all';   // v39.53: World/Place sub-filter for the Charts panel
+  let codexEventMode = 'upcoming'; // upcoming | completed | all
+  let codexTypeRailScroll = 0;     // session-only while the user remains in Codex
+  let dmSearch = '';
+  let dmMode = 'all';
+  let dmHookStatus = 'All';
+  let codexThreadLocation = '';
+  let codexOverviewScroll = 0;
+
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(SESSION_KEY) || '{}') || {};
+    codexSearch = typeof saved.codexSearch === 'string' ? saved.codexSearch : '';
+    codexType = BROWSE.includes(saved.codexType) ? saved.codexType : 'all';
+    characterMode = ['all','active','retired','fallen'].includes(saved.characterMode)?saved.characterMode:'active';
+    otherMode = ['all','loot','playerItem','items','event'].includes(saved.otherMode)?(['loot','playerItem'].includes(saved.otherMode)?'items':saved.otherMode):'all';
+    if(saved.codexType==='pc'){codexType='player';characterMode='fallen';}
+    if(['loot','playerItem','event'].includes(saved.codexType)){codexType='other';otherMode=saved.codexType==='event'?'event':'items';}
+    codexChartKind = ['all','world','place'].includes(saved.codexChartKind) ? saved.codexChartKind : 'all';
+    codexEventMode = ['upcoming','completed','all'].includes(saved.codexEventMode) ? saved.codexEventMode : 'upcoming';
+    dmSearch = typeof saved.dmSearch === 'string' ? saved.dmSearch : '';
+    dmMode = ['all','secrets','hooks','connections'].includes(saved.dmMode) ? saved.dmMode : 'all';
+    dmHookStatus = ['All','Open','In Progress','Resolved','Archived'].includes(saved.dmHookStatus) ? saved.dmHookStatus : 'All';
+    // Story threads are temporary drill-down views. Reopen the Codex on its
+    // main Overview after a reload, while preserving normal filters and scroll.
+    codexThreadLocation = '';
+    codexOverviewScroll = Number.isFinite(Number(saved.codexOverviewScroll)) ? Math.max(0, Number(saved.codexOverviewScroll)) : 0;
+  } catch (e) { /* optional session memory */ }
+  const saveUi = () => {
+    try { sessionStorage.setItem(SESSION_KEY, JSON.stringify({ characterMode, otherMode, codexSearch, codexType, codexChartKind, codexEventMode, dmSearch, dmMode, dmHookStatus, codexThreadLocation, codexOverviewScroll })); }
+    catch (e) { /* optional session memory */ }
+  };
+
+  const visible = record => !record?.secret || Utils.canViewSecret(record);
+  const cleanText = value => String(value || '').replace(/\s+/g, ' ').trim();
+  const searchKey = value => Utils.codexMentionKey(value).replace(/\s+/g, ' ').trim();
+  const timestamp = value => {
+    const time = Date.parse(value || '');
+    return Number.isFinite(time) ? time : 0;
+  };
+  const formatEdited = value => {
+    const time = timestamp(value);
+    if (!time) return '';
+    const days = Math.floor(Math.max(0, Date.now() - time) / 86400000);
+    if (days === 0) return 'edited today';
+    if (days === 1) return 'edited yesterday';
+    if (days < 14) return `edited ${days}d ago`;
+    try { return `edited ${new Date(time).toLocaleDateString('en-AU', { day:'numeric', month:'short' })}`; }
+    catch (e) { return ''; }
+  };
+  const captainName = ship => {
+    const npc = (state.npcs || []).find(n => n.id === ship.captainNpcId);
+    if (npc && visible(npc)) return npc.name || '';
+    const player = App.rosterEntries().find(r => r.id === ship.captainPlayerId && r.role !== 'dm' && visible(r));
+    return player ? App.displayName(player.name) : '';
+  };
+  const commodoreName = ship => {
+    const officer = Components.shipOfficerRef(ship, 'commodore');
+    return officer.hidden ? '' : (officer.name || '');
+  };
+  const captainSearchText = ship => Components.shipOfficerSearchText(ship, 'captain');
+  const commodoreSearchText = ship => Components.shipOfficerSearchText(ship, 'commodore');
+  const shipCrewNames = ship => {
+    const key = Utils.locationKey(ship?.name);
+    if (!key) return [];
+    return (state.npcs || []).filter(npc => visible(npc) && Utils.locationKey(npc.location) === key).map(npc => npc.name || '').filter(Boolean);
+  };
+
+  Utils.codexOverviewRecords = function() {
+    const accessKey = `${App.isDM() ? 'dm' : (App.currentRosterEntry()?.id || 'guest')}`;
+    // Permissions and linked-record visibility can change without a profile switch.
+    // Rebuild this small projection so counts and search never reuse stale access.
+    const rows = [];
+    const add = (type, record, name, meta, notes='', aliases=[]) => {
+      if (!record || !visible(record)) return;
+      notes=typeof CodexMentions!=='undefined'?CodexMentions.plain(notes):notes;
+      const display = cleanText(name);
+      if (!display || !record.id) return;
+      const aliasList = [...new Set([...(Array.isArray(aliases) ? aliases : []), ...(Array.isArray(record.aliases) ? record.aliases : [])].map(cleanText).filter(Boolean))];
+      rows.push({
+        type, id:String(record.id), record, name:display,
+        kind:TYPE_META[type]?.singular || type,
+        meta:cleanText(meta), notes:cleanText(notes), aliases:aliasList,
+        updatedAt:String(record.updatedAt || ''), secret:record.secret === true,
+        search:[display, meta, notes, ...aliasList].map(searchKey).filter(Boolean).join(' | ')
+      });
+    };
+    (state.loot || []).forEach(x=>add('loot',x,x.name,[x.type,x.rarity,`×${x.qty}`].filter(Boolean).join(' · '),x.note||''));
+    (state.playerItems || []).forEach(x=>add('playerItem',x,x.name,[x.owner,x.type,x.rarity,`×${x.qty}`].filter(Boolean).join(' · '),x.note||''));
+    (state.quests || []).forEach(q => add('quest', q, q.title, [q.status, q.location, q.giver].filter(Boolean).join(' · '), `${q.giver || ''} ${q.notes || ''}`));
+    (state.npcs || []).forEach(n => add('npc', n, n.name, [n.status, n.attitude, n.job, n.location].filter(Boolean).join(' · '), `${n.race || ''} ${n.notes || ''}`));
+    (state.ships || []).forEach(ship => {
+      const crewNames = shipCrewNames(ship);
+      add('ship', ship, ship.name, [ship.status, ship.relation, ship.homePort, captainName(ship), commodoreName(ship), crewNames.length ? `${crewNames.length} crew` : ''].filter(Boolean).join(' · '), `${ship.notes || ''} ${crewNames.join(' ')} ${captainSearchText(ship)} ${commodoreSearchText(ship)}`);
+    });
+    (state.timeEvents || []).forEach(event => {
+      const date = typeof Calendar !== 'undefined' ? Calendar.formatARShort(event.day) : `Day ${event.day || '?'}`;
+      add('event', event, event.name || 'Untitled event', [event.completed ? 'Completed' : 'Upcoming', date, `Day ${event.day || '?'}`].filter(Boolean).join(' · '), event.notes || '');
+    });
+    // v41.57: handouts. add() applies the same visible() secrecy filter every
+    // other Codex type uses, so h.secret needs no special handling here.
+    (state.handouts || []).forEach(h => add('handout', h, h.name, '', h.notes || ''));
+    // v41.79: organisations. The leader's name is searchable text so looking up
+    // a person finds the body they run.
+    (state.orgs || []).forEach(o => {
+      const leader = (state.npcs || []).find(n => String(n.id) === String(o.leaderNpcId || '') && visible(n));
+      add('org', o, o.name, [o.location, leader ? `Led by ${leader.name}` : ''].filter(Boolean).join(' \u00b7 '), `${o.notes || ''} ${leader?.name || ''}`);
+    });
+    (state.locations || []).forEach(loc => add('location', loc, loc.name, [loc.kind, loc.region].filter(Boolean).join(' · '), loc.summary || ''));
+    (state.maps || []).forEach(map => {
+      const pins = (map.pins || []).filter(pin => !Utils.canViewMapPin || Utils.canViewMapPin(map, pin));
+      add('map', map, map.name, `${map.chartType === 'world' ? 'World chart' : 'Place chart'} · ${pins.length} markers`, pins.map(pin => pin.label).join(' '));
+    });
+    (state.pcs || []).forEach(pc => add('pc', pc, pc.name, [pc.outcome, pc.charClass ? `Level ${pc.level || '?'} ${pc.charClass}` : ''].filter(Boolean).join(' · '), pc.reason || pc.notes || '', pc.aliases || []));
+    // v41.74: someone who left the campaign is no longer a current character.
+    // Their record lives on in Fallen PCs instead.
+    App.rosterEntries().filter(r => r && r.role !== 'dm' && (App.rosterIsActive(r) || !(state.pcs||[]).some(pc=>pc.fromRosterId===r.id))).forEach(r => add('player', r, String(r.character || '').trim() || r.name, `Played by ${r.name}`, '', [r.name, ...(r.aliases || [])]));
+    Utils._codexOverviewCache = rows;
+    Utils._codexOverviewCacheKey = accessKey;
+    return rows;
+  };
+
+  const oldInvalidate = Utils.invalidateDerivedCaches.bind(Utils);
+  Utils.invalidateDerivedCaches = function() {
+    oldInvalidate();
+    Utils._codexOverviewCache = null;
+    Utils._codexOverviewCacheKey = '';
+    Utils._codexBacklinkCache = null;
+    Utils._codexBacklinkCacheKey = '';
+    Utils._codexHealthCache = null;
+  };
+
+  // Lightweight timestamps are useful for the overview but remain optional;
+  // older records simply appear without a recent-edit label.
+  const oldUpgrade = Store.upgradeState.bind(Store);
+  Store.upgradeState = function(target) {
+    oldUpgrade(target);
+    CODEX_COLLECTIONS.forEach(([, key]) => (target[key] || []).forEach(record => {
+      if (typeof record.updatedAt !== 'string') record.updatedAt = '';
+    }));
+    (target.roster || []).forEach(record => { if (typeof record.updatedAt !== 'string') record.updatedAt = ''; });
+  };
+
+  const stampSave = (actionName, collection) => {
+    const original = Actions[actionName];
+    if (typeof original !== 'function') return;
+    Actions[actionName] = async function(id, ...args) {
+      const before = new Set((state[collection] || []).map(row => String(row.id)));
+      const existing = id ? (state[collection] || []).find(row => String(row.id) === String(id)) : null;
+      const originalCommit = Actions.commit;
+      Actions.commit = async function(action, details, ...rest) {
+        const record = existing || (state[collection] || []).find(row => !before.has(String(row.id)));
+        if (record) record.updatedAt = new Date().toISOString();
+        Utils.invalidateDerivedCaches();
+        return originalCommit.call(Actions, action, details, ...rest);
+      };
+      try { return await original.call(Actions, id, ...args); }
+      finally { Actions.commit = originalCommit; }
+    };
+  };
+  [
+    ['saveLoot','loot'], ['savePlayerItem','playerItems'], ['saveQuest','quests'], ['saveNpc','npcs'], ['saveShip','ships'],
+    ['saveLocation','locations'], ['saveMap','maps'], ['savePc','pcs'],
+    ['saveTimeEvent','timeEvents'], ['saveRosterMember','roster']
+  ].forEach(([name,key]) => stampSave(name,key));
+
+  const stampMutation = (actionName, resolver) => {
+    const original = Actions[actionName];
+    if (typeof original !== 'function') return;
+    Actions[actionName] = async function(...args) {
+      const record = resolver(...args);
+      const originalCommit = Actions.commit;
+      Actions.commit = async function(action, details, ...rest) {
+        if (record) record.updatedAt = new Date().toISOString();
+        Utils.invalidateDerivedCaches();
+        return originalCommit.call(Actions, action, details, ...rest);
+      };
+      try { return await original.apply(Actions, args); }
+      finally { Actions.commit = originalCommit; }
+    };
+  };
+  const find = key => id => (state[key] || []).find(row => String(row.id) === String(id));
+  stampMutation('completeQuest', find('quests'));
+  stampMutation('reopenQuest', find('quests'));
+  stampMutation('toggleLocationPin', (id, name='') => find('locations')(id) || (state.locations || []).find(loc => Utils.locationKey(loc.name) === Utils.locationKey(name)));
+  stampMutation('savePlaceGallery', find('locations'));
+  stampMutation('deletePlaceGallery', find('locations'));
+  stampMutation('uploadHDMap', find('maps'));
+  stampMutation('toggleMapPin', find('maps'));
+  stampMutation('saveMapPin', find('maps'));
+  stampMutation('deleteMapPin', find('maps'));
+
+  const sourceText = row => CodexEntries.text(row.type,row.record);
+  const hasWholeMention = (text, mention) => {
+    const hay = Utils.codexMentionKey(text);
+    const needle = Utils.codexMentionKey(mention);
+    if (!hay || !needle) return false;
+    const isWord = ch => !!ch && /[\p{L}\p{N}]/u.test(ch);
+    let at = hay.indexOf(needle);
+    while (at >= 0) {
+      const before = at > 0 ? hay[at - 1] : '';
+      const after = at + needle.length < hay.length ? hay[at + needle.length] : '';
+      if (!isWord(before) && !isWord(after)) return true;
+      at = hay.indexOf(needle, at + 1);
+    }
+    return false;
+  };
+  Utils.codexBacklinkIndex = function() {
+    const accessKey = `${App.isDM() ? 'dm' : (App.currentRosterEntry()?.id || 'guest')}`;
+    if (Utils._codexBacklinkCache && Utils._codexBacklinkCacheKey === accessKey) return Utils._codexBacklinkCache;
+    const index = new Map();
+    const records = Utils.codexOverviewRecords();
+    const sources = records.filter(row => sourceText(row));
+    const targets = Utils.codexReferenceTargets();
+    sources.forEach(source => {
+      const text = sourceText(source);
+      targets.forEach(target => {
+        if (`${source.type}:${source.id}` === `${target.type}:${target.id}`) return;
+        if (!target.mentions.some(mention => hasWholeMention(text, mention))) return;
+        const key = `${target.type}:${target.id}`;
+        if (!index.has(key)) index.set(key, []);
+        const bucket = index.get(key);
+        if (!bucket.some(row => row.type === source.type && row.id === source.id)) bucket.push(source);
+      });
+    });
+    index.forEach(rows => rows.sort((a,b) => a.name.localeCompare(b.name, undefined, { sensitivity:'base' })));
+    Utils._codexBacklinkCache = index;
+    Utils._codexBacklinkCacheKey = accessKey;
+    return index;
+  };
+  Utils.codexBacklinksFor = (type, id) => Utils.codexBacklinkIndex().get(`${type}:${id}`) || [];
+
+  Components.codexBacklinkSection = function(ref) {
+    const rows = Utils.codexBacklinksFor(ref?.type, String(ref?.id || ''));
+    if (!rows.length) return '';
+    const shown = rows.slice(0, 6).map(row => `<button type="button" class="relationship-person-link" data-ref-type="${Utils.esc(row.type)}" data-ref-id="${Utils.esc(row.id)}" onclick="App.openCodexReference(this.dataset.refType,this.dataset.refId)"><span>${Utils.esc(row.name)}</span><small>${Utils.esc(row.kind)}</small></button>`).join('');
+    const more = rows.length > 6 ? `<button type="button" class="button small secondary codex-backlink-more" onclick="App.openCodexBacklinks('${Utils.esc(ref.type)}','${Utils.esc(ref.id)}')">View all ${rows.length}</button>` : '';
+    return `<section class="profile-relationship-section codex-backlink-section" data-codex-backlinks><div class="profile-relationship-heading">Mentioned in</div><div class="profile-relationship-links">${shown}</div>${more}</section>`;
+  };
+  const appendSection = (html, section) => {
+    if (!section || String(html).includes('data-codex-backlinks')) return html;
+    const article = String(html).lastIndexOf('</article>');
+    if (article >= 0) return `${html.slice(0, article)}${section}${html.slice(article)}`;
+    const div = String(html).lastIndexOf('</div>');
+    return div >= 0 ? `${html.slice(0, div)}${section}${html.slice(div)}` : `${html}${section}`;
+  };
+  [
+    ['questCard', q => ({type:'quest', id:q.id})],
+    ['npcCard', n => ({type:'npc', id:n.id})],
+    ['pcCard', pc => ({type:'pc', id:pc.id})],
+    ['shipDetailCard', ship => ({type:'ship', id:ship.id})],
+    ['locationCard', loc => loc._mapPinId ? ({type:'mapPin', id:loc._mapPinId}) : (loc.id ? ({type:'location', id:loc.id}) : ({type:'placeName', id:loc.name}))],
+    ['playerCharacterCard', r => ({type:'player', id:r.id})]
+  ].forEach(([name, refFn]) => {
+    const original = Components[name];
+    if (typeof original !== 'function') return;
+    Components[name] = function(record, ...args) {
+      return appendSection(original.call(Components, record, ...args), Components.codexBacklinkSection(refFn(record)));
+    };
+  });
+
+  Utils.codexConnectionCount = function(row) {
+    let count = Utils.codexBacklinksFor(row.type, row.id).length;
+    const r = row.record;
+    if (row.type === 'location') {
+      const links = Utils.locationLinks(r.name);
+      count += links.npcs.length + links.quests.length + links.holdings.length + links.ships.length + links.charts.length + links.pins.length;
+    } else if (row.type === 'player') {
+      count += Utils.romanceMembersFor({type:'player', id:r.id}).length + Utils.familyMembersFor({type:'player', id:r.id}).length;
+      count += Utils.shipRoleAssignments({type:'player', id:r.id}, 'captain').length;
+      count += Utils.shipRoleAssignments({type:'player', id:r.id}, 'commodore').length;
+    } else if (row.type === 'npc') {
+      count += Utils.familyMembersFor({type:'npc', id:r.id}).length + Utils.romanceMembersFor({type:'npc', id:r.id}).length + (r.location ? 1 : 0);
+      count += Utils.shipRoleAssignments({type:'npc', id:r.id}, 'captain').length;
+      count += Utils.shipRoleAssignments({type:'npc', id:r.id}, 'commodore').length;
+    } else if (row.type === 'pc') {
+      count += Utils.familyMembersFor({type:'pc', id:r.id}).length + Utils.romanceMembersFor({type:'pc', id:r.id}).length;
+    } else if (row.type === 'ship') {
+      count += (r.captainNpcId || r.captainPlayerId ? 1 : 0);
+      count += (r.commodoreNpcId || r.commodorePlayerId ? 1 : 0);
+      count += (state.npcs || []).filter(n => visible(n) && Utils.locationKey(n.location) === Utils.locationKey(r.name)).length;
+      count += r.squibbedIntoShipId ? 1 : 0;
+      count += (state.ships || []).filter(ship => ship.squibbedIntoShipId === r.id && visible(ship)).length;
+    } else if (row.type === 'quest') {
+      count += r.location ? 1 : 0;
+      count += r.giver ? 1 : 0;
+    } else if (row.type === 'map') {
+      count += (r.pins || []).filter(pin => !Utils.canViewMapPin || Utils.canViewMapPin(r, pin)).length;
+    }
+    return count;
+  };
+
+  const makeIssue = (group, label, detail, type='', id='', action='record') => ({group,label,detail,type,id,action});
+  Utils.codexHealthIssues = function() {
+    if (Utils._codexHealthCache) return Utils._codexHealthCache;
+    const issues = [];
+    const records = Utils.codexOverviewRecords().filter(row => !['player','loot','playerItem'].includes(row.type));
+    const names = new Map();
+    records.forEach(row => {
+      const key = `${row.type}:${searchKey(row.name)}`;
+      if (!names.has(key)) names.set(key, []);
+      names.get(key).push(row);
+    });
+    names.forEach(rows => {
+      if (rows.length < 2) return;
+      rows.forEach(row => issues.push(makeIssue('Potential duplicates', row.name, `${row.kind} shares this exact name with ${rows.length - 1} other ${rows.length === 2 ? 'entry' : 'entries'}.`, row.type, row.id)));
+    });
+
+    records.forEach(row => {
+      const r = row.record;
+      let sparse = false;
+      if (row.type === 'quest') sparse = !cleanText(r.notes) && !cleanText(r.giver) && !cleanText(r.location);
+      if (row.type === 'npc' && r.status !== 'Dead') sparse = !cleanText(r.notes) && !cleanText(r.job) && !cleanText(r.race);
+      if (row.type === 'ship' && !['Sunk','Squibbed'].includes(r.status)) sparse = !cleanText(r.notes) && !cleanText(r.homePort) && !r.captainNpcId && !r.captainPlayerId && !r.commodoreNpcId && !r.commodorePlayerId && !ImageCache.resolve('ships', r);
+      if (row.type === 'location') sparse = !cleanText(r.summary) && !(r.gallery || []).length && !ImageCache.resolve('locations', r);
+      // Fallen PCs are historical records and may intentionally contain only
+      // a name/outcome, so they are never flagged merely for being brief.
+      if (sparse) issues.push(makeIssue('Sparse entries', row.name, `${row.kind} has very little identifying detail.`, row.type, row.id));
+    });
+
+    (state.ships || []).filter(visible).forEach(ship => {
+      if (ship.captainNpcId && !(state.npcs || []).some(n => n.id === ship.captainNpcId)) issues.push(makeIssue('Broken links', ship.name, 'Captain NPC no longer exists.', 'ship', ship.id));
+      if (ship.captainPlayerId && !App.nonDmRoster().some(r => r.id === ship.captainPlayerId)) issues.push(makeIssue('Broken links', ship.name, 'Captain player profile no longer exists.', 'ship', ship.id));
+      if (ship.commodoreNpcId && !(state.npcs || []).some(n => n.id === ship.commodoreNpcId)) issues.push(makeIssue('Broken links', ship.name, 'Commodore NPC no longer exists.', 'ship', ship.id));
+      if (ship.commodorePlayerId && !App.nonDmRoster().some(r => r.id === ship.commodorePlayerId)) issues.push(makeIssue('Broken links', ship.name, 'Commodore player profile no longer exists.', 'ship', ship.id));
+      if (ship.squibbedIntoShipId && !(state.ships || []).some(other => other.id === ship.squibbedIntoShipId)) issues.push(makeIssue('Broken links', ship.name, 'Squibbed-into ship no longer exists.', 'ship', ship.id));
+    });
+    App.nonDmRoster().forEach(r => (r.familyLinks || []).forEach(link => {
+      if (!Utils.familyReferenceFor(link?.type, link?.id)) issues.push(makeIssue('Broken links', App.displayName(r.name), 'A manually linked family member no longer exists.', 'player', r.id));
+    }));
+    App.nonDmRoster().forEach(r => (r.romanceLinks || []).forEach(link => {
+      if (!Utils.allRomanceTargets().some(target => target.type === link?.type && target.id === String(link?.id))) issues.push(makeIssue('Broken links', App.displayName(r.name), 'A manually linked romantic relationship no longer exists.', 'player', r.id));
+    }));
+    (state.fleet || []).forEach(f => {
+      if (f.linkedShipId && !(state.ships || []).some(ship => ship.id === f.linkedShipId)) issues.push(makeIssue('Broken links', f.name, 'Linked Codex ship no longer exists.', '', f.id, 'holding'));
+      if (f.linkedLocationId && !(state.locations || []).some(loc => loc.id === f.linkedLocationId)) issues.push(makeIssue('Broken links', f.name, 'Linked Place no longer exists.', '', f.id, 'holding'));
+      if (f.commodoreNpcId && !(state.npcs || []).some(n => n.id === f.commodoreNpcId)) issues.push(makeIssue('Broken links', f.name, 'Fleet Commodore NPC no longer exists.', '', f.id, 'holding'));
+      if (f.commodorePlayerId && !App.nonDmRoster().some(r => r.id === f.commodorePlayerId)) issues.push(makeIssue('Broken links', f.name, 'Fleet Commodore player profile no longer exists.', '', f.id, 'holding'));
+    });
+
+    const mentionMap = new Map();
+    Utils.codexReferenceTargets().filter(target => !['loot','playerItem'].includes(target.type)).forEach(target => target.mentions.forEach(mention => {
+      const key = searchKey(mention);
+      if (!mentionMap.has(key)) mentionMap.set(key, {mention, refs:[]});
+      const bucket = mentionMap.get(key);
+      if (!bucket.refs.some(ref => ref.type === target.type && ref.id === target.id)) bucket.refs.push({type:target.type,id:target.id});
+    }));
+    mentionMap.forEach(bucket => {
+      const refs = Utils.codexDistinctMentionRefs(bucket.refs, bucket.mention);
+      if (refs.length > 1) issues.push(makeIssue('Ambiguous note links', bucket.mention, `${refs.length} different Codex entries use this name or alias; notes will show a chooser.`, '', encodeURIComponent(JSON.stringify(refs)), 'mention'));
+    });
+
+    const saved = new Set((state.locations || []).filter(visible).map(loc => Utils.locationKey(loc.name)));
+    const shipNames = new Set((state.ships || []).filter(visible).map(ship => Utils.locationKey(ship.name)));
+    Utils.knownLocations().forEach(name => {
+      const key = Utils.locationKey(name);
+      if (key && !saved.has(key) && !shipNames.has(key)) issues.push(makeIssue('Places without details', name, 'Used as a location but has no Gazetteer entry yet.', 'placeName', name));
+    });
+    Utils._codexHealthCache = issues;
+    return issues;
+  };
+
+  App.openCodexHealth = function() {
+    if (!App.isDM()) return App.toast('Codex health is available to the DM and Dev.');
+    const issues = Utils.codexHealthIssues();
+    const order = ['Broken links','Potential duplicates','Ambiguous note links','Places without details','Sparse entries'];
+    const groups = order.map(group => {
+      const rows = issues.filter(issue => issue.group === group);
+      if (!rows.length) return '';
+      const html = rows.map(issue => Components.codexHealthRow(issue)).join('');
+      return `<details class="compact-board codex-health-group" ${group === 'Broken links' ? 'open' : ''}><summary><span>${Utils.esc(group)}</span><span class="chip ${group === 'Broken links' ? 'danger' : 'warn'}">${rows.length}</span></summary><div class="board-body"><div class="lrow-list">${html}</div></div></details>`;
+    }).join('');
+    App.openSheet('Codex health check', `<div class="rule-note compact-rule">These are prompts for review, not forced errors. Duplicate names and sparse entries may be deliberate.</div>${groups || '<div class="empty empty-centered">No issues found.</div>'}`);
+  };
+  App.openCodexHealthIssue = function(action, type, id, label) {
+    if (action === 'mention') return App.openCodexMention(id, label);
+    if (action === 'holding') {
+      const holding = (state.fleet || []).find(f => String(f.id) === String(id));
+      return holding ? Forms.fleet(holding.id, holding.kind) : App.toast('That Holding no longer exists.');
+    }
+    return App.openCodexReference(type, id);
+  };
+  Components.codexHealthRow = issue => CodexRows.render({title:issue.label,subtitle:issue.detail,className:'codex-health-row',data:{action:issue.action,'ref-type':issue.type,'ref-id':issue.id,label:issue.label},action:'App.openCodexHealthIssue(this.dataset.action,this.dataset.refType,this.dataset.refId,this.dataset.label)'});
+
+  Components.codexOverviewRow = row => CodexRows.entry(row.type, row.record, {meta:row.meta});
+
+  // v41.77: pinned entries rise to the top of every list, keeping whatever
+  // order they already had among themselves.
+  const pinRank = rec => (Utils.isPinned(rec) ? 0 : 1);
+  const pinFirst = list => list.slice().sort((a, b) => pinRank(a.record || a) - pinRank(b.record || b));
+
+  // v39.53: type panels. Selecting a type chip in the Overview now shows that
+  // type's own filters (only the chips that have content) and its rich cards
+  // with images — the same components the old dedicated Quests/NPCs/Ships/Places/
+  // Charts screens used — rather than plain reference rows. The global Codex
+  // search box still narrows within the selected type. Filter state is shared
+  // with the legacy screens (questStatusFilter, npcSegment, shipStatusFilter,
+  // etc.), so nothing diverges; the setters are redirected below to refresh the
+  // Overview body when we're on the Codex screen.
+  const chip = (active, label, count, onclick) => `<button type="button" class="fchip${active ? ' active' : ''}" onclick="${onclick}">${label}${Number.isFinite(count) ? ` <span class="fcount">${count}</span>` : ''}</button>`;
+  const chipRow = (aria, inner) => inner ? `<div class="status-chips" role="tablist" aria-label="${aria}">${inner}</div>` : '';
+  const emptyPanel = label => `<div class="empty empty-centered">${Utils.esc(label)}</div>`;
+  Components.codexInventoryMatrix = () => {
+    const items=Utils.codexOverviewRecords().filter(row=>['loot','playerItem'].includes(row.type)).map(row=>({...row.record,owner:row.type==='loot'?'Unheld':row.record.owner||'Unheld'}));
+    const owner=CodexFacets.value('other','owner');
+    return '<div class="codex-inventory-table"><div class="section-title"><h2>Who holds what</h2><span class="hint">tap a name to filter</span></div>'+Components.playerMatrix(items,{owner:owner==='Unassigned'?'Unheld':owner,ownerAction:'App.setCodexInventoryOwner'})+'</div>';
+  };
+  App.setCodexInventoryOwner = owner => {const value=owner==='Unheld'?'Unassigned':owner;App.setCodexFacet('other','owner',CodexFacets.value('other','owner')===value?'':value);};
+  App.addCurrentCodexEntry = () => {
+    if(codexType==='player')return characterMode==='fallen'?Forms.pc():Forms.rosterMember();
+    if(codexType==='other'){if(otherMode==='items')return App.addInventoryItem();if(otherMode==='event')return Forms.timeEvent();}
+    const form=TYPE_META[codexType]?.form;
+    return form&&typeof Forms[form]==='function'?Forms[form]():App.openCodexAddMenu();
+  };
+  App.codexCharacterStatus = characterStatus;
+  App.resetCodexPrimary = function(type) { if(type==='npc')npcSegment='all'; if(type==='quest')questStatusFilter='All'; if(type==='ship'){shipStatusFilter='All';shipRelationFilter='All';} if(type==='location')placeRegionFilter='All'; if(type==='map')codexChartKind='all'; if(type==='event')codexEventMode='all'; if(type==='player')characterMode='all'; if(type==='other')otherMode='all'; };
+  App.codexFacetContext = () => ({chartKind:codexChartKind,eventMode:codexEventMode,characterMode,otherMode});
+  App.setCodexItemFilter = (kind,field,value) => App.setCodexFacet(kind,field==='type'?'itemType':field,value==='All'?'':value);
+  Components.codexTypePanel = (type,query) => CodexFacets.panel(type,query);
+
+  const mountCodexTypeRail = () => {
+    const slot=document.getElementById('codexCategoryRail');
+    const rail=document.querySelector('#codexOverviewBody .codex-type-chips');
+    if(slot&&rail)slot.replaceChildren(rail);
+    const entryRail=document.querySelector('#codexOverviewBody .codex-entry-kind');
+    const entrySlot=document.getElementById('codexOtherRail');
+    if(entrySlot)entrySlot.replaceChildren(...(entryRail?[entryRail]:[]));
+    const panel=document.querySelector('#codexOverviewBody #codexFilterPanel');
+    const filterSlot=document.getElementById('codexStickyFilters');
+    if(filterSlot){filterSlot.replaceChildren(...(panel?[panel]:[]));}
+  };
+  const captureCodexTypeRail = () => {
+    const rail = document.querySelector('#screen-codex .codex-type-chips');
+    if (rail) codexTypeRailScroll = Math.max(0, rail.scrollLeft || 0);
+  };
+  const restoreCodexTypeRail = () => requestAnimationFrame(() => {
+    const rail = document.querySelector('#screen-codex .codex-type-chips');
+    if (rail) rail.scrollLeft = Math.min(codexTypeRailScroll, Math.max(0, rail.scrollWidth - rail.clientWidth));
+  });
+  App.refreshCodexOverviewBody = function() {
+    const body = document.getElementById('codexOverviewBody');
+    if (!body) return Render.codex();
+    const scrollTop = window.scrollY;
+    captureCodexTypeRail();
+    body.innerHTML = Components.codexOverviewBody();
+    mountCodexTypeRail();
+    Board.bind();
+    CodexFacets.syncButton();
+    const rail = document.querySelector('#codexCategoryRail .codex-type-chips');
+    if (rail) rail.scrollLeft = codexTypeRailScroll;
+    window.scrollTo({top:scrollTop,behavior:'instant'});
+    saveUi();
+  };
+  App.setCodexOverviewSearch = function(value) {
+    codexResultLimit = 60;
+    codexSearch = String(value || '');
+    saveUi();
+    clearTimeout(App._codexOverviewSearchTimer);
+    App._codexOverviewSearchTimer = setTimeout(() => {
+      if (activeScreen !== 'codex' || codexThreadLocation) return;
+      App.refreshCodexOverviewBody();
+    }, 140);
+  };
+  App.clearCodexOverviewSearch = function() {
+    clearTimeout(App._codexOverviewSearchTimer);
+    codexSearch = '';
+    codexResultLimit = 60;
+    const input = document.getElementById('codexOverviewSearch');
+    if (input) input.value = '';
+    App.refreshCodexOverviewBody();
+    if (input) { try { input.focus({ preventScroll:true }); } catch (e) { input.focus(); } }
+  };
+  App.loadMoreCodexResults = function() { codexResultLimit += 60; App.refreshCodexOverviewBody(); document.querySelector('.codex-load-more')?.focus({preventScroll:true}); };
+  App.setCodexOverviewType = function(type) { codexResultLimit = 60; codexType = BROWSE.includes(type) ? type : 'all'; CodexFacets.resetForVisit(codexType); App.resetCodexPrimary(codexType); if(codexType==='npc')npcSegment='living'; if(codexType==='ship')shipStatusFilter='Active'; if(codexType==='quest')questStatusFilter='Active'; if(codexType==='player')characterMode='active'; if(type==='pc'){codexType='player';characterMode='fallen';} if(['loot','playerItem','event'].includes(type)){codexType='other';otherMode=type==='event'?'event':'items';} App.refreshCodexOverviewBody(); };
+  App.setCodexSubcategory = mode => { if(codexType==='player'&&['all','active','retired','fallen'].includes(mode)) characterMode=mode; if(codexType==='other'&&['all','loot','playerItem','items','event'].includes(mode)){otherMode=['loot','playerItem'].includes(mode)?'items':mode;CodexFacets.resetForVisit('other');if(otherMode==='event')codexEventMode='upcoming';}codexResultLimit=60;App.refreshCodexOverviewBody(); };
+  App.setCodexChartKind = function(kind) { codexChartKind = ['world','place'].includes(kind) ? kind : 'all'; App.refreshCodexOverviewBody(); };
+  App.setCodexEventMode = function(mode) { codexEventMode = ['upcoming','completed','all'].includes(mode) ? mode : 'upcoming'; App.refreshCodexOverviewBody(); };
+
+  // v39.53: the legacy per-type filter setters (defined on the dedicated
+  // Quests/NPCs/Ships/Places/Charts screens) still own the shared filter-state
+  // variables, but those screens are no longer reachable as tabs. Wrap each so
+  // that when we're on the Codex screen it refreshes the Overview body (which
+  // now hosts the type panels) instead of re-rendering a hidden screen. Off the
+  // Codex screen (e.g. a direct App.go('quests')) the original behaviour is
+  // preserved.
+  const redirectSetter = (obj, name) => {
+    const original = obj[name];
+    if (typeof original !== 'function') return;
+    obj[name] = function(...args) {
+      if (activeScreen === 'codex') {
+        // Reproduce only the state mutation, then refresh the Overview. Each
+        // wrapped setter's mutation is simple and lives in the original, so we
+        // call it but neutralise its Render.* call by refreshing afterwards.
+        const beforeScreen = activeScreen;
+        try { original.apply(obj, args); } catch (e) { /* original may call Render.* on a now-hidden screen; ignore */ }
+        if (beforeScreen === 'codex') App.refreshCodexOverviewBody();
+        return;
+      }
+      return original.apply(obj, args);
+    };
+  };
+  ['setQuestStatusChip','switchNpcSegment','setShipStatus','setShipRelation','setPlaceRegion',
+   'clearQuestFilters','clearNpcFilters','clearShipFilters','clearPlaceFilters'].forEach(name => redirectSetter(App, name));
+  App.openCodexAddMenu = function() {
+    const item = (title, sub, call, glyph) => `<button type="button" class="lrow codex-add-row" onclick="${call}"><span class="codex-type-avatar" aria-hidden="true">${glyph}</span><span class="lrow-main"><span class="lrow-text"><span class="lrow-title">${title}</span><span class="lrow-sub">${sub}</span></span></span><span class="lrow-end"><span class="lrow-chevron">›</span></span></button>`;
+    App.openSheet('Add to Codex', `<div class="lrow-list">${[
+      item('Quest','Lead, rumour, mission or completed thread','Forms.quest()','Q'),
+      item('NPC','Living or dead character','Forms.npc()','N'),
+      item('Ship','Owned, allied, hostile, sunk or Squibbed vessel','Forms.ship()','S'),
+      item('Item','Equipment held by a player or unheld stores','App.addInventoryItem()','I'),
+      item('Event','Calendar deadline, ritual, meeting or campaign milestone','Forms.timeEvent()','◷'),
+      item('Place','Settlement, island, region or other location','Forms.location()','P'),
+      item('Chart','World or Place chart','Forms.map()','M'),
+      item('Fallen PC','Dead or departed player character','Forms.pc()','†'),
+      // v41.59: handouts were added to TYPE_META in v41.57 but not to this
+      // chooser, which is the only route to creating one -- so the type
+      // existed with no way to make a record.
+      item('Handout','Letter, journal, trinket or key the party can hold','Forms.handout()','H'),
+      item('Organisation','Crew, guild, cult, company or noble house','Forms.org()','\u2691')
+    ].join('')}</div>`);
+  };
+
+  const typeCounts = records => CodexFacets.countTypes(records);
+  const typeChip = (type, count) => `<button type="button" class="fchip${codexType === type ? ' active' : ''}" onclick="App.setCodexOverviewType('${type}')">${Utils.esc(browseLabel(type))} <span class="fcount">${count}</span></button>`;
+  const buildStoryThreads = records => {
+    const active = records.filter(row => row.type === 'quest' && row.record.status !== 'Completed');
+    const groups = new Map();
+    active.forEach(row => {
+      const location = Utils.tidyLocation(row.record.location);
+      const key = location ? Utils.locationKey(location) : '__unplaced__';
+      if (!groups.has(key)) groups.set(key, { key, location, quests:[] });
+      groups.get(key).quests.push(row);
+    });
+    return Array.from(groups.values()).map(group => {
+      if (!group.location) return { ...group, npcs:[], ships:[], score:group.quests.length * 10 };
+      const links = Utils.locationLinks(group.location);
+      const npcs = links.npcs.filter(npc => npc.status !== 'Dead');
+      const ships = links.ships.filter(ship => !['Sunk','Squibbed'].includes(ship.status));
+      return { ...group, npcs, ships, score:(group.quests.length * 10) + (npcs.length * 2) + ships.length };
+    }).sort((a,b) => b.score - a.score || (a.location || 'Unplaced quests').localeCompare(b.location || 'Unplaced quests', undefined, {sensitivity:'base'}));
+  };
+  App.openCodexStoryThread = function(encodedLocation) {
+    const location = decodeURIComponent(encodedLocation || '');
+    codexOverviewScroll = Math.max(0, Math.round(window.scrollY || 0));
+    codexThreadLocation = location || '__unplaced__';
+    saveUi();
+    Render.codex();
+    requestAnimationFrame(() => window.scrollTo({ top:0, behavior:'auto' }));
+    App.announce(`Active story thread: ${location || 'Unplaced quests'}`);
+  };
+  App.closeCodexStoryThread = function() {
+    if (!codexThreadLocation) return;
+    codexThreadLocation = '';
+    saveUi();
+    Render.codex();
+    requestAnimationFrame(() => window.scrollTo({ top:codexOverviewScroll, behavior:'auto' }));
+    App.announce('Codex overview');
+  };
+  Components.codexStoryThreadRow = thread => CodexRows.thread(thread);
+
+  Components.codexStoryThreadDetail = function(thread, records) {
+    const title = thread.location || 'Unplaced quests';
+    const recordBy = (type, id) => records.find(row => row.type === type && String(row.id) === String(id));
+    const questRows = thread.quests.map(Components.codexOverviewRow).join('');
+    const npcRows = thread.npcs.map(npc => recordBy('npc', npc.id)).filter(Boolean).map(Components.codexOverviewRow).join('');
+    const shipRows = thread.ships.map(ship => recordBy('ship', ship.id)).filter(Boolean).map(Components.codexOverviewRow).join('');
+    const placeAction = thread.location
+      ? `<button type="button" class="button secondary" onclick="App.openLocationByName(decodeURIComponent(this.dataset.location))" data-location="${Utils.esc(encodeURIComponent(thread.location))}">Open Place</button>`
+      : `<button type="button" class="button secondary" onclick="App.go('quests')">Open Quests</button>`;
+    const hub = Components.hubHeader('codex').replace(`onclick="App.go('codex')"`, `onclick="App.closeCodexStoryThread()"`);
+    return `${hub}
+      <div class="codex-subview-nav"><button type="button" class="button secondary codex-subview-back" onclick="App.closeCodexStoryThread()" aria-label="Back to Codex Overview">← Back to Codex Overview</button></div>
+      <section class="codex-thread-detail-hero"><span class="codex-thread-marker" aria-hidden="true">${thread.location ? '◎' : '?'}</span><div><span class="eyebrow">Active story thread</span><h2>${Utils.esc(title)}</h2><p>${thread.quests.length} active quest${thread.quests.length === 1 ? '' : 's'}${thread.npcs.length ? ` · ${thread.npcs.length} living NPC${thread.npcs.length === 1 ? '' : 's'}` : ''}${thread.ships.length ? ` · ${thread.ships.length} active ship${thread.ships.length === 1 ? '' : 's'}` : ''}</p></div>${placeAction}</section>
+      <section class="codex-thread-detail-section"><div class="section-title"><h2>Active quests</h2><span class="hint">${thread.quests.length}</span></div><div class="lrow-list">${questRows || '<div class="empty empty-compact">No active quests remain in this thread.</div>'}</div></section>
+      ${thread.npcs.length ? `<section class="codex-thread-detail-section"><div class="section-title"><h2>People involved</h2><span class="hint">${thread.npcs.length}</span></div><div class="lrow-list">${npcRows}</div></section>` : ''}
+      ${thread.ships.length ? `<section class="codex-thread-detail-section"><div class="section-title"><h2>Ships involved</h2><span class="hint">${thread.ships.length}</span></div><div class="lrow-list">${shipRows}</div></section>` : ''}`;
+  };
+
+  const codexOverviewGo = App.go.bind(App);
+  App.go = function(screen, opts = {}) {
+    // Old bookmarks and saved sessions still name the retired per-type screens.
+    // Open their category in the shared Codex so the category rail stays available.
+    const legacyType = {quests:'quest', npcs:'npc', ships:'ship'}[screen];
+    if (legacyType) {
+      codexType = legacyType;
+      codexThreadLocation = '';
+      codexSearch = '';
+      codexResultLimit = 60;
+      codexTypeRailScroll = 0;
+      screen = 'codex';
+      opts = {...opts, resetScroll:true};
+      saveUi();
+    }
+    if (activeScreen === 'codex' && screen !== 'codex') codexTypeRailScroll = 0;
+    if (screen === 'overview' && codexThreadLocation) {
+      codexThreadLocation = '';
+      saveUi();
+    }
+    // Tapping the active Codex Overview tab while inside a thread is a true Back.
+    if (screen === 'codex' && activeScreen === 'codex' && codexThreadLocation) {
+      App.closeCodexStoryThread();
+      return;
+    }
+    // Moving to another full screen ends the temporary thread subview. This
+    // guarantees that returning to Codex always lands on its main Overview.
+    if (codexThreadLocation && (screen !== 'codex' || activeScreen !== 'codex')) {
+      codexThreadLocation = '';
+      saveUi();
+    }
+    return codexOverviewGo(screen, opts);
+  };
+
+  Render.codex = function() {
+    const screen = document.getElementById('screen-codex');
+    if (!screen) return;
+    const records = Utils.codexOverviewRecords();
+    const storyThreads = buildStoryThreads(records);
+    if (codexThreadLocation) {
+      const wanted = codexThreadLocation === '__unplaced__' ? '' : codexThreadLocation;
+      const thread = storyThreads.find(item => Utils.locationKey(item.location || '') === Utils.locationKey(wanted));
+      if (thread) {
+        screen.innerHTML = Components.codexStoryThreadDetail(thread, records);
+        Board.bind();
+        saveUi();
+        return;
+      }
+      // The last quest may have been completed or moved while this subview was
+      // open. Return cleanly rather than leaving the player on an empty page.
+      codexThreadLocation = '';
+      saveUi();
+    }
+    screen.innerHTML = `${Components.hubHeader('codex')}
+      <div class="codex-sticky-tools"><div class="filter-rail codex-global-search"><input id="codexOverviewSearch" value="${Utils.esc(codexSearch)}" placeholder="Search names, aliases, notes and locations…" aria-label="Search the whole Codex" autocomplete="off" enterkeyhint="search" oninput="App.setCodexOverviewSearch(this.value)"><button type="button" class="rail-icon-btn" id="codexFilterToggle" aria-label="Show Codex filters" aria-controls="codexFilterPanel" aria-expanded="false" onclick="CodexFacets.toggle()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button><button type="button" class="rail-icon-btn" id="codexOverviewAdd" aria-label="Add to current Codex category" onclick="App.addCurrentCodexEntry()">＋</button></div>
+      <div id="codexCategoryRail"></div><div id="codexOtherRail"></div><div id="codexStickyFilters"></div></div>
+      <div id="codexOverviewBody">${Components.codexOverviewBody()}</div>`;
+    mountCodexTypeRail();
+    Board.bind();
+    restoreCodexTypeRail();
+    saveUi();
+  };
+
+  App.openMyPrivateThreads = function() {
+    const current = App.currentRosterEntry();
+    if (!current || current.role === 'dm') return App.go('dmscreen');
+    const secrets = (Utils.secretRecords?.() || []).filter(item => Utils.canViewSecret(item.record));
+    const hooks = (state.plotHooks || []).filter(App.canViewPlotHook || (() => false));
+    const secretRows = secrets.map(item => Components.secretRecordRow(item, String(current.id))).join('');
+    const hookRows = hooks.map(hook => Components.plotHookRow(hook, true)).join('');
+    const body = `${secrets.length ? `<section><div class="section-title"><h2>Secret entries</h2><span class="hint">${secrets.length}</span></div><div class="lrow-list">${secretRows}</div></section>` : ''}${hooks.length ? `<section><div class="section-title"><h2>Plot Hooks</h2><span class="hint">${hooks.length}</span></div><div class="lrow-list">${hookRows}</div></section>` : ''}`;
+    App.openSheet('Your private threads', body || '<div class="empty empty-centered">No private threads are currently shared with this profile.</div>');
+  };
+
+  // Everything below the search rail. Rebuilt on each keystroke without ever
+  // touching the input above it, so typing cannot dismiss the keyboard.
+  Components.codexOverviewBody = function() {
+    const records = Utils.codexOverviewRecords();
+    const counts = typeCounts(records);
+    const q = searchKey(codexSearch);
+    let filtered = records.filter(inScope);
+    const facetType = codexType;
+    const facetView = CodexFacets.run(filtered, codexSearch, facetType);
+    filtered = facetView.rows;
+
+    const resultMode = !!q || codexType !== 'all' || CodexFacets.active('all');
+    // The type chips double as a "browse by type" entry point, so they now
+    // also appear on the Overview home rather than only after a search.
+    const typeFilters = `<div class="status-chips codex-type-chips" role="tablist" aria-label="Codex record type"><button type="button" class="fchip${codexType === 'all' ? ' active' : ''}" onclick="App.setCodexOverviewType('all')">All <span class="fcount">${records.length}</span></button>${BROWSE.map(type => typeChip(type, type==='player'?(counts.player||0)+(counts.pc||0):type==='other'?(counts.loot||0)+(counts.playerItem||0)+(counts.event||0):counts[type]||0)).join('')}</div>`;
+
+    // v39.53: a selected type shows that type's own filters + rich cards (with
+    // images), reusing the components the old dedicated screens used. The global
+    // search box narrows within the type. "All" keeps the fast cross-type fuzzy
+    // search and the home dashboard.
+    if (q) {
+      const shown = filtered.slice(0, codexResultLimit);
+      const rows = shown.map(Utils.codexSearchResultRow).join('');
+      return `${typeFilters}${CodexFacets.controls(facetView)}<div class="section-title"><h2>Search results</h2><span class="hint" role="status">${shown.length} of ${filtered.length}</span></div><p class="codex-search-progress">Searching all ${codexType === 'all' ? 'visible entries' : Utils.esc(browseLabel(codexType).toLowerCase())}, including completed records.</p><div class="lrow-list codex-overview-results">${rows || '<div class="empty empty-centered">No Codex records match. Try fewer words or choose All types.</div>'}</div>${filtered.length > shown.length ? '<button type="button" class="button secondary codex-load-more" onclick="App.loadMoreCodexResults()">Load 60 more</button>' : ''}`;
+    }
+    if (codexType==='player' || codexType==='other') {
+      const isOther=codexType==='other';
+      return typeFilters+CodexFacets.controls(facetView)+(isOther&&otherMode==='items'?Components.codexInventoryMatrix(filtered):'')+'<div class="lrow-list '+(isOther&&otherMode==='event'?'codex-event-list':'')+'">'+(filtered.map(Components.codexOverviewRow).join('')||'<div class="empty empty-compact">No entries in this category.</div>')+'</div>';
+    }
+    if (codexType !== 'all') {
+      const panel = Components.codexTypePanel(codexType, codexSearch);
+      return `${typeFilters}${panel.filters || ''}${panel.body}`;
+    }
+    if (resultMode) {
+      const rows = filtered.slice(0, 120).map(Components.codexOverviewRow).join('');
+      return `${typeFilters}${CodexFacets.controls(facetView)}<div class="section-title"><h2>Search results</h2><span class="hint">${filtered.length}${filtered.length > 120 ? ' · showing first 120' : ''}</span></div><div class="lrow-list codex-overview-results">${rows || '<div class="empty empty-centered">No Codex records match this search.</div>'}</div>`;
+    }
+
+    const storyThreads = buildStoryThreads(records);
+    const health = App.isDM() ? Utils.codexHealthIssues() : [];
+    const recent = records.filter(row => timestamp(row.updatedAt)).sort((a,b) => timestamp(b.updatedAt)-timestamp(a.updatedAt)).slice(0, 7);
+    const homeStoryThreads = storyThreads.slice(0, 8);
+    // Players get a single pointer into their private DM Screen workspace
+    // rather than a duplicated list of hooks and secrets.
+    let privateRow = '';
+    if (!App.isDM() && App.currentRosterEntry()) {
+      const mySecrets = Utils.secretRecords().filter(item => Utils.canViewSecret(item.record)).length;
+      const myHooks = (state.plotHooks || []).filter(App.canViewPlotHook).length;
+      if (mySecrets || myHooks) {
+        const bits = [];
+        if (myHooks) bits.push(`${myHooks} Plot Hook${myHooks === 1 ? '' : 's'}`);
+        if (mySecrets) bits.push(`${mySecrets} secret ${mySecrets === 1 ? 'entry' : 'entries'} shared with you`);
+        privateRow = `<section class="codex-private-section"><div class="lrow-list"><button type="button" class="lrow codex-private-row" onclick="App.openMyPrivateThreads()">${Components.d20Emblem ? Components.d20Emblem('codex-private-emblem') : ''}<span class="lrow-main"><span class="lrow-text"><span class="lrow-title">Your private threads</span><span class="lrow-sub">${Utils.esc(bits.join(' · '))}</span></span></span><span class="lrow-end"><span class="lrow-chevron">›</span></span></button></div></section>`;
+      }
+    }
+    return `${typeFilters}${CodexFacets.controls(facetView)}${privateRow}${Components.codexRecentViews()}<section class="codex-story-section"><div class="section-title"><h2>Active story threads</h2><span class="hint">quests grouped with the people and ships at each place</span></div><div class="lrow-list codex-story-list">${homeStoryThreads.map(Components.codexStoryThreadRow).join('') || '<div class="empty empty-compact">No active quests are currently linking the Codex together.</div>'}</div></section><div class="codex-dashboard-grid codex-supporting-grid"><section><div class="section-title"><h2>Recently edited</h2><span class="hint">latest changes across every Codex type</span></div><div class="lrow-list">${recent.map(Components.codexOverviewRow).join('') || '<div class="empty empty-compact">New edits will appear here.</div>'}</div></section>${App.isDM() ? `<section><div class="section-title"><h2>DM review</h2><span class="hint">data that may need attention</span></div><details class="compact-board codex-health-summary" ${health.some(i => i.group === 'Broken links') ? 'open' : ''}><summary><span>Codex health check</span><span class="chip ${health.length ? 'warn' : 'ok'}">${health.length}</span></summary><div class="board-body"><p class="row-sub">Broken links, genuine duplicate entries, ambiguous aliases and unfinished active records.</p><button class="button small ${health.length ? 'primary' : 'secondary'}" onclick="App.openCodexHealth()">Review ${health.length || 'health'}</button></div></details></section>` : ''}</div>`;
+  };
+
+  // DM Screen search and briefing filters. Same keyboard-safe pattern as the
+  // Codex overview: the search input lives in a static scaffold and only the
+  // body below it (#dmScreenBody) is rewritten while typing.
+  App.refreshDmScreenBody = function() {
+    const body = document.getElementById('dmScreenBody');
+    if (!body) return Render.dmScreen();
+    body.innerHTML = Components.dmScreenBody();
+    const clear = document.getElementById('dmScreenClear');
+    if (clear) clear.hidden = !dmSearch;
+    Board.bind();
+    saveUi();
+  };
+  App.setDmScreenSearch = value => {
+    dmSearch = String(value || '');
+    saveUi();
+    const clear = document.getElementById('dmScreenClear');
+    if (clear) clear.hidden = !dmSearch;
+    clearTimeout(App._dmScreenSearchTimer);
+    App._dmScreenSearchTimer = setTimeout(() => {
+      if (activeScreen !== 'dmscreen') return;
+      App.refreshDmScreenBody();
+    }, 140);
+  };
+  App.clearDmScreenSearch = () => {
+    clearTimeout(App._dmScreenSearchTimer);
+    dmSearch = '';
+    const input = document.getElementById('dmScreenSearch');
+    if (input) input.value = '';
+    App.refreshDmScreenBody();
+    if (input) { try { input.focus({ preventScroll:true }); } catch (e) { input.focus(); } }
+  };
+  App.setDmScreenMode = mode => { dmMode = ['all','secrets','hooks','connections'].includes(mode) ? mode : 'all'; App.refreshDmScreenBody(); };
+  App.setDmHookStatus = status => { dmHookStatus = ['All','Open','In Progress','Resolved','Archived'].includes(status) ? status : 'All'; App.refreshDmScreenBody(); };
+  const hookMatches = (hook, q) => !q || searchKey(`${hook.title || ''} ${hook.notes || ''} ${hook.status || ''}`).includes(q);
+  const dossierHasConnections = r => {
+    const data = typeof Utils.playerDossierConnections === 'function'
+      ? Utils.playerDossierConnections(r)
+      : null;
+    return data ? data.total > 0 : (
+      Utils.romanceMembersFor({type:'player', id:r.id}).length ||
+      Utils.familyMembersFor({type:'player', id:r.id}).length ||
+      (state.ships || []).some(ship => ship.captainPlayerId === r.id && visible(ship)) ||
+      (r.aliases || []).length
+    );
+  };
+
+  Render.dmScreen = function() {
+    const screen = document.getElementById('screen-dmscreen');
+    if (!screen) return;
+    const emblem = Components.d20Emblem ? Components.d20Emblem('dm-hero-emblem') : '';
+    if (!App.isDM()) {
+      const current = App.currentRosterEntry();
+      screen.innerHTML = `<div class="dm-screen-hero player-hook-hero">${emblem}<div><h2>Plot Hooks</h2><p>Private threads you can develop with selected players. The DM and Dev can see every hook.</p></div><button class="button primary" onclick="Forms.plotHook()">Add Hook</button></div>
+        <div class="dm-screen-note">Signed in as <b>${Utils.esc(current?.name || 'Unknown player')}</b>${current?.character ? ` · ${Utils.esc(current.character)}` : ''}.</div>
+        <div class="filter-rail dm-screen-search"><input id="dmScreenSearch" value="${Utils.esc(dmSearch)}" placeholder="Search your Plot Hooks…" aria-label="Search Plot Hooks" autocomplete="off" enterkeyhint="search" oninput="App.setDmScreenSearch(this.value)"><button type="button" class="rail-icon-btn rail-clear-btn" id="dmScreenClear" aria-label="Clear search" onclick="App.clearDmScreenSearch()" ${dmSearch ? '' : 'hidden'}>×</button></div>
+        <div id="dmScreenBody">${Components.dmScreenBody()}</div>`;
+      Board.bind();
+      saveUi();
+      return;
+    }
+    const allSecrets = Utils.secretRecords();
+    const dmOnlyCount = allSecrets.filter(item => !Utils.normaliseSecretIds(item.record.secretKnownBy).length).length;
+    const sharedCount = allSecrets.length - dmOnlyCount;
+    screen.innerHTML = `<div class="dm-screen-hero">${emblem}<div class="dm-hero-main"><h2>DM Screen</h2><p>Everything the party doesn't know — secrets, player threads, and who's in on them.</p></div><div class="dm-hero-actions"><button class="button primary" onclick="Forms.plotHook()">Add Plot Hook</button><button class="button secondary" onclick="App.go('codex')">Codex</button></div></div>
+      <div class="dm-metric-grid"><div class="metric"><div class="label">Shared secrets</div><div class="value">${sharedCount}</div><div class="note">players are in on</div></div><div class="metric"><div class="label">DM-only</div><div class="value">${dmOnlyCount}</div><div class="note">nobody knows yet</div></div><div class="metric"><div class="label">Plot Hooks</div><div class="value">${(state.plotHooks || []).length}</div><div class="note">player threads</div></div></div>
+      <div class="filter-rail dm-screen-search"><input id="dmScreenSearch" value="${Utils.esc(dmSearch)}" placeholder="Search characters, secrets and hooks…" aria-label="Search DM Screen" autocomplete="off" enterkeyhint="search" oninput="App.setDmScreenSearch(this.value)"><button type="button" class="rail-icon-btn rail-clear-btn" id="dmScreenClear" aria-label="Clear DM Screen search" onclick="App.clearDmScreenSearch()" ${dmSearch ? '' : 'hidden'}>×</button></div>
+      <div id="dmScreenBody">${Components.dmScreenBody()}</div>`;
+    Board.bind();
+    saveUi();
+  };
+
+  Components.dmScreenBody = function() {
+    const q = searchKey(dmSearch);
+    const hookStatuses = ['All','Open','In Progress','Resolved','Archived'];
+    const visibleHooks = (state.plotHooks || []).filter(App.canViewPlotHook);
+    const hookStatusCounts = Object.fromEntries(hookStatuses.map(status => [status, status === 'All' ? visibleHooks.length : visibleHooks.filter(h => h.status === status).length]));
+    if (dmHookStatus !== 'All' && !hookStatusCounts[dmHookStatus]) dmHookStatus = 'All';
+    let hooks = visibleHooks.slice().sort((a,b) => {
+      const order = ['Open','In Progress','Resolved','Archived'];
+      return order.indexOf(a.status) - order.indexOf(b.status) || Utils.n(b.createdDay) - Utils.n(a.createdDay);
+    });
+    if (dmHookStatus !== 'All') hooks = hooks.filter(h => h.status === dmHookStatus);
+    hooks = hooks.filter(h => hookMatches(h, q));
+    const statusButtons = hookStatuses.filter(status => hookStatusCounts[status] > 0).map(status => `<button type="button" class="fchip${dmHookStatus === status ? ' active' : ''}" onclick="App.setDmHookStatus('${status}')">${status} <span class="fcount">${hookStatusCounts[status]}</span></button>`).join('');
+    const statusChips = statusButtons ? `<div class="status-chips dm-hook-status" role="tablist" aria-label="Plot Hook status">${statusButtons}</div>` : '';
+
+    if (!App.isDM()) {
+      const rows = hooks.map(h => Components.plotHookRow(h)).join('') || '<div class="empty empty-centered">No Plot Hooks match these filters.</div>';
+      return `${statusChips}<div class="lrow-list plot-hook-list">${rows}</div>`;
+    }
+
+    const allSecrets = Utils.secretRecords();
+    const roster = App.activeNonDmRoster();   // v41.84: not people who have left
+    const dossierData = roster.map(r => {
+      const secrets = allSecrets.filter(item => Utils.normaliseSecretIds(item.record.secretKnownBy).includes(String(r.id)));
+      const playerHooks = (state.plotHooks || []).filter(h => String(h.ownerId) === String(r.id) || (h.sharedWith || []).includes(String(r.id)));
+      const connections = dossierHasConnections(r);
+      const profileMatch = !q || searchKey(`${r.name || ''} ${r.character || ''} ${(r.aliases || []).join(' ')}`).includes(q);
+      const shownSecrets = profileMatch ? secrets : secrets.filter(item => searchKey(`${item.name} ${item.kind}`).includes(q));
+      const shownHooks = profileMatch ? playerHooks : playerHooks.filter(h => hookMatches(h, q));
+      const queryOk = !q || profileMatch || shownSecrets.length || shownHooks.length;
+      return {r,secrets,playerHooks,shownSecrets,shownHooks,connections,queryOk};
+    });
+    const modeCounts = {
+      all:dossierData.length,
+      secrets:dossierData.filter(row => row.secrets.length).length,
+      hooks:dossierData.filter(row => row.playerHooks.length).length,
+      connections:dossierData.filter(row => row.connections).length
+    };
+    if (dmMode !== 'all' && !modeCounts[dmMode]) dmMode = 'all';
+    const shownDossiers = dossierData.filter(row => row.queryOk && (dmMode === 'all' || (dmMode === 'secrets' && row.secrets.length) || (dmMode === 'hooks' && row.playerHooks.length) || (dmMode === 'connections' && row.connections)));
+    const dossiers = shownDossiers.map(row => Components.playerDossier(row.r, row.shownSecrets, row.shownHooks)).join('');
+    const modeButtons = [['all','All characters'],['secrets','With secrets'],['hooks','With hooks'],['connections','With connections']]
+      .filter(([mode]) => modeCounts[mode] > 0)
+      .map(([mode,label]) => `<button type="button" class="fchip${dmMode === mode ? ' active' : ''}" onclick="App.setDmScreenMode('${mode}')">${label} <span class="fcount">${modeCounts[mode]}</span></button>`).join('');
+    const modeChips = modeButtons ? `<div class="status-chips dm-mode-chips" role="tablist" aria-label="Dossier filter">${modeButtons}</div>` : '';
+    const dmOnly = allSecrets.filter(item => !Utils.normaliseSecretIds(item.record.secretKnownBy).length).filter(item => !q || searchKey(`${item.name} ${item.kind}`).includes(q));
+    const dmOnlyRows = dmOnly.map(item => Components.secretRecordRow(item)).join('') || '<div class="empty empty-compact">No DM-only secrets match.</div>';
+    const allHookRows = hooks.map(h => Components.plotHookRow(h)).join('') || '<div class="empty empty-compact">No Plot Hooks match.</div>';
+    return `<div class="section-title"><h2>Character dossiers</h2><span class="hint">who knows what, grouped by player</span></div>${modeChips}<div class="dm-dossier-list">${dossiers || '<div class="empty">No character dossiers match these filters.</div>'}</div><details class="compact-board dm-only-secrets"><summary><span>DM-only secrets</span><span class="chip secret-chip">${dmOnly.length}</span></summary><div class="board-body"><p class="row-sub board-intro">Secrets no player is in on yet — assign someone by editing the entry and adding them under “Players who know”.</p><div class="lrow-list">${dmOnlyRows}</div></div></details><details class="compact-board dm-all-hooks"><summary><span>All Plot Hooks</span><span class="chip info">${hooks.length}</span></summary><div class="board-body">${statusChips}<div class="lrow-list">${allHookRows}</div></div></details>`;
+  };
+})();
+
+

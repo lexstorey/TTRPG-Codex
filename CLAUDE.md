@@ -1,0 +1,267 @@
+# The Eternal — Shackles Web
+
+A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game. Seven
+people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
+players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
+deployed to Cloudflare Pages with Supabase behind it.
+
+Current version: **web-v42.56**.
+
+---
+
+## 1 · How to work on this
+
+These are Alex's standing preferences. They are not negotiable defaults; they
+are how the project has run for forty-odd releases.
+
+**Audit before you change.** Read the code that already does the thing before
+writing code that does it again. This codebase has been burned repeatedly by
+parallel systems: a second filter funnel next to `CodexFacets`, a second Share
+button next to the one `27-share-links.js` injects, a second image block next to
+the one the Place card already rendered. Search first.
+
+**Surgical, scoped edits.** Change the thing asked for. Do not refactor
+adjacent code, do not "tidy" files you are passing through, do not rename.
+
+**Prove it rather than claim it.** Do not say a thing is fixed because the code
+looks right. Run the checks (§3). Several past releases shipped "done" work that
+had changed nothing measurable — a font-weight pass on a font stack with only
+two weights, a skeleton migration that reached one of eight record types. If you
+cannot measure the change, say so plainly instead of asserting it.
+
+**No apologising, no hedging.** State what happened and what you did about it.
+
+**One zip, one SETUP.md per delivery.** No `STAGE-3-NOTES.md`, no accumulating
+scratch files in the repo root. (There are ~15 legacy `*.md` notes files in the
+root from older sessions — they can be deleted; nothing reads them.)
+
+**Automated tests before every release.** Always. See §3.
+
+---
+
+## 2 · Shape of the thing
+
+```
+index.html          ~99 <script> tags + ~50 <link> tags, each with ?v=web-vNN
+sw.js               service worker; SHELL_ASSETS precaches the same list
+_headers            Cloudflare Pages cache rules (assets immutable, shell no-cache)
+assets/js/NN-*.js   load order is the filename number; globals, no modules
+assets/css/NN-*.css same
+assets/vendor/      embla, minisearch, itemsjs, photoswipe, tom-select
+tools/              Playwright check scripts (§3)
+```
+
+Everything is a global: `App`, `Store`, `Actions`, `Render`, `Utils`,
+`Components`, `Modal`, `Forms`, `CodexFacets`, `ImageCache`, `CharacterPhotos`.
+Later-numbered files patch earlier ones by reassigning or wrapping.
+
+**Adding a file means three edits, not one:** create it, add a `<script>` to
+`index.html` with the current `?v=`, *and* add it to `SHELL_ASSETS` in `sw.js`.
+Miss the third and it works online and 404s offline.
+
+> Known gap right now: `73-character-relationship-layout.js`,
+> `74-relationship-roles.js`, `75-relationship-edit.js`,
+> `76-connection-groups.js` and `assets/css/42-app-modern-style.css` are in
+> `index.html` but **not** in `sw.js`. Worth fixing.
+
+**Version bump** touches three files: `sw.js` (`const VERSION`),
+`assets/js/00-config.js`, and all 163 `?v=` strings in `index.html`. A
+`sed -i 's/web-v42\.56/web-v42.57/g' index.html sw.js assets/js/00-config.js`
+does it.
+
+### Data and sync
+
+One Supabase row per campaign holding the whole state as JSON, with optimistic
+concurrency on `updated_at`. `Store.saveCloud` → conflict → `_mergeAndRetrySave`
+→ three-way merge (`Store.mergeStates` against `_syncBase`). Realtime
+subscriptions push other players' changes in.
+
+`Actions.commit(label, details)` is the single mutation path: capture undo
+state, save local, re-render, then save cloud. **The cloud is the source of
+truth; localStorage is a cache.** A failed local save must never abort the
+cloud save — that bug (v41.84) is what made a player's iPhone unable to save
+anything once its quota filled. There is an IndexedDB mirror
+(`shackles-state-mirror`) as a second local fallback.
+
+Images live in Supabase Storage as hosted URLs, surfaced through `ImageCache`.
+The JSON export (`10-actions-images.js`) deliberately *inlines* images as
+base64, so a 90 MB backup file does not mean a bloated state — the state is
+~0.3 MB. Do not "fix" that again.
+
+---
+
+## 3 · Running and checking
+
+```bash
+python3 -m http.server 8899        # from the repo root
+# then http://localhost:8899/index.html
+```
+
+The checks are Playwright scripts that seed `state` in the page and assert
+against the **rendered DOM**, not the source. Requires `playwright` and
+`pillow`.
+
+```bash
+node --check assets/js/<changed>.js         # syntax, every changed file
+node tools/globals-check.js                 # no accidental globals / redeclarations
+python3 tools/contrast-check.py             # WCAG AA across ~33 views, by pixel sampling
+python3 tools/layout-check.py               # overlapping boxes, cross-parent
+python3 tools/v42NN-check.py                # the check for whatever you just built
+```
+
+Write a new `tools/v42NN-check.py` for each release and keep it. The old ones
+still run; if one fails because the markup it asserts was legitimately
+redesigned, **update the check** rather than deleting it or working around it.
+
+> `tools/v4176-check.py` currently fails on both this build and the previous
+> one — it expects a short Connections category to start open, which the
+> redesign changed. Retarget or retire it.
+
+### Traps that have cost real time
+
+- **`@layer legacy`.** `assets/css/styles.css` is wrapped in `@layer legacy`.
+  Every later CSS file is *unlayered*, so **any** unlayered rule beats **any**
+  layered rule regardless of specificity. This cuts both ways: it is why the
+  post-v37 files work without `!important`, and it is how a stray
+  `.bottom-nav { position: relative }` silently killed the sticky footer
+  (v41.81). Declared order in `index.html`: `@layer editor-pilot, legacy;`.
+- **`27-share-links.js` injects a Share button** into every codex sheet. Do not
+  add one in the sheet markup — you get two.
+- **`#modal.codex-editor`** is the only safe scope for editor-wide rules.
+  Unscoped editor rules renamed crafting's "Start project" button to "Save" and
+  gave the Game Dates dialog three conflicting actions (v42.47).
+- **`CharacterPhotos.photos()`** derives a throwaway object when a record has no
+  album. Code that mutates the result silently loses the write.
+- **Own-write echo.** `Store.noteOwnWrite(stamp)` / `isOwnWrite(stamp)` stop the
+  realtime channel treating our own save as a remote change (the orange cloud
+  flicker). Any new write path must note its stamp.
+- **Avatar cropping.** `.avatar img` rules win on specificity; row-level
+  overrides need `.lrow .avatar img`.
+
+---
+
+## 4 · The Codex design system (built, v42.44 – v42.56)
+
+Eight record types — NPC, Quest, Place, Ship, Organisation, Item, Handout, PC —
+used to have eight ad-hoc layouts. They now share one skeleton. The wireframes
+these were built from are in `design/` (§6); when something looks wrong, the
+board is the reference, not taste.
+
+### Record sheets — `assets/js/82-record-sheet.js`
+
+`Components.recordSheet(spec)` renders every sheet in a fixed block order:
+
+1. **Identity** — portrait/thumb, name once, status chips
+2. **Facts** — label left, value right; two columns above 560px
+3. **Picture** — single photo beside the facts, *or* the carousel if there is an
+   album, never both
+4. **Sections** — type-specific; capped at `max` (default 3) with a "See all N"
+   row via `s.more`
+5. **Connections** — always present, always directly above the actions
+6. **Actions** — Primary · Edit · Share · Delete, in that order, Delete last
+7. **Last edited Day N by X**
+
+Helpers: `Components.facePile(records, onclick, max = 5)` for crew and member
+lists (overlapping avatars, `+N` overflow — never a long list);
+`Components.recordEdited(rec)`.
+
+Three files enforce the skeleton over markup that predates it:
+`83-sheet-rules.js` (hide duplicate names — note it must skip `#modalTitle` and
+`.modal-head`; strip pins from inside records; move connections above actions;
+order the actions), `84-editor-rules.js`, `86-connection-rows.js`.
+
+**No pin icon inside a record sheet.** Pins belong on list rows only.
+
+### List rows — `87-codex-rows.js`, `assets/css/48-codex-rows.css`
+
+Tile · name over role · **status tag in a fixed right-hand column**
+(`.row-tag-column`, min-width 92px desktop / 76px phone) · chevron. The tag
+column is why names truncate sooner; that trade is deliberate and asserted in
+the check. Thumbnails use `object-position: top center` so faces are not
+beheaded. Lists of `DENSE_FROM = 12` or more get `.is-dense`. Shared pins are
+brass, personal pins teal — they must not look alike.
+
+### Tabs — `85-codex-tab-icons.js`, `assets/css/47-codex-tabs.css`
+
+Option C: an icon per type, a 3px brass underline on the active chip
+(`.fchip.active::after`), tabular-nums counts, mask-image edge fades, hidden
+scrollbar. Flair options A (brass plaques) and B (ribbon tabs) were explored and
+rejected — the boards are still in `design/codex-tabs/` for reference.
+
+### Sticky header — `89-codex-condense.js`
+
+Scrolling past `ON_AT = 120` adds `.codex-condensed`; it comes back below
+`OFF_AT = 40` (hysteresis, so it cannot flicker). Condensed, the sticky header
+costs ~100px instead of 138px.
+
+### Filtering
+
+`CodexFacets.toggle()` is the one funnel. Do not add another.
+
+---
+
+## 5 · What is next
+
+### The editor phase (designed, not built)
+
+Boards: `design/codex-entries/Edit-skeleton.html`, `Edit-NPC.html`,
+`Edit-Quest.html`, `Edit-collapsed.html`.
+
+Every editor gets the same six sections in one order:
+
+1. **Identity** — name and the one or two fields that identify the record
+2. **Details** — type-specific fields, two columns above 560px
+3. **Picture**
+4. **Links** — connections, as chips with a dropdown beneath
+5. **Visibility** — all the switches grouped under one heading
+6. **Notes**
+
+Rules: switches never scattered through the form; a long form collapses
+(`Edit-collapsed.html` shows the closed state); **"Save & add another"**
+wherever creating several in a row is plausible; **Delete never appears in an
+editor** — it lives on the record sheet.
+
+Scope all of it to `#modal.codex-editor`. See the v42.47 trap in §3.
+
+### Smaller open items
+
+- Closed-state filter summary: count plus the active filters on one line. The
+  funnel exists; this is the summary row above it.
+- Retarget or retire `tools/v4176-check.py`.
+- Precache the five assets missing from `sw.js` (§2).
+
+### A long-standing idea, not yet specced
+
+Merge "Fallen PCs" and "Characters" into one category with an
+Alive / Dead / Retired filter.
+
+---
+
+## 6 · The design files
+
+`design/` holds both canvases as plain, standalone HTML — open
+`design/codex-entries/index.html` or `design/codex-tabs/index.html` for a
+contact sheet of every board, or any board file directly.
+
+**`design/codex-entries/`** — 17 boards. The shared skeleton (`Main`), then one
+board per type (`NPC`, `Quest`, `Place`, `Ship`, `Organisation`, `Item`,
+`Handout`), the connections treatments (`Connections-inline`,
+`Connections-sheet`, `Connections-empty`, `Connections-wide`), the editor specs
+(`Edit-skeleton`, `Edit-NPC`, `Edit-Quest`, `Edit-collapsed`) and `Desktop-NPC`.
+
+**`design/codex-tabs/`** — 12 boards. `Proposed-phone`, `Scrolled`,
+`Scrolled-compact`, `Filters`, `Desktop`, the row treatments (`Rows-proposed`,
+`Rows-today`, `Rows-ships`) and the three flair studies (`Flair-A` brass
+plaques, `Flair-B` ribbon tabs, `Flair-C` the underline rail that shipped).
+
+Each folder keeps its `canvas.json` with the original board positions and
+titles. Phone boards are 390×844; every board is annotated with the reasoning.
+
+---
+
+## 7 · Tone, for anything player-facing
+
+Plain English, lower-case sentence style, no exclamation marks, no jargon. The
+app talks to a table of friends, not to users. Error messages say what happened
+and what to do: *"This device's offline copy is full, so it wasn't updated. Your
+change is still being saved to the cloud."*

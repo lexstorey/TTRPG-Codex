@@ -1,0 +1,4 @@
+Tom Select 2.6.2
+Upstream: https://github.com/orchidjs/tom-select
+Downloaded pinned npm distribution via jsDelivr. Complete build includes dependencies/plugins and their licence notices.
+Apache-2.0; upstream LICENSE included.

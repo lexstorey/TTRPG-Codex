@@ -1,0 +1,7 @@
+.codex-relation-editor,.codex-mention-editor{color:var(--text);min-width:0}
+.codex-relation-editor label,.codex-mention-editor label{display:block;margin-top:14px;font-weight: var(--fw-head)}
+.codex-relation-editor input,.codex-relation-editor select,.codex-mention-editor input,.codex-mention-editor textarea{width:100%;box-sizing:border-box;font-size:16px}
+.codex-mention-editor textarea{min-height:150px;resize:vertical}
+.codex-mention-editor .list-actions{position:sticky;top:0;background:var(--panel,#f0e5c4);padding:10px 0;z-index:2;display:flex;gap:8px;flex-wrap:wrap}
+#mentionPreview{overflow-wrap:anywhere;margin:12px 0;line-height:1.5}
+.codex-relation-editor .family-connection-option small,.codex-mention-editor .family-connection-option small{overflow-wrap:anywhere}

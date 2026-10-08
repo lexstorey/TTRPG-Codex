@@ -1,0 +1,36 @@
+/* 49-codex-filters.css — v42.55
+
+   The filter consolidation the canvas drew is already in this build: the funnel
+   beside the search field opens CodexFacets. What is left from that board is
+   the rail on a wide screen — it was still a horizontal scroller at 1280px,
+   where all nine types fit on two lines with room to spare. */
+
+@media (min-width: 720px) {
+  .codex-type-chips {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
+    row-gap: 0;
+  }
+}
+
+/* v42.56 — the condensed header, past the first screenful. */
+#screen-codex.codex-condensed .codex-global-search {
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+#screen-codex.codex-condensed .codex-global-search input {
+  min-height: 34px;
+  font-size: var(--t0);
+}
+#screen-codex.codex-condensed .codex-global-search .rail-icon-btn {
+  min-height: 34px; height: 34px; width: 34px;
+}
+#screen-codex.codex-condensed #codexCategoryRail { top: 44px; }
+#screen-codex.codex-condensed .codex-type-chips .fchip { min-height: 38px; padding-bottom: 7px; }
+#screen-codex.codex-condensed .codex-type-chips .codex-tab-icon { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  #screen-codex .codex-global-search input,
+  #screen-codex .codex-type-chips .fchip { transition: min-height .16s ease, padding .16s ease; }
+}

@@ -1,0 +1,6 @@
+/* Embla positions real slides to loop; no duplicated records or picture controls. */
+.profile-photo-carousel{display:block;overflow:hidden;padding:4px 0 12px;scroll-snap-type:none;scroll-padding:0;touch-action:pan-y pinch-zoom;position:relative}
+.embla-photo-track{display:flex;gap:12px;touch-action:pan-y pinch-zoom;will-change:transform}
+.embla-photo-track>.profile-photo-slide{flex:0 0 86%;min-width:0;scroll-snap-align:none;scroll-snap-stop:normal;transition:opacity .15s ease}
+.profile-photo-widget[data-picture-count="2"] .embla-photo-track>.profile-photo-slide,
+.profile-photo-widget[data-picture-count="1"] .embla-photo-track>.profile-photo-slide{flex-basis:100%}
