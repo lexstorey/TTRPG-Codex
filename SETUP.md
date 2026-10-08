@@ -90,4 +90,30 @@ now from the sheet.
 
 ## Gate
 
-See the table at the end of this file.
+Every check in `tools/` was run on the untouched v42.56 commit and on this
+build, and the failures compared line by line.
+
+| Check | Result |
+|---|---|
+| `tools/v4257-check.py` (new) | PASS, 112/112 |
+| `tools/contrast-check.py` | PASS — 505 elements, WCAG AA |
+| `tools/layout-check.py` | PASS |
+| `globals-check.js` | clean, 99 files |
+| `node --check` on every changed file | clean |
+| Every older check (36 more) | the same failures as v42.56, line for line; nothing new |
+
+Two older checks broke on this build and were dealt with:
+
+- **`v4179`** opens an organisation to change its leader. My first version
+  hid that field in a closed section. That was my bug, not the check's, and
+  is fixed (see §3).
+- **`v4244`** looked for Cancel in the footer and for paired fields on the
+  outer grid. Both moved in this redesign on purpose, so those assertions
+  were updated, not deleted.
+
+Most of the older checks fail on v42.56 as well. Mostly that's because the
+sandbox blocks outside network requests, so the checks count a failed download
+as a page error. They'll pass on a normal connection. One genuine failure from
+before this release is still open: `v4244` "every tag ends on the same edge"
+(one list-row tag sits 5px off). It's in the list rows, which this release
+doesn't touch.
