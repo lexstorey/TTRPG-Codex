@@ -142,3 +142,76 @@
   white-space: normal; overflow-wrap: anywhere; text-overflow: clip;
   line-height: 1.2; text-align: left; min-height: 44px;
 }
+
+/* ---------- v42.65: the All page and story threads (All.html, Thread.html) ---------- */
+.codex-story-list { display: grid; gap: 8px; }
+@media (min-width: 900px) { .codex-story-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } .codex-story-list > .codex-see-all { grid-column: 1 / -1; } }
+.codex-thread-card {
+  display: flex; flex-direction: column; gap: 8px; width: 100%; min-width: 0; margin: 0; padding: 12px 14px;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--chart); color: var(--ink);
+  box-shadow: var(--e1); text-align: left; font: inherit; cursor: pointer;
+}
+.codex-thread-card:focus-visible { outline: 2px solid var(--lagoon-deep); outline-offset: 2px; }
+.ctc-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ctc-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.ctc-counts { display: inline-flex; align-items: center; gap: 10px; color: var(--ink-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ctc-count { display: inline-flex; align-items: center; gap: 3px; }
+.ctc-count svg { display: block; }
+.ctc-quests { display: flex; flex-direction: column; gap: 2px; min-width: 0; color: var(--ink); }
+.ctc-quest { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ctc-status, .ctc-more { color: var(--ink-soft); }
+.ctc-faces { display: flex; align-items: center; padding-left: 8px; }
+.ctc-face {
+  display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+  width: 30px; height: 30px; margin-left: -8px; border-radius: 999px; overflow: hidden;
+  border: 2px solid var(--chart); background: var(--chart-2); color: var(--ink-soft); font-weight: 700;
+}
+.ctc-face img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+.ctc-face-more { background: var(--ink-soft); color: var(--chart); }
+.codex-see-all, .codex-health-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 48px;
+  margin: 0; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--chart-2); color: var(--ink); font: inherit; font-weight: 600; text-align: left; cursor: pointer;
+}
+.codex-health-row { margin-top: 8px; font-weight: 400; }
+.codex-jump-strip { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 0 4px; }
+.codex-jump-strip::-webkit-scrollbar { display: none; }
+.codex-jump-chip {
+  display: inline-flex; align-items: baseline; gap: 6px; flex: 0 0 auto; min-height: 44px; max-width: 70vw;
+  padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--chart); color: var(--ink);
+  font: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; align-items: center;
+}
+.codex-jump-kind { color: var(--ink-soft); }
+
+/* The thread page */
+.codex-thread-page { display: flex; flex-direction: column; gap: 6px; padding-bottom: 24px; }
+.ctp-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 54px; }
+.ctp-head::after { content: ''; width: 70px; }
+.ctp-head h2 { margin: 0; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ctp-back {
+  min-height: 44px; min-width: 70px; padding: 0 8px; border: 0; background: none; color: var(--brass, #c18a2a);
+  font: inherit; font-weight: 600; text-align: left; cursor: pointer;
+}
+.ctp-chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.ctp-chips .chip { display: inline-flex; align-items: center; gap: 8px; }
+.ctp-lead { background: var(--brass); color: #1b1105; border-color: var(--brass); }
+.ctp-section { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.ctp-label { margin: 0; text-transform: uppercase; letter-spacing: .06em; color: var(--muted, #c3b189); }
+.ctp-pile {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 6px 12px 6px 18px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--chart); color: var(--ink);
+  font: inherit; text-align: left; cursor: pointer;
+}
+.ctp-pile .ctc-faces { flex: 0 0 auto; }
+.ctp-pile-names { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-soft); }
+.ctp-ships { display: flex; align-items: center; gap: 6px; margin: 2px 0 0; color: var(--muted, #c3b189); }
+.ctp-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 16px; }
+.ctp-actions .button { min-height: 48px; margin: 0; }
+.ctp-actions .button:only-child { grid-column: 1 / -1; }
+/* The thread page sits on the screen's dark ground: headings take the
+   section-title gold, labels the hint colour, and the second action is an
+   outline, as on the board. */
+.ctp-head h2 { color: rgb(232, 192, 105); font-size: 20px; }
+.ctp-label { color: rgb(185, 167, 132); font-size: 13px; }
+.ctp-ships { color: rgb(185, 167, 132); }
+.ctp-actions .button.secondary { background: transparent; border: 1px solid rgba(232, 192, 105, .55); color: rgb(241, 228, 196); box-shadow: none; text-shadow: none; }

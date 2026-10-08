@@ -69,6 +69,7 @@
       });
   }
 
+  App.restyleCodexRows = () => apply();   // v42.65: the thread page and people sheets
   function apply() {
     document.querySelectorAll('.lrow.codex-entry-row, .lrow.npc-row, .lrow.quest-row, .lrow.place-row, .lrow.ship-row')
       .forEach(restyleRow);
