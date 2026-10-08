@@ -45,7 +45,8 @@ and `SETUP.md` (the old notes files went in v42.58; `v4258-check.py` asserts it)
 **Keep README.md current.** Each release updates its version line and adds
 a one-line summary to "Recent releases" (newest first, about three kept).
 GitHub shows it on the repo's front page, so a stale one misleads. Commit and
-push as work lands, not only at the end.
+push as work lands, and merge to `main` (Alex's standing request) — merging
+is what rebuilds the deploy zip.
 
 ---
 
@@ -60,7 +61,17 @@ assets/css/NN-*.css same
 assets/vendor/      embla, minisearch, itemsjs, photoswipe, tom-select, supabase
                     (each pinned, with PROVENANCE; nothing loads from a CDN)
 tools/              Playwright check scripts (§3)
+.github/workflows/  site-zip.yml — the deploy zip (below)
 ```
+
+**Deploy zip.** Every push to `main` builds `shackles-site.zip` with the site
+at the zip's base level (GitHub's own "Download ZIP" nests it in
+`TTRPG-Codex-main/`). It leaves out `tools/`, `design/`, `*.md`,
+`Facilities.csv` and the mockup, fails the build if anything `index.html` or
+`SHELL_ASSETS` names is missing, and publishes it to the `site` release:
+`releases/download/site/shackles-site.zip`. A new root file the site needs
+is included automatically; a new dev-only one should be added to the
+workflow's exclude list.
 
 Everything is a global: `App`, `Store`, `Actions`, `Render`, `Utils`,
 `Components`, `Modal`, `Forms`, `CodexFacets`, `ImageCache`, `CharacterPhotos`.

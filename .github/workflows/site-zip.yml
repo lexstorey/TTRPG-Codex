@@ -1,0 +1,58 @@
+# Builds the Cloudflare upload: a zip with the site at its BASE level.
+#
+# GitHub's own "Download ZIP" always wraps everything in a TTRPG-Codex-main/
+# folder, which Pages then serves one level down. This zip has index.html,
+# sw.js, _headers and assets/ at the top, and leaves out what the site never
+# loads (tools/, design/, the notes, Facilities.csv, the mockup).
+#
+# Download it from the "site" release:
+#   https://github.com/lexstorey/TTRPG-Codex/releases/download/site/shackles-site.zip
+name: Site zip
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the zip from the repo root
+        run: |
+          zip -qr shackles-site.zip . \
+            -x '.git/*' '.github/*' 'tools/*' 'design/*' '*.md' \
+               'Facilities.csv' 'bastion-redesign-mockup.html' '.gitignore'
+          VERSION=$(grep -o "web-v[0-9.]*" assets/js/00-config.js | head -1)
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "Built $VERSION"
+
+      - name: Check the zip is flat and complete
+        run: |
+          mkdir check && cd check && unzip -q ../shackles-site.zip
+          for f in index.html sw.js _headers site.webmanifest assets; do
+            [ -e "$f" ] || { echo "missing at the zip's base level: $f"; exit 1; }
+          done
+          # Everything the page loads and the service worker precaches is in the zip.
+          missing=0
+          for f in $(grep -o '\(src\|href\)="assets/[^"?]*' index.html | sed 's/^[a-z]*="//') \
+                   $(grep -o '`assets/[^`?]*' sw.js | tr -d '`'); do
+            [ -f "$f" ] || { echo "missing: $f"; missing=1; }
+          done
+          [ $missing -eq 0 ] || exit 1
+          echo "Flat and complete: $(find . -type f | wc -l) files"
+
+      - name: Publish to the "site" release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view site >/dev/null 2>&1 || \
+            gh release create site --title "Site zip (latest main)" \
+              --notes "Upload shackles-site.zip to Cloudflare Pages. Rebuilt on every merge to main."
+          gh release upload site shackles-site.zip --clobber
+          gh release edit site --notes "Upload shackles-site.zip to Cloudflare Pages. Rebuilt on every merge to main. Current: ${VERSION} (${GITHUB_SHA::7})."
