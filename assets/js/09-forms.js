@@ -789,7 +789,7 @@ const Forms = {
     if (current && !owners.includes(current)) owners.push(current);
     const ownerOpts = owners.map(o => `<option value="${Utils.esc(o)}" ${o === current ? 'selected' : ''}>${Utils.esc(App.displayName(o))}</option>`).join('');
     Modal.open('Take Loot', `<div class="form-grid">
-      <div class="row-sub">Taking <b>${Utils.esc(it.name)}</b> out of the ship's loot and into a player's own items (Spoils → Player Items). This does <b>not</b> add any gold.</div>
+      <div class="row-sub">Taking <b>${Utils.esc(it.name)}</b> out of the ship's loot and into a player's own items (Codex › Treasure). This does <b>not</b> add any gold.</div>
       <div><label>Who takes it</label><select id="takeOwner">${ownerOpts}</select></div>
       ${maxQty > 1 ? `<div><label>Quantity taken</label><input id="takeQty" type="number" min="1" max="${maxQty}" value="1"></div>` : ''}
     </div><div class="form-actions"><button class="button primary" onclick="Actions.confirmTakeLoot('${id}')">Take Item</button><button class="button secondary" onclick="Modal.close()">Cancel</button></div>`);

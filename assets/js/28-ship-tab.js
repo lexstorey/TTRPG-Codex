@@ -329,11 +329,13 @@
     const ammo = visibleAmmo.map(r => Components.resourceStepRow(r)).join('');
     const gold = Utils.n((Utils.getResource('shipGold') || {}).qty);
     const plunder = Utils.n((Utils.getResource('plunder') || {}).qty);
-    const coinRow = App.featureEnabled('treasure')
-      ? `<button type="button" class="lrow crossref-row" onclick="App.setTreasurePane('coin'); App.go('treasure')">
-          <span class="lrow-main lrow-open"><span class="lrow-text"><span class="lrow-title">Ship gold &amp; Plunder</span><span class="lrow-sub">${gold.toLocaleString()}gp · ${plunder} plunder — in Spoils</span></span><span class="lrow-end"><span class="lrow-chevron">›</span></span></span>
+    // v42.62: they live in Codex › Treasure now. With the Codex off there is
+    // nowhere to link to, so the two cards show here instead.
+    const coinRow = App.featureEnabled('codex')
+      ? `<button type="button" class="lrow crossref-row" onclick="App.openCodexTreasure()">
+          <span class="lrow-main lrow-open"><span class="lrow-text"><span class="lrow-title">Ship gold &amp; Plunder</span><span class="lrow-sub">${gold.toLocaleString()}gp · ${plunder} plunder — in Treasure</span></span><span class="lrow-end"><span class="lrow-chevron">›</span></span></span>
         </button>`
-      : '';
+      : Components.treasureCoins();
     const chips = [
       ['stores', 'Stores', visibleStores.length],
       ['ammo', 'Ammo', visibleAmmo.length],
