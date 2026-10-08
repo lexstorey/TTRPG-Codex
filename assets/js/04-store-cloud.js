@@ -1677,6 +1677,7 @@ const Cloud = {
     }));
     (state.handouts || []).forEach(h => queueImage(h, 'handouts'));
     (state.orgs || []).forEach(o => queueImage(o, 'orgs'));   // v41.79
+    (state.gods || []).forEach(g => queueImage(g, 'gods'));   // v42.63
     (state.ships || []).forEach(ship => {
       const hash = ImageCache._hashes.get(ImageCache.cacheKey('shipFlags', ship.id)) || '';
       const legacyPath = ship.flagImagePath && !String(ship.flagImagePath).startsWith(`${Campaign.storageFolder('flags')}/`);

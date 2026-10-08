@@ -1,6 +1,6 @@
 /* Readable linked-text fields, shared by normal forms and the description editor. */
 const CodexRich = {
-  ids:new Set(['nNotes','qNotes','codexShipNotes','pcReason','eNotes','locSummary','lootNote','pitemNote','hoNotes','orgNotes','mapNotes','rosterNotes','mentionBody']),
+  ids:new Set(['nNotes','qNotes','codexShipNotes','pcReason','eNotes','locSummary','lootNote','pitemNote','hoNotes','orgNotes','godDescription','mapNotes','rosterNotes','mentionBody']),
   states:new Set(),
   text(node){if(node.nodeType===Node.TEXT_NODE)return node.data;if(node.nodeType!==Node.ELEMENT_NODE&&node.nodeType!==Node.DOCUMENT_FRAGMENT_NODE)return '';if(node.dataset?.codexToken)return node.dataset.codexToken;if(node.nodeName==='BR')return '\n';let out='';const children=[...node.childNodes];children.forEach((child,i)=>{const block=['DIV','P'].includes(child.nodeName);if(block&&i&& !out.endsWith('\n'))out+='\n';let value=this.text(child);if(block&&child.childNodes.length===1&&child.firstChild.nodeName==='BR')value='';out+=value;if(block&&i<children.length-1&&!out.endsWith('\n'))out+='\n';});return out;},
   render(s){const value=s.source.value;if(value===s.last)return;s.surface.replaceChildren();let at=0;for(const ref of CodexMentions.parse(value)){s.surface.append(document.createTextNode(value.slice(at,ref.start)));const chip=document.createElement('span');chip.className='codex-edit-chip';chip.contentEditable='false';chip.dataset.codexToken=ref.raw;chip.textContent=CodexMentions.name(ref);chip.title='Linked entry';s.surface.append(chip);at=ref.end;}s.surface.append(document.createTextNode(value.slice(at)));s.last=value;},
@@ -39,5 +39,5 @@ const CodexRich = {
  const observer=new MutationObserver(()=>CodexRich.mount());observer.observe(document.getElementById('modal'),{childList:true,subtree:true,attributes:true,attributeFilter:['disabled']});
  document.addEventListener('selectionchange',()=>{for(const s of CodexRich.states)if(s.source.isConnected)CodexRich.selection(s);});
  const preview=CodexMentions.preview;CodexMentions.preview=function(...args){const result=preview.apply(this,args);CodexRich.refresh();return result;};
- for(const name of ['saveNpc','saveQuest','saveShip','savePc','saveTimeEvent','saveLocation','saveLoot','savePlayerItem','saveOrg','saveHandout','saveMap','saveRosterMember']){const original=Actions[name];if(original)Actions[name]=function(...args){if(!CodexRich.valid())return;return original.apply(this,args);};}
+ for(const name of ['saveNpc','saveQuest','saveShip','savePc','saveTimeEvent','saveLocation','saveLoot','savePlayerItem','saveOrg','saveGod','saveHandout','saveMap','saveRosterMember']){const original=Actions[name];if(original)Actions[name]=function(...args){if(!CodexRich.valid())return;return original.apply(this,args);};}
 })();

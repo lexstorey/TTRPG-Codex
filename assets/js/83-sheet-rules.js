@@ -91,7 +91,7 @@
     let parsed = null;
     try { parsed = JSON.parse(ref); } catch (e) { return; }
     const store = { npc: 'npcs', quest: 'quests', ship: 'ships', location: 'locations',
-                    map: 'maps', pc: 'pcs', handout: 'handouts', org: 'orgs' }[parsed?.type];
+                    map: 'maps', pc: 'pcs', handout: 'handouts', org: 'orgs', god: 'gods' }[parsed?.type];
     const rec = store && (state[store] || []).find(r => String(r.id) === String(parsed.id));
     const line = rec && Components.recordEdited ? Components.recordEdited(rec) : '';
     if (!line) return;

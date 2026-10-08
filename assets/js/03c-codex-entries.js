@@ -12,7 +12,8 @@ const CodexEntries = {
     pc:{collection:'pcs',label:'Fallen PCs',singular:'Fallen PC',glyph:'†',screen:'npcs',form:'pc',open:'openPc',media:'pcs',text:r=>`${r.reason||''}\n${r.notes||''}`},
     player:{collection:'roster',label:'Characters',singular:'Player character',glyph:'PC',screen:'admin',open:'openRosterProfile',name:r=>r.character||r.name},
     handout:{collection:'handouts',label:'Handouts',singular:'Handout',glyph:'H',screen:'codex',form:'handout',open:'openHandout',media:'handouts'},
-    org:{collection:'orgs',label:'Organisations',singular:'Organisation',glyph:'⚑',screen:'codex',form:'org',open:'openOrg',media:'orgs'}
+    org:{collection:'orgs',label:'Organisations',singular:'Organisation',glyph:'⚑',screen:'codex',form:'org',open:'openOrg',media:'orgs'},
+    god:{collection:'gods',label:'Gods',singular:'God',glyph:'☉',screen:'codex',form:'god',open:'openGod',media:'gods',text:r=>r.description||''}   // v42.63, 91-gods.js
   },
   records(type) {
     const meta=this.types[type];if(!meta)return [];

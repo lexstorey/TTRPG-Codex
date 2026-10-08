@@ -93,6 +93,11 @@ const CodexRows = (() => {
       const count = Utils.codexConnectionCount(row);
       return { subtitle: join([record.location, leader ? `Led by ${leader.name}` : '']), badges: count ? [badge(count)] : [] };
     },
+    god(record) {
+      const followers = App.godFollowers(record).length;
+      return { subtitle: (record.domains || []).join(' · ') || (record.aliases || [])[0] || '',
+        imageHtml: '', image: App.godSrc(record), badges: followers ? [badge(`${followers} follower${followers === 1 ? '' : 's'}`)] : [] };
+    },
     handout(record) {
       return { className: 'handout-row', image: App.handoutSrc(record), subtitle: App.handoutQuests(record).map(q => q.title || q.name || 'Untitled quest').join(' · ') };
     },

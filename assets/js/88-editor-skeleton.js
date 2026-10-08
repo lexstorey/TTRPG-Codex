@@ -80,6 +80,14 @@
       notes: ['orgNotes'],
       links_ref: 'org'
     },
+    // v42.63 (Edit-God.html). Followers are chosen from the sheet, so no Links.
+    god: {
+      identity: ['godName', 'godAliases'],
+      details: ['godDomains'],
+      picture: ['godImage'],
+      visibility: ['godSecret', SECRET],
+      notes: ['godDescription']
+    },
     loot: {
       identity: ['lootName', 'lootType'],
       details: ['lootRarity', 'lootPrice', 'lootQty', 'lootConsumable', 'lootAttunement', '.row-sub'],
@@ -108,7 +116,7 @@
   };
 
   // Creating several in a row is plausible for all of these; a fallen PC is not.
-  const ANOTHER = new Set(['npc', 'quest', 'location', 'ship', 'org', 'loot', 'playerItem', 'handout']);
+  const ANOTHER = new Set(['npc', 'quest', 'location', 'ship', 'org', 'god', 'loot', 'playerItem', 'handout']);
 
   // A form with this many fields opens an existing record as its name and its
   // notes. Counted, not measured: the "Create and link" panels make short forms
