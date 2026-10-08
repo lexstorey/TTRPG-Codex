@@ -221,11 +221,39 @@
       if (empty) { section.remove(); continue; }
       grid.append(section);
     }
+    photoStrip(grid);
     if (first) openByDefault(kind, grid, body);
     // A section whose rows arrived after the first pass (quest handouts, the
     // secret panel) takes its default now rather than rendering half-built.
     grid.querySelectorAll(':scope > .ed-section:not([data-open])').forEach(s => setOpen(s, defaultOpen(kind, s.dataset.edSection, grid.dataset.edLong === '1')));
     grid.querySelectorAll('.ed-section').forEach(summarise);
+  }
+
+  // v42.60 — the photo album as Edit-NPC.html draws it: a compact strip, not
+  // the reader's 464px carousel. Same widget, same hidden fields and handlers
+  // (remove, upload preview, primary); only its presentation changes, and a
+  // tap on a picture makes it the portrait through chooseProfilePrimary.
+  function photoStrip(grid) {
+    grid.querySelectorAll('.ed-section[data-ed-section="picture"] .profile-photo-widget.is-editable').forEach(widget => {
+      // Every tile is visible at once, so load them all (the carousel loads
+      // only the slides beside the one showing).
+      widget.querySelectorAll('img[data-lazy-src]').forEach(img => { img.src = img.dataset.lazySrc; delete img.dataset.lazySrc; });
+      if (widget.dataset.edStrip === '1') return;
+      widget.dataset.edStrip = '1';
+      widget.classList.add('ed-photo-strip');
+      const hint = document.createElement('p');
+      hint.className = 'field-hint ed-photo-hint';
+      hint.textContent = 'Tap a picture to make it the portrait.';
+      widget.append(hint);
+      widget.addEventListener('click', e => {
+        const slide = e.target.closest('.profile-photo-slide');
+        if (!slide || e.target.closest('.profile-photo-delete') || slide.classList.contains('is-deleted')) return;
+        const gallery = widget.querySelector('.profile-photo-carousel');
+        if (!gallery || !widget.id) return;
+        gallery.dataset.activePhotoId = slide.dataset.photoId || '';
+        App.chooseProfilePrimary(widget.id);
+      });
+    });
   }
 
   function openByDefault(kind, grid, body) {

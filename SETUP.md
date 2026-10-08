@@ -1,4 +1,65 @@
-# v42.59 — Ten corrections from the preview
+# v42.60 — Crew, filter chips, the photo album
+
+`main` delivers this on top of v42.59 (below). Tested on synthetic records;
+`tools/v4260-check.py` asserts each item and passes. v4259, v4258, v4257,
+v4244, v4179, contrast, layout and globals pass; v4176 and v4171 keep only
+their known failures, unchanged from v42.58.
+
+## Ship Crew button
+
+Every ship's Crew button said "No visible crew records". `App.openShipCrew`
+looked for a Connections category with the key `crew`, which
+`76-connection-groups.js` re-files under other keys, so it never found one.
+Crew is the NPCs whose location is the ship (the list the sheet's crew faces
+count), so Crew and the faces now open "Crew · <ship>": active crew, then dead
+crew, with Back to the ship. A ship with no crew explains how to add some.
+
+## Filter chips keep their place
+
+ItemsJS lists a selected value first, so a tapped chip jumped to the top left
+(your screenshots). Chips now keep one order: alphabetical, with the
+catch-alls (Untagged, Unknown, Other) last and All at the end.
+
+## The photo album in the editor (Edit-NPC.html)
+
+The editor reused the reader's carousel: 464px of slide, arrows, dots and a
+"Primary photo" button. It's now a strip of 76px tiles, so you see every
+picture at once:
+- **Tap a picture** to make it the portrait (a brass outline and "Primary"
+  badge mark it).
+- **× removes one.** It keeps a 44px touch target, with only a 28px circle
+  drawn.
+- **Uploads** appear as new tiles straight away.
+- **"Choose"** is one compact row.
+
+Same widget, same hidden fields and handlers underneath, so saving is
+unchanged. The Picture section goes from 631px to about 300px, and a fully
+open NPC editor from 2,275px to 1,750px.
+
+## Location views: not reproduced
+
+Adding a location view works here, and is now covered by the check:
+- signed in as the DM, with real taps on a touch phone viewport
+- with a small image and with a 6.4 MB camera-sized photo
+- on the same web-v42.59 build as the live site
+
+Players don't see "Add view" at all; that's by design, since only the DM
+manages location views. Needed from you: what happens when it fails? Does
+the form not open, does Save do nothing, is there a message, or does the view
+save and then go missing (on the same phone or another device)?
+
+## Files (v42.60)
+
+- `assets/js/17-codex-modernization.js` (crew)
+- `assets/js/80-codex-facets.js` (chip order)
+- `assets/js/88-editor-skeleton.js` and `assets/css/50-editor-skeleton.css`
+  (the strip)
+- New: `tools/v4260-check.py`
+- Version bump in `index.html`, `sw.js` and `00-config.js`
+
+---
+
+## v42.59 — Ten corrections from the preview
 
 This branch delivers three releases. They're listed newest first: **v42.59**
 (this section), then **v42.58** (cleanup and the production guard), then
