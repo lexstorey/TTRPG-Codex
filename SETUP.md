@@ -1,3 +1,45 @@
+# v42.62 — Treasure
+
+`main` delivers this on top of v42.61 (below). Built from
+`design/codex-tabs/Treasure.html` and `Treasure-plunder.html`. Tested on
+synthetic records: `tools/v4262-check.py` (18 assertions) passes, and every
+older check fails exactly as it did on v42.61. `v4168` and `v4169` still drive
+the old Spoils screen; their failures are the same three each on v42.61 and
+need retargeting to Treasure.
+
+## Items is now Treasure, and Spoils has gone
+
+- Codex › Other reads **All · Treasure · Events**.
+- **Ship gold and Plunder** sit on top of Treasure, above Who holds what. These
+  are the same cards Spoils had, with −/+ steppers, and you tap the figure to
+  set an exact amount. They change the same `shipGold` and `plunder`
+  resources.
+- The **(i)** on Plunder opens Plunder sale value: Village, Town and City
+  after the crew's cut. A line underneath gives the worth of everything:
+  ship gold, plunder at the town rate, and unheld loot at its price.
+- If the Ship feature is off, there's one card instead: Party gold.
+- **Spoils is gone** from the bottom bar, the layout templates and the feature
+  toggles. A saved bar loses the button without any migration. Old links and
+  restored sessions that go to Spoils land on Treasure.
+- Ship › Stores still has its "Ship gold & Plunder" row; it now says "in
+  Treasure" and opens it. With the Codex turned off, the two cards show there
+  instead.
+
+No data moved. The filter value stays `Items`, so saved filters keep working;
+only the label changed.
+
+## Files (v42.62)
+
+- New: `assets/js/90-treasure.js`, `assets/css/51-treasure.css`,
+  `tools/v4262-check.py`
+- `29-spoils.js` (the coin card takes an optional (i); it and the sale table
+  are exported), `25-features.js` (Spoils toggle removed), `28-ship-tab.js`
+  (Stores row), `80-codex-facets.js` (label), plus wording in
+  `08-components-more.js` and `09-forms.js`
+- `index.html` and `sw.js` list the two new files; version bump
+
+---
+
 # v42.61 — Place icons, a steady rail, whole names
 
 `main` delivers this on top of v42.60 (below). Tested on synthetic records;
