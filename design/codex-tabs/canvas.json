@@ -1,10 +1,16 @@
 {
-  "v": 3,
   "attachments": {},
   "boards": {
+    "All.dc.html": {
+      "h": 844,
+      "title": "All \u2014 threads first",
+      "w": 390,
+      "x": 940,
+      "y": 3856
+    },
     "Desktop.dc.html": {
       "h": 760,
-      "title": "Desktop — rail wraps, filters inline",
+      "title": "Desktop \u2014 rail wraps, filters inline",
       "w": 1280,
       "x": 0,
       "y": 964
@@ -18,45 +24,66 @@
     },
     "Flair-C.dc.html": {
       "h": 844,
-      "title": "C · Underline rail",
+      "title": "C \u00b7 Underline rail",
       "w": 390,
       "x": 940,
       "y": 1928
     },
     "Main.dc.html": {
       "h": 844,
-      "title": "Today — 253px of chrome",
+      "title": "Today \u2014 253px of chrome",
       "w": 390,
       "x": 0,
       "y": 0
     },
     "Proposed-phone.dc.html": {
       "h": 844,
-      "title": "Proposed — 152px",
+      "title": "Proposed \u2014 152px",
       "w": 390,
       "x": 470,
       "y": 0
     },
     "Rows-ships.dc.html": {
       "h": 844,
-      "title": "Rows — ships and density",
+      "title": "Rows \u2014 ships and density",
       "w": 390,
       "x": 940,
       "y": 2892
     },
     "Scrolled-compact.dc.html": {
       "h": 844,
-      "title": "Scrolled — condensed variant",
+      "title": "Scrolled \u2014 condensed variant",
       "w": 390,
       "x": 1880,
       "y": 0
     },
     "Scrolled.dc.html": {
       "h": 844,
-      "title": "Scrolled — search + types stay",
+      "title": "Scrolled \u2014 search + types stay",
       "w": 390,
       "x": 1410,
       "y": 0
+    },
+    "Thread.dc.html": {
+      "h": 844,
+      "title": "Story thread as a sheet",
+      "w": 390,
+      "x": 1410,
+      "y": 3856
+    },
+    "Treasure-plunder.dc.html": {
+      "h": 844,
+      "title": "Treasure \u2014 plunder sale value",
+      "w": 390,
+      "x": 470,
+      "y": 3856
+    },
+    "Treasure.dc.html": {
+      "h": 844,
+      "title": "Treasure \u2014 coin on top",
+      "w": 390,
+      "x": 0,
+      "y": 3856
     }
   },
   "createdOnFiles": {
@@ -70,7 +97,7 @@
   "notes": {
     "audit": {
       "fill": "red",
-      "text": "What the audit found\n\nMeasured at 412×915 on a type tab: 253px of chrome before the first record, 340px on All — 30–40% of the screen.\n\nThree stacked rows: search, nine type chips in a horizontal scroller with arrows, then the per-type filter chips. Ships adds a fourth (Status AND Relation).\n\nTwo Add buttons on screen at once: + Add and + Add NPC.\n\nThe section heading repeats the chip you just tapped.\n\nEvery chip carries a count, so nothing stands out.",
+      "text": "What the audit found\n\nMeasured at 412\u00d7915 on a type tab: 253px of chrome before the first record, 340px on All \u2014 30\u201340% of the screen.\n\nThree stacked rows: search, nine type chips in a horizontal scroller with arrows, then the per-type filter chips. Ships adds a fourth (Status AND Relation).\n\nTwo Add buttons on screen at once: + Add and + Add NPC.\n\nThe section heading repeats the chip you just tapped.\n\nEvery chip carries a count, so nothing stands out.",
       "w": 340,
       "x": 2360,
       "y": 560
@@ -84,14 +111,14 @@
     },
     "fix": {
       "fill": "green",
-      "text": "The revision\n\nOne rail, not three. Search and + share a line; the type rail keeps its counts because they are the useful ones.\n\nPer-type filters collapse into one Filter button plus chips for what is ON. Tapping it opens a sheet with every facet for that type — Status, Attitude, Sort — so ships stop needing two rows.\n\nThe heading goes: the active chip is the heading. Add becomes one + that follows the tab.\n\n152px of chrome, three more records on screen.",
+      "text": "The revision\n\nOne rail, not three. Search and + share a line; the type rail keeps its counts because they are the useful ones.\n\nPer-type filters collapse into one Filter button plus chips for what is ON. Tapping it opens a sheet with every facet for that type \u2014 Status, Attitude, Sort \u2014 so ships stop needing two rows.\n\nThe heading goes: the active chip is the heading. Add becomes one + that follows the tab.\n\n152px of chrome, three more records on screen.",
       "w": 340,
       "x": 2360,
       "y": 1030
     },
     "flair": {
       "fill": "orange",
-      "text": "Three looks for the rail\n\nAll three share: an icon per type, counts in tabular figures so they stop jittering as you switch, and no scroll arrows — the rail fades at its edges instead.\n\nA · Brass plaques. Most flair, most in keeping with the ship fittings elsewhere. Heaviest.\n\nB · Ribbon tabs. The active tab is cut from the same parchment as the list and joins it, so the rail reads as a folder. Strongest signal of what you are looking at; needs the list to be one card.\n\nC · Underline rail. No pills. Quietest, most modern, reads fastest at arm's length, and the cheapest to build.\n\nMy pick: C for the phone, B if you want the Codex to feel like a different place from the rest of the app.",
+      "text": "Three looks for the rail\n\nAll three share: an icon per type, counts in tabular figures so they stop jittering as you switch, and no scroll arrows \u2014 the rail fades at its edges instead.\n\nA \u00b7 Brass plaques. Most flair, most in keeping with the ship fittings elsewhere. Heaviest.\n\nB \u00b7 Ribbon tabs. The active tab is cut from the same parchment as the list and joins it, so the rail reads as a folder. Strongest signal of what you are looking at; needs the list to be one card.\n\nC \u00b7 Underline rail. No pills. Quietest, most modern, reads fastest at arm's length, and the cheapest to build.\n\nMy pick: C for the phone, B if you want the Codex to feel like a different place from the rest of the app.",
       "w": 340,
       "x": 1435,
       "y": 1928
@@ -99,7 +126,7 @@
     "rows": {
       "fill": "red",
       "maxH": 502,
-      "text": "What is wrong with the rows\n\nThe pin is a blue disc with an emoji in it — the only blue in the app, bigger than the chip, and the loudest thing in a row whose point is the name.\n\nA pinned row gets a blue halo too, so a pinned list reads as a different app.\n\nThe tag sits between the text and the chevron, so names truncate early: \"Cleric of Besmara · The Eter…\", \"Ambrose “Fishguts” Kr…\".\n\nPin and chevron both say tap me, pointing opposite ways.\n\nThe fix\n\nTag under the name beside the role. Pin becomes a brass outline on the row ground, filled when pinned. One chevron at the end. The name gets the width back.",
+      "text": "What is wrong with the rows\n\nThe pin is a blue disc with an emoji in it \u2014 the only blue in the app, bigger than the chip, and the loudest thing in a row whose point is the name.\n\nA pinned row gets a blue halo too, so a pinned list reads as a different app.\n\nThe tag sits between the text and the chevron, so names truncate early: \"Cleric of Besmara \u00b7 The Eter\u2026\", \"Ambrose \u201cFishguts\u201d Kr\u2026\".\n\nPin and chevron both say tap me, pointing opposite ways.\n\nThe fix\n\nTag under the name beside the role. Pin becomes a brass outline on the row ground, filled when pinned. One chevron at the end. The name gets the width back.",
       "w": 340,
       "x": 1420,
       "y": 2892
@@ -131,5 +158,6 @@
     "Rows-ships.dc.html"
   ],
   "pages": [],
-  "title": "Codex tabs — revision"
+  "title": "Codex tabs \u2014 revision",
+  "v": 3
 }

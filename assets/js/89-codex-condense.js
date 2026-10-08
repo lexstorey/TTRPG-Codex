@@ -32,14 +32,20 @@
     requestAnimationFrame(update);
   }, { passive: true });
 
-  // Changing type or screen starts you at the top again.
+  // Changing type or screen expands the header only if you are back near the
+  // top. v42.61: it used to expand unconditionally, so picking a category while
+  // scrolled down grew the header by ~40px and shoved the list — part of the
+  // "bounce" on the rail.
   ['setCodexOverviewType', 'go'].forEach(fn => {
     if (typeof App[fn] !== 'function') return;
     const inner = App[fn].bind(App);
     App[fn] = function(...args) {
       const out = inner(...args);
-      condensed = false;
-      document.getElementById('screen-codex')?.classList.remove('codex-condensed');
+      const y = window.scrollY || document.documentElement.scrollTop || 0;
+      if (y <= ON_AT) {
+        condensed = false;
+        document.getElementById('screen-codex')?.classList.remove('codex-condensed');
+      }
       return out;
     };
   });

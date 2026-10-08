@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v42.60**.
+Current version: **web-v42.61**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -86,7 +86,7 @@ Miss the third and it works online and 404s offline.
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
 `assets/js/00-config.js`, and all 166 `?v=` strings in `index.html`. A
-`sed -i 's/web-v42\.60/web-v42.61/g' index.html sw.js assets/js/00-config.js`
+`sed -i 's/web-v42\.61/web-v42.62/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -194,7 +194,7 @@ redesigned, **update the check** rather than deleting it or working around it.
 
 ---
 
-## 4 · The Codex design system (built, v42.44 – v42.60)
+## 4 · The Codex design system (built, v42.44 – v42.61)
 
 Eight record types — NPC, Quest, Place, Ship, Organisation, Item, Handout, PC —
 used to have eight ad-hoc layouts. They now share one skeleton. The wireframes
@@ -233,7 +233,9 @@ Tile · name over role · **status tag in a fixed right-hand column**
 "Suspicious" — so every tag shares both edges) · chevron. The tag
 column is why names truncate sooner; that trade is deliberate and asserted in
 the check. Thumbnails use `object-position: top center` so faces are not
-beheaded. Lists of `DENSE_FROM = 12` or more get `.is-dense`. Shared pins are
+beheaded. Lists of `DENSE_FROM = 12` or more get `.is-dense`. Place rows count NPCs
+and quests as number + tab icon (`.chip.place-counts`, v42.61); a chip whose
+badge carries `html` renders it unescaped, with `text` as its label. Shared pins are
 brass, personal pins teal — they must not look alike.
 
 ### Tabs — `85-codex-tab-icons.js`, `assets/css/47-codex-tabs.css`
@@ -247,7 +249,10 @@ rejected — the boards are still in `design/codex-tabs/` for reference.
 
 Scrolling past `ON_AT = 120` adds `.codex-condensed`; it comes back below
 `OFF_AT = 40` (hysteresis, so it cannot flicker). Condensed, the sticky header
-costs ~100px instead of 138px.
+costs ~100px instead of 138px. Changing category keeps it condensed while
+scrolled (v42.61), and `restoreCodexTypeRail` calls `App.decorateCodexTabs`
+first so the icons are in before the first paint — adding them a frame late
+is what made the rail bounce.
 
 ### Filtering
 
