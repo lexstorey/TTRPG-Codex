@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v42.59**.
+Current version: **web-v42.60**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -86,7 +86,7 @@ Miss the third and it works online and 404s offline.
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
 `assets/js/00-config.js`, and all 166 `?v=` strings in `index.html`. A
-`sed -i 's/web-v42\.59/web-v42.60/g' index.html sw.js assets/js/00-config.js`
+`sed -i 's/web-v42\.60/web-v42.61/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -194,7 +194,7 @@ redesigned, **update the check** rather than deleting it or working around it.
 
 ---
 
-## 4 · The Codex design system (built, v42.44 – v42.59)
+## 4 · The Codex design system (built, v42.44 – v42.60)
 
 Eight record types — NPC, Quest, Place, Ship, Organisation, Item, Handout, PC —
 used to have eight ad-hoc layouts. They now share one skeleton. The wireframes
@@ -278,6 +278,10 @@ Details, so a new field never vanishes.
 - A form with **10+ fields** (today only the NPC) opens an existing record with
   Identity and Notes open; closed sections summarise ("5 set", "not secret").
   Counted, not measured — "Create and link" panels make short forms tall.
+- The photo album in the Picture section is a strip of 76px tiles
+  (`.ed-photo-strip`, v42.60): tap sets the portrait via
+  `App.chooseProfilePrimary`, × removes, uploads add tiles. Same widget as the
+  reader's carousel, restyled inside `#modal.codex-editor` only.
 - Open/closed state is remembered per type (`shackles-editor-sections`); a new
   record always opens fully; an `aria-invalid` field opens its section.
 - Header: Cancel · title · Save. Footer: Save · **Save & add another** (all
@@ -291,11 +295,13 @@ Details, so a new field never vanishes.
 
 ## 5 · What is next
 
-### The photo album editor
+### Location views — reported, not reproduced
 
-The editor skeleton shipped (§4), but a fully open NPC is 2,275px against the
-board's ~1,050: the album editor is 464px of it where `Edit-NPC.html` draws one
-filename row with Choose. That is the next design piece.
+Alex can't add location views on the live site (v42.59). Here, as the DM, with
+real taps and small or camera-sized photos, it saves and shows (asserted in
+`v4260-check.py`). Players never see "Add view" (by design). Waiting on what
+exactly fails on his phone; suspects are the cloud image upload and Android
+reloading the tab after the camera picker.
 
 ### Real sync tests
 

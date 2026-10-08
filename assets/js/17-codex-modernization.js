@@ -59,9 +59,14 @@
     const ship = (state.ships || []).find(row => String(row.id) === String(id));
     if (!ship || !Utils.tidyLocation(ship.name)) return;
     if (typeof Utils.canViewSecret === 'function' && !Utils.canViewSecret(ship)) return App.toast('That secret ship is not shared with this profile.');
-    const data = Utils.codexConnectionData?.({ type:'ship', id:ship.id });
-    const crew = data?.categories?.find(category => category.key === 'crew');
-    if (!crew?.items?.length) return App.toast('No visible crew records are linked to this ship.');
-    return App.openCodexConnections('ship', ship.id, 'category:crew');
+    // v42.60: 76-connection-groups re-files direct ties under new keys, so
+    // there has been no 'crew' category to find and every Crew button said
+    // "No visible crew records". Crew is the NPCs whose location is this ship
+    // — the same list the sheet's face pile counts — so open that list.
+    const key = Utils.locationKey(ship.name);
+    const crew = (state.npcs || []).filter(npc => Utils.locationKey(npc.location) === key
+      && (typeof Utils.canViewSecret !== 'function' || Utils.canViewSecret(npc)));
+    if (!crew.length) return App.toast('No crew are recorded aboard this ship yet. Set an NPC\'s location to the ship to add them.');
+    return App.openSheet(`Crew · ${ship.name}`, Components.shipCrewSheet(ship));
   };
 })();

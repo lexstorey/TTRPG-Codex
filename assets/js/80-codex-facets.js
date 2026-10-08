@@ -154,7 +154,12 @@ const CodexFacets = (() => {
     const label=f=>SHEET_LABEL[type]?.[f]||labels[f]||f;
     const chip=(field,value,text,n,on)=>`<button type="button" class="cf-chip${on?' active':''}" aria-pressed="${on}" data-field="${Utils.esc(field)}" data-value="${Utils.esc(value)}" onclick="CodexFacets.pick(this.dataset.field,this.dataset.value)">${Utils.esc(text)} <span class="cf-count">${n}</span></button>`;
     const groups=fields.map((field,i)=>{
-      const sel=sheet.draft[field]||'',buckets=view.buckets[field]?.buckets||[];
+      // v42.60: ItemsJS lists a selected value first, so tapping a chip moved
+      // it to the top left. Keep one order however the selection changes:
+      // alphabetical, with the catch-alls (Untagged, Unknown…) last.
+      const catchAll=k=>/^(untagged|unknown|unplaced|unassigned|other)$/i.test(String(k));
+      const sel=sheet.draft[field]||'',buckets=(view.buckets[field]?.buckets||[]).slice()
+        .sort((a,b)=>catchAll(a.key)-catchAll(b.key)||String(display(field,a.key)).localeCompare(String(display(field,b.key)),undefined,{sensitivity:'base',numeric:true}));
       if(buckets.length<=8){
         const chips=buckets.map(b=>chip(field,b.key,display(field,b.key),b.doc_count,sel===b.key)).join('')+(i===0?chip(field,'','All',view.allCount(field),!sel):'');
         return `<fieldset class="cf-group"><legend>${Utils.esc(label(field))}</legend><div class="cf-chips">${chips}</div></fieldset>`;
