@@ -40,3 +40,48 @@
 
 .plunder-value-sheet { display: grid; gap: 12px; }
 .plunder-value-sheet .worth-row { padding: 0 2px; }
+
+/* ---------- v43.1: the cards in the Codex's own weights ---------- */
+/* They kept Spoils' display weights — everything bold, gradient ground. In the
+   Codex a card is the thread card's shape: flat chart ground, one line, the
+   figure the only strong thing, quiet outline steps. */
+.treasure-coins .coin-card {
+  background: var(--chart); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--e1);
+}
+.treasure-coins .coin-card .coin-label { font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--ink-soft); }
+.treasure-coins .coin-value { font-weight: 700; }
+.treasure-coins .coin-value .coin-unit { font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ink-soft); }
+.treasure-coins .coin-step {
+  background: transparent; border: 1px solid var(--line-strong); border-radius: 11px;
+  font-weight: 500; color: var(--ink); box-shadow: none;
+}
+.treasure-coins .coin-step:hover { background: var(--chart-2); }
+
+/* On a desktop the strip and the table keep a readable width instead of
+   stretching six narrow tier columns across 1,200px. */
+@media (min-width: 760px) {
+  .treasure-coins, .codex-inventory-table { max-width: 640px; }
+  .codex-inventory-table .pitem-matrix .pm-row { grid-template-columns: minmax(0, 1fr) repeat(6, 48px); }
+}
+
+/* The exact-amount sheet (App.editCoin). */
+#modal .coin-edit { display: flex; flex-direction: column; gap: 8px; }
+#modal .coin-edit-now {
+  display: flex; justify-content: space-between; align-items: baseline; padding: 10px 14px; margin-bottom: 6px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--chart-2); color: var(--ink-soft);
+}
+#modal .coin-edit-now b { color: var(--ink); font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+#modal .coin-edit label { margin: 0; font-weight: 600; color: var(--ink-soft); }
+#modal .coin-edit input { min-height: 48px; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+#modal .coin-edit-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+#modal .coin-edit-step {
+  min-height: 44px; margin: 0; border: 1px solid var(--line-strong); border-radius: 11px;
+  background: transparent; color: var(--ink); font: inherit; font-weight: 500; font-variant-numeric: tabular-nums; cursor: pointer;
+}
+#modal .coin-edit-step:hover { background: var(--chart-2); }
+#modal .coin-edit-diff { margin: 2px 0 0; color: var(--ink-soft); }
+#modal .coin-edit-diff.is-error { color: var(--danger); }
+#modal .coin-edit-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
+#modal .coin-edit-actions .button.primary {
+  min-height: 48px; margin: 0; background: rgb(192, 138, 46); border-color: rgb(192, 138, 46); color: #1b1105; text-shadow: none;
+}

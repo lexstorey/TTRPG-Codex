@@ -32,8 +32,8 @@
     const gold = App.treasury().get();
     const plunder = Utils.n(Utils.getResource('plunder')?.qty);
     return `<div class="coin-grid treasure-coins">
-      ${Components.coinCard({ label: 'Ship gold', value: gold.toLocaleString(), unit: 'gp', stepId: 'shipGold', step: 100, exact: "Forms.adjustResource('shipGold')" })}
-      ${Components.coinCard({ label: 'Plunder', value: plunder, unit: 'plunder', stepId: 'plunder', step: 1, exact: "Forms.adjustResource('plunder')",
+      ${Components.coinCard({ label: 'Ship gold', value: gold.toLocaleString(), unit: 'gp', stepId: 'shipGold', step: 100, exact: "App.editCoin('shipGold')" })}
+      ${Components.coinCard({ label: 'Plunder', value: plunder, unit: 'plunder', stepId: 'plunder', step: 1, exact: "App.editCoin('plunder')",
           info: { label: 'Plunder sale value', action: 'App.openPlunderValue()' },
           note: plunder < 0 ? 'a deficit — this is a debt' : '', tone: plunder < 0 ? 'is-debt' : '' })}
     </div>`;
@@ -49,6 +49,51 @@
       <div class="worth-row is-total"><span class="worth-label">Worth, all told (town rate)</span><span class="worth-value">${esc(worth.toLocaleString())}gp</span></div>
       <p class="rule-note compact-rule">Ship gold, plunder at the town rate after the crew's cut, and unheld loot at its price. Player-held items aren't counted.</p>
     </div>`);
+  };
+
+  // ---- v43.1: the exact-amount sheet, in the Codex's own style ---------------
+  // One field ("Set to"), steps that change that field rather than saving, a
+  // line saying what will change, and one Save. Replaces, for Treasure, the
+  // Stores dialog with its Add/Remove toggle and two competing buttons.
+  const COIN = {
+    shipGold: { title: 'Ship gold', unit: 'gp', steps: [-1000, -100, 100, 1000] },
+    plunder: { title: 'Plunder', unit: 'plunder', steps: [-5, -1, 1, 5] }
+  };
+  const fmt = n => `${n < 0 ? '−' : ''}${Math.abs(n).toLocaleString()}`;
+  App.editCoin = function(id) {
+    const def = COIN[id], res = Utils.getResource(id);
+    if (!def || !res) return;
+    const now = Utils.n(res.qty);
+    Modal.open(def.title, `<div class="coin-edit" data-coin="${id}" data-now="${now}">
+      <div class="coin-edit-now"><span>Now</span><b>${esc(fmt(now))} ${esc(def.unit)}</b></div>
+      <label for="coinSet">Set to</label>
+      <input id="coinSet" class="mobile-number-input" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" value="${now}" oninput="App.coinPreview()">
+      <div class="coin-edit-steps" role="group" aria-label="Change by">${def.steps.map(s =>
+        `<button type="button" class="coin-edit-step" onclick="App.coinStep(${s})">${s > 0 ? '+' : '−'}${Math.abs(s).toLocaleString()}</button>`).join('')}</div>
+      <p class="coin-edit-diff" id="coinDiff" aria-live="polite">No change</p>
+    </div><div class="form-actions coin-edit-actions"><button type="button" class="button primary" onclick="App.saveCoin('${id}')">Save</button></div>`);
+  };
+  const coinValue = () => {
+    const raw = String(document.getElementById('coinSet')?.value || '').replace(/[,\s]/g, '').replace(/^[−–]/, '-');
+    return /^-?\d+$/.test(raw) ? Number(raw) : NaN;
+  };
+  App.coinPreview = function() {
+    const box = document.querySelector('.coin-edit'), out = document.getElementById('coinDiff');
+    if (!box || !out) return;
+    const unit = COIN[box.dataset.coin].unit, v = coinValue(), diff = v - Number(box.dataset.now);
+    out.textContent = Number.isNaN(v) ? 'Enter a whole number.' : diff === 0 ? 'No change' : `${diff > 0 ? '+' : '−'}${Math.abs(diff).toLocaleString()} ${unit} from now`;
+    out.classList.toggle('is-error', Number.isNaN(v));
+  };
+  App.coinStep = function(step) {
+    const input = document.getElementById('coinSet');
+    const v = coinValue();
+    input.value = String((Number.isNaN(v) ? Number(document.querySelector('.coin-edit').dataset.now) : v) + step);
+    App.coinPreview();
+  };
+  App.saveCoin = async function(id) {
+    const v = coinValue();
+    if (Number.isNaN(v)) { App.coinPreview(); document.getElementById('coinSet')?.focus(); return; }
+    await Actions.setResource(id, v);
   };
 
   // ---- on top of Who holds what ---------------------------------------------

@@ -42,7 +42,7 @@ def main():
             pg.wait_for_timeout(500)
             if width == 390:
                 ver = pg.evaluate("APP_VERSION")
-                check("version is v43.0", ver == "web-v43.0", ver)
+                check("version is v43.0 or later", tuple(int(x) for x in ver.replace("web-v", "").split(".")) >= (43, 0), ver)
             r = pg.evaluate("() => ({ rows: document.querySelectorAll('.codex-story-list .codex-thread-card').length, seeAll: !!document.querySelector('.codex-see-all'), toggle: typeof App.toggleCodexThreads, hint: document.querySelector('.codex-story-section .hint')?.textContent })")
             check(f"{width}px: all nine threads show", r["rows"] == 9, str(r))
             check(f"{width}px: no See all button", not r["seeAll"] and r["toggle"] == "undefined", str(r))
