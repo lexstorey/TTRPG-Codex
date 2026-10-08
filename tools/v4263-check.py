@@ -98,7 +98,7 @@ def main():
             connections: !!m.querySelector('.codex-connections-hub, .rs-connections, [data-connections]'),
             wide: body.scrollWidth > body.clientWidth + 1 }; }""")
         check("the sheet opens from a Codex row", sh["title"] == "Besmara", sh["title"])
-        check("  facts: Titles, Domains (as chips)", sh["facts"] == ["Titles", "Domains"] and sh["domains"] == ["Chaos", "Luck", "Water"], str(sh))
+        check("  facts: Favour (v42.66), Titles, Domains (as chips)", sh["facts"] == ["Favour", "Titles", "Domains"] and sh["domains"] == ["Chaos", "Luck", "Water"], str(sh))
         check("  followers as a face pile", sh["faces"] == 2, str(sh["faces"]))
         check("  actions: Followers… · Edit · Share · Delete", sh["actions"] == ["Followers…", "Edit", "Share", "Delete"], str(sh["actions"]))
         check("  connections present", sh["connections"])

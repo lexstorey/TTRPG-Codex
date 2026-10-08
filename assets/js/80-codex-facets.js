@@ -1,8 +1,8 @@
 /* ItemsJS owns combined filtering and disjunctive facet counts.
    Canonical, authorized records are the only input; indexes stay in memory. */
 const CodexFacets = (() => {
-  const labels={characterState:'Character status',entryKind:'Entries',category:'Category',status:'Status',life:'Life status',attitude:'Relationship',relation:'Relationship',location:'Location',job:'Role',race:'Race',giver:'Quest giver',rarity:'Rarity',itemType:'Item type',owner:'Held by',region:'Region',kind:'Place type',chartType:'Chart type',eventState:'Event status',player:'Player',quest:'Associated quest',domain:'Domain'};
-  const schemas={all:['location','attitude'],npc:['life','attitude','location','job','race'],ship:['status','relation','location'],quest:['status','location','giver'],items:['rarity','itemType','owner'],loot:['rarity','itemType','owner'],playerItem:['rarity','itemType','owner'],location:['region','kind'],map:['chartType'],event:['eventState'],player:['characterState','player'],pc:[],org:['location'],handout:['quest'],other:['entryKind','rarity','itemType','owner','eventState','domain'],god:['domain']};
+  const labels={characterState:'Character status',entryKind:'Entries',category:'Category',status:'Status',life:'Life status',attitude:'Relationship',relation:'Relationship',location:'Location',job:'Role',race:'Race',giver:'Quest giver',rarity:'Rarity',itemType:'Item type',owner:'Held by',region:'Region',kind:'Place type',chartType:'Chart type',eventState:'Event status',player:'Player',quest:'Associated quest',domain:'Domain',favour:'Favour'};
+  const schemas={all:['location','attitude'],npc:['life','attitude','location','job','race'],ship:['status','relation','location'],quest:['status','location','giver'],items:['rarity','itemType','owner'],loot:['rarity','itemType','owner'],playerItem:['rarity','itemType','owner'],location:['region','kind'],map:['chartType'],event:['eventState'],player:['characterState','player'],pc:[],org:['location'],handout:['quest'],other:['entryKind','rarity','itemType','owner','eventState','domain','favour'],god:['favour','domain']};
   let scope='',engines=new Map(),preferences=new Map();
   const key=row=>`${row.type}:${row.id}`;
   const clean=(value,fallback='Unknown')=>String(value||'').trim()||fallback;
@@ -26,6 +26,7 @@ const CodexFacets = (() => {
     if(row.type==='player')d.player=clean(r.name);
     if(row.type==='handout')d.quest=App.handoutQuests(r).filter(q=>Utils.canViewSecret(q)).map(q=>q.title||q.name).filter(Boolean);
     if(['player','pc'].includes(row.type))d.characterState=App.codexCharacterStatus(row).replace(/^./,c=>c.toUpperCase());
+    if(row.type==='god')d.favour=clean(r.favour,'Unknown');
     if(row.type==='god')d.domain=(r.domains||[]).length?r.domains.map(x=>clean(x)):['Untagged'];
     if(['loot','playerItem','event','god'].includes(row.type))d.entryKind=row.type==='event'?'Events':row.type==='god'?'Gods':'Items';
     return d;
@@ -68,7 +69,10 @@ const CodexFacets = (() => {
     const allowed=new Set(result.data.items.map(d=>d.id));
     const rows=matches.filter(row=>allowed.has(key(row)));
     if(!query.trim())rows.sort((a,b)=>Number(Utils.isPinned(b.record))-Number(Utils.isPinned(a.record))||(type==='location'?0:a.name.localeCompare(b.name,undefined,{sensitivity:'base'})));
-    return {type,rows,selected,buckets:result.data.aggregations,total:result.pagination.total,allCount(field){const f={...selected};delete f[field];return entry.engine.search({ids,filters:f,per_page:0}).pagination.total;}};
+    return {type,rows,selected,buckets:result.data.aggregations,total:result.pagination.total,allCount(field){const f={...selected};delete f[field];return entry.engine.search({ids,filters:f,per_page:0}).pagination.total;},
+      // v42.66: a sub-category's own size, ignoring filters that belong to another
+      // (Events' Upcoming filter zeroed Treasure: 55 → 0).
+      alone(field,value){return entry.engine.search({ids,filters:value?{[field]:[value]}:{},per_page:0}).pagination.total;}};
   }
   const count=(view,field,value)=>view.buckets[field]?.buckets.find(b=>b.key===value)?.doc_count||0;
   const display=(field,value)=>['rarity','itemType'].includes(field)?value.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase()):field==='entryKind'&&value==='Items'?'Treasure':value;
@@ -89,7 +93,7 @@ const CodexFacets = (() => {
       const selected=view.selected[field]?.[0]||'';
       if(type==='other'&&field==='entryKind'){
         const choices=[['','All'],['Items','Treasure'],['Gods','Gods'],['Events','Events']];   // v42.62: the value stays 'Items'
-        return '<div class="codex-entry-kind"><div class="status-chips codex-entry-kind-rail" aria-label="Entry categories">'+choices.map(([value,label])=>`<button type="button" class="fchip${selected===value?' active':''}" aria-pressed="${selected===value}" data-entry-kind="${value}" onclick="App.setCodexFacet('other','entryKind',this.dataset.entryKind)">${label} <span class="fcount">${value?count(view,field,value):view.allCount(field)}</span></button>`).join('')+'</div></div>';
+        return '<div class="codex-entry-kind"><div class="status-chips codex-entry-kind-rail" aria-label="Entry categories">'+choices.map(([value,label])=>`<button type="button" class="fchip${selected===value?' active':''}" aria-pressed="${selected===value}" data-entry-kind="${value}" onclick="App.setCodexFacet('other','entryKind',this.dataset.entryKind)">${label} <span class="fcount">${view.alone(field,value)}</span></button>`).join('')+'</div></div>';
       }
       const options=(view.buckets[field]?.buckets||[]).map(b=>`<option value="${Utils.esc(b.key)}" ${selected===b.key?'selected':''}>${Utils.esc(display(field,b.key))} (${b.doc_count})</option>`).join('');
       return `<div><label for="codexFacet-${type}-${field}">${labels[field]}</label><select id="codexFacet-${type}-${field}" data-codex-facet="${field}" data-facet-type="${type}" onchange="App.setCodexFacet(this.dataset.facetType,this.dataset.codexFacet,this.value)"><option value="">All (${view.allCount(field)})</option>${options}</select></div>`;

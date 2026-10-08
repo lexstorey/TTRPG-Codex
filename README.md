@@ -4,13 +4,18 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v42.65**
+**Current version: web-v42.66**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v42.66 — Compact threads, tags that fit, god favour.**
+  - Story threads are one compact row each.
+  - Row tags are as wide as their text; organisations count members.
+  - Gods show how much they favour the party.
+  - Choosing Events no longer empties the Treasure count.
 - **v42.65 — The Codex All page.**
   - Story threads lead, as cards with the faces of the people in them.
   - Each thread opens as a page with its quests, its people and Add quest
@@ -19,9 +24,6 @@ The version lives in three places that always agree: `assets/js/00-config.js`,
 - **v42.64 — One editor.**
   - Every Codex editor has the same sections and the same buttons.
   - Events, charts and character profiles join the six-section editor.
-- **v42.63 — Gods.**
-  - A Gods section under Codex › Other: titles, domains, description and
-    followers.
 
 Full notes for the current delivery are in [SETUP.md](SETUP.md). How to work on
 the project, run the checks and avoid known traps is in [CLAUDE.md](CLAUDE.md).
@@ -55,7 +57,7 @@ Playwright scripts in `tools/` assert against the rendered page. Each release
 adds a `tools/v42NN-check.py`.
 
 ```bash
-python3 tools/v4265-check.py
+python3 tools/v4266-check.py
 python3 tools/contrast-check.py
 python3 tools/layout-check.py
 node tools/globals-check.js

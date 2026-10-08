@@ -82,11 +82,12 @@ def main():
         check("five cards, then See all", len(names) == 5 and home["seeAll"] == "See all 7 threads›", str([names, home["seeAll"]]))
         check("Quent (3 quests) outranks Port Peril (1 quest, 12 residents)", names[:1] == ["Quent"] and "Port Peril" in names and names.index("Port Peril") > 0, str(names))
         quent = home["cards"][0]
-        check("a card: counts as icons, two quests with status, faces of the people in them",
-              quent["icons"] == 2 and quent["quests"] == ["Quent one · Active", "Quent two · Rumour"] and quent["faces"] == 3, str(quent))
-        check("  its label says it in words", quent["label"] == "Quent: 3 quests, 3 people", str(quent["label"]))
+        # v42.66: a thread is a compact row; its quests live in its label and on its page.
+        check("a thread row: counts as icons and the faces of the people in it",
+              quent["icons"] == 2 and quent["faces"] == 3, str(quent))
+        check("  its label says it in words, quests included", quent["label"] == "Quent: 3 quests, 3 people. Quent one, Quent two, Quent three", str(quent["label"]))
         port = next(c for c in home["cards"] if c["name"] == "Port Peril")
-        check("Failed and Completed quests are not in the thread", port["quests"] == ["Port job · Active"] and port["faces"] == 0, str(port))
+        check("Failed and Completed quests are not in the thread", port["label"] == "Port Peril: 1 quest, 1 ship. Port job", str(port))
         check("Recently viewed is a strip of chips: Jump back in", home["jump"] == ["NPCMama Dung"], str(home["jump"]))
         check("Recently edited says when and by whom", "NPC · Day 20 by Dave" in home["edited"], str(home["edited"]))
         check("the health check is one row", home["health"] and home["health"].startswith("Codex health ·") and not home["oldHealth"], str(home["health"]))

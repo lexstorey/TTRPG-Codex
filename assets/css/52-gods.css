@@ -11,3 +11,8 @@
   border: 1px solid var(--line-strong); background: var(--chart-2); color: var(--ink);
   font-weight: 500; white-space: nowrap;
 }
+
+/* v42.66: the favour chip on the sheet takes the row tag's tone. */
+.rs-chip.rs-chip-ok { color: #0d3d1b; background: #cfe7bd; border-color: #52935b; }
+.rs-chip.rs-chip-warn { color: #3a2205; background: #f1d28c; border-color: #b87a20; }
+.rs-chip.rs-chip-danger { color: #5e170e; background: #f3c7b8; border-color: #b84b38; }
