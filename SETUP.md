@@ -176,7 +176,29 @@ closed.
 
 ## Gate (v42.59)
 
-GATE59
+| Check | Result |
+|---|---|
+| `tools/v4259-check.py` (new) | PASS, 75/75; against v42.58 it fails on every one of the ten defects |
+| `tools/v4258-check.py`, `v4257-check.py` | PASS |
+| `tools/contrast-check.py` | PASS — 505 elements, WCAG AA |
+| `tools/layout-check.py` | PASS |
+| `globals-check.js` | clean, 99 files |
+| `node --check` on every changed file | clean |
+| `tools/sync-check.py` | SKIP (no test project yet) |
+| Every check in `tools/` | **25 of 42 pass (v42.58: 24 of 41). No check fails or crashes that didn't already on v42.58.** |
+
+The comparison found one real regression, which is fixed: the rebuilt
+Connections view's search and type rail stopped staying put while the list
+scrolled. It's pinned again.
+
+Three older checks asserted markup this release replaced on purpose:
+- `v4244` (Connections filter chips, five rows before "Show more" where the
+  board shows three)
+- `v4176` (the old explorer groups)
+- `v4171` (the legacy loot card)
+
+They now assert the same intent against the new markup. The remaining failures
+are identical on v42.58 and listed in CLAUDE.md.
 
 ---
 
