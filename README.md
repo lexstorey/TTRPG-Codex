@@ -4,13 +4,17 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v42.60**
+**Current version: web-v42.61**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v42.61 — Place icons, a steady rail, whole names.**
+  - Place rows count NPCs and quests with icons.
+  - The category rail no longer bounces when you pick a category.
+  - "Who holds what" shows each holder's whole name.
 - **v42.60 — Crew, chips and the photo album.**
   - The ship Crew button works again.
   - Filter chips no longer jump when tapped.
@@ -23,11 +27,6 @@ The version lives in three places that always agree: `assets/js/00-config.js`,
   - A rebuilt Connections view.
   - Record sheets match the design boards.
   - Row tags line up, and the category rail keeps its place.
-- **v42.58 — Cleanup and a production guard.**
-  - The Supabase library is pinned and bundled.
-  - The offline cache matches the page.
-  - Localhost never talks to the real campaign.
-  - A guarded harness for real sync tests.
 
 Full notes for the current delivery are in [SETUP.md](SETUP.md). How to work on
 the project, run the checks and avoid known traps is in [CLAUDE.md](CLAUDE.md).
@@ -61,7 +60,7 @@ Playwright scripts in `tools/` assert against the rendered page. Each release
 adds a `tools/v42NN-check.py`.
 
 ```bash
-python3 tools/v4260-check.py
+python3 tools/v4261-check.py
 python3 tools/contrast-check.py
 python3 tools/layout-check.py
 node tools/globals-check.js

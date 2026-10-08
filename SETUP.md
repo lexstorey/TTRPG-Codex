@@ -1,3 +1,44 @@
+# v42.61 — Place icons, a steady rail, whole names
+
+`main` delivers this on top of v42.60 (below). Tested on synthetic records;
+`tools/v4261-check.py` asserts each item, passes on this build and fails all
+eleven assertions on v42.60. Every older check fails exactly as it did before
+(same FAIL lines); contrast, layout and globals pass.
+
+## Place rows count with icons
+
+"13 NPCs · 4 quests" is now "13 [person] 4 [star]", with the same icons as the
+Codex tabs. The words stay as the chip's hover title. Port Peril's chip is 83px,
+inside the 90px tag column.
+
+## The category rail no longer bounces
+
+Measured frame by frame, there were two causes:
+- The tab icons were added a frame after the rail was rebuilt, so every chip
+  slid about 23px right after each tap. They now go in before the first
+  paint; the active chip moves once.
+- Choosing a category while scrolled down expanded the condensed header,
+  which shoved the list down by 8px or more. The header now expands only when
+  you are back near the top.
+
+## Who holds what keeps whole names
+
+The name cell could not show an ellipsis, so names were cut mid-letter
+("Nimbus Tideb"). The rarity columns now stop at 30px, so the name gets 124px
+at 360 and 153px at 390, and a long name wraps at its space instead of being cut.
+
+## Files (v42.61)
+
+- `assets/js/08c-codex-rows.js` and `assets/css/48-codex-rows.css` (place
+  counts, table)
+- `assets/js/14-codex-overview.js` and `assets/js/89-codex-condense.js` (rail)
+- New: `tools/v4261-check.py`
+- New boards: `design/codex-tabs/Treasure.html`, `Treasure-plunder.html`,
+  `All.html`, `Thread.html`
+- Version bump in `index.html`, `sw.js` and `00-config.js`
+
+---
+
 # v42.60 — Crew, filter chips, the photo album
 
 `main` delivers this on top of v42.59 (below). Tested on synthetic records;
