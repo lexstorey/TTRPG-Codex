@@ -1,0 +1,18 @@
+{
+  "package": "@supabase/supabase-js",
+  "version": "2.117.3",
+  "source": "npm registry tarball, dist/umd/supabase.js, unmodified",
+  "replaces": "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2 (floating major version, not precached by sw.js)",
+  "verified": "byte-identical to https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js, the version @2 resolved to on 2026-10-08",
+  "global": "supabase (window.supabase.createClient)",
+  "files": [
+    {
+      "file": "supabase.js",
+      "sha256": "d6a5c4414a5d4ce646d9c1de223aa7067d3ff664c15394ffeb7fcffc763354a3"
+    },
+    {
+      "file": "LICENSE",
+      "sha256": "334dd6820e2eaeab2064e7c59001b810566728a28a41a7c1dbf69bbee17d0936"
+    }
+  ]
+}

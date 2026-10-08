@@ -1,0 +1,2136 @@
+{
+ "actionsRef": {},
+ "bastionLevel": 5,
+ "bastionNextTurnDay": 23,
+ "bastionTurnIntervalDays": 7,
+ "bastionTurns": [],
+ "campaign": {
+  "craftNavStamp": "v41.82-crafting-slot",
+  "currentDay": 23,
+  "currentHour": 0,
+  "dayLimit": 90,
+  "favourOwnerId": "guy",
+  "features": {
+   "admin": true,
+   "bastions": true,
+   "calendar": true,
+   "codex": true,
+   "crafting": true,
+   "favour": true,
+   "fleet": true,
+   "ship": true,
+   "treasure": true
+  },
+  "gold": 0,
+  "id": "the-eternal",
+  "name": "Shackles Campaign",
+  "navResetStamp": "v41.22-nav-default"
+ },
+ "captainFavor": {},
+ "chartLinkArchive": [],
+ "consumables": [
+  {
+   "description": "Parachute.",
+   "id": "sea-anchor",
+   "name": "Sea Anchor",
+   "qty": 6,
+   "tag": "Travel"
+  },
+  {
+   "description": "7d6 fire damage trap.",
+   "id": "explosive-barrels",
+   "name": "Explosive Barrels",
+   "qty": 1,
+   "tag": "Combat"
+  },
+  {
+   "description": "For Za Doctor raise dead.",
+   "id": "burnt-bodies",
+   "name": "Dead Bodies (burnt)",
+   "qty": 9,
+   "tag": "Corpse"
+  },
+  {
+   "description": "Our dead crew.",
+   "id": "dead-bodies",
+   "name": "Dead Bodies",
+   "qty": 27,
+   "tag": "Corpse"
+  }
+ ],
+ "councilHeadNpcId": "",
+ "crafting": [],
+ "customFestivals": [],
+ "dailyDuties": [
+  {
+   "check": "STR (carpenter\u2019s tools) DC 15",
+   "done": false,
+   "effect": "Each damaged component regains 2d10 + morale modifier HP (1 lumber per HP).",
+   "id": "jury-rig",
+   "name": "Jury-rig Repair",
+   "officer": "Bosun"
+  },
+  {
+   "check": "WIS (Medicine) DC 15",
+   "done": false,
+   "effect": "Removes 1 level of crew exhaustion. Costs 1 supply.",
+   "id": "tend-wounded",
+   "name": "Tend the Wounded",
+   "officer": "Surgeon"
+  },
+  {
+   "check": "CHA (Persuasion) DC 15",
+   "done": false,
+   "effect": "+1 morale (only if morale is 10 or lower).",
+   "id": "raise-morale",
+   "name": "Raise Morale",
+   "officer": "First Mate"
+  },
+  {
+   "check": "WIS (Survival) DC 15",
+   "done": false,
+   "effect": "+1 morale (if below 10). Costs double supplies. Not with Stretch Rations.",
+   "id": "hearty-meals",
+   "name": "Hearty Meals",
+   "officer": "Cook"
+  },
+  {
+   "check": "WIS (Survival) DC 15",
+   "done": false,
+   "effect": "Half supplies today. On a failure, \u22121 morale.",
+   "id": "stretch-rations",
+   "name": "Stretch Rations",
+   "officer": "Cook"
+  },
+  {
+   "check": "WIS (Medicine) DC 15",
+   "done": false,
+   "effect": "Crew ignores 1 exhaustion level until next long rest. \u22122 morale regardless.",
+   "id": "stimulating-brew",
+   "name": "Stimulating Brew",
+   "officer": "Surgeon"
+  },
+  {
+   "check": "WIS (Survival) DC 10/15/20",
+   "done": false,
+   "effect": "Plot the next 2-day leg. Crit success \u22121 day; failure +1 day.",
+   "id": "navigate",
+   "name": "Navigate",
+   "officer": "Quartermaster"
+  },
+  {
+   "check": "WIS (Perception)",
+   "done": false,
+   "effect": "Spot threats at sea. A second officer can assist for advantage.",
+   "id": "lookout",
+   "name": "Ship\u2019s Lookout",
+   "officer": "Any"
+  }
+ ],
+ "dayPasses": [],
+ "documents": [],
+ "dutiesResetDay": 23,
+ "falseFlags": [
+  {
+   "current": false,
+   "id": "taldore",
+   "name": "Taldore",
+   "notes": ""
+  },
+  {
+   "current": false,
+   "id": "rahadami",
+   "name": "Rahadami",
+   "notes": ""
+  },
+  {
+   "current": false,
+   "id": "absalom",
+   "name": "Absalom",
+   "notes": ""
+  },
+  {
+   "current": false,
+   "id": "chellish",
+   "name": "Chellish",
+   "notes": ""
+  }
+ ],
+ "fittings": [
+  {
+   "category": "Hull Upgrade",
+   "cost": "8,000gp",
+   "description": "Rune-etched iron storm chains lash the sea around the hull.",
+   "effect": "Water within 120 feet is difficult terrain for everything except this ship.",
+   "equipped": false,
+   "id": "churning-hull",
+   "name": "Churning Hull",
+   "owned": false,
+   "uses": ""
+  },
+  {
+   "category": "Hull Upgrade",
+   "cost": "10,000gp",
+   "description": "Shadowfell materials create an aura of dread around the ship.",
+   "effect": "Action: enemies aboard or within 200 feet make DC 14 Wisdom save or frightened for 1 minute.",
+   "equipped": false,
+   "id": "death-vessel",
+   "name": "Death Vessel",
+   "owned": false,
+   "uses": "1d4 hour recharge"
+  },
+  {
+   "category": "Hull Upgrade",
+   "cost": "10,000gp",
+   "description": "Supernatural ice replaces the ship hull.",
+   "effect": "Hull and components are immune to cold, vulnerable to fire, and can move normally over ice.",
+   "equipped": false,
+   "id": "frost-locked-hull",
+   "name": "Frost-Locked Hull",
+   "owned": false,
+   "uses": ""
+  },
+  {
+   "category": "Hull Upgrade",
+   "cost": "20,000gp",
+   "description": "A living Feywild plant hull drawing sustenance from sun and water.",
+   "effect": "+2 to ship Constitution checks/saves. If above 0 HP, regains 10 HP each minute out of combat.",
+   "equipped": false,
+   "id": "living-vessel",
+   "name": "Living Vessel",
+   "owned": false,
+   "uses": "passive"
+  },
+  {
+   "category": "Hull Upgrade",
+   "cost": "10,000gp",
+   "description": "Superior materials and clever design make the hull more resilient.",
+   "effect": "Hull hit point maximum should be 50% higher.",
+   "equipped": false,
+   "id": "reinforced-hull",
+   "name": "Reinforced Hull",
+   "owned": false,
+   "uses": "passive"
+  },
+  {
+   "category": "Hull Upgrade",
+   "cost": "10,000gp",
+   "description": "Crystal orbs mounted along the hull contain beholder eyes.",
+   "effect": "Invisible creatures are visible while aboard or within 120 feet of the ship.",
+   "equipped": false,
+   "id": "vigilant-watch",
+   "name": "Vigilant Watch",
+   "owned": false,
+   "uses": "passive"
+  },
+  {
+   "category": "Movement Upgrade",
+   "cost": "8,000gp",
+   "description": "Magic and clockwork reduce the crew needed to row.",
+   "effect": "Oars require only one crew member to operate.",
+   "equipped": false,
+   "id": "clockwork-oars",
+   "name": "Clockwork Oars",
+   "owned": false,
+   "uses": "passive"
+  },
+  {
+   "category": "Movement Upgrade",
+   "cost": "15,000gp",
+   "description": "Cloud-stuff sails catch wind from the Elemental Plane of Air.",
+   "effect": "Ship moves at full speed regardless of wind direction.",
+   "equipped": true,
+   "id": "everfull-sails",
+   "name": "Ever-full Sails",
+   "owned": true,
+   "uses": "passive"
+  },
+  {
+   "category": "Movement Upgrade",
+   "cost": "10,000gp",
+   "description": "Dragon scales reinforce the sails.",
+   "effect": "Sails gain +3 AC and resistance based on the dragon scales used.",
+   "equipped": false,
+   "id": "dragon-sails",
+   "name": "Dragon Sails",
+   "owned": false,
+   "uses": "passive"
+  },
+  {
+   "category": "Movement Upgrade",
+   "cost": "8,000gp",
+   "description": "A larger engineered rudder improves maneuverability.",
+   "effect": "Ship may turn up to 90 degrees per turn instead of 45 degrees.",
+   "equipped": false,
+   "id": "broad-rudder",
+   "name": "Broad Rudder",
+   "owned": false,
+   "uses": "passive"
+  },
+  {
+   "category": "Movement Upgrade",
+   "cost": "8,000gp",
+   "description": "Pulleys and rigging rapidly deploy or stow sails.",
+   "effect": "Ship can start or stop movement within the same turn when using sails.",
+   "equipped": false,
+   "id": "quick-release-sails",
+   "name": "Quick-Release Sails",
+   "owned": false,
+   "uses": "passive"
+  },
+  {
+   "category": "Movement Upgrade",
+   "cost": "15,000gp",
+   "description": "Wraith and banshee energy howls through the sails.",
+   "effect": "Action near sails: hostile creatures aboard or within 300 feet make DC 14 Wisdom save or take 4d6 psychic and become frightened.",
+   "equipped": false,
+   "id": "screaming-sails",
+   "name": "Screaming Sails",
+   "owned": false,
+   "uses": "1/day"
+  },
+  {
+   "category": "Movement Upgrade",
+   "cost": "8,000gp",
+   "description": "Sharpened magically reinforced oars punish close approach.",
+   "effect": "When the ship moves with oars, nearby creatures/objects in water take 2d6 slashing on failed DC 10 Dex save, half on success.",
+   "equipped": false,
+   "id": "scything-oars",
+   "name": "Scything Oars",
+   "owned": false,
+   "uses": "passive"
+  },
+  {
+   "category": "Movement Upgrade",
+   "cost": "5,000gp",
+   "description": "Arcane fibers and elemental stitching make sails far more durable.",
+   "effect": "Sails hit point maximum should be doubled.",
+   "equipped": false,
+   "id": "magically-treated-sails",
+   "name": "Magically Treated Sails",
+   "owned": false,
+   "uses": "passive"
+  },
+  {
+   "category": "Weapon Upgrade",
+   "cost": "5,000gp",
+   "description": "A weapon is imbued with destructive magical energy.",
+   "effect": "Selected ship weapon gains +2 attack/damage and counts as magical.",
+   "equipped": false,
+   "id": "arcane-artillery",
+   "name": "Arcane Artillery",
+   "owned": false,
+   "uses": "passive"
+  },
+  {
+   "category": "Weapon Upgrade",
+   "cost": "5,000gp",
+   "description": "Abjuration-enhanced shots disorient enemy crews.",
+   "effect": "If this weapon hits a hull, target vehicle speed decreases by 2d10 feet until attacker\u2019s next turn.",
+   "equipped": false,
+   "id": "concussive-rounds",
+   "name": "Concussive Rounds",
+   "owned": false,
+   "uses": "passive"
+  },
+  {
+   "category": "Weapon Upgrade",
+   "cost": "5,000gp",
+   "description": "Evocation energy makes the shot explode.",
+   "effect": "When this weapon hits, it deals an extra 2d6 fire damage.",
+   "equipped": false,
+   "id": "explosive-rounds",
+   "name": "Explosive Rounds",
+   "owned": false,
+   "uses": "passive"
+  },
+  {
+   "category": "Weapon Upgrade",
+   "cost": "5,000gp",
+   "description": "Spectral chains trail from the shot and restrain vessels.",
+   "effect": "On hit, target ship makes DC 14 Strength save or cannot move away until effect is ended.",
+   "equipped": false,
+   "id": "grasping-rounds",
+   "name": "Grasping Rounds",
+   "owned": false,
+   "uses": "passive"
+  },
+  {
+   "category": "Figurehead Upgrade",
+   "cost": "15,000gp",
+   "description": "An armored knight figurehead teleports back after its animation ends.",
+   "effect": "Action: figurehead animates as an iron golem for 1 minute.",
+   "equipped": false,
+   "id": "guardian-figurehead",
+   "name": "Guardian Figurehead",
+   "owned": false,
+   "uses": "1/24h"
+  },
+  {
+   "category": "Figurehead Upgrade",
+   "cost": "10,000gp",
+   "description": "A red dragon figurehead breathes flame.",
+   "effect": "Action: 60-foot cone, DC 12 Dex, 21 (6d6) fire damage, half on success.",
+   "equipped": false,
+   "id": "red-dragon-figurehead",
+   "name": "Red Dragon Figurehead",
+   "owned": false,
+   "uses": "1/minute"
+  },
+  {
+   "category": "Figurehead Upgrade",
+   "cost": "10,000gp",
+   "description": "A storm giant figurehead releases thunder.",
+   "effect": "Action: 60-foot cone, DC 12 Con, 14 (4d6) thunder and push 10 feet on failed save.",
+   "equipped": false,
+   "id": "storm-giant-figurehead",
+   "name": "Storm Giant Figurehead",
+   "owned": false,
+   "uses": "1/minute"
+  },
+  {
+   "category": "Figurehead Upgrade",
+   "cost": "10,000gp",
+   "description": "A coiled sea monster figurehead commands a crushing wave.",
+   "effect": "Action: wave within 120 feet travels 60 feet; deals 3d8 bludgeoning and can halve enemy ship speed.",
+   "equipped": false,
+   "id": "leviathan-figurehead",
+   "name": "Leviathan Figurehead",
+   "owned": false,
+   "uses": "1/minute"
+  },
+  {
+   "category": "Miscellaneous Upgrade",
+   "cost": "\u2014",
+   "description": "A grim skull-decorated helm whispers dead-captain guidance.",
+   "effect": "+45 degrees turning, +1 ship Dexterity saves, and once/day double combat speed for a turn.",
+   "equipped": true,
+   "id": "dead-mans-helm",
+   "name": "Dead Man\u2019s Helm",
+   "owned": true,
+   "uses": "1/day"
+  },
+  {
+   "category": "Miscellaneous Upgrade",
+   "cost": "10,000gp",
+   "description": "Runed bones emit sickly green radiance.",
+   "effect": "Humanoids dying aboard may rise as crew zombies on failed DC 12 Wisdom save, up to creature capacity.",
+   "equipped": false,
+   "id": "bones-endless-toil",
+   "name": "Bones of Endless Toil",
+   "owned": false,
+   "uses": "passive"
+  },
+  {
+   "category": "Miscellaneous Upgrade",
+   "cost": "200gp per port",
+   "description": "False planks or panels hide ship weaponry.",
+   "effect": "Hidden ports require DC 20 Perception to identify. Port must open to fire.",
+   "equipped": false,
+   "id": "concealed-weapon-port",
+   "name": "Concealed Weapon Port",
+   "owned": false,
+   "uses": "passive"
+  },
+  {
+   "category": "Miscellaneous Upgrade",
+   "cost": "15,000gp",
+   "description": "Appears differently to viewers and enables a sudden escape.",
+   "effect": "Action: ship and friendly creatures teleport up to 3 miles to a known destination.",
+   "equipped": false,
+   "id": "smugglers-banner",
+   "name": "Smuggler\u2019s Banner",
+   "owned": false,
+   "uses": "2d6 day recharge"
+  },
+  {
+   "category": "Miscellaneous Upgrade",
+   "cost": "500gp per 5-foot compartment",
+   "description": "Modified bulkheads hide cargo without changing official capacity.",
+   "effect": "Hidden 5-foot cargo compartments. DC 20 Perception to locate. Two compartments hold 1 plunder.",
+   "equipped": false,
+   "id": "smuggling-compartments",
+   "name": "Smuggling Compartments",
+   "owned": false,
+   "uses": "passive"
+  },
+  {
+   "category": "Miscellaneous Upgrade",
+   "cost": "10,000gp",
+   "description": "Floating hammers beat a bronze drum with a thundering rhythm.",
+   "effect": "Action: for 1 minute, the ship gains one additional action if it already has at least one action.",
+   "equipped": false,
+   "id": "taskmasters-drum",
+   "name": "Taskmaster\u2019s Drum",
+   "owned": false,
+   "uses": "1/day"
+  },
+  {
+   "category": "Miscellaneous Upgrade",
+   "cost": "5,000gp",
+   "description": "Binding runes prevent displacement, magical or physical.",
+   "effect": "When dropped, the ship becomes immovable until the anchor is raised.",
+   "equipped": false,
+   "id": "binding-anchor",
+   "name": "Binding Anchor",
+   "owned": false,
+   "uses": "1/long rest"
+  },
+  {
+   "category": "Miscellaneous Upgrade",
+   "cost": "5,000gp",
+   "description": "A pocket dimension preserves food, plants and corpses.",
+   "effect": "Organic matter does not spoil. Supplies last twice as long.",
+   "equipped": false,
+   "id": "hold-endless-salt",
+   "name": "Hold of Endless Salt",
+   "owned": false,
+   "uses": "passive"
+  },
+  {
+   "category": "Miscellaneous Upgrade",
+   "cost": "1,000gp",
+   "description": "Dangerously crafted faction flag for naval deception.",
+   "effect": "Bonus action: Deception plus morale bonus against DC 20 to pass as another faction.",
+   "equipped": false,
+   "id": "false-flag-upgrade",
+   "name": "A False Flag",
+   "owned": false,
+   "uses": "1/encounter"
+  },
+  {
+   "category": "Miscellaneous Upgrade",
+   "cost": "200gp",
+   "description": "A feared pirate flag unique to the ship.",
+   "effect": "Bonus action in chase: Intimidation DC 20 may force outmatched ship to surrender, flee or parley.",
+   "equipped": false,
+   "id": "black-flag",
+   "name": "The Black Flag",
+   "owned": false,
+   "uses": "1/chase"
+  },
+  {
+   "category": "Miscellaneous Upgrade",
+   "cost": "8,000gp",
+   "description": "Fossilized leviathan tooth ram with crushing tide runes.",
+   "effect": "Supplements the ship\u2019s naval ram: once/day a successful ram deals an additional 6d10 force damage.",
+   "equipped": true,
+   "id": "leviathans-fang",
+   "name": "Leviathan\u2019s Fang",
+   "owned": true,
+   "uses": "1/day"
+  }
+ ],
+ "fleet": [
+  {
+   "captain": "Nimbus",
+   "commodoreInherited": true,
+   "commodoreNpcId": "",
+   "commodorePlayerId": "",
+   "crew": 30,
+   "hp": 120,
+   "id": "dowager",
+   "kind": "Ship",
+   "linkedLocationId": "",
+   "linkedPlaceName": "",
+   "linkedShipId": "",
+   "location": "",
+   "maxCrew": 60,
+   "maxHp": 120,
+   "name": "Dowager Queen",
+   "notes": "",
+   "referenceDisabled": false,
+   "status": "Allied Ship"
+  },
+  {
+   "basicFacilities": [
+    {
+     "id": "basic-facility-muywd9qj-8y2dq",
+     "name": "Bedroom",
+     "notes": "",
+     "space": "Cramped",
+     "status": "Active"
+    },
+    {
+     "id": "basic-facility-muywd9qj-xwke6",
+     "name": "Courtyard",
+     "notes": "",
+     "space": "Roomy",
+     "status": "Active"
+    }
+   ],
+   "bastionChartId": "",
+   "captain": "",
+   "commodoreInherited": false,
+   "commodoreNpcId": "",
+   "commodorePlayerId": "",
+   "crew": 0,
+   "defenders": 0,
+   "defensiveWalls": 0,
+   "features": "",
+   "hp": "",
+   "id": "tidewater",
+   "kind": "Bastion",
+   "linkedLocationId": "",
+   "linkedMapId": "",
+   "linkedPinId": "",
+   "linkedPlaceName": "",
+   "linkedShipId": "",
+   "location": "Tidewater Rock",
+   "maxCrew": "",
+   "maxHp": "",
+   "name": "Tidewater Rock",
+   "notes": "Island/base holding. Store crew stationed away from the ship here.",
+   "orders": [],
+   "referenceDisabled": false,
+   "specialFacilities": [],
+   "status": "Owned Island"
+  }
+ ],
+ "fleetNavSeeded": true,
+ "fleetSheet": {
+  "characters": [],
+  "doctrine": "",
+  "flagship": {
+   "admiralName": "",
+   "admiralNpcId": "",
+   "armament": "medium",
+   "av": "",
+   "dv": "",
+   "hp": 15,
+   "movement": "",
+   "name": "",
+   "notes": "",
+   "shipCount": 1,
+   "shipType": "moderate"
+  },
+  "name": "",
+  "squadrons": []
+ },
+ "gameDates": [],
+ "handouts": [],
+ "hiddenFestivals": [],
+ "locations": [
+  {
+   "id": "sync-place-a",
+   "kind": "Settlement",
+   "name": "Sync Test Port",
+   "region": "Nowhere",
+   "summary": "Synthetic."
+  }
+ ],
+ "log": [],
+ "loot": [
+  {
+   "id": "loot-sample",
+   "name": "Pearl of Power",
+   "note": "Found in the captain\u2019s safe.",
+   "price": 6000,
+   "qty": 1,
+   "rarity": "rare",
+   "type": "Wondrous",
+   "updatedAt": ""
+  }
+ ],
+ "maps": [
+  {
+   "chartType": "world",
+   "createdDay": 23,
+   "id": "isles-of-the-shackles",
+   "imageUrl": "",
+   "levels": [
+    {
+     "id": "isles-of-the-shackles",
+     "name": "Main"
+    }
+   ],
+   "name": "Isles of the Shackles",
+   "pins": [
+    {
+     "aliases": [],
+     "id": "pin-tidewater",
+     "kind": "holding",
+     "label": "Tidewater Rock",
+     "levelId": "",
+     "locationViewIds": [],
+     "note": "Our holding.",
+     "x": 0.118,
+     "y": 0.225
+    }
+   ],
+   "primaryLevelId": "isles-of-the-shackles",
+   "secret": false,
+   "secretCreatedBy": "",
+   "secretKnownBy": [],
+   "updatedAt": "",
+   "visible": true
+  }
+ ],
+ "meta": {
+  "cloudUpdatedAt": "",
+  "lastChangeSummary": "fixture reset",
+  "lastSavedBy": "sync-check",
+  "updatedAt": "2026-10-08T02:08:15.317Z",
+  "version": "web-v42.58"
+ },
+ "npcs": [
+  {
+   "attitude": "Friendly",
+   "id": "sync-npc-a",
+   "job": "Cook",
+   "location": "Sync Test Port",
+   "name": "Sync Test NPC A",
+   "notes": "Synthetic record for sync tests.",
+   "race": "Human",
+   "status": "Alive"
+  },
+  {
+   "attitude": "Indifferent",
+   "id": "sync-npc-b",
+   "job": "Bosun",
+   "location": "Sync Test Port",
+   "name": "Sync Test NPC B",
+   "notes": "Synthetic record for sync tests.",
+   "race": "Half-orc",
+   "status": "Alive"
+  }
+ ],
+ "officers": [
+  {
+   "name": "",
+   "note": "Issues orders. Stealth, Careening, Selling a Vessel.",
+   "role": "Captain"
+  },
+  {
+   "name": "",
+   "note": "Crew morale. Raise Morale, Acquiring Crew.",
+   "role": "First Mate"
+  },
+  {
+   "name": "",
+   "note": "Repairs and salvage. Jury-rig, Lumber, Mods.",
+   "role": "Bosun"
+  },
+  {
+   "name": "",
+   "note": "Navigation and stores. Plot course, Supplies.",
+   "role": "Quartermaster"
+  },
+  {
+   "name": "",
+   "note": "Crew health. Tend the Wounded, Stimulating Brew.",
+   "role": "Surgeon"
+  },
+  {
+   "name": "",
+   "note": "Crew morale. Hearty Meals, Stretch Rations.",
+   "role": "Cook"
+  }
+ ],
+ "orgs": [],
+ "pcs": [],
+ "playerCoins": {},
+ "playerItems": [],
+ "plotHooks": [],
+ "quests": [
+  {
+   "giver": "Sync Test NPC A",
+   "id": "sync-quest-a",
+   "location": "Sync Test Port",
+   "notes": "Synthetic.",
+   "status": "Active",
+   "title": "Sync Test Quest"
+  }
+ ],
+ "resources": [
+  {
+   "category": "store",
+   "id": "lumber",
+   "name": "Lumber",
+   "note": "50 lumber = 1 ton. 1 lumber repairs 1 Ship HP.",
+   "qty": 190,
+   "weightPerUnit": 0.02
+  },
+  {
+   "category": "store",
+   "id": "supplies",
+   "name": "Supplies",
+   "note": "10 Supplies = 1 ton. Burn is 1 Supply per 10 crew per day.",
+   "qty": 143,
+   "weightPerUnit": 0.1
+  },
+  {
+   "category": "store",
+   "id": "plunder",
+   "name": "Plunder",
+   "note": "1 plunder = 1 ton.",
+   "qty": -4,
+   "weightPerUnit": 1
+  },
+  {
+   "category": "money",
+   "id": "shipGold",
+   "name": "Ship Gold",
+   "note": "No cargo weight in this tracker.",
+   "qty": 0,
+   "weightPerUnit": 0
+  },
+  {
+   "category": "ammo",
+   "id": "ammo1",
+   "name": "Stones (Catapult/Treb)",
+   "note": "Ammo slot 1: 50 stones = 1 ton.",
+   "qty": 35,
+   "weightPerUnit": 0.02
+  },
+  {
+   "category": "ammo",
+   "id": "ammo2",
+   "name": "Bolts (Ballista)",
+   "note": "Ammo slot 2: no tracked cargo weight.",
+   "qty": 77,
+   "weightPerUnit": 0
+  },
+  {
+   "category": "ammo",
+   "id": "ammo3",
+   "name": "Magic Bolts (Ballista) x2 Range",
+   "note": "Ammo slot 3: no tracked cargo weight.",
+   "qty": 10,
+   "weightPerUnit": 0
+  },
+  {
+   "category": "ammo",
+   "id": "ammo4",
+   "name": "Ammo Slot 4",
+   "note": "Ammo slot 4: no tracked cargo weight.",
+   "qty": 0,
+   "weightPerUnit": 0
+  },
+  {
+   "category": "ammo",
+   "id": "ammo5",
+   "name": "Ammo Slot 5",
+   "note": "Ammo slot 5: no tracked cargo weight.",
+   "qty": 0,
+   "weightPerUnit": 0
+  },
+  {
+   "category": "ammo",
+   "id": "ammo6",
+   "name": "Ammo Slot 6",
+   "note": "Ammo slot 6: no tracked cargo weight.",
+   "qty": 0,
+   "weightPerUnit": 0
+  }
+ ],
+ "roster": [
+  {
+   "active": true,
+   "aliases": [],
+   "character": "",
+   "familyLinks": [],
+   "familySuggestionDismissals": [],
+   "id": "alana",
+   "imagePath": "",
+   "imageUploadedFrom": "",
+   "imageUrl": "",
+   "name": "Alana",
+   "photos": [],
+   "primaryPhotoId": "",
+   "role": "player",
+   "romanceLinks": [],
+   "updatedAt": ""
+  },
+  {
+   "active": true,
+   "aliases": [],
+   "character": "",
+   "familyLinks": [],
+   "familySuggestionDismissals": [],
+   "id": "alex",
+   "imagePath": "",
+   "imageUploadedFrom": "",
+   "imageUrl": "",
+   "name": "Alex",
+   "photos": [],
+   "primaryPhotoId": "",
+   "role": "player",
+   "romanceLinks": [],
+   "updatedAt": ""
+  },
+  {
+   "active": true,
+   "aliases": [],
+   "character": "",
+   "familyLinks": [],
+   "familySuggestionDismissals": [],
+   "id": "charles",
+   "imagePath": "",
+   "imageUploadedFrom": "",
+   "imageUrl": "",
+   "name": "Charles",
+   "photos": [],
+   "primaryPhotoId": "",
+   "role": "player",
+   "romanceLinks": [],
+   "updatedAt": ""
+  },
+  {
+   "active": true,
+   "aliases": [],
+   "character": "",
+   "dmPassword": "",
+   "familyLinks": [],
+   "familySuggestionDismissals": [],
+   "id": "dave",
+   "imagePath": "",
+   "imageUploadedFrom": "",
+   "imageUrl": "",
+   "name": "Dave",
+   "photos": [],
+   "primaryPhotoId": "",
+   "role": "dm",
+   "romanceLinks": [],
+   "updatedAt": ""
+  },
+  {
+   "active": true,
+   "aliases": [],
+   "character": "",
+   "familyLinks": [],
+   "familySuggestionDismissals": [],
+   "id": "guy",
+   "imagePath": "",
+   "imageUploadedFrom": "",
+   "imageUrl": "",
+   "name": "Guy",
+   "photos": [],
+   "primaryPhotoId": "",
+   "role": "player",
+   "romanceLinks": [],
+   "updatedAt": ""
+  },
+  {
+   "active": true,
+   "aliases": [],
+   "character": "",
+   "familyLinks": [],
+   "familySuggestionDismissals": [],
+   "id": "lucas",
+   "imagePath": "",
+   "imageUploadedFrom": "",
+   "imageUrl": "",
+   "name": "Lucas",
+   "photos": [],
+   "primaryPhotoId": "",
+   "role": "player",
+   "romanceLinks": [],
+   "updatedAt": ""
+  },
+  {
+   "active": true,
+   "aliases": [],
+   "character": "",
+   "familyLinks": [],
+   "familySuggestionDismissals": [],
+   "id": "nick",
+   "imagePath": "",
+   "imageUploadedFrom": "",
+   "imageUrl": "",
+   "name": "Nick",
+   "photos": [],
+   "primaryPhotoId": "",
+   "role": "player",
+   "romanceLinks": [],
+   "updatedAt": ""
+  }
+ ],
+ "sessions": [],
+ "settings": {
+  "autoPull": true,
+  "cloudKey": "",
+  "cloudUrl": "",
+  "lastCloudSync": "",
+  "playerName": "",
+  "scavengeMode": false
+ },
+ "ship": {
+  "baseTurnDegrees": 45,
+  "currentCrew": 72,
+  "exhaustion": 0,
+  "exhaustionMax": 5,
+  "helmBurstUsedDay": null,
+  "impositionUsedDay": null,
+  "impositionUsedId": "",
+  "infamy": 36,
+  "leviathansFangUsedDay": null,
+  "maxCargoTons": 100,
+  "maxCrew": 80,
+  "morale": 20,
+  "moraleMax": 20,
+  "name": "The Eternal",
+  "operatingCrewRequired": 30,
+  "speedIntoWindFt": 30,
+  "speedWaterFt": 60,
+  "speedWithWindFt": 90,
+  "squareFeet": 30,
+  "stats": {
+   "CHA": 0,
+   "CON": 20,
+   "DEX": 7,
+   "INT": 0,
+   "STR": 20,
+   "WIS": 0
+  }
+ },
+ "shipSystems": [
+  {
+   "ac": 0,
+   "hp": 0,
+   "id": "ram",
+   "maxHp": 0,
+   "name": "Ram",
+   "order": 1
+  },
+  {
+   "ac": 15,
+   "hp": 223,
+   "id": "hull",
+   "maxHp": 300,
+   "name": "Hull",
+   "order": 2
+  },
+  {
+   "ac": 18,
+   "hp": 50,
+   "id": "helm",
+   "maxHp": 50,
+   "name": "Helm",
+   "order": 3
+  },
+  {
+   "ac": 12,
+   "hp": 100,
+   "id": "sails",
+   "maxHp": 100,
+   "name": "Sails",
+   "order": 4
+  },
+  {
+   "ac": 15,
+   "hp": 50,
+   "id": "weapons",
+   "maxHp": 50,
+   "name": "Weapons",
+   "order": 5
+  }
+ ],
+ "ships": [],
+ "suggestions": [],
+ "timeEvents": [
+  {
+   "completed": false,
+   "day": 36,
+   "hour": 0,
+   "id": "alfie-doc",
+   "name": "Alfie & Doc SECRET",
+   "notes": "",
+   "secret": true,
+   "secretCreatedBy": "",
+   "secretKnownBy": [],
+   "updatedAt": "",
+   "visible": false
+  },
+  {
+   "completed": false,
+   "day": 37,
+   "hour": 0,
+   "id": "dwarfs",
+   "name": "Dwarfs Finish Job",
+   "notes": "",
+   "secret": false,
+   "secretCreatedBy": "",
+   "secretKnownBy": [],
+   "updatedAt": "",
+   "visible": true
+  },
+  {
+   "completed": false,
+   "day": 45,
+   "hour": 0,
+   "id": "mermaid",
+   "name": "Mermaid arriving",
+   "notes": "",
+   "secret": false,
+   "secretCreatedBy": "",
+   "secretKnownBy": [],
+   "updatedAt": "",
+   "visible": true
+  },
+  {
+   "completed": false,
+   "day": 55,
+   "hour": 0,
+   "id": "wedding",
+   "name": "Wedding",
+   "notes": "",
+   "secret": false,
+   "secretCreatedBy": "",
+   "secretKnownBy": [],
+   "updatedAt": "",
+   "visible": true
+  }
+ ],
+ "userPrefs": {},
+ "weaponCatalogue": [
+  {
+   "ammoCost": "",
+   "cost": "",
+   "crew": 0,
+   "damage": "-",
+   "id": "none",
+   "name": "None",
+   "range": "-",
+   "size": "",
+   "special": "",
+   "type": "-"
+  },
+  {
+   "ammoCost": "40",
+   "cost": "5000",
+   "crew": 6,
+   "damage": "30 (6d10)",
+   "id": "ballista-gate-breaker",
+   "name": "Ballista, gate breaker",
+   "range": "210/780 (7/26)",
+   "size": "G",
+   "special": "",
+   "type": "B"
+  },
+  {
+   "ammoCost": "30",
+   "cost": "2000",
+   "crew": 4,
+   "damage": "20 (4d10)",
+   "id": "ballista-heavy",
+   "name": "Ballista, heavy",
+   "range": "210/780 (7/26)",
+   "size": "H",
+   "special": "",
+   "type": "P"
+  },
+  {
+   "ammoCost": "5",
+   "cost": "500",
+   "crew": 3,
+   "damage": "10 (2d10)",
+   "id": "ballista-light",
+   "name": "Ballista, light",
+   "range": "120/480 (4/16)",
+   "size": "M",
+   "special": "Deals half damage when using Fire Broadside.",
+   "type": "P"
+  },
+  {
+   "ammoCost": "10",
+   "cost": "1500",
+   "crew": 3,
+   "damage": "15 (3d10)",
+   "id": "ballista-standard",
+   "name": "Ballista, standard",
+   "range": "120/480 (4/16)",
+   "size": "L",
+   "special": "",
+   "type": "P"
+  },
+  {
+   "ammoCost": "20",
+   "cost": "20000",
+   "crew": 6,
+   "damage": "40 (8d10)",
+   "id": "bombard-heavy",
+   "name": "Bombard, heavy",
+   "range": "990/3990 (33/133)",
+   "size": "G",
+   "special": "Can't hit targets within 60 feet of it. Can hit targets behind full cover.",
+   "type": "B & P"
+  },
+  {
+   "ammoCost": "20",
+   "cost": "7000",
+   "crew": 4,
+   "damage": "20 (4d10)",
+   "id": "bombard-light",
+   "name": "Bombard, light",
+   "range": "600/2400 (20/80)",
+   "size": "L",
+   "special": "Can't hit targets within 60 feet of it. Can hit targets behind full cover.",
+   "type": "B & P"
+  },
+  {
+   "ammoCost": "20",
+   "cost": "10000",
+   "crew": 5,
+   "damage": "30 (6d10)",
+   "id": "bombard-standard",
+   "name": "Bombard, standard",
+   "range": "800/3200 (27/100)",
+   "size": "H",
+   "special": "Can't hit targets within 60 feet of it. Can hit targets behind full cover.",
+   "type": "B & P"
+  },
+  {
+   "ammoCost": "10",
+   "cost": "7000",
+   "crew": 3,
+   "damage": "18 (6d6)",
+   "id": "cannon-12-pounder",
+   "name": "Cannon, 12 pounder",
+   "range": "300/1200 (10/40)",
+   "size": "L",
+   "special": "",
+   "type": "B"
+  },
+  {
+   "ammoCost": "5",
+   "cost": "1500",
+   "crew": 3,
+   "damage": "9 (3d6)",
+   "id": "cannon-2-pounder",
+   "name": "Cannon, 2 pounder",
+   "range": "300/1200 (10/40)",
+   "size": "M",
+   "special": "Deals half damage when using Fire Broadside.",
+   "type": "B"
+  },
+  {
+   "ammoCost": "15",
+   "cost": "7000",
+   "crew": 3,
+   "damage": "30 (6d10)",
+   "id": "cannon-long-9",
+   "name": "Cannon, long 9",
+   "range": "810/3000 (27/100)",
+   "size": "L",
+   "special": "",
+   "type": "B"
+  },
+  {
+   "ammoCost": "20",
+   "cost": "10000",
+   "crew": 3,
+   "damage": "40 (8d10)",
+   "id": "cannon-24-pounder",
+   "name": "Cannon, 24 pounder",
+   "range": "600/2400 (20/80)",
+   "size": "L",
+   "special": "",
+   "type": "B"
+  },
+  {
+   "ammoCost": "30",
+   "cost": "18000",
+   "crew": 4,
+   "damage": "60 (12d10)",
+   "id": "cannon-fiends-mouth",
+   "name": "Cannon, fiend\u2019s mouth",
+   "range": "810/3000 (27/100)",
+   "size": "L",
+   "special": "",
+   "type": "B"
+  },
+  {
+   "ammoCost": "25",
+   "cost": "6000",
+   "crew": 6,
+   "damage": "40 (8d10)",
+   "id": "catapult-heavy",
+   "name": "Catapult, heavy",
+   "range": "210/780 (7/26)",
+   "size": "H",
+   "special": "Can't hit targets within 60 feet of it",
+   "type": "B"
+  },
+  {
+   "ammoCost": "10",
+   "cost": "2000",
+   "crew": 4,
+   "damage": "20 (4d10)",
+   "id": "catapult-light",
+   "name": "Catapult, light",
+   "range": "120/480 (4/16)",
+   "size": "L",
+   "special": "Can't hit targets within 60 feet of it",
+   "type": "B"
+  },
+  {
+   "ammoCost": "15",
+   "cost": "3000",
+   "crew": 5,
+   "damage": "25 (5d10)",
+   "id": "catapult-standard",
+   "name": "Catapult, standard",
+   "range": "210/780 (7/26)",
+   "size": "H",
+   "special": "Can't hit targets within 60 feet of it",
+   "type": "B"
+  },
+  {
+   "ammoCost": "200",
+   "cost": "4000",
+   "crew": 4,
+   "damage": "18 (6d6)",
+   "id": "firedrake",
+   "name": "Firedrake",
+   "range": "60 (2)",
+   "size": "H",
+   "special": "Can catch ship on fire.",
+   "type": "fire"
+  },
+  {
+   "ammoCost": "400",
+   "cost": "6000",
+   "crew": 4,
+   "damage": "24 (8d6)",
+   "id": "firewyrm",
+   "name": "Firewyrm",
+   "range": "120 (4)",
+   "size": "G",
+   "special": "Can catch ship on fire.",
+   "type": "fire"
+  },
+  {
+   "ammoCost": "20",
+   "cost": "1000",
+   "crew": 4,
+   "damage": "12 (3d8)",
+   "id": "springal-arrow",
+   "name": "Springal, arrow",
+   "range": "150/600 (5/10)",
+   "size": "H",
+   "special": "Double damage to crew.",
+   "type": "P"
+  },
+  {
+   "ammoCost": "500",
+   "cost": "6000",
+   "crew": 4,
+   "damage": "15 (3d10)",
+   "id": "springal-rocket",
+   "name": "Springal, rocket",
+   "range": "150/600 (5/10)",
+   "size": "H",
+   "special": "Double damage to crew. Can catch ship on fire.",
+   "type": "fire"
+  },
+  {
+   "ammoCost": "40",
+   "cost": "7000",
+   "crew": 6,
+   "damage": "40 (8d10)",
+   "id": "trebuchet-heavy",
+   "name": "Trebuchet, heavy",
+   "range": "300/1200 (10/40)",
+   "size": "G",
+   "special": "Can't hit targets within 60 feet of it",
+   "type": "B"
+  },
+  {
+   "ammoCost": "15",
+   "cost": "2500",
+   "crew": 4,
+   "damage": "12 (4d6)",
+   "id": "trebuchet-light",
+   "name": "Trebuchet, light",
+   "range": "210/780 (7/26)",
+   "size": "L",
+   "special": "Can't hit targets within 60 feet of it",
+   "type": "B"
+  },
+  {
+   "ammoCost": "30",
+   "cost": "4000",
+   "crew": 5,
+   "damage": "30 (6d10)",
+   "id": "trebuchet-standard",
+   "name": "Trebuchet, standard",
+   "range": "210/780 (7/26)",
+   "size": "H",
+   "special": "Can't hit targets within 60 feet of it",
+   "type": "B"
+  }
+ ],
+ "weaponInventory": [
+  {
+   "id": "inv-ballista-heavy",
+   "notes": "",
+   "qty": 0,
+   "weaponId": "ballista-heavy"
+  },
+  {
+   "id": "inv-cannon-12",
+   "notes": "",
+   "qty": 0,
+   "weaponId": "cannon-12"
+  }
+ ],
+ "weaponSlots": [
+  {
+   "arc": "Front",
+   "id": "front-1",
+   "label": "Front 1",
+   "manned": true,
+   "order": 1,
+   "position": "Slot 1",
+   "weaponId": "catapult-standard"
+  },
+  {
+   "arc": "Front",
+   "id": "front-2",
+   "label": "Front 2",
+   "manned": false,
+   "order": 2,
+   "position": "Slot 2",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Left",
+   "id": "left-top-1",
+   "label": "T1",
+   "manned": true,
+   "order": 10,
+   "position": "Top 1",
+   "weaponId": "ballista-light"
+  },
+  {
+   "arc": "Left",
+   "id": "left-l1-1",
+   "label": "1-1",
+   "manned": false,
+   "order": 11,
+   "position": "Level 1 1",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Left",
+   "id": "left-l2-1",
+   "label": "2-1",
+   "manned": false,
+   "order": 12,
+   "position": "Level 2 1",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Left",
+   "id": "left-brig-1",
+   "label": "B1",
+   "manned": false,
+   "order": 13,
+   "position": "Brig 1",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Left",
+   "id": "left-top-2",
+   "label": "T2",
+   "manned": true,
+   "order": 14,
+   "position": "Top 2",
+   "weaponId": "ballista-light"
+  },
+  {
+   "arc": "Left",
+   "id": "left-l1-2",
+   "label": "1-2",
+   "manned": false,
+   "order": 15,
+   "position": "Level 1 2",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Left",
+   "id": "left-l2-2",
+   "label": "2-2",
+   "manned": false,
+   "order": 16,
+   "position": "Level 2 2",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Left",
+   "id": "left-brig-2",
+   "label": "B2",
+   "manned": false,
+   "order": 17,
+   "position": "Brig 2",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Left",
+   "id": "left-top-3",
+   "label": "T3",
+   "manned": true,
+   "order": 18,
+   "position": "Top 3",
+   "weaponId": "ballista-light"
+  },
+  {
+   "arc": "Left",
+   "id": "left-l1-3",
+   "label": "1-3",
+   "manned": false,
+   "order": 19,
+   "position": "Level 1 3",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Left",
+   "id": "left-l2-3",
+   "label": "2-3",
+   "manned": false,
+   "order": 20,
+   "position": "Level 2 3",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Left",
+   "id": "left-brig-3",
+   "label": "B3",
+   "manned": false,
+   "order": 21,
+   "position": "Brig 3",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Left",
+   "id": "left-top-4",
+   "label": "T4",
+   "manned": true,
+   "order": 22,
+   "position": "Top 4",
+   "weaponId": "ballista-light"
+  },
+  {
+   "arc": "Left",
+   "id": "left-l1-4",
+   "label": "1-4",
+   "manned": false,
+   "order": 23,
+   "position": "Level 1 4",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Left",
+   "id": "left-l2-4",
+   "label": "2-4",
+   "manned": false,
+   "order": 24,
+   "position": "Level 2 4",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Left",
+   "id": "left-brig-4",
+   "label": "B4",
+   "manned": false,
+   "order": 25,
+   "position": "Brig 4",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Left",
+   "id": "left-top-5",
+   "label": "T5",
+   "manned": true,
+   "order": 26,
+   "position": "Top 5",
+   "weaponId": "ballista-light"
+  },
+  {
+   "arc": "Left",
+   "id": "left-l1-5",
+   "label": "1-5",
+   "manned": false,
+   "order": 27,
+   "position": "Level 1 5",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Left",
+   "id": "left-l2-5",
+   "label": "2-5",
+   "manned": false,
+   "order": 28,
+   "position": "Level 2 5",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Left",
+   "id": "left-brig-5",
+   "label": "B5",
+   "manned": false,
+   "order": 29,
+   "position": "Brig 5",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Left",
+   "id": "left-top-6",
+   "label": "T6",
+   "manned": true,
+   "order": 30,
+   "position": "Top 6",
+   "weaponId": "ballista-light"
+  },
+  {
+   "arc": "Left",
+   "id": "left-l1-6",
+   "label": "1-6",
+   "manned": false,
+   "order": 31,
+   "position": "Level 1 6",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Left",
+   "id": "left-l2-6",
+   "label": "2-6",
+   "manned": false,
+   "order": 32,
+   "position": "Level 2 6",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Left",
+   "id": "left-brig-6",
+   "label": "B6",
+   "manned": false,
+   "order": 33,
+   "position": "Brig 6",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Left",
+   "id": "left-top-7",
+   "label": "T7",
+   "manned": false,
+   "order": 34,
+   "position": "Top 7",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Left",
+   "id": "left-l1-7",
+   "label": "1-7",
+   "manned": false,
+   "order": 35,
+   "position": "Level 1 7",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Left",
+   "id": "left-l2-7",
+   "label": "2-7",
+   "manned": false,
+   "order": 36,
+   "position": "Level 2 7",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Left",
+   "id": "left-brig-7",
+   "label": "B7",
+   "manned": false,
+   "order": 37,
+   "position": "Brig 7",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Left",
+   "id": "left-top-8",
+   "label": "T8",
+   "manned": false,
+   "order": 38,
+   "position": "Top 8",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Left",
+   "id": "left-l1-8",
+   "label": "1-8",
+   "manned": false,
+   "order": 39,
+   "position": "Level 1 8",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Left",
+   "id": "left-l2-8",
+   "label": "2-8",
+   "manned": false,
+   "order": 40,
+   "position": "Level 2 8",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Left",
+   "id": "left-brig-8",
+   "label": "B8",
+   "manned": false,
+   "order": 41,
+   "position": "Brig 8",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Left",
+   "id": "left-top-9",
+   "label": "T9",
+   "manned": false,
+   "order": 42,
+   "position": "Top 9",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Left",
+   "id": "left-l1-9",
+   "label": "1-9",
+   "manned": false,
+   "order": 43,
+   "position": "Level 1 9",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Left",
+   "id": "left-l2-9",
+   "label": "2-9",
+   "manned": false,
+   "order": 44,
+   "position": "Level 2 9",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Left",
+   "id": "left-brig-9",
+   "label": "B9",
+   "manned": false,
+   "order": 45,
+   "position": "Brig 9",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Left",
+   "id": "left-top-10",
+   "label": "T10",
+   "manned": false,
+   "order": 46,
+   "position": "Top 10",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Left",
+   "id": "left-l1-10",
+   "label": "1-10",
+   "manned": false,
+   "order": 47,
+   "position": "Level 1 10",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Left",
+   "id": "left-l2-10",
+   "label": "2-10",
+   "manned": false,
+   "order": 48,
+   "position": "Level 2 10",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Left",
+   "id": "left-brig-10",
+   "label": "B10",
+   "manned": false,
+   "order": 49,
+   "position": "Brig 10",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Right",
+   "id": "right-top-1",
+   "label": "T1",
+   "manned": true,
+   "order": 50,
+   "position": "Top 1",
+   "weaponId": "ballista-light"
+  },
+  {
+   "arc": "Right",
+   "id": "right-l1-1",
+   "label": "1-1",
+   "manned": false,
+   "order": 51,
+   "position": "Level 1 1",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Right",
+   "id": "right-l2-1",
+   "label": "2-1",
+   "manned": false,
+   "order": 52,
+   "position": "Level 2 1",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Right",
+   "id": "right-brig-1",
+   "label": "B1",
+   "manned": false,
+   "order": 53,
+   "position": "Brig 1",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Right",
+   "id": "right-top-2",
+   "label": "T2",
+   "manned": true,
+   "order": 54,
+   "position": "Top 2",
+   "weaponId": "ballista-light"
+  },
+  {
+   "arc": "Right",
+   "id": "right-l1-2",
+   "label": "1-2",
+   "manned": false,
+   "order": 55,
+   "position": "Level 1 2",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Right",
+   "id": "right-l2-2",
+   "label": "2-2",
+   "manned": false,
+   "order": 56,
+   "position": "Level 2 2",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Right",
+   "id": "right-brig-2",
+   "label": "B2",
+   "manned": false,
+   "order": 57,
+   "position": "Brig 2",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Right",
+   "id": "right-top-3",
+   "label": "T3",
+   "manned": true,
+   "order": 58,
+   "position": "Top 3",
+   "weaponId": "ballista-light"
+  },
+  {
+   "arc": "Right",
+   "id": "right-l1-3",
+   "label": "1-3",
+   "manned": false,
+   "order": 59,
+   "position": "Level 1 3",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Right",
+   "id": "right-l2-3",
+   "label": "2-3",
+   "manned": false,
+   "order": 60,
+   "position": "Level 2 3",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Right",
+   "id": "right-brig-3",
+   "label": "B3",
+   "manned": false,
+   "order": 61,
+   "position": "Brig 3",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Right",
+   "id": "right-top-4",
+   "label": "T4",
+   "manned": true,
+   "order": 62,
+   "position": "Top 4",
+   "weaponId": "ballista-light"
+  },
+  {
+   "arc": "Right",
+   "id": "right-l1-4",
+   "label": "1-4",
+   "manned": false,
+   "order": 63,
+   "position": "Level 1 4",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Right",
+   "id": "right-l2-4",
+   "label": "2-4",
+   "manned": false,
+   "order": 64,
+   "position": "Level 2 4",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Right",
+   "id": "right-brig-4",
+   "label": "B4",
+   "manned": false,
+   "order": 65,
+   "position": "Brig 4",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Right",
+   "id": "right-top-5",
+   "label": "T5",
+   "manned": true,
+   "order": 66,
+   "position": "Top 5",
+   "weaponId": "ballista-light"
+  },
+  {
+   "arc": "Right",
+   "id": "right-l1-5",
+   "label": "1-5",
+   "manned": false,
+   "order": 67,
+   "position": "Level 1 5",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Right",
+   "id": "right-l2-5",
+   "label": "2-5",
+   "manned": false,
+   "order": 68,
+   "position": "Level 2 5",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Right",
+   "id": "right-brig-5",
+   "label": "B5",
+   "manned": false,
+   "order": 69,
+   "position": "Brig 5",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Right",
+   "id": "right-top-6",
+   "label": "T6",
+   "manned": false,
+   "order": 70,
+   "position": "Top 6",
+   "weaponId": "ballista-light"
+  },
+  {
+   "arc": "Right",
+   "id": "right-l1-6",
+   "label": "1-6",
+   "manned": false,
+   "order": 71,
+   "position": "Level 1 6",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Right",
+   "id": "right-l2-6",
+   "label": "2-6",
+   "manned": false,
+   "order": 72,
+   "position": "Level 2 6",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Right",
+   "id": "right-brig-6",
+   "label": "B6",
+   "manned": false,
+   "order": 73,
+   "position": "Brig 6",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Right",
+   "id": "right-top-7",
+   "label": "T7",
+   "manned": false,
+   "order": 74,
+   "position": "Top 7",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Right",
+   "id": "right-l1-7",
+   "label": "1-7",
+   "manned": false,
+   "order": 75,
+   "position": "Level 1 7",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Right",
+   "id": "right-l2-7",
+   "label": "2-7",
+   "manned": false,
+   "order": 76,
+   "position": "Level 2 7",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Right",
+   "id": "right-brig-7",
+   "label": "B7",
+   "manned": false,
+   "order": 77,
+   "position": "Brig 7",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Right",
+   "id": "right-top-8",
+   "label": "T8",
+   "manned": false,
+   "order": 78,
+   "position": "Top 8",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Right",
+   "id": "right-l1-8",
+   "label": "1-8",
+   "manned": false,
+   "order": 79,
+   "position": "Level 1 8",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Right",
+   "id": "right-l2-8",
+   "label": "2-8",
+   "manned": false,
+   "order": 80,
+   "position": "Level 2 8",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Right",
+   "id": "right-brig-8",
+   "label": "B8",
+   "manned": false,
+   "order": 81,
+   "position": "Brig 8",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Right",
+   "id": "right-top-9",
+   "label": "T9",
+   "manned": false,
+   "order": 82,
+   "position": "Top 9",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Right",
+   "id": "right-l1-9",
+   "label": "1-9",
+   "manned": false,
+   "order": 83,
+   "position": "Level 1 9",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Right",
+   "id": "right-l2-9",
+   "label": "2-9",
+   "manned": false,
+   "order": 84,
+   "position": "Level 2 9",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Right",
+   "id": "right-brig-9",
+   "label": "B9",
+   "manned": false,
+   "order": 85,
+   "position": "Brig 9",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Right",
+   "id": "right-top-10",
+   "label": "T10",
+   "manned": false,
+   "order": 86,
+   "position": "Top 10",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Right",
+   "id": "right-l1-10",
+   "label": "1-10",
+   "manned": false,
+   "order": 87,
+   "position": "Level 1 10",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Right",
+   "id": "right-l2-10",
+   "label": "2-10",
+   "manned": false,
+   "order": 88,
+   "position": "Level 2 10",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Right",
+   "id": "right-brig-10",
+   "label": "B10",
+   "manned": false,
+   "order": 89,
+   "position": "Brig 10",
+   "weaponId": "none"
+  },
+  {
+   "arc": "Back",
+   "id": "back-1",
+   "label": "Back 1",
+   "manned": true,
+   "order": 200,
+   "position": "Slot 1",
+   "weaponId": "catapult-light"
+  },
+  {
+   "arc": "Back",
+   "id": "back-2",
+   "label": "Back 2",
+   "manned": false,
+   "order": 201,
+   "position": "Slot 2",
+   "weaponId": "none"
+  }
+ ]
+}

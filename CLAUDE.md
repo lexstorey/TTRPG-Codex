@@ -5,7 +5,11 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v42.56**.
+Current version: **web-v42.58**.
+
+> **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
+> serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
+> deployed before assuming a release is live: `curl -s <site>/sw.js | grep VERSION`.
 
 ---
 
@@ -32,8 +36,9 @@ cannot measure the change, say so plainly instead of asserting it.
 **No apologising, no hedging.** State what happened and what you did about it.
 
 **One zip, one SETUP.md per delivery.** No `STAGE-3-NOTES.md`, no accumulating
-scratch files in the repo root. (There are ~15 legacy `*.md` notes files in the
-root from older sessions — they can be deleted; nothing reads them.)
+scratch files in the repo root. The root holds exactly `CLAUDE.md`, `README.md`
+and `SETUP.md` (the old notes files went in v42.58; `v4258-check.py` asserts it).
+**Never delete CLAUDE.md** — it is how every session starts.
 
 **Automated tests before every release.** Always. See §3.
 
@@ -47,7 +52,8 @@ sw.js               service worker; SHELL_ASSETS precaches the same list
 _headers            Cloudflare Pages cache rules (assets immutable, shell no-cache)
 assets/js/NN-*.js   load order is the filename number; globals, no modules
 assets/css/NN-*.css same
-assets/vendor/      embla, minisearch, itemsjs, photoswipe, tom-select
+assets/vendor/      embla, minisearch, itemsjs, photoswipe, tom-select, supabase
+                    (each pinned, with PROVENANCE; nothing loads from a CDN)
 tools/              Playwright check scripts (§3)
 ```
 
@@ -59,14 +65,12 @@ Later-numbered files patch earlier ones by reassigning or wrapping.
 `index.html` with the current `?v=`, *and* add it to `SHELL_ASSETS` in `sw.js`.
 Miss the third and it works online and 404s offline.
 
-> Known gap right now: `73-character-relationship-layout.js`,
-> `74-relationship-roles.js`, `75-relationship-edit.js`,
-> `76-connection-groups.js` and `assets/css/42-app-modern-style.css` are in
-> `index.html` but **not** in `sw.js`. Worth fixing.
+`tools/v4258-check.py` fails if `index.html` and `SHELL_ASSETS` ever differ
+(five files had drifted out of `sw.js` before v42.58).
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
-`assets/js/00-config.js`, and all 163 `?v=` strings in `index.html`. A
-`sed -i 's/web-v42\.56/web-v42.57/g' index.html sw.js assets/js/00-config.js`
+`assets/js/00-config.js`, and all 166 `?v=` strings in `index.html`. A
+`sed -i 's/web-v42\.58/web-v42.59/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -82,6 +86,13 @@ truth; localStorage is a cache.** A failed local save must never abort the
 cloud save — that bug (v41.84) is what made a player's iPhone unable to save
 anything once its quota filled. There is an IndexedDB mirror
 (`shackles-state-mirror`) as a second local fallback.
+
+**Which project the app talks to** (`00-config.js`, v42.58): the deployed site
+always uses production. On `localhost` the app is **local-only** unless the
+address has `?cloud=live`, because the checks seed fixture state and several of
+them save. A test project is used only when a harness injects
+`window.__SHACKLES_TEST_CLOUD__ = { url, key }` before load, and one that is
+really production is refused. Do not weaken this.
 
 Images live in Supabase Storage as hosted URLs, surfaced through `ImageCache`.
 The JSON export (`10-actions-images.js`) deliberately *inlines* images as
@@ -107,7 +118,20 @@ node tools/globals-check.js                 # no accidental globals / redeclarat
 python3 tools/contrast-check.py             # WCAG AA across ~33 views, by pixel sampling
 python3 tools/layout-check.py               # overlapping boxes, cross-parent
 python3 tools/v42NN-check.py                # the check for whatever you just built
+python3 tools/sync-check.py                 # real two-device sync; skips unless configured
 ```
+
+**Sync tests** run against a separate Supabase project, never production. Set
+it up with `tools/sync/schema.sql` then `tools/sync/seed.sql`, and provide
+`SHACKLES_TEST_SUPABASE_URL` and `SHACKLES_TEST_SUPABASE_PUBLISHABLE_KEY` (the
+publishable/anon key, never a secret key) as environment secrets. The harness
+refuses production by URL, project ref and key, refuses secret keys, and
+requires the sentinel row from `seed.sql` before writing anything.
+
+**Failures that are not yours.** Many older checks fail on a clean checkout too,
+mostly their "no JS errors" assertion tripping on blocked network requests in a
+sandbox. Run the suite on the previous commit as well and compare FAIL lines;
+only a difference is yours.
 
 Write a new `tools/v42NN-check.py` for each release and keep it. The old ones
 still run; if one fails because the markup it asserts was legitimately
@@ -137,10 +161,15 @@ redesigned, **update the check** rather than deleting it or working around it.
   flicker). Any new write path must note its stamp.
 - **Avatar cropping.** `.avatar img` rules win on specificity; row-level
   overrides need `.lrow .avatar img`.
+- **Pages never 404s an asset.** A missing file comes back as `index.html` with
+  status 200, so a JS file left out of a deploy fails as a syntax error, not a
+  404. Check the response body, not the status.
+- **The type scale wins on labels.** `41-codex-refinement.css` sets label sizes
+  with `!important` (`--cx-label`). Don't fight it from a later file.
 
 ---
 
-## 4 · The Codex design system (built, v42.44 – v42.56)
+## 4 · The Codex design system (built, v42.44 – v42.57)
 
 Eight record types — NPC, Quest, Place, Ship, Organisation, Item, Handout, PC —
 used to have eight ad-hoc layouts. They now share one skeleton. The wireframes
@@ -198,37 +227,51 @@ costs ~100px instead of 138px.
 
 `CodexFacets.toggle()` is the one funnel. Do not add another.
 
+### Editors — `88-editor-skeleton.js`, `assets/css/50-editor-skeleton.css` (v42.57)
+
+Built from the `Edit-*` boards. Every Codex editor (all nine forms) files the
+rows its form builder already renders into six sections, in order: **Identity ·
+Details · Picture · Links · Visibility · Notes**. Form builders, field ids,
+drafts (53), validation (68) and saves are untouched — rows are moved, never
+re-created. The per-type layout is the `LAYOUT` table; anything unlisted lands in
+Details, so a new field never vanishes.
+
+- A form with **10+ fields** (today only the NPC) opens an existing record with
+  Identity and Notes open; closed sections summarise ("5 set", "not secret").
+  Counted, not measured — "Create and link" panels make short forms tall.
+- Open/closed state is remembered per type (`shackles-editor-sections`); a new
+  record always opens fully; an `aria-invalid` field opens its section.
+- Header: Cancel · title · Save. Footer: Save · **Save & add another** (all
+  types but PC). The request lives as long as the save call, however slow.
+- **Delete never appears in an editor** — it is on the record sheet. The
+  handout sheet gained its Delete (DM only) in v42.57.
+- `84-editor-rules.js` still unifies footers; it skips adding a footer Cancel
+  when the header has one.
+
 ---
 
 ## 5 · What is next
 
-### The editor phase (designed, not built)
+### The photo album editor
 
-Boards: `design/codex-entries/Edit-skeleton.html`, `Edit-NPC.html`,
-`Edit-Quest.html`, `Edit-collapsed.html`.
+The editor skeleton shipped (§4), but a fully open NPC is 2,275px against the
+board's ~1,050: the album editor is 464px of it where `Edit-NPC.html` draws one
+filename row with Choose. That is the next design piece.
 
-Every editor gets the same six sections in one order:
+### Real sync tests
 
-1. **Identity** — name and the one or two fields that identify the record
-2. **Details** — type-specific fields, two columns above 560px
-3. **Picture**
-4. **Links** — connections, as chips with a dropdown beneath
-5. **Visibility** — all the switches grouped under one heading
-6. **Notes**
-
-Rules: switches never scattered through the form; a long form collapses
-(`Edit-collapsed.html` shows the closed state); **"Save & add another"**
-wherever creating several in a row is plausible; **Delete never appears in an
-editor** — it lives on the record sheet.
-
-Scope all of it to `#modal.codex-editor`. See the v42.47 trap in §3.
+`tools/sync-check.py` is written but has never run: it needs the test project
+(§3). Its first run will show whether the inferred schema in
+`tools/sync/schema.sql` matches production — compare with the read-only queries
+at the end of that file.
 
 ### Smaller open items
 
 - Closed-state filter summary: count plus the active filters on one line. The
   funnel exists; this is the summary row above it.
 - Retarget or retire `tools/v4176-check.py`.
-- Precache the five assets missing from `sw.js` (§2).
+- At 360px a row with a photo leaves names 71–86px beside a whole tag.
+  Possible: a smaller tag type size below 380px.
 
 ### A long-standing idea, not yet specced
 

@@ -3,13 +3,39 @@
   Global configuration, local-storage keys, and cloud defaults.
 */
 
-const APP_VERSION = 'web-v42.57';
+const APP_VERSION = 'web-v42.58';
 
 // Optional: paste your Supabase details here before hosting so friends do not need to configure it manually.
 // Use the anon/public key only. Never use a service-role/secret key in a browser file.
-const DEFAULT_CLOUD_URL = 'https://zoaoavxefcuwrmvlipyc.supabase.co';
-const DEFAULT_CLOUD_KEY = 'sb_publishable_eLhwKi5BcF3Iumf9GDS08A_KhrB1FLl';
-const CLOUD_CONFIG_LOCKED = !!(DEFAULT_CLOUD_URL && DEFAULT_CLOUD_KEY);
+const PRODUCTION_CLOUD_URL = 'https://zoaoavxefcuwrmvlipyc.supabase.co';
+const PRODUCTION_CLOUD_KEY = 'sb_publishable_eLhwKi5BcF3Iumf9GDS08A_KhrB1FLl';
+
+// v42.58: localhost never reaches the real campaign by accident. The checks in
+// tools/ run on localhost and replace `state` with fixtures; several save, and
+// on a normal connection those saves went to the production row. Now:
+//   · the deployed site is unchanged — always production
+//   · localhost is local-only, unless the address carries ?cloud=live
+//   · localhost uses a test project only when the harness injects
+//     window.__SHACKLES_TEST_CLOUD__ = { url, key } before the app loads,
+//     and refuses one that is really production (it falls back to local)
+const CLOUD_ON_LOCALHOST = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+const CLOUD_TEST_PROJECT = (() => {
+  const t = CLOUD_ON_LOCALHOST ? window.__SHACKLES_TEST_CLOUD__ : null;
+  if (!t || !t.url || !t.key) return null;
+  const url = String(t.url).trim().replace(/\/+$/, '');
+  if (url === PRODUCTION_CLOUD_URL || t.key === PRODUCTION_CLOUD_KEY) {
+    console.error('Refused: the test cloud is the production project. Running local-only.');
+    return { url: '', key: '' };
+  }
+  return { url, key: String(t.key).trim() };
+})();
+const CLOUD_LIVE_ON_LOCALHOST = CLOUD_ON_LOCALHOST && /[?&]cloud=live(?:&|$)/.test(location.search);
+const DEFAULT_CLOUD_URL = CLOUD_TEST_PROJECT ? CLOUD_TEST_PROJECT.url
+  : CLOUD_ON_LOCALHOST && !CLOUD_LIVE_ON_LOCALHOST ? '' : PRODUCTION_CLOUD_URL;
+const DEFAULT_CLOUD_KEY = CLOUD_TEST_PROJECT ? CLOUD_TEST_PROJECT.key
+  : CLOUD_ON_LOCALHOST && !CLOUD_LIVE_ON_LOCALHOST ? '' : PRODUCTION_CLOUD_KEY;
+// Locked on localhost too, so a stored setting can't quietly re-point it.
+const CLOUD_CONFIG_LOCKED = !!(DEFAULT_CLOUD_URL && DEFAULT_CLOUD_KEY) || CLOUD_ON_LOCALHOST;
 // v35.3: Supabase Storage bucket that map/NPC/PC photos are uploaded to.
 // The cloud campaign row stores a short URL into this bucket instead of the
 // full photo, so saves/pulls stay small no matter how many photos exist.

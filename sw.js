@@ -19,7 +19,7 @@
   ?v= stamps in index.html. The version bump is what evicts the old cache.
 */
 
-const VERSION = 'web-v42.57';
+const VERSION = 'web-v42.58';
 const SHELL_CACHE = `shackles-shell-${VERSION}`;
 const MEDIA_CACHE = `shackles-media-${VERSION}`;
 
@@ -34,9 +34,11 @@ const SHELL_ASSETS = [
   `assets/js/87-codex-rows.js?v=${VERSION}`,
   `assets/js/88-editor-skeleton.js?v=${VERSION}`,
   `assets/js/89-codex-condense.js?v=${VERSION}`,
+  `assets/vendor/supabase/supabase.js?v=${VERSION}`,
   `assets/vendor/minisearch/minisearch.umd.js?v=${VERSION}`,
  `assets/vendor/tom-select/tom-select.css?v=${VERSION}`,
  `assets/vendor/tom-select/tom-select.complete.js?v=${VERSION}`,
+ `assets/css/42-app-modern-style.css?v=${VERSION}`,
  `assets/css/42-searchable-dropdowns.css?v=${VERSION}`,
  `assets/js/78-searchable-dropdowns.js?v=${VERSION}`,
  `assets/js/79-image-viewer.js?v=${VERSION}`,
@@ -52,6 +54,10 @@ const SHELL_ASSETS = [
   `assets/js/77-personal-pins-items.js?v=${VERSION}`,
   `assets/js/71-relationship-history.js?v=${VERSION}`,
   `assets/js/72-codex-final-pass.js?v=${VERSION}`,
+  `assets/js/73-character-relationship-layout.js?v=${VERSION}`,
+  `assets/js/74-relationship-roles.js?v=${VERSION}`,
+  `assets/js/75-relationship-edit.js?v=${VERSION}`,
+  `assets/js/76-connection-groups.js?v=${VERSION}`,
   `assets/css/41-codex-refinement.css?v=${VERSION}`,
   `assets/js/70-picker-editor-completion.js?v=${VERSION}`,
   `assets/js/68-mobile-editor-rollout.js?v=${VERSION}`,
