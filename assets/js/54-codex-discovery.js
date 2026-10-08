@@ -48,7 +48,8 @@ const CodexRecent = {
 Components.codexRecentViews = function() {
   const records=Utils.codexOverviewRecords();
   const rows=CodexRecent.read().map(ref=>records.find(row=>row.type===ref.type&&row.id===ref.id)).filter(Boolean).slice(0,6);
-  return rows.length ? `<section class="codex-recent-views"><div class="section-title"><h2>Recently viewed</h2><span class="hint">on this device · this session</span></div><div class="lrow-list">${rows.map(Components.codexOverviewRow).join('')}</div></section>` : '';
+  // v42.65 (All.html): a convenience, not a section — one row of chips.
+  return rows.length ? `<section class="codex-recent-views"><div class="section-title"><h2>Jump back in</h2><span class="hint">this session</span></div><div class="codex-jump-strip">${rows.map(row=>`<button type="button" class="codex-jump-chip" data-ref-type="${Utils.esc(row.type)}" data-ref-id="${Utils.esc(row.id)}" onclick="App.openCodexReference(this.dataset.refType,this.dataset.refId)"><span class="codex-jump-kind">${Utils.esc(row.kind)}</span>${Utils.esc(row.name)}</button>`).join('')}</div></section>` : '';
 };
 for(const [method,type] of [['openNpc','npc'],['openQuest','quest'],['openShip','ship'],['openPc','pc'],['openTimeEvent','event'],['openHandout','handout'],['openOrg','org']]) {
   if(typeof App[method]!=='function')continue;

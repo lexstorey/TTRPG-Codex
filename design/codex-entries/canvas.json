@@ -1,133 +1,210 @@
 {
-  "v": 3,
-  "createdOnFiles": {
-    "v": 1,
-    "at": "2026-10-04T03:50:44Z"
+  "boards": {
+    "Connections-empty.dc.html": {
+      "h": 844,
+      "title": "Connections \u2014 nothing linked",
+      "w": 390,
+      "x": 940,
+      "y": 1928
+    },
+    "Connections-inline.dc.html": {
+      "h": 844,
+      "title": "Connections \u2014 in a profile",
+      "w": 390,
+      "x": 0,
+      "y": 1928
+    },
+    "Connections-sheet.dc.html": {
+      "h": 844,
+      "title": "See all connections",
+      "w": 390,
+      "x": 470,
+      "y": 1928
+    },
+    "Connections-wide.dc.html": {
+      "h": 760,
+      "title": "See all connections \u2014 desktop",
+      "w": 1100,
+      "x": 0,
+      "y": 4820
+    },
+    "Desktop-NPC.dc.html": {
+      "h": 820,
+      "title": "Desktop \u2014 same sheet, 620px wide",
+      "w": 1280,
+      "x": 0,
+      "y": 3856
+    },
+    "Edit-God.dc.html": {
+      "h": 844,
+      "title": "Edit \u2014 God",
+      "w": 390,
+      "x": 470,
+      "y": 4800
+    },
+    "Edit-NPC.dc.html": {
+      "h": 844,
+      "title": "Editor \u2014 NPC, 21 fields",
+      "w": 390,
+      "x": 470,
+      "y": 2892
+    },
+    "Edit-Quest.dc.html": {
+      "h": 844,
+      "title": "Editor \u2014 Ship, one screen",
+      "w": 390,
+      "x": 940,
+      "y": 2892
+    },
+    "Edit-buttons.dc.html": {
+      "h": 844,
+      "title": "Edit \u2014 one button vocabulary",
+      "w": 390,
+      "x": 940,
+      "y": 4800
+    },
+    "Edit-collapsed.dc.html": {
+      "h": 844,
+      "title": "Editor \u2014 collapsed",
+      "w": 390,
+      "x": 1410,
+      "y": 2892
+    },
+    "Edit-skeleton.dc.html": {
+      "h": 844,
+      "title": "Editor \u2014 skeleton (tight)",
+      "w": 390,
+      "x": 0,
+      "y": 2892
+    },
+    "God.dc.html": {
+      "h": 844,
+      "title": "God",
+      "w": 390,
+      "x": 0,
+      "y": 4800
+    },
+    "Handout.dc.html": {
+      "h": 844,
+      "title": "Handout",
+      "w": 390,
+      "x": 1410,
+      "y": 964
+    },
+    "Item.dc.html": {
+      "h": 844,
+      "title": "Item",
+      "w": 390,
+      "x": 940,
+      "y": 964
+    },
+    "Main.dc.html": {
+      "h": 844,
+      "title": "Shared skeleton",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "NPC.dc.html": {
+      "h": 844,
+      "title": "NPC",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "Organisation.dc.html": {
+      "h": 844,
+      "title": "Organisation",
+      "w": 390,
+      "x": 470,
+      "y": 964
+    },
+    "Place.dc.html": {
+      "h": 844,
+      "title": "Place",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "Quest.dc.html": {
+      "h": 844,
+      "title": "Quest",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "Ship.dc.html": {
+      "h": 844,
+      "title": "Ship",
+      "w": 390,
+      "x": 0,
+      "y": 964
+    }
   },
-  "title": "Codex entry wireframes",
+  "createdOnFiles": {
+    "at": "2026-10-04T03:50:44Z",
+    "v": 1
+  },
+  "designSystems": [],
   "launch": {
     "view": "canvas"
   },
-  "pages": [],
-  "boards": {
-    "Main.dc.html": {
+  "notes": {
+    "conn": {
+      "fill": "blue",
+      "text": "Connections\n\nClosed it is one row with a count and three faces. Open it groups the links and shows five, with See all beneath.\n\nEvery row says WHY the link exists \u2014 \"Her employer\", \"Named in the notes\" \u2014 because the link was worked out from the data, not drawn by hand.\n\nA long group starts collapsed. The block sits in the same place even when empty, so sheets do not reshuffle.",
+      "w": 330,
+      "x": 1890,
+      "y": 1928
+    },
+    "desktop": {
+      "fill": "green",
+      "text": "Scaling\n\nThe sheet is capped at about 620px and centred, so a 27-inch monitor never stretches a line of notes across the screen.\n\nUnder the cap it is the phone layout, unchanged.\n\nOnly two things reflow above 560px: the facts block and the image sit side by side instead of stacked, and notes cap at about 68 characters a line.\n\nButtons never stretch to fill; they stay their own width and wrap.",
+      "w": 330,
+      "x": 1420,
+      "y": 3856
+    },
+    "edit": {
+      "fill": "purple",
+      "text": "Measured, then tightened\n\nYour NPC form today: 49px inputs, 18px grid gap, 81px per field, single column \u2014 1,772px of scrolling on a 915px screen.\n\nThese boards: 44px controls, 4px label gap, 10px between fields, 13px between sections, and short fields paired two across. A plain field is 66px.\n\nSame 21 fields, nothing dropped: seven rows instead of thirteen, about 1,050px. Ship fits on one screen.\n\nNot cut: the 44px control height, and the label above the field. Floating labels would save another 18px each but they hurt on a form you scan rather than fill end to end, and they fight a field that already has a value.\n\nStill true: one Save, Cancel on every editor, switches grouped under Visibility, Delete never here.",
+      "w": 340,
+      "x": 1890,
+      "y": 2892
+    },
+    "pin": {
+      "fill": "orange",
+      "text": "No pin on a profile\n\nThe pin control is gone from every sheet. Pinning happens on the list row, where you are choosing between records. Inside a record there is nothing to choose between, so the pin was just noise competing with the real actions.",
+      "w": 330,
+      "x": 1890,
+      "y": 430
+    },
+    "primary": {
+      "fill": "gray",
+      "text": "Primary action per type\n\nQuest: Complete\nShip: Crew\nOrganisation: Members\nItem: Give (Use one if consumable)\nNPC, Place, Handout: no primary, so the row starts with Edit.",
+      "w": 330,
+      "x": 1890,
+      "y": 800
+    },
+    "rules": {
+      "fill": "teal",
+      "text": "The rules every profile follows\n\n1. Name once, in the sheet header. Never repeated underneath.\n2. Facts are label/value rows, not sentences. Hierarchy comes from size and colour, not bold.\n3. One media treatment for every type. No hazard frames on some and plain images on others.\n4. Type-specific sections go after the media.\n5. Connections always sit above the actions.\n6. Actions in one order: the type's one job, then Edit, Share, Delete.",
+      "w": 330,
+      "x": 1890,
+      "y": 0
+    },
+    "seeall": {
+      "fill": "blue",
+      "text": "See all connections\n\nThree groups, in this order, because they answer different questions:\n\nRecorded by hand \u2014 someone chose to link these. Marked Recorded, and always first.\n\nThrough the data \u2014 worked out from a location, a captain, a member list. The reason line says which.\n\nMentioned in notes \u2014 weakest, starts collapsed.\n\nSearch and the type filters stay put while the list scrolls, so you can narrow 23 links without scrolling back.\n\nIcons per type, counts in tabular figures, and long groups showing five with Show N more rather than everything at once.",
+      "w": 340,
+      "x": 1240,
+      "y": 4820
+    },
+    "title": {
+      "kind": "title1",
+      "maxW": 1800,
+      "text": "Codex entry wireframes",
       "x": 0,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "Shared skeleton"
-    },
-    "NPC.dc.html": {
-      "x": 470,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "NPC"
-    },
-    "Quest.dc.html": {
-      "x": 940,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "Quest"
-    },
-    "Place.dc.html": {
-      "x": 1410,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "Place"
-    },
-    "Ship.dc.html": {
-      "x": 0,
-      "y": 964,
-      "w": 390,
-      "h": 844,
-      "title": "Ship"
-    },
-    "Organisation.dc.html": {
-      "x": 470,
-      "y": 964,
-      "w": 390,
-      "h": 844,
-      "title": "Organisation"
-    },
-    "Item.dc.html": {
-      "x": 940,
-      "y": 964,
-      "w": 390,
-      "h": 844,
-      "title": "Item"
-    },
-    "Handout.dc.html": {
-      "x": 1410,
-      "y": 964,
-      "w": 390,
-      "h": 844,
-      "title": "Handout"
-    },
-    "Connections-inline.dc.html": {
-      "x": 0,
-      "y": 1928,
-      "w": 390,
-      "h": 844,
-      "title": "Connections \u2014 in a profile"
-    },
-    "Connections-sheet.dc.html": {
-      "x": 470,
-      "y": 1928,
-      "w": 390,
-      "h": 844,
-      "title": "See all connections"
-    },
-    "Connections-empty.dc.html": {
-      "x": 940,
-      "y": 1928,
-      "w": 390,
-      "h": 844,
-      "title": "Connections \u2014 nothing linked"
-    },
-    "Edit-skeleton.dc.html": {
-      "x": 0,
-      "y": 2892,
-      "w": 390,
-      "h": 844,
-      "title": "Editor \u2014 skeleton (tight)"
-    },
-    "Edit-NPC.dc.html": {
-      "x": 470,
-      "y": 2892,
-      "w": 390,
-      "h": 844,
-      "title": "Editor \u2014 NPC, 21 fields"
-    },
-    "Edit-Quest.dc.html": {
-      "x": 940,
-      "y": 2892,
-      "w": 390,
-      "h": 844,
-      "title": "Editor \u2014 Ship, one screen"
-    },
-    "Desktop-NPC.dc.html": {
-      "x": 0,
-      "y": 3856,
-      "w": 1280,
-      "h": 820,
-      "title": "Desktop \u2014 same sheet, 620px wide"
-    },
-    "Edit-collapsed.dc.html": {
-      "x": 1410,
-      "y": 2892,
-      "w": 390,
-      "h": 844,
-      "title": "Editor \u2014 collapsed"
-    },
-    "Connections-wide.dc.html": {
-      "x": 0,
-      "y": 4820,
-      "w": 1100,
-      "h": 760,
-      "title": "See all connections \u2014 desktop"
+      "y": -300
     }
   },
   "order": [
@@ -149,63 +226,7 @@
     "Edit-collapsed.dc.html",
     "Connections-wide.dc.html"
   ],
-  "notes": {
-    "title": {
-      "x": 0,
-      "y": -300,
-      "text": "Codex entry wireframes",
-      "kind": "title1",
-      "maxW": 1800
-    },
-    "rules": {
-      "x": 1890,
-      "y": 0,
-      "w": 330,
-      "fill": "teal",
-      "text": "The rules every profile follows\n\n1. Name once, in the sheet header. Never repeated underneath.\n2. Facts are label/value rows, not sentences. Hierarchy comes from size and colour, not bold.\n3. One media treatment for every type. No hazard frames on some and plain images on others.\n4. Type-specific sections go after the media.\n5. Connections always sit above the actions.\n6. Actions in one order: the type's one job, then Edit, Share, Delete."
-    },
-    "pin": {
-      "x": 1890,
-      "y": 430,
-      "w": 330,
-      "fill": "orange",
-      "text": "No pin on a profile\n\nThe pin control is gone from every sheet. Pinning happens on the list row, where you are choosing between records. Inside a record there is nothing to choose between, so the pin was just noise competing with the real actions."
-    },
-    "primary": {
-      "x": 1890,
-      "y": 800,
-      "w": 330,
-      "fill": "gray",
-      "text": "Primary action per type\n\nQuest: Complete\nShip: Crew\nOrganisation: Members\nItem: Give (Use one if consumable)\nNPC, Place, Handout: no primary, so the row starts with Edit."
-    },
-    "conn": {
-      "x": 1890,
-      "y": 1928,
-      "w": 330,
-      "fill": "blue",
-      "text": "Connections\n\nClosed it is one row with a count and three faces. Open it groups the links and shows five, with See all beneath.\n\nEvery row says WHY the link exists \u2014 \"Her employer\", \"Named in the notes\" \u2014 because the link was worked out from the data, not drawn by hand.\n\nA long group starts collapsed. The block sits in the same place even when empty, so sheets do not reshuffle."
-    },
-    "edit": {
-      "x": 1890,
-      "y": 2892,
-      "w": 340,
-      "fill": "purple",
-      "text": "Measured, then tightened\n\nYour NPC form today: 49px inputs, 18px grid gap, 81px per field, single column \u2014 1,772px of scrolling on a 915px screen.\n\nThese boards: 44px controls, 4px label gap, 10px between fields, 13px between sections, and short fields paired two across. A plain field is 66px.\n\nSame 21 fields, nothing dropped: seven rows instead of thirteen, about 1,050px. Ship fits on one screen.\n\nNot cut: the 44px control height, and the label above the field. Floating labels would save another 18px each but they hurt on a form you scan rather than fill end to end, and they fight a field that already has a value.\n\nStill true: one Save, Cancel on every editor, switches grouped under Visibility, Delete never here."
-    },
-    "desktop": {
-      "x": 1420,
-      "y": 3856,
-      "w": 330,
-      "fill": "green",
-      "text": "Scaling\n\nThe sheet is capped at about 620px and centred, so a 27-inch monitor never stretches a line of notes across the screen.\n\nUnder the cap it is the phone layout, unchanged.\n\nOnly two things reflow above 560px: the facts block and the image sit side by side instead of stacked, and notes cap at about 68 characters a line.\n\nButtons never stretch to fill; they stay their own width and wrap."
-    },
-    "seeall": {
-      "x": 1240,
-      "y": 4820,
-      "w": 340,
-      "fill": "blue",
-      "text": "See all connections\n\nThree groups, in this order, because they answer different questions:\n\nRecorded by hand \u2014 someone chose to link these. Marked Recorded, and always first.\n\nThrough the data \u2014 worked out from a location, a captain, a member list. The reason line says which.\n\nMentioned in notes \u2014 weakest, starts collapsed.\n\nSearch and the type filters stay put while the list scrolls, so you can narrow 23 links without scrolling back.\n\nIcons per type, counts in tabular figures, and long groups showing five with Show N more rather than everything at once."
-    }
-  },
-  "designSystems": []
+  "pages": [],
+  "title": "Codex entry wireframes",
+  "v": 3
 }

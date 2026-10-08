@@ -80,6 +80,14 @@
       notes: ['orgNotes'],
       links_ref: 'org'
     },
+    // v42.63 (Edit-God.html). Followers are chosen from the sheet, so no Links.
+    god: {
+      identity: ['godName', 'godAliases'],
+      details: ['godDomains'],
+      picture: ['godImage'],
+      visibility: ['godSecret', SECRET],
+      notes: ['godDescription']
+    },
     loot: {
       identity: ['lootName', 'lootType'],
       details: ['lootRarity', 'lootPrice', 'lootQty', 'lootConsumable', 'lootAttunement', '.row-sub'],
@@ -98,6 +106,30 @@
       visibility: ['hoSecret', SECRET],
       notes: ['hoNotes']
     },
+    // v42.64: events and charts join the skeleton (Edit-buttons.html). Their
+    // date and chart-type controls are unlisted and land in Details.
+    event: {
+      identity: ['eName'],
+      details: ['eCompleted'],
+      visibility: [SECRET],
+      notes: ['eNotes']
+    },
+    map: {
+      identity: ['mapName'],
+      details: ['mapChartType', 'mapBastionId'],
+      picture: ['mapImage'],
+      visibility: [SECRET],
+      notes: ['mapNotes']
+    },
+    // v42.64: a player's character profile. Role and the pirate-lord flag are
+    // table facts, so they are Details; relationships are Links.
+    player: {
+      identity: ['rosterCharacter', 'rosterAliases'],
+      details: ['rosterRole', 'rosterPirateLord'],
+      picture: ['rosterPrimaryPhotoId', 'rosterImages'],
+      links: ['.character-editor-relationships'],
+      notes: ['rosterNotes']
+    },
     pc: {
       identity: ['pcName', 'pcAliases'],
       details: ['pcLevel', 'pcClass', 'pcOutcome'],
@@ -107,8 +139,14 @@
     }
   };
 
+  // v42.64: one title style — sentence case, the type as the Codex names it.
+  const NOUN = { npc: 'NPC', quest: 'quest', location: 'place', ship: 'ship', org: 'organisation', god: 'god',
+    loot: 'ship item', playerItem: 'item', handout: 'handout', event: 'event', map: 'chart', pc: 'fallen PC', player: 'character' };
+  // Types with no record sheet keep their Delete, once, as the form's last row.
+  const NO_SHEET = new Set(['event', 'map']);
+
   // Creating several in a row is plausible for all of these; a fallen PC is not.
-  const ANOTHER = new Set(['npc', 'quest', 'location', 'ship', 'org', 'loot', 'playerItem', 'handout']);
+  const ANOTHER = new Set(['npc', 'quest', 'location', 'ship', 'org', 'god', 'loot', 'playerItem', 'handout']);
 
   // A form with this many fields opens an existing record as its name and its
   // notes. Counted, not measured: the "Create and link" panels make short forms
@@ -367,6 +405,9 @@
     // The board's header reads Cancel · title · Save.
     const x = modal.querySelector('.modal-head > .x');
     if (x && x.textContent !== 'Cancel') { x.textContent = 'Cancel'; x.classList.add('ed-cancel'); x.setAttribute('aria-label', 'Cancel and close'); }
+    const title = document.getElementById('modalTitle');
+    const verb = /^\s*(edit|add|new)\b/i.exec(title?.textContent || '');
+    if (verb && NOUN[kind]) title.textContent = `${verb[1].toLowerCase() === 'edit' ? 'Edit' : 'Add'} ${NOUN[kind]}`;
 
     // 52 copies the footer's secondary and Delete buttons below the form
     // ("More actions"). With the footer carrying both saves, those copies are
@@ -374,10 +415,21 @@
     modal.querySelectorAll('[data-modal-body] > .editor-secondary-actions').forEach(el => el.remove());
     const footer = modal.querySelector('[data-modal-body] .form-actions');
     if (!footer) return;
-    // Delete lives on the record sheet. Cancel lives in the header.
+    // Delete lives on the record sheet. Cancel lives in the header. A type
+    // with no sheet keeps one Delete, as a quiet last row of the form.
     footer.querySelectorAll('button').forEach(b => {
       const label = b.textContent.trim();
-      if (b.classList.contains('danger') || /^(delete|remove|abandon)\b/i.test(label) || /^cancel$/i.test(label)) b.remove();
+      const isDelete = b.classList.contains('danger') || /^(delete|remove|abandon)\b/i.test(label);
+      if (isDelete && NO_SHEET.has(kind) && !modal.querySelector('.ed-delete-row')) {
+        const row = document.createElement('div');
+        row.className = 'ed-delete-row';
+        b.className = 'button ed-delete';
+        b.textContent = `Delete ${NOUN[kind]}`;
+        row.append(b);
+        footer.before(row);
+        return;
+      }
+      if (isDelete || /^cancel$/i.test(label)) b.remove();
     });
     footer.classList.add('ed-footer');
     if (!ANOTHER.has(kind) || footer.querySelector('[data-ed-another], .secondary')) {
@@ -403,16 +455,21 @@
   // and only if that close happened inside the save. A save that fails
   // validation never closes, and the request ends with the save either way.
   let pendingAnother = null, saving = 0;
-  for (const kind of ANOTHER) {
+  // v42.64: exposed so a type registered after this file (91-gods.js) gets
+  // the same wrapper; without it Save & add another saved and stopped.
+  CodexEditor.trackSaves = function(kind) {
     const name = CodexEditor.kinds[kind]?.save;
     const inner = Actions[name];
-    if (typeof inner !== 'function') continue;
+    if (typeof inner !== 'function' || inner._edTracked) return;
     Actions[name] = async function(...args) {
       saving++;
       try { return await inner.apply(this, args); }
       finally { if (!--saving) pendingAnother = null; }
     };
-  }
+    Actions[name]._edTracked = true;
+    ANOTHER.add(kind);
+  };
+  for (const kind of [...ANOTHER]) CodexEditor.trackSaves(kind);
   const close = Modal.close;
   Modal.close = function(...args) {
     const ask = saving ? pendingAnother : null;

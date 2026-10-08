@@ -17,7 +17,7 @@
   const BROWSE = ['quest','npc','player','ship','location','org','handout','other'];
   const browseLabel = type => type==='other'?'Other':TYPE_META[type].label;
   const characterStatus = row => row.type==='player' ? (App.rosterIsActive(row.record)?'active':'retired') : (/^retired$/i.test(row.record.outcome||'')?'retired':'fallen');
-  const inScope = row => codexType==='all' || (codexType==='player' ? ['player','pc'].includes(row.type) : codexType==='other' ? ['loot','playerItem','event'].includes(row.type) : row.type===codexType);
+  const inScope = row => codexType==='all' || (codexType==='player' ? ['player','pc'].includes(row.type) : codexType==='other' ? ['loot','playerItem','event','god'].includes(row.type) : row.type===codexType);
 
   let codexChartKind = 'all';   // v39.53: World/Place sub-filter for the Charts panel
   let codexEventMode = 'upcoming'; // upcoming | completed | all
@@ -26,6 +26,7 @@
   let dmMode = 'all';
   let dmHookStatus = 'All';
   let codexThreadLocation = '';
+  let codexThreadsAll = false;   // v42.65: "See all N threads"
   let codexOverviewScroll = 0;
 
   try {
@@ -33,7 +34,7 @@
     codexSearch = typeof saved.codexSearch === 'string' ? saved.codexSearch : '';
     codexType = BROWSE.includes(saved.codexType) ? saved.codexType : 'all';
     characterMode = ['all','active','retired','fallen'].includes(saved.characterMode)?saved.characterMode:'active';
-    otherMode = ['all','loot','playerItem','items','event'].includes(saved.otherMode)?(['loot','playerItem'].includes(saved.otherMode)?'items':saved.otherMode):'all';
+    otherMode = ['all','loot','playerItem','items','event','god'].includes(saved.otherMode)?(['loot','playerItem'].includes(saved.otherMode)?'items':saved.otherMode):'all';
     if(saved.codexType==='pc'){codexType='player';characterMode='fallen';}
     if(['loot','playerItem','event'].includes(saved.codexType)){codexType='other';otherMode=saved.codexType==='event'?'event':'items';}
     codexChartKind = ['all','world','place'].includes(saved.codexChartKind) ? saved.codexChartKind : 'all';
@@ -126,6 +127,8 @@
       const leader = (state.npcs || []).find(n => String(n.id) === String(o.leaderNpcId || '') && visible(n));
       add('org', o, o.name, [o.location, leader ? `Led by ${leader.name}` : ''].filter(Boolean).join(' \u00b7 '), `${o.notes || ''} ${leader?.name || ''}`);
     });
+    // v42.63: gods. Titles are aliases, so they are searchable like any other.
+    (state.gods || []).forEach(g => add('god', g, g.name, (g.domains || []).join(' · '), g.description || ''));
     (state.locations || []).forEach(loc => add('location', loc, loc.name, [loc.kind, loc.region].filter(Boolean).join(' · '), loc.summary || ''));
     (state.maps || []).forEach(map => {
       const pins = (map.pins || []).filter(pin => !Utils.canViewMapPin || Utils.canViewMapPin(map, pin));
@@ -428,7 +431,7 @@
   App.setCodexInventoryOwner = owner => {const value=owner==='Unheld'?'Unassigned':owner;App.setCodexFacet('other','owner',CodexFacets.value('other','owner')===value?'':value);};
   App.addCurrentCodexEntry = () => {
     if(codexType==='player')return characterMode==='fallen'?Forms.pc():Forms.rosterMember();
-    if(codexType==='other'){if(otherMode==='items')return App.addInventoryItem();if(otherMode==='event')return Forms.timeEvent();}
+    if(codexType==='other'){if(otherMode==='items')return App.addInventoryItem();if(otherMode==='event')return Forms.timeEvent();if(otherMode==='god')return Forms.god();}
     const form=TYPE_META[codexType]?.form;
     return form&&typeof Forms[form]==='function'?Forms[form]():App.openCodexAddMenu();
   };
@@ -512,8 +515,8 @@
     if (input) { try { input.focus({ preventScroll:true }); } catch (e) { input.focus(); } }
   };
   App.loadMoreCodexResults = function() { codexResultLimit += 60; App.refreshCodexOverviewBody(); document.querySelector('.codex-load-more')?.focus({preventScroll:true}); };
-  App.setCodexOverviewType = function(type) { codexResultLimit = 60; codexType = BROWSE.includes(type) ? type : 'all'; CodexFacets.resetForVisit(codexType); App.resetCodexPrimary(codexType); if(codexType==='npc')npcSegment='living'; if(codexType==='ship')shipStatusFilter='Active'; if(codexType==='quest')questStatusFilter='Active'; if(codexType==='player')characterMode='active'; if(type==='pc'){codexType='player';characterMode='fallen';} if(['loot','playerItem','event'].includes(type)){codexType='other';otherMode=type==='event'?'event':'items';} App.refreshCodexOverviewBody(); };
-  App.setCodexSubcategory = mode => { if(codexType==='player'&&['all','active','retired','fallen'].includes(mode)) characterMode=mode; if(codexType==='other'&&['all','loot','playerItem','items','event'].includes(mode)){otherMode=['loot','playerItem'].includes(mode)?'items':mode;CodexFacets.resetForVisit('other');if(otherMode==='event')codexEventMode='upcoming';}codexResultLimit=60;App.refreshCodexOverviewBody(); };
+  App.setCodexOverviewType = function(type) { codexResultLimit = 60; codexType = BROWSE.includes(type) ? type : 'all'; CodexFacets.resetForVisit(codexType); App.resetCodexPrimary(codexType); if(codexType==='npc')npcSegment='living'; if(codexType==='ship')shipStatusFilter='Active'; if(codexType==='quest')questStatusFilter='Active'; if(codexType==='player')characterMode='active'; if(type==='pc'){codexType='player';characterMode='fallen';} if(['loot','playerItem','event','god'].includes(type)){codexType='other';otherMode=type==='event'?'event':type==='god'?'god':'items';} App.refreshCodexOverviewBody(); };
+  App.setCodexSubcategory = mode => { if(codexType==='player'&&['all','active','retired','fallen'].includes(mode)) characterMode=mode; if(codexType==='other'&&['all','loot','playerItem','items','event','god'].includes(mode)){otherMode=['loot','playerItem'].includes(mode)?'items':mode;CodexFacets.resetForVisit('other');if(otherMode==='event')codexEventMode='upcoming';}codexResultLimit=60;App.refreshCodexOverviewBody(); };
   App.setCodexChartKind = function(kind) { codexChartKind = ['world','place'].includes(kind) ? kind : 'all'; App.refreshCodexOverviewBody(); };
   App.setCodexEventMode = function(mode) { codexEventMode = ['upcoming','completed','all'].includes(mode) ? mode : 'upcoming'; App.refreshCodexOverviewBody(); };
 
@@ -557,14 +560,40 @@
       // chooser, which is the only route to creating one -- so the type
       // existed with no way to make a record.
       item('Handout','Letter, journal, trinket or key the party can hold','Forms.handout()','H'),
-      item('Organisation','Crew, guild, cult, company or noble house','Forms.org()','\u2691')
+      item('Organisation','Crew, guild, cult, company or noble house','Forms.org()','\u2691'),
+      item('God','A deity: titles, domains and followers','Forms.god()','\u2609')
     ].join('')}</div>`);
   };
 
   const typeCounts = records => CodexFacets.countTypes(records);
   const typeChip = (type, count) => `<button type="button" class="fchip${codexType === type ? ' active' : ''}" onclick="App.setCodexOverviewType('${type}')">${Utils.esc(browseLabel(type))} <span class="fcount">${count}</span></button>`;
+  // v42.65 (design/codex-tabs/Thread.html): the people in a thread are the
+  // ones its quests involve — givers, and characters the quest text links —
+  // not every living NPC at the place. Everyone else living there is
+  // `residents`. Failed quests are not part of an active thread.
+  const questPeople = quests => {
+    const out = new Map();
+    const add = (type, id) => {
+      const record = CodexEntries.get(type, id);
+      if (!record || !CodexEntries.visible(type, record) || record.status === 'Dead' || (type === 'player' && record.role === 'dm')) return;
+      out.set(`${type}:${id}`, record);
+    };
+    quests.forEach(row => {
+      const q = row.record;
+      const ref = q.giverRef;
+      if (ref && ['npc', 'player'].includes(ref.type)) add(ref.type, ref.id);
+      else if (q.giver) {
+        const key = Utils.codexMentionKey(q.giver);
+        const npc = (state.npcs || []).find(n => Utils.codexMentionKey(n.name) === key);
+        if (npc) add('npc', npc.id);
+      }
+      (typeof CodexMentions !== 'undefined' ? CodexMentions.parse(q.notes || '') : [])
+        .forEach(m => { if (['npc', 'player'].includes(m.type)) add(m.type, m.id); });
+    });
+    return [...out.values()];
+  };
   const buildStoryThreads = records => {
-    const active = records.filter(row => row.type === 'quest' && row.record.status !== 'Completed');
+    const active = records.filter(row => row.type === 'quest' && !['Completed', 'Failed'].includes(row.record.status));
     const groups = new Map();
     active.forEach(row => {
       const location = Utils.tidyLocation(row.record.location);
@@ -573,11 +602,15 @@
       groups.get(key).quests.push(row);
     });
     return Array.from(groups.values()).map(group => {
-      if (!group.location) return { ...group, npcs:[], ships:[], score:group.quests.length * 10 };
+      const people = questPeople(group.quests);
+      if (!group.location) return { ...group, people, npcs:[], residents:[], ships:[], score:(group.quests.length * 10) + people.length };
       const links = Utils.locationLinks(group.location);
       const npcs = links.npcs.filter(npc => npc.status !== 'Dead');
+      const involved = new Set(people.map(p => p.id));
+      const residents = npcs.filter(npc => !involved.has(npc.id));
       const ships = links.ships.filter(ship => !['Sunk','Squibbed'].includes(ship.status));
-      return { ...group, npcs, ships, score:(group.quests.length * 10) + (npcs.length * 2) + ships.length };
+      // Ranked by the story, not the size of the town: quests, then the people in them.
+      return { ...group, people, npcs, residents, ships, score:(group.quests.length * 10) + people.length };
     }).sort((a,b) => b.score - a.score || (a.location || 'Unplaced quests').localeCompare(b.location || 'Unplaced quests', undefined, {sensitivity:'base'}));
   };
   App.openCodexStoryThread = function(encodedLocation) {
@@ -597,24 +630,80 @@
     requestAnimationFrame(() => window.scrollTo({ top:codexOverviewScroll, behavior:'auto' }));
     App.announce('Codex overview');
   };
-  Components.codexStoryThreadRow = thread => CodexRows.thread(thread);
-
-  Components.codexStoryThreadDetail = function(thread, records) {
+  const GLYPH = {
+    quest: '<path d="M12 3l2.4 5.2 5.6.7-4.1 3.9 1.1 5.6L12 15.7 6.9 18.4 8 12.8 3.9 8.9l5.6-.7z"/>',
+    npc: '<circle cx="12" cy="8" r="3.4"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/>',
+    ship: '<path d="M12 3v9M6 12h12l-6 8z"/><path d="M4 16c2 2 4 3 8 3s6-1 8-3"/>'
+  };
+  const glyph = key => `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GLYPH[key]}</svg>`;
+  const threadCounts = t => [[t.quests.length, 'quest'], [t.people.length, 'npc'], [t.ships.length, 'ship']]
+    .filter(([n]) => n).map(([n, k]) => `<span class="ctc-count">${n}${glyph(k)}</span>`).join('');
+  const threadCountsLabel = t => [`${t.quests.length} quest${t.quests.length === 1 ? '' : 's'}`, t.people.length ? `${t.people.length} ${t.people.length === 1 ? 'person' : 'people'}` : '', t.ships.length ? `${t.ships.length} ship${t.ships.length === 1 ? '' : 's'}` : ''].filter(Boolean).join(', ');
+  const personName = r => r.character || r.name || 'Unnamed';
+  const faces = (people, max = 5) => {
+    const shown = people.slice(0, max), rest = people.length - shown.length;
+    return shown.map(r => {
+      const src = ImageCache.resolve('npcs', r) || (r.role ? (App.rosterPrimarySrc?.(r) || '') : '');
+      return `<span class="ctc-face">${src ? `<img src="${Utils.esc(Utils.safeImageUrl(src))}" alt="" loading="lazy" decoding="async">` : `<span aria-hidden="true">${Utils.esc(personName(r).trim().charAt(0))}</span>`}</span>`;
+    }).join('') + (rest > 0 ? `<span class="ctc-face ctc-face-more">+${rest}</span>` : '');
+  };
+  // v42.65 (All.html): a thread is a card — place, counts as icons, the first
+  // two quests with their status, and the faces of the people in them.
+  Components.codexStoryThreadRow = thread => {
     const title = thread.location || 'Unplaced quests';
-    const recordBy = (type, id) => records.find(row => row.type === type && String(row.id) === String(id));
+    const quests = thread.quests.slice(0, 2).map(q => `<span class="ctc-quest">${Utils.esc(q.name)} <span class="ctc-status">· ${Utils.esc(q.record.status || 'Active')}</span></span>`).join('');
+    const more = thread.quests.length > 2 ? `<span class="ctc-quest ctc-more">and ${thread.quests.length - 2} more</span>` : '';
+    return `<button type="button" class="codex-thread-card" data-thread-location="${Utils.esc(encodeURIComponent(thread.location || ''))}" aria-label="${Utils.esc(`${title}: ${threadCountsLabel(thread)}`)}" onclick="App.openCodexStoryThread(this.dataset.threadLocation)">
+      <span class="ctc-head"><span class="ctc-name">${Utils.esc(title)}</span><span class="ctc-counts">${threadCounts(thread)}</span><span class="lrow-chevron" aria-hidden="true">›</span></span>
+      <span class="ctc-quests">${quests}${more}</span>
+      ${thread.people.length ? `<span class="ctc-faces" aria-hidden="true">${faces(thread.people)}</span>` : ''}
+    </button>`;
+  };
+  App.toggleCodexThreads = function() { codexThreadsAll = !codexThreadsAll; App.refreshCodexOverviewBody(); };
+
+  // The people behind a face pile, as a list sheet.
+  App.openThreadPeople = function(encodedLocation, which) {
+    const location = decodeURIComponent(encodedLocation || '');
+    const thread = buildStoryThreads(Utils.codexOverviewRecords()).find(t => Utils.locationKey(t.location || '') === Utils.locationKey(location));
+    if (!thread) return;
+    const people = which === 'here' ? thread.residents : thread.people;
+    const rows = people.map(r => CodexRows.entry(r.role ? 'player' : 'npc', r)).join('');
+    App.openSheet(`${which === 'here' ? `Also at ${location}` : 'In these quests'}`, `<div class="lrow-list">${rows || '<div class="empty empty-compact">Nobody yet.</div>'}</div>`);
+    requestAnimationFrame(() => App.restyleCodexRows?.());
+  };
+  App.addQuestAt = function(encodedLocation) {
+    const location = decodeURIComponent(encodedLocation || '');
+    Forms.quest();
+    requestAnimationFrame(() => {
+      const el = document.getElementById('qLocation');
+      if (!el || !location) return;
+      if (el.tomselect) { el.tomselect.addOption({ value: location, text: location }); el.tomselect.setValue(location); }
+      else { el.value = location; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }
+    });
+  };
+
+  // v42.65 (Thread.html): a thread reads like a record sheet — name once with
+  // Back, a chip line, quests as rows, people as faces, two actions.
+  Components.codexStoryThreadDetail = function(thread) {
+    const title = thread.location || 'Unplaced quests';
+    const loc = Utils.esc(encodeURIComponent(thread.location || ''));
     const questRows = thread.quests.map(Components.codexOverviewRow).join('');
-    const npcRows = thread.npcs.map(npc => recordBy('npc', npc.id)).filter(Boolean).map(Components.codexOverviewRow).join('');
-    const shipRows = thread.ships.map(ship => recordBy('ship', ship.id)).filter(Boolean).map(Components.codexOverviewRow).join('');
-    const placeAction = thread.location
-      ? `<button type="button" class="button secondary" onclick="App.openLocationByName(decodeURIComponent(this.dataset.location))" data-location="${Utils.esc(encodeURIComponent(thread.location))}">Open Place</button>`
-      : `<button type="button" class="button secondary" onclick="App.go('quests')">Open Quests</button>`;
-    const hub = Components.hubHeader('codex').replace(`onclick="App.go('codex')"`, `onclick="App.closeCodexStoryThread()"`);
-    return `${hub}
-      <div class="codex-subview-nav"><button type="button" class="button secondary codex-subview-back" onclick="App.closeCodexStoryThread()" aria-label="Back to Codex Overview">← Back to Codex Overview</button></div>
-      <section class="codex-thread-detail-hero"><span class="codex-thread-marker" aria-hidden="true">${thread.location ? '◎' : '?'}</span><div><span class="eyebrow">Active story thread</span><h2>${Utils.esc(title)}</h2><p>${thread.quests.length} active quest${thread.quests.length === 1 ? '' : 's'}${thread.npcs.length ? ` · ${thread.npcs.length} living NPC${thread.npcs.length === 1 ? '' : 's'}` : ''}${thread.ships.length ? ` · ${thread.ships.length} active ship${thread.ships.length === 1 ? '' : 's'}` : ''}</p></div>${placeAction}</section>
-      <section class="codex-thread-detail-section"><div class="section-title"><h2>Active quests</h2><span class="hint">${thread.quests.length}</span></div><div class="lrow-list">${questRows || '<div class="empty empty-compact">No active quests remain in this thread.</div>'}</div></section>
-      ${thread.npcs.length ? `<section class="codex-thread-detail-section"><div class="section-title"><h2>People involved</h2><span class="hint">${thread.npcs.length}</span></div><div class="lrow-list">${npcRows}</div></section>` : ''}
-      ${thread.ships.length ? `<section class="codex-thread-detail-section"><div class="section-title"><h2>Ships involved</h2><span class="hint">${thread.ships.length}</span></div><div class="lrow-list">${shipRows}</div></section>` : ''}`;
+    const pile = (people, which) => people.length
+      ? `<button type="button" class="ctp-pile" data-location="${loc}" onclick="App.openThreadPeople(this.dataset.location,'${which}')"><span class="ctc-faces" aria-hidden="true">${faces(people)}</span><span class="ctp-pile-names">${Utils.esc(people.slice(0, 2).map(personName).join(', '))}${people.length > 2 ? ` +${people.length - 2}` : ''}</span><span class="lrow-chevron" aria-hidden="true">›</span></button>`
+      : '';
+    const shipsText = thread.ships.map(s => s.name).filter(Boolean);
+    const here = thread.location && (thread.residents.length || shipsText.length)
+      ? `<section class="ctp-section"><h3 class="ctp-label">Also at ${Utils.esc(title)}</h3>${pile(thread.residents, 'here')}${shipsText.length ? `<p class="ctp-ships">${glyph('ship')} ${Utils.esc(shipsText.join(', '))}</p>` : ''}</section>` : '';
+    return `<div class="codex-thread-page">
+      <div class="ctp-head"><button type="button" class="ctp-back" onclick="App.closeCodexStoryThread()" aria-label="Back to the Codex">‹ Codex</button><h2>${Utils.esc(title)}</h2></div>
+      <div class="ctp-chips"><span class="chip ctp-lead">Story thread</span><span class="chip ctc-counts" aria-label="${Utils.esc(threadCountsLabel(thread))}">${threadCounts(thread)}</span></div>
+      <section class="ctp-section"><h3 class="ctp-label">Quests</h3><div class="lrow-list">${questRows || '<div class="empty empty-compact">No active quests remain in this thread.</div>'}</div></section>
+      ${thread.people.length ? `<section class="ctp-section"><h3 class="ctp-label">In these quests</h3>${pile(thread.people, 'in')}</section>` : ''}
+      ${here}
+      <div class="ctp-actions">${thread.location
+        ? `<button type="button" class="button primary" data-location="${loc}" onclick="App.openLocationByName(decodeURIComponent(this.dataset.location))">Open ${Utils.esc(title)}</button><button type="button" class="button secondary" data-location="${loc}" onclick="App.addQuestAt(this.dataset.location)">Add quest here</button>`
+        : `<button type="button" class="button primary" onclick="App.addQuestAt('')">Add quest</button>`}</div>
+    </div>`;
   };
 
   const codexOverviewGo = App.go.bind(App);
@@ -662,6 +751,7 @@
       if (thread) {
         screen.innerHTML = Components.codexStoryThreadDetail(thread, records);
         Board.bind();
+        requestAnimationFrame(() => App.restyleCodexRows?.());   // v42.65: these rows missed the row redesign
         saveUi();
         return;
       }
@@ -705,7 +795,7 @@
     const resultMode = !!q || codexType !== 'all' || CodexFacets.active('all');
     // The type chips double as a "browse by type" entry point, so they now
     // also appear on the Overview home rather than only after a search.
-    const typeFilters = `<div class="status-chips codex-type-chips" role="tablist" aria-label="Codex record type"><button type="button" class="fchip${codexType === 'all' ? ' active' : ''}" onclick="App.setCodexOverviewType('all')">All <span class="fcount">${records.length}</span></button>${BROWSE.map(type => typeChip(type, type==='player'?(counts.player||0)+(counts.pc||0):type==='other'?(counts.loot||0)+(counts.playerItem||0)+(counts.event||0):counts[type]||0)).join('')}</div>`;
+    const typeFilters = `<div class="status-chips codex-type-chips" role="tablist" aria-label="Codex record type"><button type="button" class="fchip${codexType === 'all' ? ' active' : ''}" onclick="App.setCodexOverviewType('all')">All <span class="fcount">${records.length}</span></button>${BROWSE.map(type => typeChip(type, type==='player'?(counts.player||0)+(counts.pc||0):type==='other'?(counts.loot||0)+(counts.playerItem||0)+(counts.event||0)+(counts.god||0):counts[type]||0)).join('')}</div>`;
 
     // v39.53: a selected type shows that type's own filters + rich cards (with
     // images), reusing the components the old dedicated screens used. The global
@@ -732,7 +822,14 @@
     const storyThreads = buildStoryThreads(records);
     const health = App.isDM() ? Utils.codexHealthIssues() : [];
     const recent = records.filter(row => timestamp(row.updatedAt)).sort((a,b) => timestamp(b.updatedAt)-timestamp(a.updatedAt)).slice(0, 7);
-    const homeStoryThreads = storyThreads.slice(0, 8);
+    const SHOWN = 5;
+    const homeStoryThreads = codexThreadsAll ? storyThreads : storyThreads.slice(0, SHOWN);
+    const seeAll = storyThreads.length > SHOWN
+      ? `<button type="button" class="codex-see-all" onclick="App.toggleCodexThreads()">${codexThreadsAll ? 'Show fewer' : `See all ${storyThreads.length} threads`}<span class="lrow-chevron" aria-hidden="true">${codexThreadsAll ? '‹' : '›'}</span></button>` : '';
+    const editedRow = row => CodexRows.render({ title: row.name, subtitle: [row.kind, Components.recordEdited?.(row.record)?.replace(/^Last edited /, '') || formatEdited(row.updatedAt)].filter(Boolean).join(' · '),
+      action: 'App.openCodexReference(this.dataset.refType,this.dataset.refId)', data: { 'ref-type': row.type, 'ref-id': row.id }, className: 'codex-overview-row codex-recent-edit', secret: row.secret });
+    const healthRow = App.isDM()
+      ? `<button type="button" class="codex-health-row" onclick="App.openCodexHealth()"><span><b>Codex health</b> · ${health.length ? `${health.length} to review` : 'all clear'}</span><span class="lrow-chevron" aria-hidden="true">›</span></button>` : '';
     // Players get a single pointer into their private DM Screen workspace
     // rather than a duplicated list of hooks and secrets.
     let privateRow = '';
@@ -746,7 +843,7 @@
         privateRow = `<section class="codex-private-section"><div class="lrow-list"><button type="button" class="lrow codex-private-row" onclick="App.openMyPrivateThreads()">${Components.d20Emblem ? Components.d20Emblem('codex-private-emblem') : ''}<span class="lrow-main"><span class="lrow-text"><span class="lrow-title">Your private threads</span><span class="lrow-sub">${Utils.esc(bits.join(' · '))}</span></span></span><span class="lrow-end"><span class="lrow-chevron">›</span></span></button></div></section>`;
       }
     }
-    return `${typeFilters}${CodexFacets.controls(facetView)}${privateRow}${Components.codexRecentViews()}<section class="codex-story-section"><div class="section-title"><h2>Active story threads</h2><span class="hint">quests grouped with the people and ships at each place</span></div><div class="lrow-list codex-story-list">${homeStoryThreads.map(Components.codexStoryThreadRow).join('') || '<div class="empty empty-compact">No active quests are currently linking the Codex together.</div>'}</div></section><div class="codex-dashboard-grid codex-supporting-grid"><section><div class="section-title"><h2>Recently edited</h2><span class="hint">latest changes across every Codex type</span></div><div class="lrow-list">${recent.map(Components.codexOverviewRow).join('') || '<div class="empty empty-compact">New edits will appear here.</div>'}</div></section>${App.isDM() ? `<section><div class="section-title"><h2>DM review</h2><span class="hint">data that may need attention</span></div><details class="compact-board codex-health-summary" ${health.some(i => i.group === 'Broken links') ? 'open' : ''}><summary><span>Codex health check</span><span class="chip ${health.length ? 'warn' : 'ok'}">${health.length}</span></summary><div class="board-body"><p class="row-sub">Broken links, genuine duplicate entries, ambiguous aliases and unfinished active records.</p><button class="button small ${health.length ? 'primary' : 'secondary'}" onclick="App.openCodexHealth()">Review ${health.length || 'health'}</button></div></details></section>` : ''}</div>`;
+    return `${typeFilters}${CodexFacets.controls(facetView)}${privateRow}<section class="codex-story-section"><div class="section-title"><h2>Active story threads</h2><span class="hint">by place · ${storyThreads.length}</span></div><div class="codex-story-list">${homeStoryThreads.map(Components.codexStoryThreadRow).join('') || '<div class="empty empty-compact">No active quests are linking the Codex together yet.</div>'}${seeAll}</div></section>${Components.codexRecentViews()}<section class="codex-recent-edits"><div class="section-title"><h2>Recently edited</h2></div><div class="lrow-list">${recent.slice(0, 5).map(editedRow).join('') || '<div class="empty empty-compact">New edits will appear here.</div>'}</div>${healthRow}</section>`;
   };
 
   // DM Screen search and briefing filters. Same keyboard-safe pattern as the
