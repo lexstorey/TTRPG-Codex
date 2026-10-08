@@ -162,3 +162,56 @@
   min-height: 32px; margin-right: 10px; padding: 0 14px; border-radius: 9px; cursor: pointer;
   border: 1px solid rgba(120, 92, 43, .45); background: transparent; color: var(--ink); font: inherit; font-weight: var(--fw-emph);
 }
+
+/* ---------- v42.64: one button vocabulary (Edit-buttons.html) ---------- */
+/* Header Cancel · Save, footer Save · Save & add another — and everything
+   inside the form is a quiet text button in the brass ink: no fill, no
+   border, a 44px target. The four filled teal buttons under every Notes
+   field were the loudest thing on the screen. */
+#modal.codex-editor .codex-rich-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin: 4px 0 0 -10px; }
+#modal.codex-editor .codex-rich-tools .rich-tool,
+#modal.codex-editor .codex-rich-picker > summary.rich-tool,
+#modal.codex-editor .codex-create > summary,
+#modal.codex-editor #questGiverDraftPicker > summary {
+  display: inline-flex; align-items: center; gap: 6px; width: auto; min-height: 44px; margin: 0; padding: 0 10px;
+  border: 0; border-radius: 9px; background: transparent; box-shadow: none;
+  color: var(--brass-ink, #6e4f12); font: inherit; font-weight: 600; cursor: pointer; list-style: none;
+  text-shadow: none;
+}
+#modal.codex-editor .codex-rich-picker > summary::-webkit-details-marker,
+#modal.codex-editor .codex-create > summary::-webkit-details-marker,
+#modal.codex-editor #questGiverDraftPicker > summary::-webkit-details-marker { display: none; }
+#modal.codex-editor .codex-rich-picker > summary.rich-tool::before { content: '\1F517'; font-size: .9em; }
+#modal.codex-editor .codex-rich-tools .rich-tool:hover,
+#modal.codex-editor :is(.codex-rich-picker, .codex-create, #questGiverDraftPicker) > summary:hover { background: rgba(193, 138, 42, .14); }
+#modal.codex-editor .codex-rich-tools .rich-tool:focus-visible,
+#modal.codex-editor :is(.codex-rich-picker, .codex-create, #questGiverDraftPicker) > summary:focus-visible { outline: 2px solid var(--lagoon-deep); outline-offset: 0; }
+/* Undo and Redo: two glyphs at the end of the row. */
+#modal.codex-editor .codex-rich-tools .rich-tool-icon { width: 44px; padding: 0; justify-content: center; font-size: 1.15rem; }
+#modal.codex-editor .codex-rich-tools .rich-tool-icon:first-of-type,
+#modal.codex-editor .codex-rich-tools .rich-tool:not(.rich-tool-icon) + .rich-tool-icon { margin-left: auto; }
+/* "+ New …" opens the same panel; the box only appears once it is open. */
+#modal.codex-editor .codex-create:not([open]) { padding: 0; margin: 2px 0 0 -10px; border: 0; background: none; box-shadow: none; }
+#modal.codex-editor #questGiverDraftPicker:not([open]) { padding: 0; margin: 2px 0 0 -10px; border: 0; background: none; box-shadow: none; }
+
+/* Events and charts have no sheet: their Delete is the form's last row. */
+#modal.codex-editor .ed-delete-row { display: flex; justify-content: flex-start; margin: 18px 0 0 -10px; }
+#modal.codex-editor .ed-delete-row .ed-delete {
+  min-height: 44px; padding: 0 10px; border: 0; background: transparent; box-shadow: none;
+  color: var(--danger); font-weight: 600;
+}
+
+/* One Save colour: the header's Save was teal while the footer's was brass. */
+#modal.codex-editor .modal-head .editor-save.primary {
+  background: rgb(192, 138, 46); border-color: rgb(192, 138, 46); color: #1b1105; text-shadow: none;
+}
+/* "Link an entry" sits straight under the tools row, not a gap away. */
+#modal.codex-editor .codex-rich-picker { margin: -2px 0 0 -10px; }
+/* Any other secondary button placed inside the form (the character profile's
+   "Manage relationships", "Edit description links") is quiet too. An open
+   "+ New …" panel keeps its own filled Create button: that is its action. */
+#modal.codex-editor .ed-skeleton .button.secondary:not(.rich-tool):not(:is(.codex-create, .ed-photo-strip, .codex-rich-picker, .family-connection-editor) .button) {
+  width: auto; min-height: 44px; padding: 0 10px; margin-left: -10px;
+  border: 0; background: transparent; box-shadow: none; text-shadow: none;
+  color: var(--brass-ink, #6e4f12); font-weight: 600;
+}

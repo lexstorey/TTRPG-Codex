@@ -202,4 +202,5 @@
     collection: 'gods', form: 'god', save: 'saveGod', nameField: 'godName',
     sections: { godName: 'Identity', godDomains: 'Details', godDescription: 'Description' }
   });
+  CodexEditor.trackSaves?.('god');
 })();
