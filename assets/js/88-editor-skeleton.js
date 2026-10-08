@@ -83,7 +83,7 @@
     // v42.63 (Edit-God.html). Followers are chosen from the sheet, so no Links.
     god: {
       identity: ['godName', 'godAliases'],
-      details: ['godDomains'],
+      details: ['godFavour', 'godDomains'],
       picture: ['godImage'],
       visibility: ['godSecret', SECRET],
       notes: ['godDescription']

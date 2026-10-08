@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v42.65**.
+Current version: **web-v42.66**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -86,7 +86,7 @@ Miss the third and it works online and 404s offline.
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
 `assets/js/00-config.js`, and all 166 `?v=` strings in `index.html`. A
-`sed -i 's/web-v42\.65/web-v42.66/g' index.html sw.js assets/js/00-config.js`
+`sed -i 's/web-v42\.66/web-v42.67/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -194,7 +194,7 @@ redesigned, **update the check** rather than deleting it or working around it.
 
 ---
 
-## 4 · The Codex design system (built, v42.44 – v42.65)
+## 4 · The Codex design system (built, v42.44 – v42.66)
 
 Nine record types — NPC, Quest, Place, Ship, Organisation, God, Item, Handout, PC —
 used to have eight ad-hoc layouts. They now share one skeleton. The wireframes
@@ -228,11 +228,12 @@ order the actions), `84-editor-rules.js`, `86-connection-rows.js`.
 
 ### List rows — `87-codex-rows.js`, `assets/css/48-codex-rows.css`
 
-Tile · name over role · **status tag in a fixed right-hand column**
-(`.row-tag-column`, 96px desktop / 90px phone — the widest standard tag,
-"Suspicious" — so every tag shares both edges) · chevron. The tag
-column is why names truncate sooner; that trade is deliberate and asserted in
-the check. Thumbnails use `object-position: top center` so faces are not
+Tile · name over role · **status tag at the right** (`.row-tag-column`) ·
+chevron. Since v42.66 the tag is as wide as its text and tags share the
+right edge only — the fixed 96px column (v42.56–65) gave a bare count the
+width of "Suspicious" and cost names 30–60px. Count chips (`.count-chip`)
+stay out of the tag column; organisations count members with the person
+icon. Thumbnails use `object-position: top center` so faces are not
 beheaded. Lists of `DENSE_FROM = 12` or more get `.is-dense`. Place rows count NPCs
 and quests as number + tab icon (`.chip.place-counts`, v42.61); a chip whose
 badge carries `html` renders it unescaped, with `text` as its label. Shared pins are
@@ -276,7 +277,9 @@ filter handlers call them; nothing shows that screen. Coin sizes inside
 
 ### Gods — `91-gods.js`, `assets/css/52-gods.css` (v42.63)
 
-Type `god`, collection `gods`, under Codex › Other (`otherMode` `god`, facet
+Type `god`, collection `gods`, under Codex › Other. Each god has a `favour`
+(`App.godFavours`: Patron, Favoured, Watchful, Indifferent, Displeased,
+Wrathful, Unknown) shown as its row tag, sheet chip and a filter. (`otherMode` `god`, facet
 `entryKind` value `Gods`, filter `domain`). Titles are `aliases`; domains a
 cleaned list; followers `followerNpcIds` / `followerPlayerIds` on the god,
 like an organisation's members. Registered in `03c` (so it must stay in that
@@ -291,7 +294,9 @@ or Save & add another saves and stops.
 place. A thread's `people` are its givers (`giverRef`, or a giver name that
 matches an NPC) and the npc/player tokens in its notes; `residents` are the
 other living NPCs at the place. Threads rank by quests then people, never by
-town size. All shows five cards then "See all"; the thread page is drawn
+town size. All shows five compact rows (faces · place · icon counts, v42.66) then
+"See all"; the Other sub-category counts use `view.alone()` so one
+sub-category's filters never zero another's; the thread page is drawn
 into `#screen-codex` and calls `App.restyleCodexRows()` (87), since it is
 rendered outside the paths 87 wraps.
 

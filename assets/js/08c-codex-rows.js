@@ -89,14 +89,16 @@ const CodexRows = (() => {
     pc(record) { return { className: 'npc-row dead-row', subtitle: join([`Level ${record.level || '?'}`, record.charClass]), badges: [badge(record.outcome || 'Died', record.outcome === 'Died' ? 'danger' : '')] }; },
     org(record) {
       const leader = (state.npcs || []).find(n => String(n.id) === String(record.leaderNpcId) && visible(n));
-      const row = { type: 'org', id: record.id, record };
-      const count = Utils.codexConnectionCount(row);
-      return { subtitle: join([record.location, leader ? `Led by ${leader.name}` : '']), badges: count ? [badge(count)] : [] };
+      // v42.66: the chip counts members, with the person icon, rather than a
+      // bare connection total nobody could read.
+      const members = (App.orgMembers?.(record) || []).length + (App.orgPlayers?.(record) || []).length;
+      return { subtitle: join([record.location, leader ? `Led by ${leader.name}` : '']),
+        badges: members ? [{ text: `${members} member${members === 1 ? '' : 's'}`, html: countIcon(members, 'npc'), tone: 'count-chip place-counts' }] : [] };
     },
     god(record) {
-      const followers = App.godFollowers(record).length;
+      const [favour, tone, hint] = App.godFavour(record);
       return { subtitle: (record.domains || []).join(' · ') || (record.aliases || [])[0] || '',
-        imageHtml: '', image: App.godSrc(record), badges: followers ? [badge(`${followers} follower${followers === 1 ? '' : 's'}`)] : [] };
+        imageHtml: '', image: App.godSrc(record), statusLabel: favour, badges: [{ text: favour, tone, description: hint }] };
     },
     handout(record) {
       return { className: 'handout-row', image: App.handoutSrc(record), subtitle: App.handoutQuests(record).map(q => q.title || q.name || 'Untitled quest').join(' · ') };

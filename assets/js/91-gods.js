@@ -37,6 +37,20 @@
       .slice(0, 20);
   };
 
+  // v42.66: how the god regards the party, as a row tag and a sheet chip.
+  // Ordered warmest to coldest; tones match the NPC attitude tags.
+  const FAVOUR = [
+    ['Patron', 'ok', 'Actively favours the party'],
+    ['Favoured', 'ok', 'Looks kindly on the party'],
+    ['Watchful', '', 'Paying attention, undecided'],
+    ['Indifferent', '', 'Takes no notice of the party'],
+    ['Displeased', 'warn', 'The party has given offence'],
+    ['Wrathful', 'danger', 'Actively against the party'],
+    ['Unknown', '', 'Nobody knows yet']
+  ];
+  App.godFavours = FAVOUR;
+  App.godFavour = g => FAVOUR.find(([name]) => name === g?.favour) || FAVOUR[FAVOUR.length - 1];
+
   App.godSrc = g => (g ? ImageCache.resolve('gods', g) : '');
   App.godFollowers = g => [
     ...(Array.isArray(g?.followerNpcIds) ? g.followerNpcIds : []).map(npcById).filter(npcVisible),
@@ -62,8 +76,9 @@
       secret: g.secret === true,
       glyph: '☉',
       thumb: src ? { src, onclick: `Forms.godImage('${esc(g.id)}')` } : null,
-      chips: [{ label: 'God', lead: true }, followers.length ? { label: `${followers.length} follower${followers.length === 1 ? '' : 's'}` } : null].filter(Boolean),
+      chips: [{ label: 'God', lead: true }, { label: App.godFavour(g)[0], tone: App.godFavour(g)[1] }, followers.length ? { label: `${followers.length} follower${followers.length === 1 ? '' : 's'}` } : null].filter(Boolean),
       facts: [
+        { label: 'Favour', value: `${App.godFavour(g)[0]} — ${App.godFavour(g)[2].charAt(0).toLowerCase()}${App.godFavour(g)[2].slice(1)}` },
         { label: 'Titles', value: (g.aliases || []).join(', ') },
         { label: 'Domains', value: domains.length ? `<span class="god-domains">${domains.map(d => `<span class="god-domain">${esc(d)}</span>`).join('')}</span>` : '', html: true }
       ],
@@ -97,6 +112,7 @@
     Modal.open(id ? 'Edit god' : 'Add god', `<div class="modal-form-grid">
       <div class="span-2"><label for="godName">Name</label><input id="godName" value="${esc(g.name || '')}" placeholder="e.g. Besmara" autocomplete="off" autocapitalize="words" maxlength="80"></div>
       <div class="span-2"><label for="godAliases">Titles</label><textarea id="godAliases" maxlength="1600" placeholder="e.g. The Pirate Queen, Queen of the Sea">${esc((g.aliases || []).join(', '))}</textarea><p class="field-hint">Other names this god answers to. Used in search and description links.</p></div>
+      <div class="span-2"><label for="godFavour">Favour</label><select id="godFavour">${FAVOUR.map(([name, , hint]) => `<option value="${name}"${(g.favour || 'Unknown') === name ? ' selected' : ''}>${name} — ${hint.charAt(0).toLowerCase()}${hint.slice(1)}</option>`).join('')}</select><p class="field-hint">How this god regards the party.</p></div>
       <div class="span-2"><label for="godDomains">Domains</label><input id="godDomains" value="${esc((g.domains || []).join(', '))}" placeholder="e.g. Chaos, Luck, Water" autocomplete="off" maxlength="400"><p class="field-hint">Comma separated. Each becomes a chip and a filter.</p></div>
       <div class="span-2"><label for="godImage">${src ? 'Replace holy symbol' : 'Holy symbol'}</label><input id="godImage" type="file" accept="image/*"></div>
       <div class="span-2"><label for="godDescription">Description</label><textarea id="godDescription" rows="5" maxlength="4000">${esc(g.description || '')}</textarea></div>
@@ -117,6 +133,7 @@
       name,
       aliases: Utils.cleanAliases(document.getElementById('godAliases')?.value || '', [name]),
       domains: cleanDomains(document.getElementById('godDomains')?.value),
+      favour: FAVOUR.some(([name]) => name === document.getElementById('godFavour')?.value) ? document.getElementById('godFavour').value : 'Unknown',
       description: String(document.getElementById('godDescription')?.value || '').trim().slice(0, 4000),
       secret, visible: !secret
     });

@@ -1,3 +1,59 @@
+# v42.66 — Compact threads, tags that fit, god favour
+
+`main` delivers this on top of v42.65 (below). Tested on synthetic records:
+`tools/v4266-check.py` passes. On v42.65 it reproduces the Events bug
+(Treasure 5 → 0). `v4259`, `v4263` and `v4265` asserted the old tag column,
+god facts and thread cards; their assertions were updated, not removed.
+
+## Story threads are compact rows
+
+Each thread is now one 50px row: the faces of the people in it (or a place
+pin), the place name, the counts as icons, and a chevron. The quests are on
+the thread's page, and listed in the row's label and tooltip.
+
+## Tags are as wide as their text
+
+The fixed 96px tag column gave a bare "6" the width of "Suspicious", and cost
+every name 30–60px. Tags are now as wide as their text and still end on one
+right edge. An organisation's chip now counts **members**, with the person
+icon (3 [person], labelled "3 members"), instead of a bare connection total.
+
+## Gods: favour
+
+Each god has a **favour**, chosen in the editor's Details section:
+
+| Favour | Means | Tone |
+|---|---|---|
+| Patron | actively favours the party | green |
+| Favoured | looks kindly on the party | green |
+| Watchful | paying attention, undecided | plain |
+| Indifferent | takes no notice of the party | plain |
+| Displeased | the party has given offence | amber |
+| Wrathful | actively against the party | red |
+| Unknown | nobody knows yet (the default) | plain |
+
+It shows as the row's tag, a coloured chip and a fact on the sheet, and as
+a filter.
+
+## Fixed: Events emptied the Treasure count
+
+In Codex › Other, choosing Events applied its Upcoming filter to every
+count, so Treasure read 0. Each sub-category now shows its own size,
+whichever one is open.
+
+## Files (v42.66)
+
+- `14-codex-overview.js` (thread rows)
+- `48-codex-rows.css` (tags, rows)
+- `08c-codex-rows.js` (org members, god favour)
+- `80-codex-facets.js` (counts, favour filter)
+- `88-editor-skeleton.js`
+- `91-gods.js` and `52-gods.css`
+- New: `tools/v4266-check.py`
+- Updated: `tools/v4259`, `v4263`, `v4265`
+
+---
+
 # v42.63 – v42.65 — Gods, one editor, and the Codex All page
 
 `main` delivers three releases on top of v42.62 (below), each built from

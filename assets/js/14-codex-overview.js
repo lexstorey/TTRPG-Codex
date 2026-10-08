@@ -633,7 +633,8 @@
   const GLYPH = {
     quest: '<path d="M12 3l2.4 5.2 5.6.7-4.1 3.9 1.1 5.6L12 15.7 6.9 18.4 8 12.8 3.9 8.9l5.6-.7z"/>',
     npc: '<circle cx="12" cy="8" r="3.4"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/>',
-    ship: '<path d="M12 3v9M6 12h12l-6 8z"/><path d="M4 16c2 2 4 3 8 3s6-1 8-3"/>'
+    ship: '<path d="M12 3v9M6 12h12l-6 8z"/><path d="M4 16c2 2 4 3 8 3s6-1 8-3"/>',
+    place: '<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/>'
   };
   const glyph = key => `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GLYPH[key]}</svg>`;
   const threadCounts = t => [[t.quests.length, 'quest'], [t.people.length, 'npc'], [t.ships.length, 'ship']]
@@ -651,12 +652,13 @@
   // two quests with their status, and the faces of the people in them.
   Components.codexStoryThreadRow = thread => {
     const title = thread.location || 'Unplaced quests';
-    const quests = thread.quests.slice(0, 2).map(q => `<span class="ctc-quest">${Utils.esc(q.name)} <span class="ctc-status">· ${Utils.esc(q.record.status || 'Active')}</span></span>`).join('');
-    const more = thread.quests.length > 2 ? `<span class="ctc-quest ctc-more">and ${thread.quests.length - 2} more</span>` : '';
-    return `<button type="button" class="codex-thread-card" data-thread-location="${Utils.esc(encodeURIComponent(thread.location || ''))}" aria-label="${Utils.esc(`${title}: ${threadCountsLabel(thread)}`)}" onclick="App.openCodexStoryThread(this.dataset.threadLocation)">
-      <span class="ctc-head"><span class="ctc-name">${Utils.esc(title)}</span><span class="ctc-counts">${threadCounts(thread)}</span><span class="lrow-chevron" aria-hidden="true">›</span></span>
-      <span class="ctc-quests">${quests}${more}</span>
-      ${thread.people.length ? `<span class="ctc-faces" aria-hidden="true">${faces(thread.people)}</span>` : ''}
+    // v42.66: one compact row — faces, place, counts — not a card per thread.
+    // The quests are on the thread page and in the row's label.
+    const questNames = thread.quests.map(q => q.name).join(', ');
+    return `<button type="button" class="codex-thread-card is-compact" data-thread-location="${Utils.esc(encodeURIComponent(thread.location || ''))}" aria-label="${Utils.esc(`${title}: ${threadCountsLabel(thread)}. ${questNames}`)}" title="${Utils.esc(questNames)}" onclick="App.openCodexStoryThread(this.dataset.threadLocation)">
+      <span class="ctc-faces" aria-hidden="true">${thread.people.length ? faces(thread.people, 3) : `<span class="ctc-face ctc-face-place">${glyph(thread.location ? 'place' : 'quest')}</span>`}</span>
+      <span class="ctc-name">${Utils.esc(title)}</span>
+      <span class="ctc-counts">${threadCounts(thread)}</span><span class="lrow-chevron" aria-hidden="true">›</span>
     </button>`;
   };
   App.toggleCodexThreads = function() { codexThreadsAll = !codexThreadsAll; App.refreshCodexOverviewBody(); };

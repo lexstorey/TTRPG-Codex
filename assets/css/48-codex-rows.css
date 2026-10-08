@@ -96,7 +96,10 @@
      left of centre) — justify-content does. */
   box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;
   height: 26px; white-space: nowrap; line-height: 1;
-  min-width: 96px;
+  /* v42.66: as wide as its own text. The fixed 96px column gave a bare "6"
+     the width of "Suspicious" and cost every name 30–60px. Tags still end
+     on one right edge (they sit against the chevron), just not one left. */
+  min-width: 0;
   text-align: center;
   padding: 2px 9px;
   border-radius: 999px;
@@ -106,7 +109,7 @@
 @media (max-width: 420px) {
   /* Narrower column on a phone, but still a column: shrinking it to content
      put every tag at a different left edge, which is the thing being fixed. */
-  .lrow .lrow-end .row-tag-column { min-width: 90px; font-size: .72rem; padding: 2px 6px; }
+  .lrow .lrow-end .row-tag-column { min-width: 0; font-size: .72rem; padding: 2px 8px; }
 }
 
 /* Pinned for everyone and pinned for yourself are different things and now
@@ -215,3 +218,10 @@
 .ctp-label { color: rgb(185, 167, 132); font-size: 13px; }
 .ctp-ships { color: rgb(185, 167, 132); }
 .ctp-actions .button.secondary { background: transparent; border: 1px solid rgba(232, 192, 105, .55); color: rgb(241, 228, 196); box-shadow: none; text-shadow: none; }
+
+/* v42.66: a thread is one compact row (faces · place · counts · chevron). */
+.codex-thread-card.is-compact { flex-direction: row; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px 8px 14px; }
+.codex-thread-card.is-compact .ctc-faces { flex: 0 0 auto; padding-left: 8px; }
+.codex-thread-card.is-compact .ctc-face { width: 32px; height: 32px; }
+.codex-thread-card.is-compact .ctc-face-place { color: var(--ink-soft); }
+.codex-thread-card.is-compact .ctc-name { flex: 1 1 auto; }

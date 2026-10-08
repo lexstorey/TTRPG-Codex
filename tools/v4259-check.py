@@ -294,8 +294,9 @@ def pills(p):
                      c: Math.round(tx.left + tx.width/2 - tr.left - tr.width/2), clip: t.scrollWidth > t.clientWidth + 1,
                      ch: Math.round(x.querySelector('.lrow-chevron').getBoundingClientRect().left), name: Math.round(x.querySelector('.lrow-title').getBoundingClientRect().width) }; })), 700)); }""")
         same = lambda k: len({x[k] for x in r}) == 1
-        check(f"{w}px: one column (both edges), one height, centred text, no clipping",
-              same("l") and same("r") and same("h") and all(abs(x["v"]) <= 1 and abs(x["c"]) <= 1 and not x["clip"] for x in r), str(r[:2]))
+        # v42.66: tags are as wide as their text, so they share the right edge only.
+        check(f"{w}px: one right edge, one height, centred text, no clipping",
+              same("r") and same("h") and all(abs(x["v"]) <= 1 and abs(x["c"]) <= 1 and not x["clip"] for x in r), str(r[:2]))
         check(f"  chevrons line up; names keep 65px or more", same("ch") and min(x["name"] for x in r) >= 65, str([x["name"] for x in r]))
         b.close()
 
