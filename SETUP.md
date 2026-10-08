@@ -1,3 +1,49 @@
+# v43.1 — Treasure, restyled
+
+`main` delivers this on top of v43.0 (below). Tested on synthetic records:
+`tools/v4301-check.py` (14 assertions) passes. `v4300`, `v4262`, `v4261`,
+`v4266`, layout, contrast (WCAG AA) and globals pass too.
+
+## The coin cards match the Codex
+
+The cards kept Spoils' styling: every word bold, uppercase labels and a
+gradient background. They now match the Codex's other cards:
+- a flat card with one border
+- the label at weight 600, in normal case
+- the figure as the only strong text
+- the −/+ steps as light outline buttons
+
+## A Codex-style sheet for exact amounts
+
+Tapping the gold or plunder figure used to open the Stores dialog (Add/Remove
+toggle, an Android tip, Apply Change and Set Exact). It now opens a Codex sheet:
+- **Now 9,970 gp**
+- one **Set to** field
+- steps (−1,000 −100 +100 +1,000, or −5 −1 +1 +5 for plunder) that change the
+  field, not the record
+- a line saying what will change ("+900 gp from now")
+- one **Save**
+
+A typo is refused with "Enter a whole number." and nothing is saved. Plunder
+can go into debt with the steps, so no minus key is needed.
+
+Stores still uses its own dialog. This change is for Treasure only.
+
+## Who holds what on a desktop
+
+On a wide screen the table stretched to about 1,200px, with six narrow tier
+columns at the far edge. The coin strip and the table now stop at 640px, with
+48px tier columns.
+
+## Files (v43.1)
+
+- `90-treasure.js`: `App.editCoin`, `coinStep`, `coinPreview` and `saveCoin`
+- `51-treasure.css`: cards, desktop width, the sheet
+- New: `tools/v4301-check.py`
+- `tools/v4300-check.py` now accepts later versions
+
+---
+
 # v43.0 — Every story thread, always
 
 `main` delivers this on top of v42.66 (below). The version moves to v43.0, which

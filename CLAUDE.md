@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v43.0**.
+Current version: **web-v43.1**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -86,7 +86,7 @@ Miss the third and it works online and 404s offline.
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
 `assets/js/00-config.js`, and all 166 `?v=` strings in `index.html`. A
-`sed -i 's/web-v43\.0/web-v43.1/g' index.html sw.js assets/js/00-config.js`
+`sed -i 's/web-v43\.1/web-v43.2/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -195,7 +195,7 @@ redesigned, **update the check** rather than deleting it or working around it.
 
 ---
 
-## 4 · The Codex design system (built, v42.44 – v43.0)
+## 4 · The Codex design system (built, v42.44 – v43.1)
 
 Nine record types — NPC, Quest, Place, Ship, Organisation, God, Item, Handout, PC —
 used to have eight ad-hoc layouts. They now share one skeleton. The wireframes
@@ -268,7 +268,10 @@ Sort per category). The inline dropdown panel is gone.
 Codex › Other › Items is labelled **Treasure** (the facet value is still
 `Items`). Ship gold and plunder sit above Who holds what, built with the
 Spoils coin cards (`Components.coinCard`, exported from `29-spoils.js`). The
-(i) opens `App.openPlunderValue`. **There is no Spoils screen any more**:
+(i) opens `App.openPlunderValue`. Tapping a figure opens `App.editCoin(id)`
+(v43.1): Now · Set to · steps that change the field · one Save — not the
+Stores `Forms.adjustResource` dialog, which Stores still uses. Strip and
+table stop at 640px on a desktop. **There is no Spoils screen any more**:
 `NAV_DEFS` has no `treasure`, `shiploot` or `playeritems`, the feature
 toggle is gone, and `App.go('treasure')` redirects to `App.openCodexTreasure()`.
 `Render.treasure` and `#screen-treasure` still exist only because older
