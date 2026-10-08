@@ -167,3 +167,14 @@ button.rs-row { cursor: pointer; }
 .rs-face-blank { font-size: var(--t0); font-weight: var(--fw-emph); color: #6b5631; }
 .rs-face-more { background: #3f3018; color: #f1e4c4; font-size: var(--t0); font-weight: var(--fw-emph); }
 .rs-facepile-count { margin-left: auto; font-size: var(--t0); color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* v42.59: place sections ("Location views") use the shared section heading
+   and count badge instead of 04-screens' display weight (800 on both). */
+.loc-collapsible > summary { font-weight: var(--fw-body); }
+.loc-collapsible > summary > span:first-of-type {
+  font-size: var(--t0); font-weight: var(--fw-head); color: #5a4728;
+}
+.loc-collapsible .loc-section-count {
+  font-size: var(--t0); font-weight: var(--fw-body); font-variant-numeric: tabular-nums;
+  color: #514128; background: #e8dfc5; border: 0;
+}
