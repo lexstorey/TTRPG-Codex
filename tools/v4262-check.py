@@ -63,7 +63,8 @@ def main():
           cards: [...document.querySelectorAll('.treasure-coins .coin-card .coin-label')].map(c => c.firstChild.textContent.trim() + (c.querySelector('.coin-info') ? ' (i)' : '')),
           order: (() => { const c = document.querySelector('.treasure-coins'), m = document.querySelector('.codex-inventory-table .pitem-matrix'); return c && m ? c.getBoundingClientRect().bottom <= m.getBoundingClientRect().top : false; })(),
           size: parseFloat(getComputedStyle(document.querySelector('.treasure-coins .coin-value')).fontSize) })""")
-        check("the sub-category reads All · Treasure · Events", t["chips"] == ["All", "Treasure", "Events"], str(t["chips"]))
+        # v42.63 added Gods between Treasure and Events.
+        check("the sub-category reads All · Treasure · (Gods ·) Events", t["chips"] in (["All", "Treasure", "Events"], ["All", "Treasure", "Gods", "Events"]), str(t["chips"]))
         check("  ship gold, then plunder with its (i)", t["cards"] == ["Ship gold", "Plunder (i)"], str(t["cards"]))
         check("  above Who holds what", t["order"])
         check("  the figure is display size (24px+), not the inherited 16px", t["size"] >= 24, str(t["size"]))
