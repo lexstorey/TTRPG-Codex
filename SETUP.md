@@ -1,3 +1,33 @@
+# v43.0 — Every story thread, always
+
+`main` delivers this on top of v42.66 (below). The version moves to v43.0, which
+closes out the Codex redesign begun in v42.44.
+
+## The All page lists every thread
+
+The "See all N threads" button has gone. Codex › All now lists every active
+story thread. Each one is a single compact row (v42.66), so the full list stays
+short. The heading still gives the count ("by place · 9").
+
+## Checks
+
+- `tools/v4300-check.py` (new) passes at 390px and 1280px: nine threads, no
+  button.
+- `v4258`, `v4259`, `v4261` to `v4266`, layout (no defects) and contrast
+  (519 elements, all WCAG AA) pass, and globals is clean.
+- `v4265` used to assert "five, then See all". It now asserts every thread
+  and no button.
+
+## Files (v43.0)
+
+- `14-codex-overview.js`: the five-row cut and its toggle are removed.
+- `48-codex-rows.css`: the See all styles are removed.
+- New: `tools/v4300-check.py`.
+- Updated: `tools/v4265-check.py`.
+- Version bump to `web-v43.0` in `index.html`, `sw.js` and `00-config.js`.
+
+---
+
 # v42.66 — Compact threads, tags that fit, god favour
 
 `main` delivers this on top of v42.65 (below). Tested on synthetic records:

@@ -4,7 +4,8 @@ tools/v4265-check.py — v42.65.  The Codex All page and story threads
 (design/codex-tabs/All.html, Thread.html)
 
   · All opens on story threads, as cards: place, counts as icons, the first
-    two quests with status, faces of the people in them; five, then See all
+    two quests with status, faces of the people in them; every thread (v43.0
+    removed the five-then-See-all cut)
   · Failed and Completed quests are not part of a thread
   · a thread's people are its givers and the characters its quests link —
     not every living NPC at the place; everyone else is "Also at …"
@@ -79,7 +80,7 @@ def main():
           health: document.querySelector('.codex-health-row')?.textContent.trim(), oldHealth: !!document.querySelector('.codex-health-summary') })""")
         check("threads come first, then Jump back in, then Recently edited", home["sections"] == ["Active story threads", "Jump back in", "Recently edited"], str(home["sections"]))
         names = [c["name"] for c in home["cards"]]
-        check("five cards, then See all", len(names) == 5 and home["seeAll"] == "See all 7 threads›", str([names, home["seeAll"]]))
+        check("every thread shows, no See all (v43.0)", len(names) == 7 and home["seeAll"] is None, str([names, home["seeAll"]]))
         check("Quent (3 quests) outranks Port Peril (1 quest, 12 residents)", names[:1] == ["Quent"] and "Port Peril" in names and names.index("Port Peril") > 0, str(names))
         quent = home["cards"][0]
         # v42.66: a thread is a compact row; its quests live in its label and on its page.
@@ -91,8 +92,6 @@ def main():
         check("Recently viewed is a strip of chips: Jump back in", home["jump"] == ["NPCMama Dung"], str(home["jump"]))
         check("Recently edited says when and by whom", "NPC · Day 20 by Dave" in home["edited"], str(home["edited"]))
         check("the health check is one row", home["health"] and home["health"].startswith("Codex health ·") and not home["oldHealth"], str(home["health"]))
-        pg.click(".codex-see-all"); pg.wait_for_timeout(400)
-        check("See all shows every thread", pg.evaluate("() => document.querySelectorAll('.codex-thread-card').length") == 7)
 
         print("\nA thread")
         pg.evaluate("() => [...document.querySelectorAll('.codex-thread-card')].find(c => c.querySelector('.ctc-name').textContent === 'Port Peril').click()"); pg.wait_for_timeout(700)

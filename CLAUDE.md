@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v42.66**.
+Current version: **web-v43.0**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -86,7 +86,7 @@ Miss the third and it works online and 404s offline.
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
 `assets/js/00-config.js`, and all 166 `?v=` strings in `index.html`. A
-`sed -i 's/web-v42\.66/web-v42.67/g' index.html sw.js assets/js/00-config.js`
+`sed -i 's/web-v43\.0/web-v43.1/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -149,7 +149,8 @@ mostly their "no JS errors" assertion tripping on blocked network requests in a
 sandbox. Run the suite on the previous commit as well and compare FAIL lines;
 only a difference is yours.
 
-Write a new `tools/v42NN-check.py` for each release and keep it. The old ones
+Write a new check for each release and keep it: `tools/v42NN-check.py`, and from
+v43 `tools/v43NN-check.py` (`v4300` is 43.0). The old ones
 still run; if one fails because the markup it asserts was legitimately
 redesigned, **update the check** rather than deleting it or working around it.
 
@@ -194,7 +195,7 @@ redesigned, **update the check** rather than deleting it or working around it.
 
 ---
 
-## 4 · The Codex design system (built, v42.44 – v42.66)
+## 4 · The Codex design system (built, v42.44 – v43.0)
 
 Nine record types — NPC, Quest, Place, Ship, Organisation, God, Item, Handout, PC —
 used to have eight ad-hoc layouts. They now share one skeleton. The wireframes
@@ -294,8 +295,8 @@ or Save & add another saves and stops.
 place. A thread's `people` are its givers (`giverRef`, or a giver name that
 matches an NPC) and the npc/player tokens in its notes; `residents` are the
 other living NPCs at the place. Threads rank by quests then people, never by
-town size. All shows five compact rows (faces · place · icon counts, v42.66) then
-"See all"; the Other sub-category counts use `view.alone()` so one
+town size. All lists every thread as a compact row (faces · place · icon counts,
+v42.66; no "See all" since v43.0); the Other sub-category counts use `view.alone()` so one
 sub-category's filters never zero another's; the thread page is drawn
 into `#screen-codex` and calls `App.restyleCodexRows()` (87), since it is
 rendered outside the paths 87 wraps.

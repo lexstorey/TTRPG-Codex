@@ -26,7 +26,6 @@
   let dmMode = 'all';
   let dmHookStatus = 'All';
   let codexThreadLocation = '';
-  let codexThreadsAll = false;   // v42.65: "See all N threads"
   let codexOverviewScroll = 0;
 
   try {
@@ -661,7 +660,6 @@
       <span class="ctc-counts">${threadCounts(thread)}</span><span class="lrow-chevron" aria-hidden="true">›</span>
     </button>`;
   };
-  App.toggleCodexThreads = function() { codexThreadsAll = !codexThreadsAll; App.refreshCodexOverviewBody(); };
 
   // The people behind a face pile, as a list sheet.
   App.openThreadPeople = function(encodedLocation, which) {
@@ -824,10 +822,9 @@
     const storyThreads = buildStoryThreads(records);
     const health = App.isDM() ? Utils.codexHealthIssues() : [];
     const recent = records.filter(row => timestamp(row.updatedAt)).sort((a,b) => timestamp(b.updatedAt)-timestamp(a.updatedAt)).slice(0, 7);
-    const SHOWN = 5;
-    const homeStoryThreads = codexThreadsAll ? storyThreads : storyThreads.slice(0, SHOWN);
-    const seeAll = storyThreads.length > SHOWN
-      ? `<button type="button" class="codex-see-all" onclick="App.toggleCodexThreads()">${codexThreadsAll ? 'Show fewer' : `See all ${storyThreads.length} threads`}<span class="lrow-chevron" aria-hidden="true">${codexThreadsAll ? '‹' : '›'}</span></button>` : '';
+    // v43.0: every thread, always — the rows are compact enough that a
+    // "See all" cut was only a tap in the way.
+    const homeStoryThreads = storyThreads;
     const editedRow = row => CodexRows.render({ title: row.name, subtitle: [row.kind, Components.recordEdited?.(row.record)?.replace(/^Last edited /, '') || formatEdited(row.updatedAt)].filter(Boolean).join(' · '),
       action: 'App.openCodexReference(this.dataset.refType,this.dataset.refId)', data: { 'ref-type': row.type, 'ref-id': row.id }, className: 'codex-overview-row codex-recent-edit', secret: row.secret });
     const healthRow = App.isDM()
@@ -845,7 +842,7 @@
         privateRow = `<section class="codex-private-section"><div class="lrow-list"><button type="button" class="lrow codex-private-row" onclick="App.openMyPrivateThreads()">${Components.d20Emblem ? Components.d20Emblem('codex-private-emblem') : ''}<span class="lrow-main"><span class="lrow-text"><span class="lrow-title">Your private threads</span><span class="lrow-sub">${Utils.esc(bits.join(' · '))}</span></span></span><span class="lrow-end"><span class="lrow-chevron">›</span></span></button></div></section>`;
       }
     }
-    return `${typeFilters}${CodexFacets.controls(facetView)}${privateRow}<section class="codex-story-section"><div class="section-title"><h2>Active story threads</h2><span class="hint">by place · ${storyThreads.length}</span></div><div class="codex-story-list">${homeStoryThreads.map(Components.codexStoryThreadRow).join('') || '<div class="empty empty-compact">No active quests are linking the Codex together yet.</div>'}${seeAll}</div></section>${Components.codexRecentViews()}<section class="codex-recent-edits"><div class="section-title"><h2>Recently edited</h2></div><div class="lrow-list">${recent.slice(0, 5).map(editedRow).join('') || '<div class="empty empty-compact">New edits will appear here.</div>'}</div>${healthRow}</section>`;
+    return `${typeFilters}${CodexFacets.controls(facetView)}${privateRow}<section class="codex-story-section"><div class="section-title"><h2>Active story threads</h2><span class="hint">by place · ${storyThreads.length}</span></div><div class="codex-story-list">${homeStoryThreads.map(Components.codexStoryThreadRow).join('') || '<div class="empty empty-compact">No active quests are linking the Codex together yet.</div>'}</div></section>${Components.codexRecentViews()}<section class="codex-recent-edits"><div class="section-title"><h2>Recently edited</h2></div><div class="lrow-list">${recent.slice(0, 5).map(editedRow).join('') || '<div class="empty empty-compact">New edits will appear here.</div>'}</div>${healthRow}</section>`;
   };
 
   // DM Screen search and briefing filters. Same keyboard-safe pattern as the

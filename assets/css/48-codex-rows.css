@@ -148,7 +148,7 @@
 
 /* ---------- v42.65: the All page and story threads (All.html, Thread.html) ---------- */
 .codex-story-list { display: grid; gap: 8px; }
-@media (min-width: 900px) { .codex-story-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } .codex-story-list > .codex-see-all { grid-column: 1 / -1; } }
+@media (min-width: 900px) { .codex-story-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .codex-thread-card {
   display: flex; flex-direction: column; gap: 8px; width: 100%; min-width: 0; margin: 0; padding: 12px 14px;
   border: 1px solid var(--line); border-radius: 14px; background: var(--chart); color: var(--ink);
@@ -171,7 +171,7 @@
 }
 .ctc-face img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
 .ctc-face-more { background: var(--ink-soft); color: var(--chart); }
-.codex-see-all, .codex-health-row {
+.codex-health-row {
   display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 48px;
   margin: 0; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px;
   background: var(--chart-2); color: var(--ink); font: inherit; font-weight: 600; text-align: left; cursor: pointer;
