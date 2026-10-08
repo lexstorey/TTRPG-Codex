@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editor buttons</title>
+<style>
+  html,body{margin:0;background:#1b140e;display:flex;flex-direction:column;align-items:center;gap:16px;padding-bottom:24px}
+  .note{width:390px;box-sizing:border-box;padding:12px 14px;border:1px solid rgba(232,192,105,.3);border-radius:10px;color:#e8d8b4;font:13px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif}
+  .note b{color:#e8c069}
+</style>
+</head>
+<body>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #f4ecd8; color: #231a10; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; display: flex; flex-direction: column">
+<div style="height: 54px; flex: 0 0 auto; display: grid; grid-template-columns: auto 1fr auto; align-items: center; padding: 0 12px; border-bottom: 1px solid #d9c9a4; background: #efe4c3"><span style="padding: 0 12px; min-height: 44px; display: flex; align-items: center; font-size: 14px; font-weight: 600">Cancel</span><span style="text-align: center; font-size: 17px; font-weight: 700">Edit quest</span><span style="padding: 0 14px; min-height: 36px; border-radius: 10px; background: #c18a2a; display: flex; align-items: center; font-size: 14px; font-weight: 600">Save</span></div>
+<div style="flex: 1 1 auto; padding: 8px 20px; display: flex; flex-direction: column; gap: 10px; overflow: hidden">
+  <div style="display: flex; align-items: center; gap: 8px; min-height: 44px"><span style="font-size: 13px; font-weight: 700; color: #5a4728">Details</span><span style="font-size: 13px; color: #6e5b40"></span><span style="flex: 1; height: 1px; background: rgba(120,92,43,.28)"></span><span style="font-size: 12px; color: #5a4728">⌄</span></div>
+  <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: #5a4728">Quest giver</span><div style="min-height: 44px; border-radius: 11px; border: 1px solid #c3b088; background: #faf3e1; padding: 0 12px; display: flex; align-items: center; font-size: 15px">Mama Dung</div><span style="font-size: 12px; color: #6e5b40">Typed name — not linked to an entry. </span></div>
+  <div style="display: flex; gap: 4px; margin: -4px 0 0 -10px"><span style="min-height: 36px; padding: 0 10px; border-radius: 9px; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: #6e4f12">⌕ Choose an entry</span><span style="min-height: 36px; padding: 0 10px; border-radius: 9px; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: #6e4f12">+ New NPC</span></div>
+  <div style="display: flex; align-items: center; gap: 8px; min-height: 44px"><span style="font-size: 13px; font-weight: 700; color: #5a4728">Links</span><span style="font-size: 13px; color: #6e5b40">1 handout</span><span style="flex: 1; height: 1px; background: rgba(120,92,43,.28)"></span><span style="font-size: 12px; color: #5a4728">⌄</span></div>
+  <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: #5a4728">Handouts</span><div style="min-height: 44px; border-radius: 11px; border: 1px solid #c3b088; background: #faf3e1; padding: 0 12px; display: flex; align-items: center; font-size: 15px; color: #9a8866">Search handouts…</div></div>
+  <div style="display: flex; gap: 4px; margin: -4px 0 0 -10px"><span style="min-height: 36px; padding: 0 10px; border-radius: 9px; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: #6e4f12">+ New handout</span></div>
+  <div style="display: flex; align-items: center; gap: 8px; min-height: 44px"><span style="font-size: 13px; font-weight: 700; color: #5a4728">Notes</span><span style="font-size: 13px; color: #6e5b40"></span><span style="flex: 1; height: 1px; background: rgba(120,92,43,.28)"></span><span style="font-size: 12px; color: #5a4728">⌄</span></div>
+  <div style="min-height: 96px; border-radius: 11px; border: 1px solid #c3b088; background: #faf3e1; padding: 10px 12px; font-size: 15px; line-height: 1.45">Find <span style="padding: 1px 6px; border-radius: 6px; background: #ead9a8">Mama Dung</span> in the galley before dawn…</div>
+  <div style="display: flex; align-items: center; margin: -4px 0 0 -10px"><span style="min-height: 36px; padding: 0 10px; border-radius: 9px; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: #6e4f12">🔗 Link an entry</span><span style="min-height: 36px; padding: 0 10px; border-radius: 9px; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: #6e4f12">Check names</span><span style="min-height: 36px; padding: 0 10px; border-radius: 9px; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: #6e4f12">Links</span><span style="flex: 1"></span><span aria-label="Undo" style="width: 36px; height: 36px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; font-size: 17px; color: #6e4f12">↶</span><span aria-label="Redo" style="width: 36px; height: 36px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; font-size: 17px; color: #6e4f12">↷</span></div>
+</div>
+<div style="flex: 0 0 auto; padding: 10px 20px 14px; border-top: 1px solid #d9c9a4; background: #efe4c3; display: grid; grid-template-columns: 1fr auto; gap: 8px"><span style="min-height: 48px; border-radius: 12px; background: #c18a2a; display: flex; align-items: center; justify-content: center; font-weight: 600">Save</span><span style="min-height: 48px; padding: 0 16px; border-radius: 12px; border: 1px solid #c9b88e; display: flex; align-items: center">Save &amp; add another</span></div>
+</div>
+<div class="note"><b>One button vocabulary for every editor.</b>
+<br>· <b>Header:</b> Cancel · title in sentence case ("Edit quest", "Add god") · Save.
+<br>· <b>Footer:</b> Save (brass) · Save &amp; add another (outline). Nothing else.
+<br>· <b>Inside the form:</b> quiet text buttons in the brass ink, no fill, a glyph where it helps — Choose an entry, + New NPC, Link an entry, Check names, Links. The four teal filled buttons under every Notes field were the loudest thing on the screen and did the least.
+<br>· <b>Undo / Redo</b> stay (a phone has no undo key) as two icon buttons at the end of the Notes row.
+<br>· <b>"Create and link a new entry"</b> boxes become one "+ New …" button that opens the same panel.
+<br>· <b>Delete</b> is on the record sheet. Events and charts have no sheet, so theirs is the last row of the form, once — not in the footer and not twice.
+<br>· <b>Event and Chart</b> join the six-section editor: Identity, Details, Picture, Visibility, Notes.</div>
+</body>
+</html>
