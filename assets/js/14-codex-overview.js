@@ -472,7 +472,10 @@
     }
     codexTypeRailScroll = rail.scrollLeft;
   };
+  // v42.61: the icons go in before the first paint, not a frame later. A frame
+  // later every chip slid ~23px right after each tap — the "bounce".
   const restoreCodexTypeRail = () => {
+    App.decorateCodexTabs?.();
     applyCodexTypeRail();
     requestAnimationFrame(() => requestAnimationFrame(applyCodexTypeRail));
   };

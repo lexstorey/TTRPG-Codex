@@ -6,13 +6,19 @@ const CodexRows = (() => {
   const join = values => values.filter(Boolean).join(' · ');
   const badge = (text, tone = '') => ({ text, tone });
   const visible = record => record && (!Utils.canViewSecret || Utils.canViewSecret(record));
+  // The same glyphs as the Codex tabs (85-codex-tab-icons.js).
+  const COUNT_ICONS = {
+    npc: '<circle cx="12" cy="8" r="3.4"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/>',
+    quest: '<path d="M12 3l2.4 5.2 5.6.7-4.1 3.9 1.1 5.6L12 15.7 6.9 18.4 8 12.8 3.9 8.9l5.6-.7z"/>'
+  };
+  const countIcon = (count, key) => `<span class="place-count" aria-hidden="true">${Number(count)}<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${COUNT_ICONS[key]}</svg></span>`;
 
   function render(view) {
     const title = String(view.title || 'Unnamed entry');
     const subtitle = String(view.subtitle || '');
     const attributes = Object.entries(view.data || {}).map(([key, value]) => `data-${key}="${esc(value)}"`).join(' ');
     const badges = (view.badges || []).filter(item => item.text !== '' && item.text != null)
-      .map(item => `<span class="chip ${esc(item.tone || '')}" title="${esc(item.description || item.text)}">${esc(item.text)}</span>`).join('');
+      .map(item => `<span class="chip ${esc(item.tone || '')}" title="${esc(item.description || item.text)}"${item.html ? ` aria-label="${esc(item.description || item.text)}"` : ''}>${item.html || esc(item.text)}</span>`).join('');
     const image = view.imageHtml || (view.image ? `<span class="avatar codex-row-thumbnail"><img src="${esc(Utils.safeImageUrl(view.image))}" alt="" loading="lazy" decoding="async"></span>` : '');
     const portrait = image && view.imageAction
       ? `<button type="button" class="avatar-btn codex-row-portrait" aria-label="View portrait for ${esc(title)}" onclick="${esc(view.imageAction)}">${image}</button>` : '';
@@ -73,7 +79,11 @@ const CodexRows = (() => {
       const links = Utils.locationLinks(record.name);
       const uses = links.npcs.length + links.quests.length + links.holdings.length + links.ships.length;
       const counts = join([links.npcs.length ? `${links.npcs.length} NPC${links.npcs.length === 1 ? '' : 's'}` : '', links.quests.length ? `${links.quests.length} quest${links.quests.length === 1 ? '' : 's'}` : '']);
-      return { className: 'place-row', subtitle: join([Utils.tidyLocation(record.region), record.kind]) || (uses ? `Used by ${uses} records` : ''), badges: counts ? [badge(counts)] : [] };
+      // v42.61: the count reads as a number beside the type's own tab icon, so
+      // "13 NPCs · 4 quests" fits the tag column. The words stay as its label.
+      const html = [links.npcs.length ? countIcon(links.npcs.length, 'npc') : '', links.quests.length ? countIcon(links.quests.length, 'quest') : ''].filter(Boolean).join('');
+      return { className: 'place-row', subtitle: join([Utils.tidyLocation(record.region), record.kind]) || (uses ? `Used by ${uses} records` : ''),
+        badges: counts ? [{ text: counts, html, tone: 'count-chip place-counts' }] : [] };
     },
     player(record) { return { subtitle: record.name ? `Played by ${record.name}` : '' }; },
     pc(record) { return { className: 'npc-row dead-row', subtitle: join([`Level ${record.level || '?'}`, record.charClass]), badges: [badge(record.outcome || 'Died', record.outcome === 'Died' ? 'danger' : '')] }; },
