@@ -44,6 +44,10 @@
     location: { label: 'place',  opener: 'openLocation', find: id => (state.locations || []).find(r => String(r.id) === id) },
     holding:  { label: 'holding',opener: 'openHolding',  find: id => (state.fleet || []).find(r => String(r.id) === id) }
   };
+  // v42.63: later types register here (91-gods.js). A type whose sheet already
+  // draws its own Share (recordSheet) adds itself after this file has wrapped
+  // the openers, so it never gets a second button.
+  App.shareableTypes = SHAREABLE;
 
   // --- building and sharing a link ----------------------------------------
   App.shareUrlFor = function(type, id) {

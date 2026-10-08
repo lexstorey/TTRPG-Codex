@@ -316,6 +316,7 @@ const DefaultState = {
   // stored here (memberNpcIds) rather than on each NPC, so a leader change
   // never disturbs it.
   orgs: [],
+  gods: [],
   // v41.80: crafting projects — a timer, not a rules engine. Days worked are
   // logged by hand unless a project counts every day that passes.
   crafting: [],

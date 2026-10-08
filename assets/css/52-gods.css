@@ -1,0 +1,13 @@
+/*
+  52-gods.css — v42.63  The god sheet (design/codex-entries/God.html)
+
+  Domains are chips inside the Domains fact. They wrap, right-aligned like
+  every other fact value, so five domains never push the sheet wider than
+  the phone.
+*/
+.rs-facts .god-domains { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; min-width: 0; }
+.rs-facts .god-domain {
+  padding: 2px 10px; border-radius: 999px;
+  border: 1px solid var(--line-strong); background: var(--chart-2); color: var(--ink);
+  font-weight: 500; white-space: nowrap;
+}

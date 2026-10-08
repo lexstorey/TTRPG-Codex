@@ -226,6 +226,9 @@
       add(category('leadsOrgs','Leads organisations','direct',orgs.filter(o=>String(o.leaderNpcId||'')===safeRef.id).map(o=>makeItem('org',o.id,'Leads this organisation'))));
       add(category('memberOrgs','Organisation memberships','direct',orgs.filter(o=>(o.memberNpcIds||[]).map(String).includes(safeRef.id)).map(o=>makeItem('org',o.id,'Member of this organisation'))));
     }
+    // v42.63: gods and their followers, both ways.
+    if(safeRef.type==='god') add(category('followers','Followers','direct',[...(record.followerNpcIds||[]).map(id=>makeItem('npc',id,'Follows this god')),...(record.followerPlayerIds||[]).map(id=>makeItem('player',id,'Follows this god'))]));
+    if(['npc','player'].includes(safeRef.type)) add(category('worships','Worships','direct',(state.gods||[]).filter(canView).filter(g=>(g[safeRef.type==='npc'?'followerNpcIds':'followerPlayerIds']||[]).map(String).includes(safeRef.id)).map(g=>makeItem('god',g.id,'Follows this god'))));
     if(safeRef.type==='player') add(category('memberOrgs','Organisation memberships','direct',(state.orgs||[]).filter(canView).filter(o=>(o.memberPlayerIds||[]).map(String).includes(safeRef.id)).map(o=>makeItem('org',o.id,'Member of this organisation'))));
     if(safeRef.type==='ship') add(category('memberOrgs','Organisation affiliations','direct',(state.orgs||[]).filter(o=>(o.memberShipIds||[]).map(String).includes(safeRef.id)).map(o=>makeItem('org',o.id,'Ship linked to this organisation'))));
     if(safeRef.type==='quest') add(category('handouts','Linked handouts','direct',(record.handoutIds||[]).map(id=>makeItem('handout',id,'Linked to this quest'))));
@@ -668,6 +671,7 @@
     ['ships', 'Ships', ['ship']],
     ['quests', 'Quests', ['quest']],
     ['orgs', 'Organisations', ['org']],
+    ['gods', 'Gods', ['god']],
     ['items', 'Items', ['loot', 'playerItem']],
     ['handouts', 'Handouts', ['handout']],
     ['events', 'Events', ['event']]
