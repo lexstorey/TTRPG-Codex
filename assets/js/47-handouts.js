@@ -55,19 +55,29 @@
     if (!h) return App.toast('That handout is no longer in the Codex.');
     if (!canSee(h)) return App.toast('That handout is secret.');
     const src = App.handoutSrc(h);
-    Modal.open(h.name || 'Handout', `<div class="form-grid">
-      ${src
-        ? `<button type="button" class="handout-figure" onclick="Forms.handoutImage('${esc(h.id)}')" aria-label="Open ${esc(h.name || 'handout')} full screen">
-             <img src="${esc(src)}" alt="${esc(h.name || 'Handout')}">
-           </button>`
-        : ''}
-      ${h.secret ? '<div class="chip warn handout-secret-chip">Secret \u2014 hidden from players</div>' : ''}
-      ${h.notes ? `<div class="handout-notes">${Utils.codexNote(h.notes,{type:'handout',id:h.id})}</div>` : ''}
-      ${Components.codexConnectionsHub({type:'handout',id:h.id})}
-    </div><div class="form-actions">
-      <button class="button secondary" onclick="Forms.handout('${esc(h.id)}')">Edit</button>
-      <button class="button secondary" onclick="Modal.close()">Close</button>
-    </div>`);
+    // v42.59: the shared skeleton (Handout.html). The scan still opens full
+    // screen; linked quests are a section; Delete stays DM-only.
+    const quests = App.handoutQuests(h);
+    Modal.open(h.name || 'Handout', Components.recordSheet({
+      name: h.name || 'Handout',
+      secret: h.secret === true,
+      showName: false,
+      glyph: '\u2709',
+      thumb: src ? { src } : null,
+      chips: [{ label: 'Handout', lead: true }],
+      facts: [],
+      media: src ? { src, alt: h.name || 'Handout', onclick: `Forms.handoutImage('${esc(h.id)}')` } : null,
+      body: h.notes ? Utils.codexNote(h.notes, { type: 'handout', id: h.id }) : '',
+      sections: quests.length ? [{ title: 'Linked quests', max: 3,
+        rows: quests.map(q => ({ label: q.title || 'Untitled quest', meta: q.status || '', onclick: `App.openQuest('${esc(q.id)}')` })) }] : [],
+      connections: Components.codexConnectionsHub({ type: 'handout', id: h.id }),
+      actions: {
+        edit: `Forms.handout('${esc(h.id)}')`,
+        share: '',
+        remove: canDelete() ? `Actions.deleteHandoutConfirm('${esc(h.id)}')` : ''
+      },
+      edited: Components.recordEdited(h)
+    }));
   };
   App.openQuestFromHandout = function(id) {
     return App.openQuest(id);

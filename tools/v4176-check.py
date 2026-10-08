@@ -88,11 +88,12 @@ def main():
         check("the sheet opens for the chart", "Island of Empty Eyes" in text)
         check("  with no Markers section", "Markers" not in text, text[:120])
 
-        cats = page.evaluate("""() => [...document.querySelectorAll('.codex-connection-explorer-group')].map(d => ({
-          tag: d.tagName, open: d.open, count: d.querySelectorAll('.codex-connection-item, .codex-connection-row, button.codex-connection').length,
+        # v42.59: the full view's sections are .cx-section (Connections-sheet.html).
+        cats = page.evaluate("""() => [...document.querySelectorAll('.cx-section, .codex-connection-explorer-group')].map(d => ({
+          tag: d.tagName, open: d.open, count: d.querySelectorAll('.cx-row, .codex-connection-item, .codex-connection-row, button.codex-connection').length,
           summary: d.querySelector('summary') ? d.querySelector('summary').tagName : null }))""")
         check("every category is collapsible", cats and all(c["tag"] == "DETAILS" and c["summary"] == "SUMMARY" for c in cats), str(cats))
-        toggled = page.evaluate("""() => { const d = document.querySelector('.codex-connection-explorer-group');
+        toggled = page.evaluate("""() => { const d = document.querySelector('.cx-section, .codex-connection-explorer-group');
           const was = d.open; d.querySelector('summary').click(); const now = d.open; d.open = was; return was !== now; }""")
         check("  and tapping the heading folds it", toggled is True)
 
@@ -109,9 +110,9 @@ def main():
         check("  and a long one starts collapsed", threshold["big"] is False, str(threshold))
 
         chips = page.evaluate("""() => {
-          const wrap = document.querySelector('.codex-connection-filters');
-          const idle = [...wrap.querySelectorAll('.fchip')].find(c => !c.classList.contains('active'));
-          const active = wrap.querySelector('.fchip.active');
+          const wrap = document.querySelector('.cx-type-rail, .codex-connection-filters');
+          const idle = [...wrap.querySelectorAll('.cx-chip, .fchip')].find(c => !c.classList.contains('active'));
+          const active = wrap.querySelector('.cx-chip.active, .fchip.active');
           const sheet = getComputedStyle(document.querySelector('#modal .modal-body, #modal') ).backgroundColor;
           const bg = (el) => { let n = el; while (n) { const c = getComputedStyle(n).backgroundColor; if (c && !c.includes('rgba(0, 0, 0, 0)')) return c; n = n.parentElement; } return 'rgb(239,228,195)'; };
           return { idleColour: getComputedStyle(idle).color, idleOn: bg(idle.parentElement),
@@ -138,9 +139,13 @@ def main():
 
         search = page.evaluate("""() => { const input = document.querySelector('.codex-connection-explorer input[type="search"]');
           input.value = 'mott'; App.searchCodexConnections(input);
-          const shown = [...document.querySelectorAll('.codex-connection-explorer-group')].filter(g => !g.hidden).length;
+          // v42.59: count visible rows in the rebuilt view's sections.
+          const rows = () => [...document.querySelectorAll('.cx-row')].filter(r => !r.hidden && !r.closest('[hidden]')).length;
+          const shown = rows();
           input.value = ''; App.searchCodexConnections(input);
-          return { shown, all: document.querySelectorAll('.codex-connection-explorer-group').length }; }""")
+          document.querySelectorAll('.cx-section').forEach(s => { s.dataset.expanded = '1'; s.open = true; });
+          App.applyCodexConnectionFilters(document.querySelector('.codex-connection-explorer'));
+          return { shown, all: rows() }; }""")
         check("search still narrows the sheet", search["shown"] < search["all"], str(search))
 
         page.evaluate("() => { Modal.close(); App.openNpc('npc_eyes'); }")

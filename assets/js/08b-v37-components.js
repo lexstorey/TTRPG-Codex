@@ -692,6 +692,25 @@ var holdingsPane = 'all';       // all | ships | islands
     const flagSrc = ImageCache.resolveAlt ? (ImageCache.resolveAlt('shipFlags', ship, 'flagImageUrl') || '') : '';
     const crew = (state.npcs || []).filter(n => Utils.locationKey(n.location) === Utils.locationKey(ship.name));
     const sunk = /sunk|lost|destroyed/i.test(ship.status || '');
+    // v42.59: officers resolve through Components.shipOfficerRef, the same path
+    // the list row and the editor use. This sheet read ship.captain and
+    // ship.commodore, which ships do not have — so it said "Unassigned" while
+    // the list and the editor both named the captain.
+    const officer = (role, label) => {
+      const ref = Components.shipOfficerRef(ship, role);
+      if (ref.hidden) return { label, value: 'Secret' };
+      if (ref.record) {
+        const open = ref.type === 'npc' ? `App.openNpc('${esc(ref.id)}')` : `App.openPlayerCharacter('${esc(ref.id)}')`;
+        const retired = ref.type === 'player' && !App.rosterIsActive(ref.record) ? ' <span class="rs-fact-note">retired</span>' : '';
+        return { label, html: true, value: `<button type="button" class="rs-fact-link" onclick="${open}">${esc(ref.name || (ref.type === 'npc' ? 'Unnamed NPC' : 'Unnamed character'))}</button>${retired}` };
+      }
+      // The link is kept on the ship (the editor preserves it); say so rather
+      // than pretending the post is empty.
+      if (ref.id) return { label, value: ref.type === 'npc' ? 'Unavailable NPC' : 'Unavailable character' };
+      // Captain always shows, even unassigned: "who has her" is the first thing
+      // anyone asks of a ship. An empty Commodore row is dropped.
+      return { label, value: role === 'captain' ? 'Unassigned' : '' };
+    };
     App.openSheet(ship.name || 'Ship', Components.recordSheet({
       name: ship.name || 'Unnamed ship',
       secret: ship.secret === true,
@@ -703,10 +722,8 @@ var holdingsPane = 'all';       // all | ships | islands
         { label: ship.status || 'Active' }
       ],
       facts: [
-        // Captain always shows, even unassigned: "who has her" is the first
-        // thing anyone asks of a ship, and an absent row read as an omission.
-        { label: 'Captain', value: ship.captain || 'Unassigned' },
-        { label: 'Commodore', value: ship.commodore || '' },
+        officer('captain', 'Captain'),
+        officer('commodore', 'Commodore'),
         { label: 'Home port', value: Utils.tidyLocation(ship.homePort || ship.location) || '' },
         { label: sunk ? 'Lost on' : 'Crew', value: sunk ? (ship.sunkDay ? `Day ${ship.sunkDay}` : '') : (crew.length ? String(crew.length) : '') }
       ],
@@ -822,10 +839,41 @@ var holdingsPane = 'all';       // all | ships | islands
   App.openLoot = function(id) {
     const it = (state.loot || []).find(x => x.id === id);
     if (!it) return;
-    // Detail sheet reuses the full legacy loot card (notes unclamped by the
-    // sheet CSS; Sell / Take / Edit / Remove buttons included).
-    App.openSheet(it.name || 'Loot', `${ItemPictures.hero(it, 'loot')}${More.lootCard(it)}${Components.codexConnectionsHub({type:'loot',id:it.id})}
-      <div class="rule-note compact-rule" style="margin-top:10px"><b>Sell</b> adds the agreed amount to the ship's gold. <b>Take</b> moves it into a player's own items (Spoils → Player Items). <b>Remove</b> deletes it without tracking anything — lost, destroyed, or given away.</div>`);
+    // v42.59: the shared skeleton (Item.html), as the player's item already is.
+    // Sell is the type's own job; Take is a section row; Delete is the old
+    // Remove (Forms.removeLoot), so nothing about what each does has changed.
+    const esc = Utils.esc;
+    const r = More.rarityMeta(it.rarity);
+    const magic = it.rarity && it.rarity !== 'mundane';
+    const src = ImageCache.resolve('loot', it) || '';
+    App.openSheet(it.name || 'Loot', Components.recordSheet({
+      name: it.name || 'Item',
+      showName: false,
+      glyph: '\u25c6',
+      thumb: src ? { src } : null,
+      chips: [
+        { label: `${magic ? r.label : 'Mundane'}${More.isConsumable(it) ? ' consumable' : ''}`, lead: true },
+        More.requiresAttunement(it) ? { label: 'Requires attunement' } : null,
+        { label: 'Ship loot' }
+      ].filter(Boolean),
+      facts: [
+        { label: 'Type', value: it.type || '' },
+        { label: 'Quantity', value: String(Utils.n(it.qty) || 0) },
+        { label: 'Price each', value: Utils.n(it.price) > 0 ? `${Utils.n(it.price).toLocaleString()} gp` : '' }
+      ],
+      media: src ? { src, alt: it.name || 'Item' } : null,
+      body: Utils.codexNote(it.note || '', { type: 'loot', id: it.id }),
+      sections: [{ rows: [{ label: "Take into a player's items", onclick: `Forms.takeLoot('${esc(it.id)}')` }] }],
+      connections: Components.codexConnectionsHub({ type: 'loot', id: it.id }),
+      actions: {
+        primary: { label: 'Sell', onclick: `Forms.sellLoot('${esc(it.id)}')` },
+        edit: `Forms.loot('${esc(it.id)}')`,
+        share: '',
+        remove: `Forms.removeLoot('${esc(it.id)}')`
+      },
+      edited: Components.recordEdited(it),
+      note: "Sell adds the agreed amount to the ship's gold. Take moves it into a player's own items. Delete removes it without tracking anything — lost, destroyed, or given away."
+    }));
   };
   const itemTypeKey = item => String(item.type || 'Other').trim().toLocaleLowerCase() || 'other';
   const itemTypeFacet = (pool, rarity, kind) => {

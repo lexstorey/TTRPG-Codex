@@ -234,15 +234,19 @@ def main():
             page.wait_for_timeout(420)
             form = page.evaluate("""() => { const m = document.getElementById('modal');
               const grid = m.querySelector('.modal-form-grid, .form-grid');
-              return { actions: [...m.querySelectorAll('.form-actions button')].map(b => b.textContent.trim()),
+              // v42.57: Cancel moved to the header (Cancel · title · Save), so the
+              // way out is looked for in both places.
+              return { actions: [...m.querySelectorAll('.form-actions button, .modal-head button')].map(b => b.textContent.trim()),
                        cols: grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : 0,
                        height: grid ? Math.round(grid.getBoundingClientRect().height) : 0 }; }""")
             check(f"{label}: one Save and a Cancel",
                   "Save" in form["actions"] and "Cancel" in form["actions"], str(form["actions"]))
             check(f"  no 'Save {label}' wording", not any(a.startswith("Save ") and "another" not in a for a in form["actions"]), str(form["actions"]))
         pairing = page.evaluate("""() => { Modal.close(); Forms.npc();
+          // v42.57: fields pair inside each section of the six-section skeleton.
           return new Promise(r => setTimeout(() => { const g = document.querySelector('.modal-form-grid');
-            r({ cols: getComputedStyle(g).gridTemplateColumns, height: Math.round(g.getBoundingClientRect().height) }); }, 400)); }""")
+            const d = document.querySelector('#modal .ed-section[data-ed-section="details"] .ed-section-body') || g;
+            r({ cols: getComputedStyle(d).gridTemplateColumns, height: Math.round(g.getBoundingClientRect().height) }); }, 400)); }""")
         check("short fields pair two across", len(pairing["cols"].split(" ")) == 2, pairing["cols"])
         check("  and the NPC form is shorter than it was (1,772px)", pairing["height"] < 1700, f'{pairing["height"]}px')
 
@@ -513,7 +517,8 @@ def main():
           Utils.invalidateDerivedCaches?.();
           App.openCodexConnections('location','tpp');
           return new Promise(r => setTimeout(() => {
-            const chip = document.querySelector('.codex-connection-filters .fchip');
+            // v42.59: the Connections view's filter rail is .cx-type-rail (Connections-sheet.html).
+            const chip = document.querySelector('.cx-type-rail .cx-chip, .codex-connection-filters .fchip');
             r(chip ? { radius: getComputedStyle(chip).borderRadius, label: chip.textContent.trim().slice(0, 12) } : null);
           }, 700)); }""")
         check("filter chips elsewhere keep their pills",
@@ -538,17 +543,20 @@ def main():
           Utils.invalidateDerivedCaches?.();
           App.openCodexConnections('location','cpp');
           return new Promise(r => setTimeout(() => {
-            const tools = document.querySelector('.codex-connection-explorer-tools');
+            // v42.59: rebuilt on Connections-sheet.html — a long section shows
+            // three rows (the board) and a "Show N more" button.
+            const tools = document.querySelector('.cx-tools, .codex-connection-explorer-tools');
+            const rows = [...document.querySelectorAll('.cx-row')];
             r({ sticky: tools ? getComputedStyle(tools).position : '',
-                hidden: document.querySelectorAll('.cxn-row-hidden').length,
-                more: [...document.querySelectorAll('.cxn-show-more')].map(b => b.textContent.trim()),
+                hidden: rows.filter(x => x.hidden).length,
+                more: [...document.querySelectorAll('.cx-more')].filter(b => !b.hidden).map(b => b.textContent.trim()),
                 items: document.querySelectorAll('.codex-connection-item').length }); }, 700)); }""")
         check("search and filters stay put while the list scrolls", cxn["sticky"] == "sticky", cxn["sticky"])
-        check("a long group shows five and offers the rest",
-              cxn["hidden"] == 10 and cxn["more"] == ["Show 10 more"], str(cxn))
-        opened = page.evaluate("""() => { document.querySelector('.cxn-show-more')?.click();
-          return { hidden: document.querySelectorAll('.cxn-row-hidden').length,
-                   more: document.querySelectorAll('.cxn-show-more').length }; }""")
+        check("a long group shows three and offers the rest",
+              cxn["hidden"] == 12 and cxn["more"] == ["Show 12 more"], str(cxn))
+        opened = page.evaluate("""() => { [...document.querySelectorAll('.cx-more')].find(b => !b.hidden)?.click();
+          return { hidden: [...document.querySelectorAll('.cx-row')].filter(x => x.hidden).length,
+                   more: [...document.querySelectorAll('.cx-more')].filter(b => !b.hidden).length }; }""")
         check("  and the rest appear when asked for", opened == {"hidden": 0, "more": 0}, str(opened))
 
         for scr in ("overview", "codex", "maps", "more"):

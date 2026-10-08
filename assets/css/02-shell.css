@@ -158,8 +158,17 @@ h1#shipTitle {
 }
 .modal-back:active { transform: translateY(1px); background: var(--chart); }
 .modal-head .x { justify-self: end; }
+/* v42.59: the close control is a 44px circle. Legacy .x was 38x38 and the
+   shared touch rule added min-height: 44px, so it rendered 38 wide by 44
+   tall with squared corners. Equal sides, border-box, no shrinking.
+   (.ed-cancel is the editors' text "Cancel" and keeps its own shape.) */
+.modal-head .x:not(.ed-cancel) {
+  box-sizing: border-box; flex: 0 0 44px;
+  width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0;
+  border-radius: 50%; display: inline-grid; place-items: center; line-height: 1;
+}
 @media (max-width: 390px) {
-  .modal-head { grid-template-columns: 48px minmax(0, 1fr) 42px; }
+  .modal-head { grid-template-columns: 48px minmax(0, 1fr) 44px; }
   .modal-back, .modal-back-spacer { min-width: 48px; }
   .modal-back { width: 42px; padding: 0; font-size: 1.1rem; }
   .modal-back span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

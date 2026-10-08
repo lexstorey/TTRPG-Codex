@@ -1,0 +1,119 @@
+/*
+  50-editor-skeleton.css — v42.57  The six-section editor (88-editor-skeleton.js)
+
+  From design/codex-entries/Edit-skeleton.html: 44px controls, 10px between
+  fields, short fields paired, a quiet section rule with a chevron, and a
+  footer of Save + Save & add another. Inputs keep 16px text — anything
+  smaller makes iOS zoom the page on focus.
+
+  Scoped to #modal.codex-editor .ed-skeleton throughout (v42.47 trap).
+*/
+
+#modal.codex-editor .ed-skeleton {
+  display: flex; flex-direction: column; align-items: stretch; gap: 14px;
+  padding: 0; margin: 6px 0 0; border: 0; background: none;
+}
+
+/* ---------- section head: name · summary · rule · chevron ---------- */
+#modal.codex-editor .ed-section { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: none; min-width: 0; margin: 0; padding: 0; border: 0; }
+#modal.codex-editor .ed-section-head {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  min-height: 44px; margin: 0; padding: 0;
+  background: none; border: 0; border-radius: 0; box-shadow: none;
+  color: var(--ink-soft); font: inherit; text-align: left; cursor: pointer;
+}
+#modal.codex-editor .ed-section-name { flex: 0 0 auto; font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+#modal.codex-editor .ed-section-summary {
+  flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 13px; color: var(--ink-soft); font-variant-numeric: tabular-nums;
+}
+#modal.codex-editor .ed-section-summary:empty { display: none; }
+#modal.codex-editor .ed-section-rule { flex: 1 1 auto; height: 1px; background: rgba(120, 92, 43, .28); }
+#modal.codex-editor .ed-section-chevron {
+  flex: 0 0 auto; width: 9px; height: 9px; margin: 0 4px 3px 2px;
+  border-right: 2px solid var(--ink-soft); border-bottom: 2px solid var(--ink-soft);
+  transform: rotate(45deg); transition: transform .15s ease;
+}
+#modal.codex-editor .ed-section[data-open="false"] .ed-section-chevron { transform: rotate(-45deg); margin-bottom: 0; }
+#modal.codex-editor .ed-section-head:focus-visible { outline: 2px solid var(--lagoon-deep); outline-offset: 2px; border-radius: 6px; }
+
+/* ---------- fields: pairs on a phone, as the boards draw them ---------- */
+#modal.codex-editor .ed-section-body {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+}
+#modal.codex-editor .ed-section-body > * { min-width: 0; margin: 0; }
+#modal.codex-editor .ed-section-body > .span-2,
+#modal.codex-editor .ed-section-body > section,
+#modal.codex-editor .ed-section-body > .check-row,
+#modal.codex-editor .ed-section-body > .secret-access-panel,
+#modal.codex-editor .ed-section-body > .modal-note,
+#modal.codex-editor .ed-section-body > .row-sub,
+#modal.codex-editor .ed-section-body > .rule-note { grid-column: 1 / -1; }
+#modal.codex-editor .ed-section-body > [data-ed-half] { grid-column: auto; }
+/* The name always has the whole row; so does a lone field with nothing to pair with. */
+#modal.codex-editor .ed-section[data-ed-section="identity"] .ed-section-body > :first-child,
+#modal.codex-editor .ed-section-body > :only-child { grid-column: 1 / -1; }
+/* A field with "Create and link a new entry" under it needs the whole row. */
+#modal.codex-editor .ed-section-body > :has(details, .codex-create) { grid-column: 1 / -1; }
+/* Long text and anything with a picker under it gets the full width. */
+#modal.codex-editor .ed-section[data-ed-section="notes"] .ed-section-body > *,
+#modal.codex-editor .ed-section[data-ed-section="links"] .ed-section-body > * { grid-column: 1 / -1; }
+
+/* Label size is the type scale's (--cx-label, 41-codex-refinement); only the gap is ours. */
+#modal.codex-editor .ed-skeleton label:not(.check-row):not(.secret-master-toggle):not(.secret-person-option) {
+  margin-bottom: 4px;
+}
+#modal.codex-editor .ed-skeleton input:not([type="checkbox"]):not([type="hidden"]):not([type="file"]),
+#modal.codex-editor .ed-skeleton select {
+  display: block; min-height: 44px; padding: 9px 12px; border-radius: 11px;
+}
+/* "Also known as" sits beside Race; it grows when it needs a second name. */
+#modal.codex-editor .ed-skeleton [data-ed-half] textarea { display: block; height: 44px; min-height: 44px; padding: 9px 12px; resize: vertical; }
+#modal.codex-editor .ed-skeleton [data-ed-half] .field-hint {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+#modal.codex-editor .ed-skeleton .check-row { min-height: 44px; }
+
+/* ---------- footer: Save, then Save & add another ---------- */
+#modal.codex-editor [data-modal-body] .form-actions.ed-footer {
+  display: grid !important; grid-template-columns: minmax(0, 1fr) auto !important; gap: 8px;
+}
+#modal.codex-editor [data-modal-body] .form-actions.ed-footer > .button { min-height: 48px; margin: 0; }
+#modal.codex-editor [data-modal-body] .form-actions.ed-footer > .button:only-child { grid-column: 1 / -1; }
+#modal.codex-editor [data-modal-body] .form-actions.ed-footer > [data-ed-another] {
+  padding: 0 16px; white-space: nowrap;
+  background: var(--chart); color: var(--ink); border: 1px solid var(--line-strong);
+}
+
+/* ---------- header: Cancel · title · Save ---------- */
+#modal.codex-editor .modal-head > .x.ed-cancel {
+  width: auto !important; min-width: 44px; height: 44px; padding: 0 12px;
+  border-radius: 10px; font-size: 14px; font-weight: 600;
+}
+#modal.codex-editor .modal-head:has(> .ed-cancel) { grid-template-columns: auto minmax(0, 1fr) auto; }
+#modal.codex-editor .modal-head:has(> .ed-cancel) h2 { text-align: center; }
+/* The title takes focus on open so a screen reader starts there; it is not a control. */
+#modal.codex-editor .modal-head:has(> .ed-cancel) h2:focus { outline: none; box-shadow: none; }
+
+/* ---------- v42.59: the footer covers the bottom edge, all editors ---------- */
+/* The body is the scroller and had 24px of bottom padding; a sticky footer is
+   measured from inside that padding, so it parked 14px above the bottom with
+   form text showing beneath it, and 20px short of each side. The body now has
+   no bottom padding, the footer sits flush (bottom: 0), bleeds to both edges,
+   carries the safe-area inset itself, and is opaque. scroll-padding keeps a
+   focused field (keyboard open) clear of it. Applies to every
+   #modal.codex-editor, the older chart/event/fleet editors included. */
+#modal.codex-editor { --ed-pad-x: 20px; }
+@media (min-width: 700px) { #modal.codex-editor { --ed-pad-x: 28px; } }
+#modal.codex-editor .editor-body {
+  padding-bottom: 0;
+  scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+#modal.codex-editor .editor-body > .form-actions {
+  position: sticky; bottom: 0; z-index: 3;
+  width: auto; margin: 16px calc(-1 * var(--ed-pad-x)) 0;
+  padding: 10px var(--ed-pad-x) calc(10px + env(safe-area-inset-bottom));
+  background: var(--chart);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -10px 12px -8px rgba(29, 23, 17, .22);
+}

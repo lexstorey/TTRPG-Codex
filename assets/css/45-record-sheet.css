@@ -62,6 +62,23 @@ button.rs-thumb { cursor: pointer; }
 .rs-fact:last-child { border-bottom: 0; }
 .rs-fact dt { font-size: var(--t0); color: var(--muted); }
 .rs-fact dd { margin: 0; font-size: var(--t1); font-weight: var(--fw-emph); text-align: right; }
+/* v42.59: the label never shrinks ("Locatio / n"); the value takes what is
+   left and wraps inside it, so a long ship name can't squeeze the label. */
+.rs-fact { align-items: baseline; }
+.rs-fact dt { flex: 0 0 auto; white-space: nowrap; }
+.rs-fact dd { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+/* A linked value is the same text as any other value — family, size and
+   weight inherited from dd. Colour and the dotted underline say it's a link.
+   (.ship-location-jump set the display weight, 800 against the values' 600.) */
+.rs-fact dd :is(.rs-fact-link, .loc-jump, .ship-location-jump) {
+  font: inherit; color: var(--lagoon-deep, #14615c); text-align: inherit;
+  background: none; border: 0; padding: 0; cursor: pointer;
+  /* The shared touch rule keeps this 44px tall (legacy, !important) — right
+     for a finger, so it stays; the negative margin stops it heightening the row. */
+  display: inline-flex; align-items: center; margin: -9px 0;
+  text-decoration: underline dotted; text-underline-offset: 2px;
+}
+.rs-fact dd .rs-fact-note { font-weight: 400; color: var(--muted); font-size: var(--t0); }
 
 /* 3 — media */
 .rs-media {
@@ -153,3 +170,37 @@ button.rs-row { cursor: pointer; }
 .rs-face-blank { font-size: var(--t0); font-weight: var(--fw-emph); color: #6b5631; }
 .rs-face-more { background: #3f3018; color: #f1e4c4; font-size: var(--t0); font-weight: var(--fw-emph); }
 .rs-facepile-count { margin-left: auto; font-size: var(--t0); color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* v42.59: place sections ("Location views") use the shared section heading
+   and count badge instead of 04-screens' display weight (800 on both). */
+.loc-collapsible > summary { font-weight: var(--fw-body); }
+.loc-collapsible > summary > span:first-of-type {
+  font-size: var(--t0); font-weight: var(--fw-head); color: #5a4728;
+}
+.loc-collapsible .loc-section-count {
+  font-size: var(--t0); font-weight: var(--fw-body); font-variant-numeric: tabular-nums;
+  color: #514128; background: #e8dfc5; border: 0;
+}
+
+/* v42.59 — the sheet hierarchy of NPC.html / Desktop-NPC.html.
+   A compact header with the title on the left; the sheet sits directly on the
+   dialog rather than in a second bordered card; Edit and Share are outlined,
+   Delete is the destructive outline. Scoped to record sheets (codex-reader). */
+#modal.codex-reader .modal-head h2 { text-align: left; }
+#modal.codex-reader .modal-head:has(> .modal-back-spacer) { grid-template-columns: 0 minmax(0, 1fr) 44px; }
+#modal.codex-reader .record-sheet.card { border: 0; padding: 0; background: transparent; box-shadow: none; }
+#modal.codex-reader .rs-actions .rs-action-row > .button.secondary {
+  background: transparent; color: var(--ink); border: 1px solid rgba(120, 92, 43, .45); box-shadow: none;
+}
+#modal.codex-reader .rs-actions .rs-action.danger {
+  background: transparent; color: #8f2416; border: 1px solid rgba(143, 36, 22, .45); box-shadow: none;
+}
+/* v42.59 — Connections with nothing in it yet (Connections-empty.html). */
+.codex-connections-empty {
+  border: 1px dashed rgba(120, 92, 43, .38); border-radius: 12px; padding: 12px; background: rgba(255, 252, 240, .35);
+}
+.codex-connections-empty-head { display: grid; gap: 2px; }
+.codex-connections-empty-head b { font-size: var(--t1); font-weight: var(--fw-emph); }
+.codex-connections-empty-head small { font-size: var(--t0); color: var(--ink-soft); }
+.codex-connections-empty .codex-connections-body:empty { display: none; }
+.codex-connections-empty .codex-connections-body { margin-top: 8px; }

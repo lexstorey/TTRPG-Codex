@@ -82,10 +82,21 @@
 
 /* v42.56 — the tag in its own column, so tags line up down the list instead of
    starting wherever the role happens to end. */
-.lrow .lrow-end { display: flex; align-items: center; gap: 8px; }
+/* v42.58: the tag column sizes this cluster now. The 40-45% cap from
+   43-codex-rows.css predates it: a tag wider than the column's minimum
+   ("Indifferent", 84px on a phone) plus the chevron overflowed the cap and
+   pushed that one tag 5px right of the others. */
+.lrow .lrow-end { display: flex; align-items: center; gap: 8px; max-width: none; }
 .lrow .lrow-end .row-tag-column {
   flex: 0 0 auto;
-  min-width: 92px;
+  /* v42.59: the column is as wide as the widest standard tag ("Suspicious",
+     95px here, 89px on a phone), so every attitude and status shares both
+     edges; a longer custom status may still grow rather than clip. The pill
+     is a flex box, so text-align alone didn't centre it ("Enemy" sat 8px
+     left of centre) — justify-content does. */
+  box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;
+  height: 26px; white-space: nowrap; line-height: 1;
+  min-width: 96px;
   text-align: center;
   padding: 2px 9px;
   border-radius: 999px;
@@ -95,7 +106,7 @@
 @media (max-width: 420px) {
   /* Narrower column on a phone, but still a column: shrinking it to content
      put every tag at a different left edge, which is the thing being fixed. */
-  .lrow .lrow-end .row-tag-column { min-width: 76px; font-size: .72rem; padding: 2px 6px; }
+  .lrow .lrow-end .row-tag-column { min-width: 90px; font-size: .72rem; padding: 2px 6px; }
 }
 
 /* Pinned for everyone and pinned for yourself are different things and now

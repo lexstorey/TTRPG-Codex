@@ -43,7 +43,8 @@
       if (/^(save|add|create|start)\b/i.test(label) && !/another/i.test(label)) save.textContent = 'Save';
 
       const hasCancel = buttons.some(b => /^cancel$/i.test(b.textContent.trim()));
-      if (!hasCancel) {
+      // v42.57: the eight record editors carry Cancel in the header (88).
+      if (!hasCancel && !modal.querySelector('.modal-head > .ed-cancel')) {
         const cancel = document.createElement('button');
         cancel.type = 'button';
         cancel.className = 'button secondary';

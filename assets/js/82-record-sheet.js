@@ -101,6 +101,21 @@
     }).join('');
   }
 
+  // 5 — connections, when there are none (Connections-empty.html). Only for a
+  // caller that passes `connections` (NPC and Place sheets add their hub
+  // themselves, after the sheet, so they pass nothing). The block
+  // keeps its place so a sheet never reshuffles depending on whether a record
+  // has links. The relationship and description-link wrappers (63, 64) add
+  // their buttons even when there are no links; those go in its body, where 72
+  // gathers them into "Connection tools".
+  function emptyConnections(extra) {
+    return `<section class="codex-connections-wrap codex-connections-empty" data-codex-connections>
+      <div class="codex-connections-empty-head"><b>No connections yet</b>
+      <small>Links appear on their own: name this on another record, add it to a quest, or mark it on a chart.</small></div>
+      <div class="codex-connections-body">${extra}</div>
+    </section>`;
+  }
+
   // 6 — actions. One order, always: the type's own job, then Edit, Share,
   // Delete. Anything a type wants beyond that goes in a section, not here.
   function actions(spec) {
@@ -141,7 +156,7 @@
       ${pair}
       ${spec.body ? `<div class="rs-body">${spec.body}</div>` : ''}
       ${sections(spec.sections)}
-      ${spec.connections || ''}
+      ${spec.connections === undefined ? '' : /codex-connections-wrap/.test(spec.connections) ? spec.connections : emptyConnections(spec.connections)}
       ${actions(spec)}
       ${spec.note ? `<p class="rs-note">${esc(spec.note)}</p>` : ''}
     </article>`;

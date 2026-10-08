@@ -1,65 +1,480 @@
-# v42.56 — Condensed header, dense rows, tag column, pin colours
+# v42.59 — Ten corrections from the preview
 
-The five polish items, in the order you set them. The editors are the next
-phase and are not in this build.
+This branch delivers three releases. They're listed newest first: **v42.59**
+(this section), then **v42.58** (cleanup and the production guard), then
+**v42.57** (the editor skeleton). Nothing is merged or deployed. Production
+Supabase stays disconnected on localhost.
 
-## 1 · The header condenses as you scroll
+Everything here was reproduced and verified with synthetic records; no campaign
+backup is in the repo. Before/after screenshots at matched widths were sent
+separately. `tools/v4259-check.py` asserts every item below. It passes 75 of 75
+on v42.59; against v42.58 it fails on each defect, then crashes because the
+filter sheet doesn't exist there.
 
-Past the first screenful the search field loses height and the rail tightens;
-it expands again at the top. Measured: the search block goes 60px → 52px, and
-the rail drops its icons, so the sticky header costs about 100px once you are
-into a list instead of 138px.
+## 1 · Ship leadership
 
-## 2 · Dense rows for long lists
+**Cause.** The v42.53 ship sheet read `ship.captain` and `ship.commodore`, which
+ships don't have. Ships store `captainNpcId`/`captainPlayerId` and
+`commodoreNpcId`/`commodorePlayerId`. So the sheet always said "Unassigned" and
+dropped the empty Commodore row. The list row and the editor both resolve
+through `Components.shipOfficerRef`, which is why they agreed with each other.
 
-A list of twelve or more switches to the denser row — 34px tiles and tighter
-padding — because a long list is scanned rather than read. Shorter lists keep
-the roomier row.
+**Fix.** The sheet uses the same resolver. Captain and Commodore are linked
+facts:
+- an NPC or a player character links to their record
+- a retired character still links, marked "retired"
+- a link the editor keeps to a record that no longer exists reads
+  "Unavailable NPC" or "Unavailable character"
+- a secret NPC reads "Secret" to a player who can't see it
+- nobody assigned reads "Unassigned"
 
-## 3 · The status tag is a column on the right
+Nothing is written: each ship is byte-identical after opening the sheet and the
+editor. The editor now names a retired character instead of calling them
+"unavailable". It never invents a Commodore: a ship with only a captain shows
+"No commodore selected". So if The Eternal's editor shows Kosilius as
+Commodore, the record does store Guy's character there, and the sheet now
+shows that too.
 
-It was inline after the role, so every tag started wherever that role happened
-to end. Tags now share a right edge, within 2px down the list.
+## 2 · Circular buttons
 
-**The trade:** the name column goes from 270px to 184px on a 412px phone, so
-long names truncate sooner. That is the cost of the alignment, and it is in the
-check so it cannot drift further.
+The legacy `.x` was 38×38 and the shared touch rule added `min-height: 44px`,
+so close buttons rendered 38×44 with 4px corners. Photo-remove buttons had
+the same fault (38×44 with a 999px radius, which renders as an oval). Both are
+now 44×44, border-box, round, centred and non-shrinking. The narrow-phone
+header column grew from 42px to 44px so it fits.
 
-## 4 · Pinned for everyone and pinned for yourself look different
+## 3 · Editor footer
 
-The shared pin stays brass. A personal pin is teal. They were identical before.
+The editor body is the scroller and had 24px of bottom padding. A sticky
+footer is positioned from inside that padding, so it parked 14px above the
+bottom with text showing beneath it, and it was 40px narrower than the body
+(20px short of each side). Now the footer is flush, full width and opaque, and
+carries the safe-area inset. The keyboard reveal in `52-codex-editor.js` stops
+above the footer instead of the bottom edge.
+- **Measured on all eleven editors:** the nine Codex forms plus the older
+  chart and event editors.
+- **With a 400px viewport standing in for the keyboard:** v42.58 hid
+  `nAliases` and `nRace` 45px behind the bar, and `lootQty` 15px. v42.59
+  hides none.
 
-## 5 · No picture twice when there is a carousel
+**Why one screenshot had a bottom Cancel.** The older editors (charts, events,
+fleet and the rest) aren't among the eight Codex types the v42.57 skeleton
+covers. They keep `84-editor-rules.js`'s footer Cancel. A build from before
+v42.57 shows it too.
 
-An NPC with an album showed the same photo small beside the facts and full size
-in the carousel. With an album, the carousel has it; with a single photo, the
-small one stays.
+## 4 · Linked fact typography
 
-## Files
+`.ship-location-jump` set the display weight (800, against 600 for every other
+value). Linked values now inherit the fact value's family, size and weight;
+colour and a dotted underline mark them as links. Labels never shrink or wrap,
+so "Location" can't split. Long values wrap inside their own column. A link
+keeps its 44px touch target without making its row taller.
 
-New: `assets/js/89-codex-condense.js`. Changed: `assets/js/87-codex-rows.js`
-(tag column, density), `assets/js/08-components-more.js` (album dedupe),
-`assets/css/48-codex-rows.css`, `assets/css/49-codex-filters.css`,
-`tools/v4244-check.py`, `index.html`, `sw.js`, `00-config.js`.
+## 5 · Filter sheet
 
-## Gate
+The funnel opens a bottom sheet built from `Filters.html`:
+- "Filter NPCs" (each category names itself) and Clear all
+- Status chips with live counts
+- the category's other facets as chips, or a dropdown when there are more than
+  eight values; Location is kept, and one-value facets are hidden
+- Sort: name, name reversed, recently edited, or the category's own default
+- "Show N NPCs"
+
+Counts come from `CodexFacets` (ItemsJS), which stays the only filtering
+funnel, and are recomputed from the draft on every tap.
+- **Show** applies the draft through the same setters the old inline dropdowns
+  used.
+- **Escape, the backdrop and ✕** discard it.
+- **Clear all** resets only the draft.
+
+Background scroll is locked and focus returns to the funnel. The inline
+Status/Relationship/Location dropdowns are gone; Other's Items/Events rail
+stays, because it's a subcategory rather than a filter. A legacy
+`!important` rule pinned every dialog to the top, so the bottom anchoring goes
+in the earlier `editor-pilot` layer, as `31-codex-editor.css` does.
+
+## 6 · Connections
+
+Rebuilt on `Connections-sheet.html`:
+- Back · "Connections · name" · Close
+- search
+- a type rail: All, People, Places, Ships, and whichever others the record has
+- compact sections by how the tie is known: **Recorded by hand**, **Through
+  the data**, **Mentioned in notes**, then **Possible matches** and
+  **Archived** when there are any
+
+Rows are the shared compact connection item (portrait or type glyph, name,
+explanation, chevron) plus a badge. The provenance and archived distinctions
+are kept:
+- **Mentions** carry "Named in text. A mention does not confirm a
+  relationship."
+- **A tie to a dead or sunk record** says so ("Recorded · Dead").
+- **Archived records** keep their status.
+
+Long sections show three rows and "Show N more". The data layer and the public
+functions are unchanged, and the category/group deep links open the right
+section.
+
+## 7 · Record-sheet hierarchy
+
+Checked on every type:
+- **Header:** left-aligned and compact.
+- **Outer card:** none; the sheet sits directly on the dialog.
+- **Buttons:** Edit and Share outlined, Delete the destructive outline. A
+  type's own primary action (Crew, Members…, Complete, Sell) stays filled.
+- **Connection tools:** inside Connections, not trailing the actions.
+- **Last edited:** shows only when the record has it.
+
+Above 560px the facts and picture sit side by side, as the desktop board
+draws; phones keep the board's stacked order.
+- **Ship loot and handout sheets** move onto the shared skeleton, keeping
+  Sell, Take, Edit, Delete, the full-screen scan and DM-only Delete.
+- **A record with no connections** shows the `Connections-empty` block, so the
+  order never shifts.
+
+**Conflict kept:** the NPC board repeats the name in the identity row.
+v42.44's approved "name once" rule wins, so the name is only in the header.
+
+## 8 · Location views heading
+
+Uses the shared section-heading weight (700) and the quiet count (400). Both
+were 800. The expander, the count and Add view are unchanged.
+
+## 9 · Row tags
+
+The tag column is fixed to the widest standard tag ("Suspicious"): 90px on a
+phone, 96px wider. Every attitude and status now shares both edges, the text
+is centred (the pill is a flex box, so `text-align` had no effect; "Enemy" sat
+8px left of centre), and pills are 26px tall, vertically centred, and never
+clipped. Names get 70, 99 and 120px at 360, 390 and 412px, the same on every
+row.
+
+**Conflict kept:** `Rows-proposed.html` puts the tag under the name. v42.56's
+approved right-hand column, which you asked for here, wins.
+
+## 10 · Category rail position
+
+The existing capture/restore ran before `85-codex-tab-icons.js` added its
+icons, which widen the rail. So the restore clamped to the narrower rail (449
+of 656), the next capture read 449, and the selected chip at the far end
+stayed off screen. The same mechanism now re-applies once the icons are in,
+then moves only as far as needed to show the selected chip. Tested with
+repeated switching, with search active, and with the filter sheet opened and
+closed.
+
+## Files (v42.59)
+
+- **New:** `tools/v4259-check.py`.
+- **JS:** `08-components-more.js`, `08b-v37-components.js`,
+  `08c-codex-rows.js`, `14-codex-overview.js`, `16-codex-connections.js`,
+  `47-handouts.js`, `52-codex-editor.js`, `72-codex-final-pass.js`,
+  `80-codex-facets.js`, `82-record-sheet.js`.
+- **CSS:** `02-shell.css`, `04-screens.css`, `45-record-sheet.css`,
+  `46-editor-connections.css`, `48-codex-rows.css`, `49-codex-filters.css`,
+  `50-editor-skeleton.css`.
+- **Version bump:** `index.html`, `sw.js`, `00-config.js`.
+
+## Gate (v42.59)
 
 | Check | Result |
 |---|---|
-| `tools/v4244-check.py` | PASS, 115/115 |
-| `tools/contrast-check.py` | PASS — 505 elements, 33 views |
+| `tools/v4259-check.py` (new) | PASS, 75/75; against v42.58 it fails on every one of the ten defects |
+| `tools/v4258-check.py`, `v4257-check.py` | PASS |
+| `tools/contrast-check.py` | PASS — 505 elements, WCAG AA |
 | `tools/layout-check.py` | PASS |
-| `v4189`, `v4188`, `v4187`, `v4180`, `v4179`, `v4166` | PASS |
-| `globals-check.js` | clean, 98 files |
-| `node --check` | clean |
+| `globals-check.js` | clean, 99 files |
+| `node --check` on every changed file | clean |
+| `tools/sync-check.py` | SKIP (no test project yet) |
+| Every check in `tools/` | **25 of 42 pass (v42.58: 24 of 41). No check fails or crashes that didn't already on v42.58.** |
 
-Three older checks contradicted the new design and were updated rather than
-worked around: the tag is expected on the right now, an album is expected to
-replace the small picture, and the name's width target moved with the tag
-column.
+The comparison found one real regression, which is fixed: the rebuilt
+Connections view's search and type rail stopped staying put while the list
+scrolled. It's pinned again.
 
-## Next phase
+Three older checks asserted markup this release replaced on purpose:
+- `v4244` (Connections filter chips, five rows before "Show more" where the
+  board shows three)
+- `v4176` (the old explorer groups)
+- `v4171` (the legacy loot card)
 
-The editor boards: six sections in one order, switches grouped under
-Visibility, the collapsing long form, and "Save & add another" everywhere it
-applies.
+They now assert the same intent against the new markup. The remaining failures
+are identical on v42.58 and listed in CLAUDE.md.
+
+---
+
+## v42.58 — Cleanup, a pinned sync library, and a guard for production
+
+> **The live site is older than you might think.** On 2026-10-08
+> https://the-shackles-campaign.pages.dev/ was serving **web-v42.46**: ten
+> releases behind the v42.56 this repo started from, so the v42.47–v42.56
+> work (record sheets, tabs, rows, condensed header) isn't live either. It's
+> worth checking why before merging this. A deploy may have failed, or Pages
+> may be building from a different branch.
+
+## 1 · The Supabase library is pinned and bundled
+
+`index.html` loaded `@supabase/supabase-js@2` from jsdelivr: no exact version,
+and not in the offline cache. It's now `assets/vendor/supabase/supabase.js`,
+version **2.117.3**. That's byte-for-byte the file `@2` resolved to today, so
+the app runs exactly the same code. It is precached and has a PROVENANCE file,
+like the other vendored libraries.
+
+## 2 · The offline cache matches the page
+
+Five files the page loads were never precached:
+`73-character-relationship-layout.js`, `74-relationship-roles.js`,
+`75-relationship-edit.js`, `76-connection-groups.js` and
+`42-app-modern-style.css`. All 161 files are now precached, with nothing extra,
+and `v4258-check.py` fails if the two lists ever drift apart again.
+
+## 3 · Localhost no longer talks to the real campaign
+
+**This one matters.** Every check boots the real app, and on a normal connection
+the app connected to the production Supabase project. The checks replace the
+game state with test records, and 5 of the 39 (`v4145`, `v4151`, `v4153`,
+`v4156` and `v4157`) commit changes without stubbing out the cloud save. Run on your own machine, they could have written test records into
+the real campaign. I can't tell from here whether that ever happened. If the
+campaign ever showed unexpected test records or lost real ones after someone
+ran the checks, that would be the cause.
+
+Now (`00-config.js`):
+
+| Where | Talks to |
+|---|---|
+| The deployed site | production, exactly as before |
+| `localhost` | nothing: local only |
+| `localhost/?cloud=live` | production, when you deliberately want it |
+| `localhost` with a test project injected by a harness | that test project, and never production: if the injected project *is* production, the app refuses it and stays local |
+
+Side effect: the checks start in 0.4s instead of waiting 8.5s for a cloud they
+can't reach.
+
+## 4 · Real sync tests, against a separate project
+
+`tools/sync-check.py` drives two browsers, a DM and a player, against a real
+Supabase project. It checks that an edit reaches the cloud and the other device
+over realtime, that a device ignores the echo of its own save, and that two
+devices saving at once from the same starting point both keep their edits (the
+three-way merge).
+
+**It has not run yet.** It needs a test project, so it skips cleanly until one
+is configured. Setup:
+
+1. Create a new, free Supabase project. Don't reuse production.
+2. In its SQL editor, run `tools/sync/schema.sql`, then `tools/sync/seed.sql`.
+3. Add two environment secrets to this cloud environment:
+   - `SHACKLES_TEST_SUPABASE_URL`: `https://<test-project-ref>.supabase.co`
+   - `SHACKLES_TEST_SUPABASE_PUBLISHABLE_KEY`: the test project's
+     **publishable** key (`sb_publishable_…`), or its legacy **anon** key.
+     **Never a secret or service-role key.** Those bypass row-level security,
+     so the test would no longer behave like a player, and the harness refuses
+     them.
+4. Allow `<test-project-ref>.supabase.co` under Network access.
+
+The schema is inferred from the app's code, because production's own table
+definitions aren't in the repo. The end of `schema.sql` has three read-only
+queries to run in **production** (they change nothing). If the column type of
+`updated_at` or the policies differ, make the test project match production.
+
+**What the guard refuses.** Before it writes anything, the harness refuses:
+- the production URL or project ref, both read from `00-config.js` so they
+  can't go stale
+- production's key
+- any secret or service-role key
+- the real campaign's row
+
+It also requires a sentinel row that only `seed.sql` creates and that the
+app's key can't create or change. Any refusal exits with code 2.
+`--guard-self-test` proves all of this offline, and `v4258-check.py` runs that
+self-test.
+
+## 5 · Tags line up on phones, and none is clipped
+
+The fixed tag column from v42.56 sat inside an older cap: the right-hand
+cluster could take at most 40% of the row. A tag wider than the column's
+minimum overflowed it.
+- At 412px, "Indifferent" ended 5px right of the others, and "Suspicious" 9px.
+- At 360px, "Unknown", "Indifferent" and "Suspicious" were cut off mid-word.
+
+The cap is gone. Every tag now ends on one edge and shows in full at 412, 390
+and 360px. **The trade:** at 360px with a photo, names now get 71–86px (it was
+101px, bought by clipping the tags). It's the same trade v42.56 chose
+deliberately, and the floors are in the check.
+
+## 6 · Tidying
+
+- Deleted 13 unreferenced notes files. The root now holds `CLAUDE.md`,
+  `README.md` (unchanged, as asked) and `SETUP.md`.
+- CLAUDE.md is updated:
+  - the version, plus a warning that the live site is behind
+  - the editor system and the localhost rule
+  - how to run and set up the sync tests
+  - two new traps: Pages answers a missing file with `index.html` and a 200,
+    and the label type scale uses `!important`
+  - a "What is next" list that is current again
+
+## Files (v42.58)
+
+- New:
+  - `assets/vendor/supabase/` (the library, LICENSE, PROVENANCE)
+  - `tools/sync-check.py`
+  - `tools/sync/schema.sql`, `seed.sql` and `fixture-state.json` (synthetic)
+  - `tools/v4258-check.py`
+- Changed: `assets/js/00-config.js`, `assets/js/04-store-cloud.js` (two lines),
+  `assets/css/48-codex-rows.css`, `index.html`, `sw.js`, `CLAUDE.md`.
+- Deleted: the 13 notes files.
+
+## Gate (v42.58)
+
+| Check | Result |
+|---|---|
+| `tools/v4258-check.py` (new) | PASS, 23/23 |
+| `tools/v4257-check.py` | PASS, 112/112 |
+| `tools/sync-check.py --guard-self-test` | PASS, 10/10, offline |
+| `tools/sync-check.py` | SKIP until a test project is configured; pointed at production it refuses with exit 2 |
+| `tools/contrast-check.py` | PASS — 505 elements, WCAG AA |
+| `tools/layout-check.py` | PASS |
+| `globals-check.js` | clean, 99 files |
+| `node --check` on every changed file, including the vendored library | clean |
+| Every check in `tools/` | **23 of 40 pass, up from 4 of 38 on v42.56. No check fails that didn't already fail on v42.56.** |
+
+How that was compared: each check's FAIL lines on v42.58 against the v42.56
+run made earlier with no network access, which is the same local-only
+situation v42.58 now gives by design. The only differences are removals:
+- Every "no JS errors" failure is gone, because nothing tries to reach an
+  unreachable cloud any more.
+- `v4244`'s "every tag ends on the same edge" now passes.
+
+v42.57 couldn't serve as the baseline. With jsdelivr allowed it spends 8.5s
+trying to reach production at startup, and every check crashed on the empty
+game data.
+
+**Still failing, and failing the same way on v42.56:** about 35 assertions in
+17 older checks. They're expectations the app has since moved past: item
+sheet layout, rarity sort order, fleet damage, the pinned-category toggle,
+the bastion form wrapper, a short category starting open (`v4176`). `v4182`
+crashes on both builds because it calls `Components.codexRowImage`, which no
+longer exists. Per §1 of CLAUDE.md these should be retargeted or retired, one
+check at a time. That's left for a later release.
+
+---
+
+## v42.57 — The editor phase: one six-section skeleton
+
+Built from `design/codex-entries/Edit-skeleton.html`, `Edit-NPC.html`,
+`Edit-Quest.html` (which is drawn as the ship editor) and `Edit-collapsed.html`.
+All nine Codex forms are covered: NPC, Quest, Place, Ship, Organisation, Item
+(loot and a player's item), Handout and PC.
+
+### 1 · Six sections, one order
+
+Every editor now reads **Identity · Details · Picture · Links · Visibility ·
+Notes**. A type with nothing for a section skips it. Quests have no picture,
+for example, so they go straight from Details to Links.
+
+The form builders were not rewritten. `88-editor-skeleton.js` takes the rows a
+form already renders and moves each one into its section. Field ids, drafts,
+validation and the save handlers are the same code as before. Any field a form
+renders that the layout table doesn't list goes into Details, so a field added
+later still shows up and is never lost.
+
+### 2 · Switches in one place
+
+Secret and its list of who can see it now sit under Visibility on every type.
+Before, Organisation and Handout had their Secret box in among the text fields.
+
+Council membership stays in Details. It is a fact about the NPC, not a question
+of who can see the record, and its allegiance field opens beneath it.
+
+### 3 · The long form collapses
+
+A form with ten or more fields opens an existing record with only Identity and
+Notes open. Today that is only the NPC (11 fields), which matches the boards:
+the NPC is drawn collapsed and the ship (8) is drawn open. Each closed section
+says what it holds: "5 set", "set", "1 · org", "not secret".
+
+I first used the form's height in pixels to decide this, and that collapsed the
+organisation (6 fields) too, because the "Create and link" panels make short
+forms tall. The older `v4179` check caught it, so the test now counts fields.
+
+- A section you open stays open the next time you edit that type.
+- A new record always opens with every section open.
+- If a save fails on a field in a closed section, that section opens and the
+  field gets focus.
+
+Measured on the board's NPC (Mama Dung):
+
+| | Before | Now |
+|---|---|---|
+| A plain field (label + box) | 80px | 68px (board 66; our labels are 14px, not 12px) |
+| Existing NPC as it opens | 2,456px | 934px |
+| Existing NPC, every section open | 2,456px | 2,275px |
+
+**Not there yet:** opened in full, the NPC is nowhere near the board's ~1,050px.
+The Picture section is 631px of it, because the photo album editor (portrait
+picker, carousel, upload) takes 464px where the board draws one filename row.
+That album editor is the next piece to redesign. This release only rearranged
+existing parts and did not redraw any.
+
+### 4 · Save & add another
+
+The footer now reads **Save · Save & add another** on NPC, Quest, Place, Ship,
+Organisation, Item and Handout, for new records and for edits. A fallen PC
+doesn't get it.
+
+The button saves through each type's normal save. Once that save has closed the
+editor, a blank form of the same type opens. If the save fails (say there's no
+name), nothing is added and you stay on the form. Items keep their own version,
+which carries the type over to the next item.
+
+### 5 · Cancel at the top, Delete on the record
+
+The header reads **Cancel · title · Save**, as on the boards.
+
+Delete never appears in an editor. Place, Ship and Organisation had it at the
+bottom of the form under "More actions", and Organisation and Handout also had
+a second Cancel there. Both are gone.
+
+Delete was already on every record sheet except the handout's, so the handout
+sheet now has one. It is DM-only and uses the same confirmation as before. I
+checked as a player: wherever a player could delete before, they still can,
+now from the sheet.
+
+### Files (v42.57)
+
+- New: `assets/js/88-editor-skeleton.js`, `assets/css/50-editor-skeleton.css`,
+  `tools/v4257-check.py`.
+- Changed: `assets/js/84-editor-rules.js` (no footer Cancel when the header has
+  one) and `assets/js/47-handouts.js` (Delete on the handout sheet).
+- Version bump: `index.html` and `sw.js`, which also list the two new files,
+  and `00-config.js`.
+
+### Gate (v42.57)
+
+Every check in `tools/` was run on the untouched v42.56 commit and on this
+build, and the failures compared line by line.
+
+| Check | Result |
+|---|---|
+| `tools/v4257-check.py` (new) | PASS, 112/112 |
+| `tools/contrast-check.py` | PASS — 505 elements, WCAG AA |
+| `tools/layout-check.py` | PASS |
+| `globals-check.js` | clean, 99 files |
+| `node --check` on every changed file | clean |
+| Every older check (36 more) | the same failures as v42.56, line for line; nothing new |
+
+Two older checks broke on this build and were dealt with:
+
+- **`v4179`** opens an organisation to change its leader. My first version
+  hid that field in a closed section. That was my bug, not the check's, and
+  is fixed (see §3).
+- **`v4244`** looked for Cancel in the footer and for paired fields on the
+  outer grid. Both moved in this redesign on purpose, so those assertions
+  were updated, not deleted.
+
+Most of the older checks fail on v42.56 as well. Mostly that's because the
+sandbox blocks outside network requests, so the checks count a failed download
+as a page error. They'll pass on a normal connection. One genuine failure from
+before this release is still open: `v4244` "every tag ends on the same edge"
+(one list-row tag sits 5px off). It's in the list rows, which this release
+doesn't touch.

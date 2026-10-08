@@ -64,8 +64,9 @@ const Store = {
 
     // Hosted build: Supabase config is fixed in 00-config.js so users cannot
     // accidentally point the shared campaign at the wrong project.
-    if (DEFAULT_CLOUD_URL) state.settings.cloudUrl = DEFAULT_CLOUD_URL;
-    if (DEFAULT_CLOUD_KEY) state.settings.cloudKey = DEFAULT_CLOUD_KEY;
+    // v42.58: on localhost the config is locked even when empty (local-only).
+    if (DEFAULT_CLOUD_URL || CLOUD_CONFIG_LOCKED) state.settings.cloudUrl = DEFAULT_CLOUD_URL;
+    if (DEFAULT_CLOUD_KEY || CLOUD_CONFIG_LOCKED) state.settings.cloudKey = DEFAULT_CLOUD_KEY;
   },
 
   mergeDefaults(saved) {

@@ -437,6 +437,7 @@
   App.codexFacetContext = () => ({chartKind:codexChartKind,eventMode:codexEventMode,characterMode,otherMode});
   App.setCodexItemFilter = (kind,field,value) => App.setCodexFacet(kind,field==='type'?'itemType':field,value==='All'?'':value);
   Components.codexTypePanel = (type,query) => CodexFacets.panel(type,query);
+  App.codexCurrentType = () => codexType;   // v42.59: the filter sheet titles itself by category
 
   const mountCodexTypeRail = () => {
     const slot=document.getElementById('codexCategoryRail');
@@ -453,10 +454,28 @@
     const rail = document.querySelector('#screen-codex .codex-type-chips');
     if (rail) codexTypeRailScroll = Math.max(0, rail.scrollLeft || 0);
   };
-  const restoreCodexTypeRail = () => requestAnimationFrame(() => {
+  // v42.59: 85-codex-tab-icons adds the icons a frame after the rail is
+  // rebuilt, which widens it. Restoring before that clamped the position to
+  // the narrower rail (449 of 656), the next capture read the clamped value,
+  // and the chips at the far end — the selected one included — stayed off
+  // screen. Apply now (no flash), and again once the icons are in; then move
+  // only as far as needed to show the selected chip.
+  const applyCodexTypeRail = () => {
     const rail = document.querySelector('#screen-codex .codex-type-chips');
-    if (rail) rail.scrollLeft = Math.min(codexTypeRailScroll, Math.max(0, rail.scrollWidth - rail.clientWidth));
-  });
+    if (!rail) return;
+    rail.scrollLeft = codexTypeRailScroll;
+    const active = rail.querySelector('.fchip.active');
+    if (active) {
+      const r = rail.getBoundingClientRect(), a = active.getBoundingClientRect();
+      if (a.left < r.left) rail.scrollLeft -= (r.left - a.left) + 12;
+      else if (a.right > r.right) rail.scrollLeft += (a.right - r.right) + 12;
+    }
+    codexTypeRailScroll = rail.scrollLeft;
+  };
+  const restoreCodexTypeRail = () => {
+    applyCodexTypeRail();
+    requestAnimationFrame(() => requestAnimationFrame(applyCodexTypeRail));
+  };
   App.refreshCodexOverviewBody = function() {
     const body = document.getElementById('codexOverviewBody');
     if (!body) return Render.codex();
@@ -466,8 +485,7 @@
     mountCodexTypeRail();
     Board.bind();
     CodexFacets.syncButton();
-    const rail = document.querySelector('#codexCategoryRail .codex-type-chips');
-    if (rail) rail.scrollLeft = codexTypeRailScroll;
+    restoreCodexTypeRail();
     window.scrollTo({top:scrollTop,behavior:'instant'});
     saveUi();
   };
@@ -679,7 +697,7 @@
     let filtered = records.filter(inScope);
     const facetType = codexType;
     const facetView = CodexFacets.run(filtered, codexSearch, facetType);
-    filtered = facetView.rows;
+    filtered = CodexFacets.sorted(facetType, facetView.rows, codexSearch);   // v42.59: the sheet's Sort
 
     const resultMode = !!q || codexType !== 'all' || CodexFacets.active('all');
     // The type chips double as a "browse by type" entry point, so they now

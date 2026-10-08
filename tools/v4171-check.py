@@ -114,7 +114,8 @@ def main():
         check("javelin row carries both", subs.get("Javelin of Lightning") == "Weapon · Uncommon consumable · ×1 · Attunement", subs.get("Javelin of Lightning"))
         page.evaluate("() => App.openLoot('lrg')")
         page.wait_for_timeout(300)
-        meta = page.evaluate("() => document.querySelector('.modal .loot-card .loot-meta')?.textContent || document.querySelector('.loot-card .loot-meta')?.textContent || ''")
+        # v42.59: the loot sheet is the shared record sheet; attunement is a chip.
+        meta = page.evaluate("() => document.querySelector('#modal .record-sheet .rs-chips')?.textContent || document.querySelector('.modal .loot-card .loot-meta')?.textContent || ''")
         check("loot sheet says Requires attunement", "Requires attunement" in meta, meta)
         page.evaluate("() => Modal.close()")
 
