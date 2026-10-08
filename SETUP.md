@@ -27,8 +27,14 @@ of who can see the record, and its allegiance field opens beneath it.
 
 ## 3 · The long form collapses
 
-Opening an existing NPC or ship shows only Identity and Notes open. Each closed
-section says what it holds: "5 set", "set", "1 · org", "not secret".
+A form with ten or more fields opens an existing record with only Identity and
+Notes open. Today that is only the NPC (11 fields), which matches the boards:
+the NPC is drawn collapsed and the ship (8) is drawn open. Each closed section
+says what it holds: "5 set", "set", "1 · org", "not secret".
+
+I first used the form's height in pixels to decide this, and that collapsed the
+organisation (6 fields) too, because the "Create and link" panels make short
+forms tall. The older `v4179` check caught it, so the test now counts fields.
 
 - A section you open stays open the next time you edit that type.
 - A new record always opens with every section open.

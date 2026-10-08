@@ -180,6 +180,10 @@ def main():
         fresh(page, "Forms.npc('n1')")
         again = page.evaluate("() => document.querySelector('#modal .ed-section[data-ed-section=details]').dataset.open")
         check("a section left open stays open next time", again == "true", again)
+        for label, form in (("ship", "Forms.ship('s1')"), ("organisation", "Forms.org('o1')"), ("quest", "Forms.quest('q1')")):
+            fresh(page, form)
+            shut = page.evaluate("() => [...document.querySelectorAll('#modal .ed-section')].filter(s => s.dataset.open !== 'true').map(s => s.dataset.edSection)")
+            check(f"a short form ({label}) opens with nothing shut", shut == [], str(shut))
         fresh(page, "Forms.npc()")
         new = page.evaluate("() => [...document.querySelectorAll('#modal .ed-section')].every(s => s.dataset.open === 'true')")
         check("a new record starts with every section open", new is True)

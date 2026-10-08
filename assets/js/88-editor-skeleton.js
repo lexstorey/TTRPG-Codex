@@ -110,8 +110,11 @@
   // Creating several in a row is plausible for all of these; a fallen PC is not.
   const ANOTHER = new Set(['npc', 'quest', 'location', 'ship', 'org', 'loot', 'playerItem', 'handout']);
 
-  // A form this long opens an existing record as its name and its notes.
-  const LONG_FORM = 1.6;      // screens of content with every section open
+  // A form with this many fields opens an existing record as its name and its
+  // notes. Counted, not measured: the "Create and link" panels make short forms
+  // tall. Today only the NPC (11) qualifies — as on the boards, where the NPC is
+  // drawn collapsed and the ship (8) is drawn open.
+  const LONG_FORM = 10;
 
   const STORE_KEY = 'shackles-editor-sections';
   const remembered = () => { try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch (_) { return {}; } };
@@ -228,7 +231,9 @@
   function openByDefault(kind, grid, body) {
     const sections = [...grid.querySelectorAll(':scope > .ed-section')];
     sections.forEach(s => setOpen(s, true));
-    const long = body.scrollHeight > body.clientHeight * LONG_FORM;
+    const fields = [...grid.querySelectorAll('input[id], select[id], textarea[id]')].filter(el =>
+      !['hidden', 'search', 'file'].includes(el.type) && !/^(quickCreate|qNewGiver)/.test(el.id) && !el.closest('details'));
+    const long = fields.length >= LONG_FORM;
     grid.dataset.edLong = long ? '1' : '0';
     sections.forEach(section => setOpen(section, defaultOpen(kind, section.dataset.edSection, long)));
   }

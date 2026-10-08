@@ -234,15 +234,19 @@ def main():
             page.wait_for_timeout(420)
             form = page.evaluate("""() => { const m = document.getElementById('modal');
               const grid = m.querySelector('.modal-form-grid, .form-grid');
-              return { actions: [...m.querySelectorAll('.form-actions button')].map(b => b.textContent.trim()),
+              // v42.57: Cancel moved to the header (Cancel · title · Save), so the
+              // way out is looked for in both places.
+              return { actions: [...m.querySelectorAll('.form-actions button, .modal-head button')].map(b => b.textContent.trim()),
                        cols: grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : 0,
                        height: grid ? Math.round(grid.getBoundingClientRect().height) : 0 }; }""")
             check(f"{label}: one Save and a Cancel",
                   "Save" in form["actions"] and "Cancel" in form["actions"], str(form["actions"]))
             check(f"  no 'Save {label}' wording", not any(a.startswith("Save ") and "another" not in a for a in form["actions"]), str(form["actions"]))
         pairing = page.evaluate("""() => { Modal.close(); Forms.npc();
+          // v42.57: fields pair inside each section of the six-section skeleton.
           return new Promise(r => setTimeout(() => { const g = document.querySelector('.modal-form-grid');
-            r({ cols: getComputedStyle(g).gridTemplateColumns, height: Math.round(g.getBoundingClientRect().height) }); }, 400)); }""")
+            const d = document.querySelector('#modal .ed-section[data-ed-section="details"] .ed-section-body') || g;
+            r({ cols: getComputedStyle(d).gridTemplateColumns, height: Math.round(g.getBoundingClientRect().height) }); }, 400)); }""")
         check("short fields pair two across", len(pairing["cols"].split(" ")) == 2, pairing["cols"])
         check("  and the NPC form is shorter than it was (1,772px)", pairing["height"] < 1700, f'{pairing["height"]}px')
 
