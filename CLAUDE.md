@@ -42,6 +42,11 @@ and `SETUP.md` (the old notes files went in v42.58; `v4258-check.py` asserts it)
 
 **Automated tests before every release.** Always. See §3.
 
+**Keep README.md current.** Each release updates its version line and adds
+a one-line summary to "Recent releases" (newest first, about three kept).
+GitHub shows it on the repo's front page, so a stale one misleads. Commit and
+push as work lands, not only at the end.
+
 ---
 
 ## 2 · Shape of the thing
