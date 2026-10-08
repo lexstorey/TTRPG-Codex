@@ -437,6 +437,7 @@
   App.codexFacetContext = () => ({chartKind:codexChartKind,eventMode:codexEventMode,characterMode,otherMode});
   App.setCodexItemFilter = (kind,field,value) => App.setCodexFacet(kind,field==='type'?'itemType':field,value==='All'?'':value);
   Components.codexTypePanel = (type,query) => CodexFacets.panel(type,query);
+  App.codexCurrentType = () => codexType;   // v42.59: the filter sheet titles itself by category
 
   const mountCodexTypeRail = () => {
     const slot=document.getElementById('codexCategoryRail');
@@ -696,7 +697,7 @@
     let filtered = records.filter(inScope);
     const facetType = codexType;
     const facetView = CodexFacets.run(filtered, codexSearch, facetType);
-    filtered = facetView.rows;
+    filtered = CodexFacets.sorted(facetType, facetView.rows, codexSearch);   // v42.59: the sheet's Sort
 
     const resultMode = !!q || codexType !== 'all' || CodexFacets.active('all');
     // The type chips double as a "browse by type" entry point, so they now
