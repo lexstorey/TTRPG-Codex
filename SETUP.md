@@ -1,7 +1,186 @@
-# v42.58 — Cleanup, a pinned sync library, and a guard for production
+# v42.59 — Ten corrections from the preview
 
-This branch delivers two releases. **v42.58** is below, then the **v42.57**
-editor work. Nothing here is merged or deployed.
+This branch delivers three releases. They're listed newest first: **v42.59**
+(this section), then **v42.58** (cleanup and the production guard), then
+**v42.57** (the editor skeleton). Nothing is merged or deployed. Production
+Supabase stays disconnected on localhost.
+
+Everything here was reproduced and verified with synthetic records; no campaign
+backup is in the repo. Before/after screenshots at matched widths were sent
+separately. `tools/v4259-check.py` asserts every item below. It passes 75 of 75
+on v42.59; against v42.58 it fails on each defect, then crashes because the
+filter sheet doesn't exist there.
+
+## 1 · Ship leadership
+
+**Cause.** The v42.53 ship sheet read `ship.captain` and `ship.commodore`, which
+ships don't have. Ships store `captainNpcId`/`captainPlayerId` and
+`commodoreNpcId`/`commodorePlayerId`. So the sheet always said "Unassigned" and
+dropped the empty Commodore row. The list row and the editor both resolve
+through `Components.shipOfficerRef`, which is why they agreed with each other.
+
+**Fix.** The sheet uses the same resolver. Captain and Commodore are linked
+facts:
+- an NPC or a player character links to their record
+- a retired character still links, marked "retired"
+- a link the editor keeps to a record that no longer exists reads
+  "Unavailable NPC" or "Unavailable character"
+- a secret NPC reads "Secret" to a player who can't see it
+- nobody assigned reads "Unassigned"
+
+Nothing is written: each ship is byte-identical after opening the sheet and the
+editor. The editor now names a retired character instead of calling them
+"unavailable". It never invents a Commodore: a ship with only a captain shows
+"No commodore selected". So if The Eternal's editor shows Kosilius as
+Commodore, the record does store Guy's character there, and the sheet now
+shows that too.
+
+## 2 · Circular buttons
+
+The legacy `.x` was 38×38 and the shared touch rule added `min-height: 44px`,
+so close buttons rendered 38×44 with 4px corners. Photo-remove buttons had
+the same fault (38×44 with a 999px radius, which renders as an oval). Both are
+now 44×44, border-box, round, centred and non-shrinking. The narrow-phone
+header column grew from 42px to 44px so it fits.
+
+## 3 · Editor footer
+
+The editor body is the scroller and had 24px of bottom padding. A sticky
+footer is positioned from inside that padding, so it parked 14px above the
+bottom with text showing beneath it, and it was 40px narrower than the body
+(20px short of each side). Now the footer is flush, full width and opaque, and
+carries the safe-area inset. The keyboard reveal in `52-codex-editor.js` stops
+above the footer instead of the bottom edge.
+- **Measured on all eleven editors:** the nine Codex forms plus the older
+  chart and event editors.
+- **With a 400px viewport standing in for the keyboard:** v42.58 hid
+  `nAliases` and `nRace` 45px behind the bar, and `lootQty` 15px. v42.59
+  hides none.
+
+**Why one screenshot had a bottom Cancel.** The older editors (charts, events,
+fleet and the rest) aren't among the eight Codex types the v42.57 skeleton
+covers. They keep `84-editor-rules.js`'s footer Cancel. A build from before
+v42.57 shows it too.
+
+## 4 · Linked fact typography
+
+`.ship-location-jump` set the display weight (800, against 600 for every other
+value). Linked values now inherit the fact value's family, size and weight;
+colour and a dotted underline mark them as links. Labels never shrink or wrap,
+so "Location" can't split. Long values wrap inside their own column. A link
+keeps its 44px touch target without making its row taller.
+
+## 5 · Filter sheet
+
+The funnel opens a bottom sheet built from `Filters.html`:
+- "Filter NPCs" (each category names itself) and Clear all
+- Status chips with live counts
+- the category's other facets as chips, or a dropdown when there are more than
+  eight values; Location is kept, and one-value facets are hidden
+- Sort: name, name reversed, recently edited, or the category's own default
+- "Show N NPCs"
+
+Counts come from `CodexFacets` (ItemsJS), which stays the only filtering
+funnel, and are recomputed from the draft on every tap.
+- **Show** applies the draft through the same setters the old inline dropdowns
+  used.
+- **Escape, the backdrop and ✕** discard it.
+- **Clear all** resets only the draft.
+
+Background scroll is locked and focus returns to the funnel. The inline
+Status/Relationship/Location dropdowns are gone; Other's Items/Events rail
+stays, because it's a subcategory rather than a filter. A legacy
+`!important` rule pinned every dialog to the top, so the bottom anchoring goes
+in the earlier `editor-pilot` layer, as `31-codex-editor.css` does.
+
+## 6 · Connections
+
+Rebuilt on `Connections-sheet.html`:
+- Back · "Connections · name" · Close
+- search
+- a type rail: All, People, Places, Ships, and whichever others the record has
+- compact sections by how the tie is known: **Recorded by hand**, **Through
+  the data**, **Mentioned in notes**, then **Possible matches** and
+  **Archived** when there are any
+
+Rows are the shared compact connection item (portrait or type glyph, name,
+explanation, chevron) plus a badge. The provenance and archived distinctions
+are kept:
+- **Mentions** carry "Named in text. A mention does not confirm a
+  relationship."
+- **A tie to a dead or sunk record** says so ("Recorded · Dead").
+- **Archived records** keep their status.
+
+Long sections show three rows and "Show N more". The data layer and the public
+functions are unchanged, and the category/group deep links open the right
+section.
+
+## 7 · Record-sheet hierarchy
+
+Checked on every type:
+- **Header:** left-aligned and compact.
+- **Outer card:** none; the sheet sits directly on the dialog.
+- **Buttons:** Edit and Share outlined, Delete the destructive outline. A
+  type's own primary action (Crew, Members…, Complete, Sell) stays filled.
+- **Connection tools:** inside Connections, not trailing the actions.
+- **Last edited:** shows only when the record has it.
+
+Above 560px the facts and picture sit side by side, as the desktop board
+draws; phones keep the board's stacked order.
+- **Ship loot and handout sheets** move onto the shared skeleton, keeping
+  Sell, Take, Edit, Delete, the full-screen scan and DM-only Delete.
+- **A record with no connections** shows the `Connections-empty` block, so the
+  order never shifts.
+
+**Conflict kept:** the NPC board repeats the name in the identity row.
+v42.44's approved "name once" rule wins, so the name is only in the header.
+
+## 8 · Location views heading
+
+Uses the shared section-heading weight (700) and the quiet count (400). Both
+were 800. The expander, the count and Add view are unchanged.
+
+## 9 · Row tags
+
+The tag column is fixed to the widest standard tag ("Suspicious"): 90px on a
+phone, 96px wider. Every attitude and status now shares both edges, the text
+is centred (the pill is a flex box, so `text-align` had no effect; "Enemy" sat
+8px left of centre), and pills are 26px tall, vertically centred, and never
+clipped. Names get 70, 99 and 120px at 360, 390 and 412px, the same on every
+row.
+
+**Conflict kept:** `Rows-proposed.html` puts the tag under the name. v42.56's
+approved right-hand column, which you asked for here, wins.
+
+## 10 · Category rail position
+
+The existing capture/restore ran before `85-codex-tab-icons.js` added its
+icons, which widen the rail. So the restore clamped to the narrower rail (449
+of 656), the next capture read 449, and the selected chip at the far end
+stayed off screen. The same mechanism now re-applies once the icons are in,
+then moves only as far as needed to show the selected chip. Tested with
+repeated switching, with search active, and with the filter sheet opened and
+closed.
+
+## Files (v42.59)
+
+- **New:** `tools/v4259-check.py`.
+- **JS:** `08-components-more.js`, `08b-v37-components.js`,
+  `08c-codex-rows.js`, `14-codex-overview.js`, `16-codex-connections.js`,
+  `47-handouts.js`, `52-codex-editor.js`, `72-codex-final-pass.js`,
+  `80-codex-facets.js`, `82-record-sheet.js`.
+- **CSS:** `02-shell.css`, `04-screens.css`, `45-record-sheet.css`,
+  `46-editor-connections.css`, `48-codex-rows.css`, `49-codex-filters.css`,
+  `50-editor-skeleton.css`.
+- **Version bump:** `index.html`, `sw.js`, `00-config.js`.
+
+## Gate (v42.59)
+
+GATE59
+
+---
+
+## v42.58 — Cleanup, a pinned sync library, and a guard for production
 
 > **The live site is older than you might think.** On 2026-10-08
 > https://the-shackles-campaign.pages.dev/ was serving **web-v42.46**: ten

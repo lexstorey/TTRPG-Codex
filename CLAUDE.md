@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v42.58**.
+Current version: **web-v42.59**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -70,7 +70,7 @@ Miss the third and it works online and 404s offline.
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
 `assets/js/00-config.js`, and all 166 `?v=` strings in `index.html`. A
-`sed -i 's/web-v42\.58/web-v42.59/g' index.html sw.js assets/js/00-config.js`
+`sed -i 's/web-v42\.59/web-v42.60/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -166,10 +166,19 @@ redesigned, **update the check** rather than deleting it or working around it.
   404. Check the response body, not the status.
 - **The type scale wins on labels.** `41-codex-refinement.css` sets label sizes
   with `!important` (`--cx-label`). Don't fight it from a later file.
+- **`!important` inside a layer beats unlayered `!important`.** `styles.css`
+  (`@layer legacy`) forces dialogs to the top on phones with `!important`, and
+  `41-codex-refinement.css` forces `font-size: inherit !important` on every
+  element inside a record reader. The only way past either is the earlier
+  `@layer editor-pilot` with `!important` — see `31-codex-editor.css`,
+  `49-codex-filters.css` (the bottom sheet) and `46-editor-connections.css`.
+- **Ship officers resolve in one place.** `Components.shipOfficerRef(record,
+  role)` — list row, editor and sheet all use it. Ships have no `captain` or
+  `commodore` field; reading one is how v42.53 showed "Unassigned" (v42.59).
 
 ---
 
-## 4 · The Codex design system (built, v42.44 – v42.57)
+## 4 · The Codex design system (built, v42.44 – v42.59)
 
 Eight record types — NPC, Quest, Place, Ship, Organisation, Item, Handout, PC —
 used to have eight ad-hoc layouts. They now share one skeleton. The wireframes
@@ -204,7 +213,8 @@ order the actions), `84-editor-rules.js`, `86-connection-rows.js`.
 ### List rows — `87-codex-rows.js`, `assets/css/48-codex-rows.css`
 
 Tile · name over role · **status tag in a fixed right-hand column**
-(`.row-tag-column`, min-width 92px desktop / 76px phone) · chevron. The tag
+(`.row-tag-column`, 96px desktop / 90px phone — the widest standard tag,
+"Suspicious" — so every tag shares both edges) · chevron. The tag
 column is why names truncate sooner; that trade is deliberate and asserted in
 the check. Thumbnails use `object-position: top center` so faces are not
 beheaded. Lists of `DENSE_FROM = 12` or more get `.is-dense`. Shared pins are
@@ -225,7 +235,20 @@ costs ~100px instead of 138px.
 
 ### Filtering
 
-`CodexFacets.toggle()` is the one funnel. Do not add another.
+`CodexFacets.toggle()` is the one funnel. Do not add another. Since v42.59 it
+opens the bottom sheet from `design/codex-tabs/Filters.html` (draft selection,
+live counts, Show applies, Escape/backdrop discard, Clear all resets the draft,
+Sort per category). The inline dropdown panel is gone.
+
+### Connections — `16-codex-connections.js` (v42.59)
+
+The full view (`App.openCodexConnections`) follows `Connections-sheet.html`:
+search, a type rail, and sections by provenance — Recorded by hand, Through the
+data, Mentioned in notes, Possible matches, Archived. Rows reuse
+`Components.codexConnectionItem` plus a badge; a mention never reads as a
+confirmed tie and an archived or dead record keeps its status on the row. A
+record sheet with no connections shows the `Connections-empty` block, and
+"Connection tools" lives inside Connections, never after the actions.
 
 ### Editors — `88-editor-skeleton.js`, `assets/css/50-editor-skeleton.css` (v42.57)
 
@@ -269,6 +292,8 @@ at the end of that file.
 
 - Closed-state filter summary: count plus the active filters on one line. The
   funnel exists; this is the summary row above it.
+- Handout sheets have no Share: `27-share-links.js` does not cover the handout
+  type. The Handout board shows one.
 - Retarget or retire `tools/v4176-check.py`, and the other stale assertions:
   about 35 across 17 older checks fail identically on v42.56 and v42.58
   (SETUP.md v42.58 Gate lists them). `v4182` calls `Components.codexRowImage`,
