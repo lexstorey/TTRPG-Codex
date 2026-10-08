@@ -75,14 +75,16 @@
 const CodexReaderLayout={
   refresh(){
     const modal=document.getElementById('modal');if(!modal)return;
-    const reader=!modal.classList.contains('codex-editor')&&!!modal.querySelector('.codex-connections-wrap,.quest-card,.ship-detail-card,.npc-detail,.npc-detail-card,.npc-card,.loot-card,.org-card,.handout-notes,.handout-figure');
+    const reader=!modal.classList.contains('codex-editor')&&!!modal.querySelector('.record-sheet,.codex-connections-wrap,.quest-card,.ship-detail-card,.npc-detail,.npc-detail-card,.npc-card,.loot-card,.org-card,.handout-notes,.handout-figure');
     modal.classList.toggle('codex-reader',reader);modal.classList.toggle('codex-type-surface',!!modal.querySelector('.codex-relation-editor,.codex-mention-editor,.codex-passages,.codex-connection-explorer,.codex-health-group,.codex-health-row,.codex-add-row,.codex-reference-list'));if(!reader)return;
     modal.querySelectorAll('.npc-detail-notes,.ship-detail-notes,.org-notes,.quest-notes,.handout-notes,.loot-note').forEach(note=>{if(!note.textContent.trim()||note.textContent.trim()==='No notes recorded.')note.remove();});
     const quest=modal.querySelector('.quest-card'),share=modal.querySelector('.share-sheet-btn');
     if(quest&&share){const actions=quest.querySelector('.list-actions');if(actions&&!actions.contains(share)){const previous=share.parentElement;actions.append(share);if(previous!==quest&&!previous.children.length)previous.remove();}}
     // Consolidate secondary relationship tools rather than scattering large buttons.
     const sources=[...modal.querySelectorAll('.codex-source-actions')].filter(el=>[...el.querySelectorAll('button')].every(b=>/CodexRelations\.open|CodexMentions\.open/.test(b.getAttribute('onclick')||'')));
-    if(sources.length){let tools=modal.querySelector('.codex-reader-tools');if(!tools){tools=document.createElement('details');tools.className='codex-reader-tools';tools.innerHTML='<summary>Connection tools</summary><div class="codex-reader-tool-buttons"></div>';sources[0].before(tools);}
+    if(sources.length){let tools=modal.querySelector('.codex-reader-tools');if(!tools){tools=document.createElement('details');tools.className='codex-reader-tools';tools.innerHTML='<summary>Connection tools</summary><div class="codex-reader-tool-buttons"></div>';
+      // v42.59: inside Connections (opened with it), not a stray section after the actions.
+      const home=modal.querySelector('.codex-connections-wrap .codex-connections-body');if(home)home.append(tools);else sources[0].before(tools);}
       for(const source of sources){tools.lastElementChild.append(...source.children);source.remove();}
     }
   }

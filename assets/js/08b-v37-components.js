@@ -839,10 +839,41 @@ var holdingsPane = 'all';       // all | ships | islands
   App.openLoot = function(id) {
     const it = (state.loot || []).find(x => x.id === id);
     if (!it) return;
-    // Detail sheet reuses the full legacy loot card (notes unclamped by the
-    // sheet CSS; Sell / Take / Edit / Remove buttons included).
-    App.openSheet(it.name || 'Loot', `${ItemPictures.hero(it, 'loot')}${More.lootCard(it)}${Components.codexConnectionsHub({type:'loot',id:it.id})}
-      <div class="rule-note compact-rule" style="margin-top:10px"><b>Sell</b> adds the agreed amount to the ship's gold. <b>Take</b> moves it into a player's own items (Spoils → Player Items). <b>Remove</b> deletes it without tracking anything — lost, destroyed, or given away.</div>`);
+    // v42.59: the shared skeleton (Item.html), as the player's item already is.
+    // Sell is the type's own job; Take is a section row; Delete is the old
+    // Remove (Forms.removeLoot), so nothing about what each does has changed.
+    const esc = Utils.esc;
+    const r = More.rarityMeta(it.rarity);
+    const magic = it.rarity && it.rarity !== 'mundane';
+    const src = ImageCache.resolve('loot', it) || '';
+    App.openSheet(it.name || 'Loot', Components.recordSheet({
+      name: it.name || 'Item',
+      showName: false,
+      glyph: '\u25c6',
+      thumb: src ? { src } : null,
+      chips: [
+        { label: `${magic ? r.label : 'Mundane'}${More.isConsumable(it) ? ' consumable' : ''}`, lead: true },
+        More.requiresAttunement(it) ? { label: 'Attunement' } : null,
+        { label: 'Ship loot' }
+      ].filter(Boolean),
+      facts: [
+        { label: 'Type', value: it.type || '' },
+        { label: 'Quantity', value: String(Utils.n(it.qty) || 0) },
+        { label: 'Price each', value: Utils.n(it.price) > 0 ? `${Utils.n(it.price).toLocaleString()} gp` : '' }
+      ],
+      media: src ? { src, alt: it.name || 'Item' } : null,
+      body: Utils.codexNote(it.note || '', { type: 'loot', id: it.id }),
+      sections: [{ rows: [{ label: "Take into a player's items", onclick: `Forms.takeLoot('${esc(it.id)}')` }] }],
+      connections: Components.codexConnectionsHub({ type: 'loot', id: it.id }),
+      actions: {
+        primary: { label: 'Sell', onclick: `Forms.sellLoot('${esc(it.id)}')` },
+        edit: `Forms.loot('${esc(it.id)}')`,
+        share: '',
+        remove: `Forms.removeLoot('${esc(it.id)}')`
+      },
+      edited: Components.recordEdited(it),
+      note: "Sell adds the agreed amount to the ship's gold. Take moves it into a player's own items. Delete removes it without tracking anything — lost, destroyed, or given away."
+    }));
   };
   const itemTypeKey = item => String(item.type || 'Other').trim().toLocaleLowerCase() || 'other';
   const itemTypeFacet = (pool, rarity, kind) => {
