@@ -70,7 +70,7 @@ const CodexFacets = (() => {
     return {type,rows,selected,buckets:result.data.aggregations,total:result.pagination.total,allCount(field){const f={...selected};delete f[field];return entry.engine.search({ids,filters:f,per_page:0}).pagination.total;}};
   }
   const count=(view,field,value)=>view.buckets[field]?.buckets.find(b=>b.key===value)?.doc_count||0;
-  const display=(field,value)=>['rarity','itemType'].includes(field)?value.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase()):value;
+  const display=(field,value)=>['rarity','itemType'].includes(field)?value.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase()):field==='entryKind'&&value==='Items'?'Treasure':value;
   let panelOpen=false;
   const lastView=new Map();
   function syncButton(){
@@ -87,7 +87,7 @@ const CodexFacets = (() => {
     const fieldsHtml=fields.filter(field=>type==='other'&&field==='entryKind').map(field=>{
       const selected=view.selected[field]?.[0]||'';
       if(type==='other'&&field==='entryKind'){
-        const choices=[['','All'],['Items','Items'],['Events','Events']];
+        const choices=[['','All'],['Items','Treasure'],['Events','Events']];   // v42.62: the value stays 'Items'
         return '<div class="codex-entry-kind"><div class="status-chips codex-entry-kind-rail" aria-label="Entry categories">'+choices.map(([value,label])=>`<button type="button" class="fchip${selected===value?' active':''}" aria-pressed="${selected===value}" data-entry-kind="${value}" onclick="App.setCodexFacet('other','entryKind',this.dataset.entryKind)">${label} <span class="fcount">${value?count(view,field,value):view.allCount(field)}</span></button>`).join('')+'</div></div>';
       }
       const options=(view.buckets[field]?.buckets||[]).map(b=>`<option value="${Utils.esc(b.key)}" ${selected===b.key?'selected':''}>${Utils.esc(display(field,b.key))} (${b.doc_count})</option>`).join('');

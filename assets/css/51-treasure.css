@@ -1,0 +1,42 @@
+/*
+  51-treasure.css — v42.62  Ship gold and plunder on top of Treasure
+
+  design/codex-tabs/Treasure.html. The Spoils coin cards (12-spoils.css),
+  made compact for a strip above Who holds what: a card is a summary here,
+  not the whole screen, so the padding and number come down and the (i)
+  sits beside the label.
+*/
+.treasure-coins { margin: 4px 0 14px; gap: 10px; }
+.treasure-coins .coin-card { padding: 10px 12px 12px; gap: 6px; text-align: left; }
+.treasure-coins .coin-card .coin-label {
+  display: flex; align-items: center; justify-content: space-between; min-height: 24px;
+}
+.treasure-coins .coin-value { text-align: left; }
+.treasure-coins .coin-value .coin-unit { display: inline; margin: 0 0 0 4px; }
+/* 41-codex-refinement forces font-size: inherit !important inside the Codex
+   body; only the earlier editor-pilot layer with !important gets past it. */
+@layer editor-pilot {
+  #codexOverviewBody .treasure-coins .coin-value { font-size: 1.6rem !important; line-height: 1.1; }
+  #codexOverviewBody .treasure-coins .coin-value .coin-unit { font-size: .8rem !important; }
+  #codexOverviewBody .treasure-coins .coin-label { font-size: .78rem !important; }
+  #codexOverviewBody .treasure-coins .coin-info { font-size: 14px !important; }
+}
+.treasure-coins .coin-step { min-height: 44px; }
+
+/* The (i): a 24px circle drawn inside a 44px target. */
+.coin-info {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; margin: -10px -10px -10px 0; padding: 0;
+  border: 0; background: none; cursor: pointer; color: var(--ink);
+  font: italic 700 14px Georgia, 'Times New Roman', serif; letter-spacing: 0; text-transform: none;
+}
+.coin-info::before {
+  content: ''; position: absolute; width: 24px; height: 24px; border-radius: 999px;
+  border: 1.5px solid var(--brass); background: var(--chart);
+}
+.coin-info { z-index: 0; }
+.coin-info::before { z-index: -1; }
+.coin-info:focus-visible { outline: 2px solid var(--lagoon-deep); outline-offset: -6px; border-radius: 999px; }
+
+.plunder-value-sheet { display: grid; gap: 12px; }
+.plunder-value-sheet .worth-row { padding: 0 2px; }
