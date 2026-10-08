@@ -4,13 +4,16 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v42.66**
+**Current version: web-v43.0**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v43.0 — Every story thread, always.**
+  - Codex › All lists every active story thread; the See all button is gone.
+  - Closes out the Codex redesign (v42.44 – v43.0).
 - **v42.66 — Compact threads, tags that fit, god favour.**
   - Story threads are one compact row each.
   - Row tags are as wide as their text; organisations count members.
@@ -21,9 +24,6 @@ The version lives in three places that always agree: `assets/js/00-config.js`,
   - Each thread opens as a page with its quests, its people and Add quest
     here.
   - Recently viewed is a row of chips.
-- **v42.64 — One editor.**
-  - Every Codex editor has the same sections and the same buttons.
-  - Events, charts and character profiles join the six-section editor.
 
 Full notes for the current delivery are in [SETUP.md](SETUP.md). How to work on
 the project, run the checks and avoid known traps is in [CLAUDE.md](CLAUDE.md).
@@ -54,10 +54,10 @@ unless the address ends in `?cloud=live`.
 ## Checks
 
 Playwright scripts in `tools/` assert against the rendered page. Each release
-adds a `tools/v42NN-check.py`.
+adds a `tools/vNNNN-check.py` (`v4266` for 42.66, `v4300` for 43.0).
 
 ```bash
-python3 tools/v4266-check.py
+python3 tools/v4300-check.py
 python3 tools/contrast-check.py
 python3 tools/layout-check.py
 node tools/globals-check.js
