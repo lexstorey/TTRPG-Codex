@@ -692,6 +692,25 @@ var holdingsPane = 'all';       // all | ships | islands
     const flagSrc = ImageCache.resolveAlt ? (ImageCache.resolveAlt('shipFlags', ship, 'flagImageUrl') || '') : '';
     const crew = (state.npcs || []).filter(n => Utils.locationKey(n.location) === Utils.locationKey(ship.name));
     const sunk = /sunk|lost|destroyed/i.test(ship.status || '');
+    // v42.59: officers resolve through Components.shipOfficerRef, the same path
+    // the list row and the editor use. This sheet read ship.captain and
+    // ship.commodore, which ships do not have — so it said "Unassigned" while
+    // the list and the editor both named the captain.
+    const officer = (role, label) => {
+      const ref = Components.shipOfficerRef(ship, role);
+      if (ref.hidden) return { label, value: 'Secret' };
+      if (ref.record) {
+        const open = ref.type === 'npc' ? `App.openNpc('${esc(ref.id)}')` : `App.openPlayerCharacter('${esc(ref.id)}')`;
+        const retired = ref.type === 'player' && !App.rosterIsActive(ref.record) ? ' <span class="rs-fact-note">retired</span>' : '';
+        return { label, html: true, value: `<button type="button" class="rs-fact-link" onclick="${open}">${esc(ref.name || (ref.type === 'npc' ? 'Unnamed NPC' : 'Unnamed character'))}</button>${retired}` };
+      }
+      // The link is kept on the ship (the editor preserves it); say so rather
+      // than pretending the post is empty.
+      if (ref.id) return { label, value: ref.type === 'npc' ? 'Unavailable NPC' : 'Unavailable character' };
+      // Captain always shows, even unassigned: "who has her" is the first thing
+      // anyone asks of a ship. An empty Commodore row is dropped.
+      return { label, value: role === 'captain' ? 'Unassigned' : '' };
+    };
     App.openSheet(ship.name || 'Ship', Components.recordSheet({
       name: ship.name || 'Unnamed ship',
       secret: ship.secret === true,
@@ -703,10 +722,8 @@ var holdingsPane = 'all';       // all | ships | islands
         { label: ship.status || 'Active' }
       ],
       facts: [
-        // Captain always shows, even unassigned: "who has her" is the first
-        // thing anyone asks of a ship, and an absent row read as an omission.
-        { label: 'Captain', value: ship.captain || 'Unassigned' },
-        { label: 'Commodore', value: ship.commodore || '' },
+        officer('captain', 'Captain'),
+        officer('commodore', 'Commodore'),
         { label: 'Home port', value: Utils.tidyLocation(ship.homePort || ship.location) || '' },
         { label: sunk ? 'Lost on' : 'Crew', value: sunk ? (ship.sunkDay ? `Day ${ship.sunkDay}` : '') : (crew.length ? String(crew.length) : '') }
       ],

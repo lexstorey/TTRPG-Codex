@@ -94,3 +94,26 @@
 #modal.codex-editor .modal-head:has(> .ed-cancel) h2 { text-align: center; }
 /* The title takes focus on open so a screen reader starts there; it is not a control. */
 #modal.codex-editor .modal-head:has(> .ed-cancel) h2:focus { outline: none; box-shadow: none; }
+
+/* ---------- v42.59: the footer covers the bottom edge, all editors ---------- */
+/* The body is the scroller and had 24px of bottom padding; a sticky footer is
+   measured from inside that padding, so it parked 14px above the bottom with
+   form text showing beneath it, and 20px short of each side. The body now has
+   no bottom padding, the footer sits flush (bottom: 0), bleeds to both edges,
+   carries the safe-area inset itself, and is opaque. scroll-padding keeps a
+   focused field (keyboard open) clear of it. Applies to every
+   #modal.codex-editor, the older chart/event/fleet editors included. */
+#modal.codex-editor { --ed-pad-x: 20px; }
+@media (min-width: 700px) { #modal.codex-editor { --ed-pad-x: 28px; } }
+#modal.codex-editor .editor-body {
+  padding-bottom: 0;
+  scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+#modal.codex-editor .editor-body > .form-actions {
+  position: sticky; bottom: 0; z-index: 3;
+  width: auto; margin: 16px calc(-1 * var(--ed-pad-x)) 0;
+  padding: 10px var(--ed-pad-x) calc(10px + env(safe-area-inset-bottom));
+  background: var(--chart);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -10px 12px -8px rgba(29, 23, 17, .22);
+}

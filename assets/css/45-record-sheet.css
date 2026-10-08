@@ -62,6 +62,20 @@ button.rs-thumb { cursor: pointer; }
 .rs-fact:last-child { border-bottom: 0; }
 .rs-fact dt { font-size: var(--t0); color: var(--muted); }
 .rs-fact dd { margin: 0; font-size: var(--t1); font-weight: var(--fw-emph); text-align: right; }
+/* v42.59: the label never shrinks ("Locatio / n"); the value takes what is
+   left and wraps inside it, so a long ship name can't squeeze the label. */
+.rs-fact { align-items: baseline; }
+.rs-fact dt { flex: 0 0 auto; white-space: nowrap; }
+.rs-fact dd { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+/* A linked value is the same text as any other value — family, size and
+   weight inherited from dd. Colour and the dotted underline say it's a link.
+   (.ship-location-jump set the display weight, 800 against the values' 600.) */
+.rs-fact dd :is(.rs-fact-link, .loc-jump, .ship-location-jump) {
+  font: inherit; color: var(--lagoon-deep, #14615c); text-align: inherit;
+  background: none; border: 0; padding: 0; margin: 0; min-height: 0; cursor: pointer;
+  text-decoration: underline dotted; text-underline-offset: 2px;
+}
+.rs-fact dd .rs-fact-note { font-weight: 400; color: var(--muted); font-size: var(--t0); }
 
 /* 3 — media */
 .rs-media {

@@ -65,7 +65,7 @@ const CodexRows = (() => {
       const crew = (state.npcs || []).filter(n => visible(n) && Utils.locationKey(n.location) === Utils.locationKey(record.name)).length;
       const relation = record.relation || 'Unknown';
       return { className: 'codex-ship-card', image: CodexEntries.image('ship', record, 'connection'),
-        subtitle: join([captain.hidden ? 'Secret captain' : captain.name || 'Unassigned captain', record.homePort || (crew ? `${crew} crew` : '')]),
+        subtitle: join([captain.hidden ? 'Secret captain' : captain.name || (captain.id ? 'Unavailable captain' : 'Unassigned captain'), record.homePort || (crew ? `${crew} crew` : '')]),
         badges: [badge(relation, /owned|allied|friendly/i.test(relation) ? 'ok' : /hostile|enemy/i.test(relation) ? 'danger' : /suspicious/i.test(relation) ? 'warn' : '')],
         statusLabel: join([record.status || 'Unknown', relation]), data: { 'ref-type': 'ship', 'ref-id': record.id, status: String(record.status || 'Unknown').toLowerCase() } };
     },

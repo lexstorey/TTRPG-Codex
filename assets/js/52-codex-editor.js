@@ -68,7 +68,11 @@ const CodexEditor = {
       if (!body.contains(active) || !active.matches('input,textarea,select,[contenteditable="true"]')) return;
       const rect = active.getBoundingClientRect();
       const area = body.getBoundingClientRect();
-      const top = area.top + 12, bottom = area.bottom - 12;
+      // v42.59: the sticky footer covers the bottom of the body; a field
+      // revealed behind it is still hidden. Stop above the footer instead.
+      const bar = body.querySelector(':scope > .form-actions');
+      const barTop = bar && bar.getClientRects().length ? bar.getBoundingClientRect().top : area.bottom;
+      const top = area.top + 12, bottom = Math.min(area.bottom, barTop) - 12;
       const delta = rect.top < top ? rect.top - top
         : rect.bottom > bottom ? Math.min(rect.bottom - bottom, Math.max(0, rect.top - top)) : 0;
       if (Math.abs(delta) > 1) body.scrollTop += delta;

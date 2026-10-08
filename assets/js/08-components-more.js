@@ -432,7 +432,11 @@ const Components = {
       html += `<option value="preserve:npc:${Utils.esc(npcId)}" selected>Secret or unavailable NPC — keep current link</option>`;
     }
     if (playerId && !players.some(r => String(r.id) === playerId)) {
-      html += `<option value="preserve:player:${Utils.esc(playerId)}" selected>Unavailable player character — keep current link</option>`;
+      // v42.59: a retired character still exists; name them rather than
+      // calling the link "unavailable". Same resolver as the sheet and list.
+      const kept = Components.shipOfficerRef(record, key);
+      const label = kept.record ? `${kept.name || 'Unnamed character'} (retired) — keep current link` : 'Unavailable player character — keep current link';
+      html += `<option value="preserve:player:${Utils.esc(playerId)}" selected>${Utils.esc(label)}</option>`;
     }
     if (players.length) html += `<optgroup label="Player characters">${players.map(r => `<option value="player:${Utils.esc(r.id)}" ${selected === `player:${r.id}` ? 'selected' : ''}>${Utils.esc(App.displayName(r.name))} — ${Utils.esc(r.name)}</option>`).join('')}</optgroup>`;
     if (npcs.length) html += `<optgroup label="NPCs">${npcs.map(npc => `<option value="npc:${Utils.esc(npc.id)}" ${selected === `npc:${npc.id}` ? 'selected' : ''}>${Utils.esc(npc.name || 'Unnamed NPC')}${npc.status === 'Dead' ? ' — Dead' : ''}</option>`).join('')}</optgroup>`;
