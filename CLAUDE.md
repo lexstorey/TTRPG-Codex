@@ -269,7 +269,10 @@ at the end of that file.
 
 - Closed-state filter summary: count plus the active filters on one line. The
   funnel exists; this is the summary row above it.
-- Retarget or retire `tools/v4176-check.py`.
+- Retarget or retire `tools/v4176-check.py`, and the other stale assertions:
+  about 35 across 17 older checks fail identically on v42.56 and v42.58
+  (SETUP.md v42.58 Gate lists them). `v4182` calls `Components.codexRowImage`,
+  which no longer exists.
 - At 360px a row with a photo leaves names 71–86px beside a whole tag.
   Possible: a smaller tag type size below 380px.
 

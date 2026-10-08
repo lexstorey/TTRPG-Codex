@@ -125,7 +125,36 @@ deliberately, and the floors are in the check.
 
 ## Gate (v42.58)
 
-GATE-PLACEHOLDER
+| Check | Result |
+|---|---|
+| `tools/v4258-check.py` (new) | PASS, 23/23 |
+| `tools/v4257-check.py` | PASS, 112/112 |
+| `tools/sync-check.py --guard-self-test` | PASS, 10/10, offline |
+| `tools/sync-check.py` | SKIP until a test project is configured; pointed at production it refuses with exit 2 |
+| `tools/contrast-check.py` | PASS — 505 elements, WCAG AA |
+| `tools/layout-check.py` | PASS |
+| `globals-check.js` | clean, 99 files |
+| `node --check` on every changed file, including the vendored library | clean |
+| Every check in `tools/` | **23 of 40 pass, up from 4 of 38 on v42.56. No check fails that didn't already fail on v42.56.** |
+
+How that was compared: each check's FAIL lines on v42.58 against the v42.56
+run made earlier with no network access, which is the same local-only
+situation v42.58 now gives by design. The only differences are removals:
+- Every "no JS errors" failure is gone, because nothing tries to reach an
+  unreachable cloud any more.
+- `v4244`'s "every tag ends on the same edge" now passes.
+
+v42.57 couldn't serve as the baseline. With jsdelivr allowed it spends 8.5s
+trying to reach production at startup, and every check crashed on the empty
+game data.
+
+**Still failing, and failing the same way on v42.56:** about 35 assertions in
+17 older checks. They're expectations the app has since moved past: item
+sheet layout, rarity sort order, fleet damage, the pinned-category toggle,
+the bastion form wrapper, a short category starting open (`v4176`). `v4182`
+crashes on both builds because it calls `Components.codexRowImage`, which no
+longer exists. Per §1 of CLAUDE.md these should be retargeted or retired, one
+check at a time. That's left for a later release.
 
 ---
 
