@@ -57,7 +57,11 @@
   // value itself is the button for an exact edit; the two step buttons cover
   // the common small adjustments.
   function coinCard(opts) {
-    const { label, value, unit, note, tone, stepId, step, exact } = opts;
+    const { label, value, unit, note, tone, stepId, step, exact, info } = opts;
+    // v42.62: an optional (i) beside the label opens reference for this figure.
+    const infoBtn = info
+      ? `<button type="button" class="coin-info" aria-label="${esc(info.label)}" title="${esc(info.label)}" onclick="${info.action}">i</button>`
+      : '';
     const steps = stepId
       ? `<div class="coin-steps">
            <button type="button" class="coin-step" aria-label="Decrease ${esc(label)} by ${step}" onclick="Actions.adjustResource('${stepId}', ${-step})">−${step}</button>
@@ -68,10 +72,10 @@
       ? `<button type="button" class="coin-value" onclick="${exact}" aria-label="Set ${esc(label)} exactly">${esc(value)}${unit ? `<span class="coin-unit">${esc(unit)}</span>` : ''}</button>`
       : `<div class="coin-value is-static">${esc(value)}${unit ? `<span class="coin-unit">${esc(unit)}</span>` : ''}</div>`;
     return `<div class="coin-card${tone ? ' ' + tone : ''}">
-      <div class="coin-label">${esc(label)}</div>
+      <div class="coin-label">${esc(label)}${infoBtn}</div>
       ${valueEl}
       ${steps}
-      <div class="coin-note">${esc(note)}</div>
+      ${note ? `<div class="coin-note">${esc(note)}</div>` : ''}
     </div>`;
   }
 
@@ -95,6 +99,10 @@
     return `<div class="rule-note compact-rule">Selling all ${plunder} plunder, after the crew's cut. Sell 1 per day; a CHA DC 15 adds +100 gp. Withholding the crew cut drops morale by 2 per plunder.</div>
       <div class="lrow-list">${rows}</div>`;
   }
+
+  // v42.62: Treasure (90-treasure.js) reuses both.
+  Components.coinCard = coinCard;
+  Components.plunderSaleTable = plunderSaleTable;
 
   Components.coinPane = function() {
     const shipOn = App.featureEnabled('ship');

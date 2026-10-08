@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v42.61**.
+Current version: **web-v42.62**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -86,7 +86,7 @@ Miss the third and it works online and 404s offline.
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
 `assets/js/00-config.js`, and all 166 `?v=` strings in `index.html`. A
-`sed -i 's/web-v42\.61/web-v42.62/g' index.html sw.js assets/js/00-config.js`
+`sed -i 's/web-v42\.62/web-v42.63/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -194,7 +194,7 @@ redesigned, **update the check** rather than deleting it or working around it.
 
 ---
 
-## 4 · The Codex design system (built, v42.44 – v42.61)
+## 4 · The Codex design system (built, v42.44 – v42.62)
 
 Eight record types — NPC, Quest, Place, Ship, Organisation, Item, Handout, PC —
 used to have eight ad-hoc layouts. They now share one skeleton. The wireframes
@@ -260,6 +260,19 @@ is what made the rail bounce.
 opens the bottom sheet from `design/codex-tabs/Filters.html` (draft selection,
 live counts, Show applies, Escape/backdrop discard, Clear all resets the draft,
 Sort per category). The inline dropdown panel is gone.
+
+### Treasure — `90-treasure.js`, `assets/css/51-treasure.css` (v42.62)
+
+Codex › Other › Items is labelled **Treasure** (the facet value is still
+`Items`). Ship gold and plunder sit above Who holds what, built with the
+Spoils coin cards (`Components.coinCard`, exported from `29-spoils.js`). The
+(i) opens `App.openPlunderValue`. **There is no Spoils screen any more**:
+`NAV_DEFS` has no `treasure`, `shiploot` or `playeritems`, the feature
+toggle is gone, and `App.go('treasure')` redirects to `App.openCodexTreasure()`.
+`Render.treasure` and `#screen-treasure` still exist only because older
+filter handlers call them; nothing shows that screen. Coin sizes inside
+`#codexOverviewBody` need the `editor-pilot` layer (the type-scale trap).
+`tools/v4168` and `v4169` still drive the old screen and need retargeting.
 
 ### Connections — `16-codex-connections.js` (v42.59)
 

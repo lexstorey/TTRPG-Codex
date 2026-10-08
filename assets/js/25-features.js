@@ -46,8 +46,9 @@
       nav:['fleet'], screens:['fleet'], requires:[] },
     { id:'bastions', label:'Bastion Holdings', hint:'Party bases with facilities, orders and weekly turns, shown on the Holdings screen.',
       nav:[], screens:[], pane:'bastions', requires:[] },
-    { id:'treasure', label:'Spoils', hint:'Ship gold, plunder, ship loot and each player’s carried items.',
-      nav:['treasure','shiploot','playeritems'], screens:['treasure'], requires:[] },
+    // v42.62: Spoils is gone — ship gold, plunder and every item live in Codex
+    // › Other › Treasure, which the Codex toggle covers. A saved
+    // features.treasure flag is simply ignored.
     { id:'calendar', label:'Calendar', hint:'The Golarion calendar, festivals and timed events.',
       nav:['calendar'], screens:['calendar'], requires:[] },
     { id:'favour', label:'Captain’s Favour', hint:'The crew standing board owned by one player.',
