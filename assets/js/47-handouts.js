@@ -67,6 +67,7 @@
     </div><div class="form-actions">
       <button class="button secondary" onclick="Forms.handout('${esc(h.id)}')">Edit</button>
       <button class="button secondary" onclick="Modal.close()">Close</button>
+      ${canDelete() ? `<button class="button danger" onclick="Actions.deleteHandoutConfirm('${esc(h.id)}')">Delete</button>` : ''}
     </div>`);
   };
   App.openQuestFromHandout = function(id) {
