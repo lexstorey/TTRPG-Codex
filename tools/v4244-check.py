@@ -517,7 +517,8 @@ def main():
           Utils.invalidateDerivedCaches?.();
           App.openCodexConnections('location','tpp');
           return new Promise(r => setTimeout(() => {
-            const chip = document.querySelector('.codex-connection-filters .fchip');
+            // v42.59: the Connections view's filter rail is .cx-type-rail (Connections-sheet.html).
+            const chip = document.querySelector('.cx-type-rail .cx-chip, .codex-connection-filters .fchip');
             r(chip ? { radius: getComputedStyle(chip).borderRadius, label: chip.textContent.trim().slice(0, 12) } : null);
           }, 700)); }""")
         check("filter chips elsewhere keep their pills",
@@ -542,17 +543,20 @@ def main():
           Utils.invalidateDerivedCaches?.();
           App.openCodexConnections('location','cpp');
           return new Promise(r => setTimeout(() => {
-            const tools = document.querySelector('.codex-connection-explorer-tools');
+            // v42.59: rebuilt on Connections-sheet.html — a long section shows
+            // three rows (the board) and a "Show N more" button.
+            const tools = document.querySelector('.cx-tools, .codex-connection-explorer-tools');
+            const rows = [...document.querySelectorAll('.cx-row')];
             r({ sticky: tools ? getComputedStyle(tools).position : '',
-                hidden: document.querySelectorAll('.cxn-row-hidden').length,
-                more: [...document.querySelectorAll('.cxn-show-more')].map(b => b.textContent.trim()),
+                hidden: rows.filter(x => x.hidden).length,
+                more: [...document.querySelectorAll('.cx-more')].filter(b => !b.hidden).map(b => b.textContent.trim()),
                 items: document.querySelectorAll('.codex-connection-item').length }); }, 700)); }""")
         check("search and filters stay put while the list scrolls", cxn["sticky"] == "sticky", cxn["sticky"])
-        check("a long group shows five and offers the rest",
-              cxn["hidden"] == 10 and cxn["more"] == ["Show 10 more"], str(cxn))
-        opened = page.evaluate("""() => { document.querySelector('.cxn-show-more')?.click();
-          return { hidden: document.querySelectorAll('.cxn-row-hidden').length,
-                   more: document.querySelectorAll('.cxn-show-more').length }; }""")
+        check("a long group shows three and offers the rest",
+              cxn["hidden"] == 12 and cxn["more"] == ["Show 12 more"], str(cxn))
+        opened = page.evaluate("""() => { [...document.querySelectorAll('.cx-more')].find(b => !b.hidden)?.click();
+          return { hidden: [...document.querySelectorAll('.cx-row')].filter(x => x.hidden).length,
+                   more: [...document.querySelectorAll('.cx-more')].filter(b => !b.hidden).length }; }""")
         check("  and the rest appear when asked for", opened == {"hidden": 0, "more": 0}, str(opened))
 
         for scr in ("overview", "codex", "maps", "more"):

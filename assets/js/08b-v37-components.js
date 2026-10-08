@@ -853,7 +853,7 @@ var holdingsPane = 'all';       // all | ships | islands
       thumb: src ? { src } : null,
       chips: [
         { label: `${magic ? r.label : 'Mundane'}${More.isConsumable(it) ? ' consumable' : ''}`, lead: true },
-        More.requiresAttunement(it) ? { label: 'Attunement' } : null,
+        More.requiresAttunement(it) ? { label: 'Requires attunement' } : null,
         { label: 'Ship loot' }
       ].filter(Boolean),
       facts: [

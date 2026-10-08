@@ -113,7 +113,9 @@
 
 /* ---------- v42.59: the Connections explorer (Connections-sheet.html) ---------- */
 .cx-explorer { display: flex; flex-direction: column; gap: 12px; }
-.cx-tools { display: flex; flex-direction: column; gap: 10px; }
+/* Search and the type rail stay put while a long list scrolls, as before. */
+.cx-tools { display: flex; flex-direction: column; gap: 10px; position: sticky; top: 0; z-index: 2;
+  margin: 0 -2px; padding: 4px 2px 8px; background: var(--chart); }
 .cx-tools .search-line input { min-height: 44px; border-radius: 12px; font-size: 16px; }
 .cx-type-rail { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
 .cx-type-rail::-webkit-scrollbar { display: none; }
