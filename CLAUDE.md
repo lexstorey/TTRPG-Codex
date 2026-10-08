@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v42.62**.
+Current version: **web-v42.65**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -86,7 +86,7 @@ Miss the third and it works online and 404s offline.
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
 `assets/js/00-config.js`, and all 166 `?v=` strings in `index.html`. A
-`sed -i 's/web-v42\.62/web-v42.63/g' index.html sw.js assets/js/00-config.js`
+`sed -i 's/web-v42\.65/web-v42.66/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -194,9 +194,9 @@ redesigned, **update the check** rather than deleting it or working around it.
 
 ---
 
-## 4 · The Codex design system (built, v42.44 – v42.62)
+## 4 · The Codex design system (built, v42.44 – v42.65)
 
-Eight record types — NPC, Quest, Place, Ship, Organisation, Item, Handout, PC —
+Nine record types — NPC, Quest, Place, Ship, Organisation, God, Item, Handout, PC —
 used to have eight ad-hoc layouts. They now share one skeleton. The wireframes
 these were built from are in `design/` (§6); when something looks wrong, the
 board is the reference, not taste.
@@ -274,6 +274,27 @@ filter handlers call them; nothing shows that screen. Coin sizes inside
 `#codexOverviewBody` need the `editor-pilot` layer (the type-scale trap).
 `tools/v4168` and `v4169` still drive the old screen and need retargeting.
 
+### Gods — `91-gods.js`, `assets/css/52-gods.css` (v42.63)
+
+Type `god`, collection `gods`, under Codex › Other (`otherMode` `god`, facet
+`entryKind` value `Gods`, filter `domain`). Titles are `aliases`; domains a
+cleaned list; followers `followerNpcIds` / `followerPlayerIds` on the god,
+like an organisation's members. Registered in `03c` (so it must stay in that
+file's table, which 14 reads at load), 14, 80, 88, 16, 08c, 83, 04 and 01. A
+type added after `27-share-links.js` registers through `App.shareableTypes`;
+one added after `88-editor-skeleton.js` calls `CodexEditor.trackSaves(kind)`
+or Save & add another saves and stops.
+
+### Story threads and the All page — `14-codex-overview.js` (v42.65)
+
+`buildStoryThreads` groups live quests (not Completed, not **Failed**) by
+place. A thread's `people` are its givers (`giverRef`, or a giver name that
+matches an NPC) and the npc/player tokens in its notes; `residents` are the
+other living NPCs at the place. Threads rank by quests then people, never by
+town size. All shows five cards then "See all"; the thread page is drawn
+into `#screen-codex` and calls `App.restyleCodexRows()` (87), since it is
+rendered outside the paths 87 wraps.
+
 ### Connections — `16-codex-connections.js` (v42.59)
 
 The full view (`App.openCodexConnections`) follows `Connections-sheet.html`:
@@ -308,6 +329,12 @@ Details, so a new field never vanishes.
   handout sheet gained its Delete (DM only) in v42.57.
 - `84-editor-rules.js` still unifies footers; it skips adding a footer Cancel
   when the header has one.
+- **One button vocabulary** (v42.64, `Edit-buttons.html`): every Codex
+  editor — events, charts and the character profile included — has Cancel ·
+  sentence-case title · Save, a footer of only Save (+ Save & add another),
+  one brass Save colour, and **quiet** in-form buttons (no fill). Titles come
+  from `NOUN` in 88. Types with no sheet (`NO_SHEET`: event, map) keep one
+  Delete as `.ed-delete-row`, the form's last row.
 
 ---
 
@@ -333,7 +360,11 @@ at the end of that file.
 - Closed-state filter summary: count plus the active filters on one line. The
   funnel exists; this is the summary row above it.
 - Handout sheets have no Share: `27-share-links.js` does not cover the handout
-  type. The Handout board shows one.
+  type. The Handout board shows one. Since v42.63 it is one line —
+  `App.shareableTypes.handout = { label, opener: 'openHandout', find }` — plus
+  `share:` in the handout's `recordSheet` spec.
+- Retarget `tools/v4168` and `v4169` from the removed Spoils screen to Codex ›
+  Treasure (same three failures each on v42.61 and v42.62).
 - Retarget or retire `tools/v4176-check.py`, and the other stale assertions:
   about 35 across 17 older checks fail identically on v42.56 and v42.58
   (SETUP.md v42.58 Gate lists them). `v4182` calls `Components.codexRowImage`,

@@ -1,3 +1,118 @@
+# v42.63 – v42.65 — Gods, one editor, and the Codex All page
+
+`main` delivers three releases on top of v42.62 (below), each built from
+boards in `design/` and each with its own check:
+
+| Release | Boards | Check |
+|---|---|---|
+| v42.63 Gods | `codex-entries/God.html`, `Edit-God.html` | `tools/v4263-check.py` (22) |
+| v42.64 Editors | `codex-entries/Edit-buttons.html` | `tools/v4264-check.py` (≈100, all 13 editors) |
+| v42.65 All page | `codex-tabs/All.html`, `Thread.html` | `tools/v4265-check.py` (21) |
+
+All three pass. `v4264` fails 47 assertions on v42.63 and `v4265` fails on
+v42.64, so both measure real change. The full suite ran once on v42.65 and
+was compared with v42.62 (see the Gate below).
+
+## v42.63 — Gods
+
+Codex › Other now reads **All · Treasure · Gods · Events**. A god has:
+- a **name**
+- **titles**, which work exactly like aliases: they're searchable and work
+  in description links
+- **domains**, which become chips and a filter. "chaos, Luck; water, Luck"
+  is saved as Chaos, Luck, Water.
+- a **holy symbol** picture
+- a **description**, which takes description links
+- **followers**: NPCs and player characters
+
+The sheet is the standard record sheet:
+- Titles and Domains as facts
+- Description, then Followers as faces
+- Connections
+- Followers… · Edit · Share · Delete
+
+The editor is the six-section editor. An NPC's Connections lists the god
+they follow, and a god's lists its followers. Gods sync, pin, share and
+appear in Add like every other type.
+
+## v42.64 — One editor, one button vocabulary
+
+All 13 Codex editors now follow the same rules: NPC, quest, place, ship,
+organisation, god, ship item, item, handout, event, chart, fallen PC and
+character.
+- **The six-section editor everywhere.** Event, chart and the character
+  profile were the three still on the old form.
+- **Header:** Cancel · title · Save. Titles are in sentence case ("Edit
+  quest", "Edit chart").
+- **Footer:** Save, plus Save & add another where it applies. Nothing else.
+- **One Save colour.** The header Save was teal and the footer Save brass;
+  both are brass now.
+- **Quiet buttons inside the form.** The four filled teal buttons under
+  every Notes field are now a quiet row: Check names, Links, and ↶ ↷ for
+  Undo and Redo. Phones have no undo key, so those two stay.
+- **"Create and link a new entry"** boxes became one quiet "+ New NPC" (or
+  "+ New place", and so on) that opens the same panel.
+- **Quest giver** wording is plain English: "Typed name — not linked to an
+  entry", "Choose an entry" and "Unlink".
+- **Delete** is never in an editor. The exception is events and charts,
+  which have no read-only sheet: they keep exactly one "Delete event" or
+  "Delete chart", as the last row of the form. They used to show Delete
+  twice.
+- **Fixed:** Save & add another on a god saved and then stopped. A type
+  registered after the editor loaded never got the reopen. The editor now
+  exposes `CodexEditor.trackSaves(kind)`.
+
+## v42.65 — The Codex All page and story threads
+
+**All page:**
+- Story threads come first. Each is a card showing:
+  - the place
+  - the counts as icons (quests, people, ships)
+  - the first two quests with their status
+  - the faces of the people in them
+- Five threads show, then "See all N threads".
+- Recently viewed is now a single row of chips called **Jump back in**.
+- **Recently edited** says when and by whom ("NPC · Day 20 by Dave").
+- The DM's health check is one row.
+
+**Threads:**
+- Failed quests are no longer part of an active thread.
+- **People** are the quest givers and the characters the quests link. They
+  are no longer every living NPC at the place.
+- Threads rank by their quests, so a big port with one quest no longer
+  outranks a quieter place with three.
+
+**The thread page** reads like a record sheet:
+- "‹ Codex" and the place name once
+- chips for the thread and its counts
+- quest rows, which now get the row redesign (0 of 15 rows had it before)
+- **In these quests** and **Also at <place>** as face piles; tapping one
+  lists the people
+- Open <place>, and **Add quest here**, which opens Add quest with the
+  location already filled in
+
+The teal "Back to Codex Overview" bar and the dark hero card are gone.
+
+## Files (v42.63 – v42.65)
+
+- New: `assets/js/91-gods.js`, `assets/css/52-gods.css`,
+  `tools/v4263-check.py`, `tools/v4264-check.py`, `tools/v4265-check.py`
+- New boards: `design/codex-entries/God.html`, `Edit-God.html`,
+  `Edit-buttons.html`
+- Gods are registered in `03c` (type), `14` (overview, Other, Add),
+  `80` (facets), `88` (layout), `16` (connections), `08c` (row),
+  `27` (share — `App.shareableTypes`), `83`, `04` (image upload) and `01`
+  (default state).
+- Editors: `88-editor-skeleton.js` (event, chart and character layouts;
+  titles; the Delete row; `trackSaves`), `65-readable-links.js` (Notes row),
+  `69-create-and-link.js` ("+ New …"), `61-quest-givers.js` (wording) and
+  `50-editor-skeleton.css`.
+- All page: `14-codex-overview.js` (threads, cards, page),
+  `54-codex-discovery.js` (Jump back in), `87-codex-rows.js`
+  (`App.restyleCodexRows`) and `48-codex-rows.css`.
+
+---
+
 # v42.62 — Treasure
 
 `main` delivers this on top of v42.61 (below). Built from
