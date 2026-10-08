@@ -30,6 +30,19 @@ The version lives in three places that always agree: `assets/js/00-config.js`,
 Full notes for the current delivery are in [SETUP.md](SETUP.md). How to work on
 the project, run the checks and avoid known traps is in [CLAUDE.md](CLAUDE.md).
 
+## Deploying (the zip for Cloudflare)
+
+Don't use GitHub's green "Download ZIP" button. It wraps everything in a
+`TTRPG-Codex-main/` folder. Instead, every merge to `main` builds a flat zip,
+with `index.html`, `sw.js`, `_headers` and `assets/` at the base level and no
+dev files:
+
+**https://github.com/lexstorey/TTRPG-Codex/releases/download/site/shackles-site.zip**
+
+Upload that zip as it is. The build (`.github/workflows/site-zip.yml`) checks
+that every file the page and its offline cache need is in the zip before
+publishing it.
+
 ## Running locally
 
 ```bash
