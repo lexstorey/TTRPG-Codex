@@ -647,40 +647,107 @@
     </section>`;
   };
 
-  /* ---- Explorer: one place to search, filter and browse everything ---- */
-  // v41.76: each category is a details, so Location views and the like can be
-  // folded away. Long ones start closed.
-  const explorerCategory = (ref, entry) => `<details class="codex-connection-explorer-group tone-${Utils.esc(entry.group)}" data-explorer-category="${Utils.esc(entry.key)}" data-explorer-group="${Utils.esc(entry.group)}">
-    <summary class="codex-connection-explorer-heading"><b>${Utils.esc(entry.title)}</b><span class="cxn-section-count">${entry.items.length}</span></summary>
-    <div class="codex-connection-explorer-grid${entry.items.every(item => item.alias) ? ' is-aliases' : ''}">${entry.items.map(item => Components.codexConnectionItem(item,{full:true})).join('')}</div>
-  </details>`;
+  /* ---- Explorer: one place to search, filter and browse everything ----
+     v42.59: rebuilt on design/codex-entries/Connections-sheet.html. A search,
+     a rail of record TYPES (All, People, Places, Ships, and whichever others
+     this record has), then compact sections by how the tie is known:
+
+       Recorded by hand    relationships someone recorded (Family, Personal, Social)
+       Through the data    recorded fields — place, giver, captain, membership —
+                           and records that share its places and plots
+       Mentioned in notes  named in text; a mention never confirms a tie
+       Possible matches    unconfirmed suggestions (only when there are any)
+       Archived            dead, sunk, completed and retired records, each row
+                           saying which — still connected, never dropped
+
+     Rows are the shared compact item (Components.codexConnectionItem) with a
+     provenance badge. Long sections show three and "Show N more". */
+  const EXPLORER_TYPES = [
+    ['people', 'People', ['npc', 'player', 'pc']],
+    ['places', 'Places', ['location', 'placeName', 'map', 'mapPin', 'locationView', 'holding']],
+    ['ships', 'Ships', ['ship']],
+    ['quests', 'Quests', ['quest']],
+    ['orgs', 'Organisations', ['org']],
+    ['items', 'Items', ['loot', 'playerItem']],
+    ['handouts', 'Handouts', ['handout']],
+    ['events', 'Events', ['event']]
+  ];
+  const typeBucket = type => (EXPLORER_TYPES.find(([, , types]) => types.includes(type)) || ['other'])[0];
+  const EXPLORER_SECTIONS = [
+    ['hand', 'Recorded by hand', 'Recorded'],
+    ['data', 'Through the data', ''],
+    ['notes', 'Mentioned in notes', 'Mentioned'],
+    ['suggest', 'Possible matches', 'Unconfirmed'],
+    ['past', 'Archived', '']
+  ];
+  const sectionFor = entry => entry.group === 'direct' ? (entry.key === 'recorded-roles' ? 'data' : 'hand')
+    : entry.group === 'story' ? 'data' : entry.group === 'reference' ? 'notes'
+    : entry.group === 'suggestion' ? 'suggest' : entry.group === 'past' ? 'past' : 'data';
+  const SHOW_FIRST = 3;
+  const explorerRow = (item, section, badge) => {
+    const row = Components.codexConnectionItem(item);
+    // Archived rows say what happened (Dead, Sunk, Completed); the others say
+    // how the tie is known. Inserted before the chevron, inside the row.
+    // A tie to a dead or sunk record is still a tie, but the row says so.
+    const state = String(item.status || '').split(' · ')[0];
+    const past = item.period === 'past' ? state : '';
+    const label = section === 'past' ? (state || 'Archived') : [badge, past].filter(Boolean).join(' · ');
+    const tagged = label ? row.replace('<span class="codex-connection-chevron"', `<span class="cx-badge cx-badge-${section}">${Utils.esc(label)}</span><span class="codex-connection-chevron"`) : row;
+    return `<div class="cx-row" data-cx-type="${typeBucket(item.type)}">${tagged}</div>`;
+  };
   App.openCodexConnections = function(type, id, initial='all') {
     const data = Utils.codexConnectionData({type, id});
     if (!data.categories.length) return App.toast('No visible Codex connections were found.');
-    const ordered = orderedCategories(data);
-    const groupCounts = Object.fromEntries(GROUP_ORDER.map(group=>[group,groupCount(ordered.filter(entry=>entry.group===group))]));
+    const seen = new Set(), sections = new Map(EXPLORER_SECTIONS.map(([key]) => [key, []])), aliases = [];
+    for (const entry of orderedCategories(data)) {
+      const key = sectionFor(entry);
+      for (const item of entry.items) {
+        if (item.alias) { aliases.push(item.name); continue; }
+        // One row per record per section: a record recorded twice (Family and
+        // Social) is one row with both reasons, not two.
+        const k = `${key}|${item.type}:${item.id}`;
+        if (seen.has(k)) { const prev = sections.get(key).find(r => r.type === item.type && r.id === item.id); if (prev && item.reason && !prev.reasons.includes(item.reason)) { prev.reasons.push(item.reason); prev.reason = prev.reasons.join(' · '); } continue; }
+        seen.add(k);
+        sections.get(key).push({ ...item, reasons: [...(item.reasons || [item.reason]).filter(Boolean)] });
+      }
+    }
+    const all = [...sections.values()].flat();
+    const counts = Object.fromEntries(EXPLORER_TYPES.map(([key, , types]) => [key, all.filter(item => types.includes(item.type)).length]));
     const initialValue = String(initial || 'all');
-    const categoryInitial = initialValue.startsWith('category:') ? initialValue.slice(9) : '';
-    const groupInitial = initialValue.startsWith('group:') ? initialValue.slice(6) : '';
-    const activeFilter = categoryInitial ? `category:${categoryInitial}` : (groupInitial || 'all');
-    const filters = [`<button type="button" class="fchip ${activeFilter === 'all' ? 'active' : ''}" data-connection-filter="all" onclick="App.filterCodexConnections(this,'all')">All <span class="fcount">${data.totalRecords + data.aliasCount}</span></button>`]
-      .concat(GROUP_ORDER.filter(group => groupCounts[group]).map(group => `<button type="button" class="fchip ${activeFilter === group ? 'active' : ''}" data-connection-filter="${group}" onclick="App.filterCodexConnections(this,'${group}')">${GROUPS[group].label} <span class="fcount">${groupCounts[group]}</span></button>`)).join('');
-    const bands = new Map();
-    ordered.forEach(entry => { if (!bands.has(entry.group)) bands.set(entry.group, []); bands.get(entry.group).push(entry); });
-    const groupsHtml = [...bands.entries()].map(([group, entries]) =>
-      `<div class="cxn-explorer-band tone-${Utils.esc(group)}" data-explorer-band="${Utils.esc(group)}"><span class="cxn-section-title"><b>${Utils.esc(GROUPS[group]?.label || group)}</b><small>${Utils.esc(GROUPS[group]?.hint || '')}</small></span><span class="cxn-section-count">${groupCounts[group]}</span></div>${entries.map(entry => explorerCategory(data.ref, entry)).join('')}`
-    ).join('');
-    const body = `<div class="codex-connection-explorer" data-active-filter="${Utils.esc(activeFilter)}">
-      <div class="codex-connection-explorer-tools">
-        <div class="search-line"><input type="search" placeholder="Search these connections…" autocomplete="off" oninput="App.searchCodexConnections(this)"><button type="button" class="search-clear" aria-label="Clear connection search" onclick="this.previousElementSibling.value='';App.searchCodexConnections(this.previousElementSibling)">×</button></div>
-        <div class="status-chips codex-connection-filters">${filters}</div>
+    const startType = initialValue.startsWith('type:') ? initialValue.slice(5) : 'all';
+    const rail = [`<button type="button" class="cx-chip${startType === 'all' ? ' active' : ''}" aria-pressed="${startType === 'all'}" data-cx-filter="all" onclick="App.filterCodexConnections(this,'all')">All <span class="cx-chip-count">${all.length}</span></button>`]
+      .concat(EXPLORER_TYPES.filter(([key]) => counts[key]).map(([key, label]) => `<button type="button" class="cx-chip${startType === key ? ' active' : ''}" aria-pressed="${startType === key}" data-cx-filter="${key}" onclick="App.filterCodexConnections(this,'${key}')">${label} <span class="cx-chip-count">${counts[key]}</span></button>`)).join('');
+    // Opened from a category ("Show all crew", the notes link) the matching
+    // section starts open; long sections otherwise start open only when short.
+    const fromCategory = initialValue.startsWith('category:') ? data.categories.find(entry => entry.key === initialValue.slice(9)) : null;
+    const opener = fromCategory ? sectionFor(fromCategory)
+      : initialValue.startsWith('group:') ? ({ reference:'notes', direct:'hand', story:'data', past:'past', suggestion:'suggest' })[initialValue.slice(6)] : '';
+    const sectionHtml = EXPLORER_SECTIONS.map(([key, title, badge]) => {
+      const rows = sections.get(key);
+      if (!rows.length) return '';
+      const open = opener ? opener === key : (key === 'hand' || key === 'data');
+      const body = rows.map(item => explorerRow(item, key, badge)).join('');
+      return `<details class="cx-section cx-section-${key}" data-cx-section="${key}" ${open ? 'open' : ''}>
+        <summary class="cx-section-head"><span class="cx-section-title">${Utils.esc(title)}</span><span class="cx-section-count">${rows.length}</span><span class="cx-caret" aria-hidden="true"></span></summary>
+        ${key === 'notes' ? '<p class="cx-section-note">Named in text. A mention does not confirm a relationship.</p>' : ''}
+        <div class="cx-rows">${body}</div>
+        <button type="button" class="cx-more" hidden onclick="App.expandCodexConnections(this)"></button>
+      </details>`;
+    }).join('');
+    const aliasHtml = aliases.length ? `<p class="cx-aliases"><span>Also known as</span> ${aliases.map(name => `<span class="codex-connection-alias">${Utils.esc(name)}</span>`).join(' ')}</p>` : '';
+    const body = `<div class="codex-connection-explorer cx-explorer" data-active-filter="${Utils.esc(startType)}">
+      <div class="cx-tools">
+        <div class="search-line"><input type="search" placeholder="Search these ${all.length} connections" aria-label="Search these connections" autocomplete="off" oninput="App.searchCodexConnections(this)"><button type="button" class="search-clear" aria-label="Clear connection search" onclick="this.previousElementSibling.value='';App.searchCodexConnections(this.previousElementSibling)">×</button></div>
+        <div class="cx-type-rail" role="toolbar" aria-label="Connection types">${rail}</div>
       </div>
-      <div class="codex-connection-explorer-groups">${groupsHtml}</div>
-      <div class="empty empty-compact codex-connection-no-results" hidden>No connections match these filters.</div>
+      ${aliasHtml}
+      <div class="cx-sections">${sectionHtml}</div>
+      <div class="empty empty-compact codex-connection-no-results" hidden>No connections match.</div>
     </div>`;
     App.openSheet(`Connections · ${data.name}`, body);
+    document.getElementById('modal')?.classList.add('cx-modal');
     requestAnimationFrame(() => {
-      const explorer = document.querySelector('.codex-connection-explorer');
+      const explorer = document.querySelector('.cx-explorer');
       if (explorer) App.applyCodexConnectionFilters(explorer);
     });
   };
@@ -688,7 +755,7 @@
     const explorer = button?.closest('.codex-connection-explorer');
     if (!explorer) return;
     explorer.dataset.activeFilter = filter || 'all';
-    explorer.querySelectorAll('[data-connection-filter]').forEach(row => row.classList.toggle('active', row === button));
+    explorer.querySelectorAll('[data-cx-filter]').forEach(chip => { const on = chip === button; chip.classList.toggle('active', on); chip.setAttribute('aria-pressed', String(on)); });
     App.applyCodexConnectionFilters(explorer);
   };
   App.searchCodexConnections = function(input) {
@@ -699,31 +766,37 @@
     if (clear) clear.classList.toggle('visible', !!input.value);
     App.applyCodexConnectionFilters(explorer);
   };
+  App.expandCodexConnections = function(button) {
+    const section = button?.closest('.cx-section');
+    if (!section) return;
+    section.dataset.expanded = '1';
+    App.applyCodexConnectionFilters(section.closest('.codex-connection-explorer'));
+  };
+  // Type and search narrow the rows; a section with nothing left hides, and
+  // "Show N more" counts only what the filters let through.
   App.applyCodexConnectionFilters = function(explorer) {
-    const filter = String(explorer?.dataset.activeFilter || 'all');
-    const query = String(explorer?.dataset.search || '');
-    let visibleCount = 0;
-    explorer?.querySelectorAll('.codex-connection-explorer-group').forEach(group => {
-      const categoryOk = filter === 'all' || (filter.startsWith('category:') ? group.dataset.explorerCategory === filter.slice(9) : group.dataset.explorerGroup === filter);
-      let groupCount = 0;
-      group.querySelectorAll('.codex-connection-item').forEach(item => {
-        const match = categoryOk && (!query || String(item.dataset.connectionSearch || '').includes(query));
-        item.hidden = !match; if (match) groupCount++;
-      });
-      group.querySelectorAll('.codex-connection-alias').forEach(item => {
-        const match = categoryOk && (!query || Utils.codexMentionKey(item.textContent || '').includes(query));
-        item.hidden = !match; if (match) groupCount++;
-      });
-      group.hidden = !groupCount;
-      visibleCount += groupCount;
+    if (!explorer) return;
+    const filter = String(explorer.dataset.activeFilter || 'all');
+    const query = String(explorer.dataset.search || '');
+    let visible = 0;
+    explorer.querySelectorAll('.cx-section').forEach(section => {
+      const rows = [...section.querySelectorAll('.cx-row')];
+      const matches = rows.filter(row => (filter === 'all' || row.dataset.cxType === filter)
+        && (!query || String(row.querySelector('[data-connection-search]')?.dataset.connectionSearch || row.textContent).includes(query)));
+      const limit = section.dataset.expanded === '1' || query || matches.length <= SHOW_FIRST + 1 ? Infinity : SHOW_FIRST;
+      rows.forEach(row => { row.hidden = true; });
+      matches.forEach((row, i) => { row.hidden = i >= limit; });
+      const count = section.querySelector('.cx-section-count');
+      if (count) count.textContent = matches.length;
+      const more = section.querySelector('.cx-more');
+      const rest = matches.length - Math.min(matches.length, limit);
+      if (more) { more.hidden = rest <= 0; more.textContent = `Show ${rest} more`; }
+      section.hidden = !matches.length;
+      if (query && matches.length) section.open = true;
+      visible += matches.length;
     });
-    explorer?.querySelectorAll('.cxn-explorer-band').forEach(band => {
-      const group = band.dataset.explorerBand;
-      const alive = [...explorer.querySelectorAll('.codex-connection-explorer-group')].some(section => section.dataset.explorerGroup === group && !section.hidden);
-      band.hidden = !alive;
-    });
-    const empty = explorer?.querySelector('.codex-connection-no-results');
-    if (empty) empty.hidden = visibleCount > 0;
+    const empty = explorer.querySelector('.codex-connection-no-results');
+    if (empty) empty.hidden = visible > 0;
   };
 
   // Remove the old tall relationship sections. Their data now appears in the
