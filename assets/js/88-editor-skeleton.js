@@ -84,7 +84,7 @@
     god: {
       identity: ['godName', 'godAliases'],
       details: ['godFavour', 'godDomains'],
-      picture: ['godImage'],
+      picture: ['godPrimaryPhotoId', 'godImage'],
       visibility: ['godSecret', SECRET],
       notes: ['godDescription']
     },

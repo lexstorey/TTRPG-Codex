@@ -93,6 +93,8 @@ const Store = {
     const levels = new Set(['hostile','opposed','undecided','supportive','allied']);
     const npcs = (target.npcs || []).filter(Boolean);
     if(typeof CharacterPhotos!=='undefined')npcs.forEach(n=>{n.photos=CharacterPhotos.photos(n).map(p=>({...p}));CharacterPhotos.sync(n);});
+    // v43.2: a god's album keeps its primary on the record, like an NPC's.
+    if(typeof CharacterPhotos!=='undefined')(target.gods||[]).filter(g=>g&&Array.isArray(g.photos)&&g.photos.length).forEach(g=>CharacterPhotos.sync(g));
     npcs.forEach(npc => {
       npc.aliases = Utils.cleanAliases(npc.aliases || [], [npc.name]);
       npc.council = npc.council === true;
@@ -1677,7 +1679,9 @@ const Cloud = {
     }));
     (state.handouts || []).forEach(h => queueImage(h, 'handouts'));
     (state.orgs || []).forEach(o => queueImage(o, 'orgs'));   // v41.79
-    (state.gods || []).forEach(g => queueImage(g, 'gods'));   // v42.63
+    // v43.2: a god with an album uploads each picture; a god from before has
+    // one image on the record itself (photos() would hand back a throwaway).
+    (state.gods || []).forEach(g => (Array.isArray(g.photos) && g.photos.length ? g.photos : [g]).forEach(photo => queueImage(photo, 'gods')));
     (state.ships || []).forEach(ship => {
       const hash = ImageCache._hashes.get(ImageCache.cacheKey('shipFlags', ship.id)) || '';
       const legacyPath = ship.flagImagePath && !String(ship.flagImagePath).startsWith(`${Campaign.storageFolder('flags')}/`);

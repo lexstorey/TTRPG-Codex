@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v43.1**.
+Current version: **web-v43.2**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -86,7 +86,7 @@ Miss the third and it works online and 404s offline.
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
 `assets/js/00-config.js`, and all 166 `?v=` strings in `index.html`. A
-`sed -i 's/web-v43\.1/web-v43.2/g' index.html sw.js assets/js/00-config.js`
+`sed -i 's/web-v43\.2/web-v43.3/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -195,7 +195,7 @@ redesigned, **update the check** rather than deleting it or working around it.
 
 ---
 
-## 4 · The Codex design system (built, v42.44 – v43.1)
+## 4 · The Codex design system (built, v42.44 – v43.2)
 
 Nine record types — NPC, Quest, Place, Ship, Organisation, God, Item, Handout, PC —
 used to have eight ad-hoc layouts. They now share one skeleton. The wireframes
@@ -281,7 +281,9 @@ filter handlers call them; nothing shows that screen. Coin sizes inside
 
 ### Gods — `91-gods.js`, `assets/css/52-gods.css` (v42.63)
 
-Type `god`, collection `gods`, under Codex › Other. Each god has a `favour`
+Type `god`, collection `gods`, under Codex › Other. Since v43.2 a god has
+an album like an NPC's (`CharacterPhotos` kind `gods`, three pictures; the
+widget, viewer and cloud upload all take the kind). Each god has a `favour`
 (`App.godFavours`: Patron, Favoured, Watchful, Indifferent, Displeased,
 Wrathful, Unknown) shown as its row tag, sheet chip and a filter. (`otherMode` `god`, facet
 `entryKind` value `Gods`, filter `domain`). Titles are `aliases`; domains a
@@ -303,6 +305,18 @@ v42.66; no "See all" since v43.0); the Other sub-category counts use `view.alone
 sub-category's filters never zero another's; the thread page is drawn
 into `#screen-codex` and calls `App.restyleCodexRows()` (87), since it is
 rendered outside the paths 87 wraps.
+
+### Renames — `92-codex-rename.js` (v43.2)
+
+Saving a new name through any Codex editor rewrites every **name-based**
+reference inside the same commit (one Undo): place-name fields (quest/NPC/
+holding location, ship home port, org seat), map pin labels and a chart named
+after a renamed place or ship; quest givers typed as a renamed NPC; and the
+old name as a whole word in every prose field (`PROSE` table). It wraps each
+save in `CodexEditor.kinds`, so a new type is covered automatically once
+registered there. **A new field that stores a name must be added to
+`PLACE_FIELDS` or `PROSE`, or renames will orphan it.** It refuses when
+another entry still has the old name.
 
 ### Connections — `16-codex-connections.js` (v42.59)
 

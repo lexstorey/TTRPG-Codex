@@ -1,25 +1,26 @@
 /* Shared native-scroll carousel, informed by Embla interaction/accessibility patterns. */
 const CharacterPhotos = {
   previewWidgets:new Set(),
-  photos(record) {
+  // v43.2: two album kinds share this — NPCs ('npcs') and gods ('gods'), three pictures each.
+  photos(record,kind='npcs') {
     if(!record)return [];
     if(Array.isArray(record.photos)&&record.photos.length)return record.photos.filter(p=>p&&p.id).slice(0,3);
     if(record.photoAlbumVersion===1)return [];
-    const legacy=record.imageUrl||record.imagePath||ImageCache._urls.has(ImageCache.cacheKey('npcs',record.id));
+    const legacy=record.imageUrl||record.imagePath||ImageCache._urls.has(ImageCache.cacheKey(kind,record.id));
     return legacy?[{id:record.id,imageUrl:record.imageUrl||'',imagePath:record.imagePath||'',imageUploadedFrom:record.imageUploadedFrom||''}]:[];
   },
-  primary(record){const photos=this.photos(record);return photos.find(p=>p.id===record?.primaryPhotoId)||photos[0]||null;},
+  primary(record,kind='npcs'){const photos=this.photos(record,kind);return photos.find(p=>p.id===record?.primaryPhotoId)||photos[0]||null;},
   sync(record){const primary=Array.isArray(record.photos)?record.photos.find(p=>p.id===record.primaryPhotoId)||record.photos[0]||null:this.primary(record);record.primaryPhotoId=primary?.id||'';for(const key of ['imageUrl','imagePath','imageUploadedFrom'])record[key]=primary?.[key]||'';},
   async prepare(record,input,kind,limit){
-    const prefix=kind==='npcs'?'npc':'roster';
-    const photos=(kind==='npcs'?this.photos(record):App.rosterPhotos(record)).map(p=>({...p}));
+    const prefix=kind==='npcs'?'npc':kind==='gods'?'god':'roster';
+    const photos=(kind==='roster'?App.rosterPhotos(record):this.photos(record,kind)).map(p=>({...p}));
     let deleted=[];try{deleted=JSON.parse(document.getElementById(prefix+'DeletedPhotoIds')?.value||'[]')}catch(_){}
     if(!Array.isArray(deleted))deleted=[];
     const kept=photos.filter(p=>!deleted.includes(p.id));
     const files=[...(input?.files||[])];
     if(kept.length+files.length>limit)throw Error('Maximum of '+limit+' pictures. Remove a picture before adding another.');
     const added=[];
-    for(const file of files){if(!file.type.startsWith('image/'))throw Error('Choose image files only.');const blob=await (kind==='npcs'?ImageTools.compress(file):ImageTools.compressPortrait(file));added.push({photo:{id:Utils.uid(kind+'-'+record.id),imageUrl:'',imagePath:'',imageUploadedFrom:''},blob,hash:await ImageCache.hashBlob(blob)});}
+    for(const file of files){if(!file.type.startsWith('image/'))throw Error('Choose image files only.');const blob=await (kind==='roster'?ImageTools.compressPortrait(file):ImageTools.compress(file));added.push({photo:{id:Utils.uid(kind+'-'+record.id),imageUrl:'',imagePath:'',imageUploadedFrom:''},blob,hash:await ImageCache.hashBlob(blob)});}
     return {kept,removed:photos.filter(p=>deleted.includes(p.id)),added,choice:document.getElementById(prefix+'PrimaryPhotoId')?.value||record.primaryPhotoId||''};
   },
   async apply(record,album,kind){
@@ -44,7 +45,7 @@ const CharacterPhotos = {
     finally{rosterSaving=false;buttons.forEach(b=>{if(b.isConnected)b.disabled=false;});}
   };
   const resolve=ImageCache.resolve.bind(ImageCache);
-  ImageCache.resolve=function(kind,record){if(kind==='npcs'&&Array.isArray(record?.photos))return resolve(kind,CharacterPhotos.primary(record));return resolve(kind,record);};
+  ImageCache.resolve=function(kind,record){if((kind==='npcs'||kind==='gods')&&Array.isArray(record?.photos))return resolve(kind,CharacterPhotos.primary(record,kind));return resolve(kind,record);};
   // Sheet readers and editor bodies can be replaced independently of Modal.open.
   new MutationObserver(()=>{App.bindProfileGalleryDrag?.(document);for(const widget of CharacterPhotos.previewWidgets){if(!widget.isConnected){for(const url of widget._previewUrls||[])URL.revokeObjectURL(url);CharacterPhotos.previewWidgets.delete(widget);}}}).observe(document.body,{childList:true,subtree:true});
   App.previewProfileUploads=function(input,widgetId){

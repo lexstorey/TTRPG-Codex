@@ -94,13 +94,14 @@ const AppImageViewer = (() => {
   function album(type, id, photoId='') {
     const record=type==='player'?App.rosterEntries().find(r=>String(r.id)===String(id)):CodexEntries.get(type,id);
     if(!allowed(record))return;
-    const npc=type==='npc';
-    const photos=npc?CharacterPhotos.photos(record):App.rosterPhotos(record);
+    const npc=type==='npc'||type==='god';   // v43.2: gods have an album too
+    const kind=type==='god'?'gods':npc?'npcs':'roster';
+    const photos=npc?CharacterPhotos.photos(record,kind):App.rosterPhotos(record);
     if(!photos.length)return npc?undefined:Forms.rosterMember(id);
-    const primary=(npc?CharacterPhotos.primary(record):App.rosterPrimaryPhoto(record))?.id;
+    const primary=(npc?CharacterPhotos.primary(record,kind):App.rosterPrimaryPhoto(record))?.id;
     const ordered=photos.slice().sort((a,b)=>a.id===primary?-1:b.id===primary?1:0);
     const name=CodexEntries.name(type,record)||record.name||'Character';
-    const images=ordered.map((photo,i)=>({id:photo.id,src:ImageCache.resolve(npc?'npcs':'roster',photo),caption:ordered.length>1?`${name} · ${i+1} of ${ordered.length}`:name})).filter(image=>image.src);
+    const images=ordered.map((photo,i)=>({id:photo.id,src:ImageCache.resolve(kind,photo),caption:ordered.length>1?`${name} · ${i+1} of ${ordered.length}`:name})).filter(image=>image.src);
     return open(images,{index:Math.max(0,images.findIndex(image=>String(image.id)===String(photoId))),authorize:()=>allowed(record)});
   }
 
