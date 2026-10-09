@@ -1,3 +1,64 @@
+# v43.2 — Renames that keep their links, and god albums
+
+`main` delivers this on top of v43.1 (below). Tested on synthetic records,
+through the real editors: `tools/v4302-check.py` (15 assertions) passes;
+`v4257` – `v4301`, layout, contrast (WCAG AA) and globals pass.
+
+## Renaming an entry renames its references
+
+Most Codex links are by id and always survived a rename. Some are by **name**,
+and those broke:
+- a place's NPCs, quests, holdings, ships' home ports, organisation seats,
+  map pins and its chart
+- a ship's crew
+- a quest giver typed as a name
+- every description that mentioned the entry
+
+Now, as in a spreadsheet when you rename a sheet, saving a new name rewrites
+every reference to the old one in the same save:
+
+| Renamed | What follows |
+|---|---|
+| A place | NPC, quest and holding locations; ship home ports; organisation seats; map pins labelled with it; the chart named after it |
+| A ship | the same place fields, so its crew stay aboard |
+| An NPC | quest givers typed as that name |
+| Any entry | the old name as a whole word in every description, note and summary ("Tidewater Rock" changes, "Tidewater Rocks" does not) |
+
+A toast says how many entries changed ("Renamed everywhere: 7 other entries
+now say “Gallowspire”."), and **one Undo reverts the rename and every
+reference together**.
+
+If another entry still has the old name, the references are ambiguous, so
+nothing else changes and the toast says why. Names shorter than three letters
+are not rewritten in descriptions. Description links (`[[codex:…]]`) are by
+id and were never affected.
+
+## Gods get an album
+
+A god now takes up to three pictures, exactly like an NPC:
+- **The editor** shows the pictures as tiles. Tap one to make it the portrait,
+  tap × to remove it, and new uploads add tiles. A fourth picture is refused.
+- **The sheet** shows the album as a carousel when there are two or three
+  pictures, and the single picture beside the facts when there is one.
+- **Tapping a picture** opens the album viewer.
+
+Each picture uploads to cloud storage on its own. A god that already had one
+picture keeps it as the first in the album.
+
+## Files (v43.2)
+
+- New: `assets/js/92-codex-rename.js` (`App.codexRenameCascade`),
+  `tools/v4302-check.py`
+- `57-character-albums.js`: a `gods` album kind next to `npcs`
+- `08b-v37-components.js`: the album widget
+- `79-image-viewer.js`: the viewer
+- `04-store-cloud.js`: picture upload and primary sync
+- `91-gods.js`: form, save, sheet and delete
+- `88-editor-skeleton.js`: the Picture section
+- `index.html` and `sw.js` list the new file; version bump
+
+---
+
 # v43.1 — Treasure, restyled
 
 `main` delivers this on top of v43.0 (below). Tested on synthetic records:

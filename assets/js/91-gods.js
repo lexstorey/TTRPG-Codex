@@ -76,14 +76,17 @@
       secret: g.secret === true,
       glyph: '☉',
       thumb: src ? { src, onclick: `Forms.godImage('${esc(g.id)}')` } : null,
+      // v43.2: up to three pictures, as an NPC has. One shows beside the facts;
+      // two or three show as the album carousel instead, never both.
       chips: [{ label: 'God', lead: true }, { label: App.godFavour(g)[0], tone: App.godFavour(g)[1] }, followers.length ? { label: `${followers.length} follower${followers.length === 1 ? '' : 's'}` } : null].filter(Boolean),
       facts: [
         { label: 'Favour', value: `${App.godFavour(g)[0]} — ${App.godFavour(g)[2].charAt(0).toLowerCase()}${App.godFavour(g)[2].slice(1)}` },
         { label: 'Titles', value: (g.aliases || []).join(', ') },
         { label: 'Domains', value: domains.length ? `<span class="god-domains">${domains.map(d => `<span class="god-domain">${esc(d)}</span>`).join('')}</span>` : '', html: true }
       ],
-      media: src ? { src, alt: `${g.name || 'God'} holy symbol`, onclick: `Forms.godImage('${esc(g.id)}')` } : null,
+      media: src && CharacterPhotos.photos(g, 'gods').length <= 1 ? { src, alt: `${g.name || 'God'} picture`, onclick: `Forms.godImage('${esc(g.id)}')` } : null,
       sections: [
+        CharacterPhotos.photos(g, 'gods').length > 1 ? { html: Components.rosterPhotoGallery(g, { kind: 'gods' }) } : null,
         g.description ? { title: 'Description', html: Utils.codexNote(g.description, { type: 'god', id: g.id }) } : null,
         { title: 'Followers', html: followers.length
             ? Components.facePile(followers, `Forms.godFollowers('${esc(g.id)}')`)
@@ -100,7 +103,7 @@
     }));
   };
 
-  Forms.godImage = id => AppImageViewer.single('god', id);
+  Forms.godImage = id => AppImageViewer.album('god', id);
 
   // ---- create / edit -------------------------------------------------------
   // Plain rows; 88-editor-skeleton files them into Identity, Details,
@@ -108,13 +111,13 @@
   Forms.god = function(id = '') {
     const g = id ? byId(id) : { name: '', aliases: [], domains: [], description: '', secret: false };
     if (id && !g) return;
-    const src = id ? App.godSrc(g) : '';
     Modal.open(id ? 'Edit god' : 'Add god', `<div class="modal-form-grid">
       <div class="span-2"><label for="godName">Name</label><input id="godName" value="${esc(g.name || '')}" placeholder="e.g. Besmara" autocomplete="off" autocapitalize="words" maxlength="80"></div>
       <div class="span-2"><label for="godAliases">Titles</label><textarea id="godAliases" maxlength="1600" placeholder="e.g. The Pirate Queen, Queen of the Sea">${esc((g.aliases || []).join(', '))}</textarea><p class="field-hint">Other names this god answers to. Used in search and description links.</p></div>
       <div class="span-2"><label for="godFavour">Favour</label><select id="godFavour">${FAVOUR.map(([name, , hint]) => `<option value="${name}"${(g.favour || 'Unknown') === name ? ' selected' : ''}>${name} — ${hint.charAt(0).toLowerCase()}${hint.slice(1)}</option>`).join('')}</select><p class="field-hint">How this god regards the party.</p></div>
       <div class="span-2"><label for="godDomains">Domains</label><input id="godDomains" value="${esc((g.domains || []).join(', '))}" placeholder="e.g. Chaos, Luck, Water" autocomplete="off" maxlength="400"><p class="field-hint">Comma separated. Each becomes a chip and a filter.</p></div>
-      <div class="span-2"><label for="godImage">${src ? 'Replace holy symbol' : 'Holy symbol'}</label><input id="godImage" type="file" accept="image/*"></div>
+      <div class="span-2">${Components.rosterPhotoGallery({ ...g, id: g.id || 'new' }, { editable: true, kind: 'gods' })}</div>
+      <div class="span-2 profile-upload-field"><label for="godImage">Add pictures</label><input id="godImage" data-profile-upload type="file" accept="image/*" multiple onchange="App.previewProfileUploads(this,'god-gallery-edit-${esc(String(g.id || 'new').replace(/[^a-z0-9_-]/gi, '-'))}')"><div class="field-hint profile-upload-limit">Up to 3 pictures — a holy symbol, an idol, a temple.</div></div>
       <div class="span-2"><label for="godDescription">Description</label><textarea id="godDescription" rows="5" maxlength="4000">${esc(g.description || '')}</textarea></div>
       <label class="check-row span-2"><input id="godSecret" type="checkbox" ${g.secret ? 'checked' : ''}>Secret — hide from players</label>
     </div><div class="form-actions">
@@ -128,6 +131,11 @@
     const existing = id ? byId(id) : null;
     if (id && !existing) return;
     const g = existing || { id: Utils.uid('god'), imageUrl: '', imagePath: '', imageUploadedFrom: '', followerNpcIds: [], followerPlayerIds: [] };
+    // v43.2: the album, as an NPC's — checked before anything changes, so a
+    // fourth picture is refused with the form still open.
+    let album;
+    try { album = await CharacterPhotos.prepare(g, document.getElementById('godImage'), 'gods', 3); }
+    catch (error) { return App.toast(error.message || 'Those pictures could not be added.'); }
     const secret = !!document.getElementById('godSecret')?.checked;
     Object.assign(g, {
       name,
@@ -139,12 +147,7 @@
     });
     if (!Array.isArray(g.followerNpcIds)) g.followerNpcIds = [];
     if (!Array.isArray(g.followerPlayerIds)) g.followerPlayerIds = [];
-    const file = document.getElementById('godImage')?.files?.[0];
-    if (file) {
-      const blob = await ImageTools.compressMap(file);
-      await ImageCache.set(ImageCache.cacheKey('gods', g.id), blob, await ImageCache.hashBlob(blob));
-      g.imageUploadedFrom = '';
-    }
+    await CharacterPhotos.apply(g, album, 'gods');
     if (!existing) list().push(g);
     Utils._codexOverviewCache = null;
     Modal.close();
@@ -195,11 +198,13 @@
     if (!await App.confirmSheet({
       title: `Delete “${g.name}”?`,
       body: n ? `${n} follower${n === 1 ? ' is' : 's are'} linked. They are untouched — only this god goes.` : 'This god is removed from the Codex.',
-      note: 'The holy symbol is deleted from cloud storage, so Undo restores the record but not the image.',
+      note: 'Its pictures are deleted from cloud storage, so Undo restores the record but not the pictures.',
       confirmLabel: 'Delete god'
     })) return;
-    if (g.imagePath) Cloud.deleteImage(g.imagePath);
-    await ImageCache.delete(ImageCache.cacheKey('gods', g.id));
+    for (const photo of [g, ...(Array.isArray(g.photos) ? g.photos : [])]) {
+      if (photo.imagePath) Cloud.deleteImage(photo.imagePath);
+      await ImageCache.delete(ImageCache.cacheKey('gods', photo.id));
+    }
     state.gods = list().filter(x => String(x.id) !== String(id));
     Utils._codexOverviewCache = null;
     Modal.close();

@@ -432,25 +432,28 @@ var holdingsPane = 'all';       // all | ships | islands
   };
 
   Components.rosterPhotoGallery = function(r, { editable=false, kind='roster' } = {}) {
-    const photos = kind==='npcs' ? CharacterPhotos.photos(r) : App.rosterPhotos(r);
+    // v43.2: 'npcs' and 'gods' are record albums (three pictures); 'roster' is a profile's.
+    const album = kind === 'npcs' || kind === 'gods';
+    const prefix = kind === 'npcs' ? 'npc' : kind === 'gods' ? 'god' : 'profile';
+    const photos = album ? CharacterPhotos.photos(r, kind) : App.rosterPhotos(r);
     if (!photos.length && !editable) return ''; 
-    const primaryId = (kind==='npcs' ? CharacterPhotos.primary(r) : App.rosterPrimaryPhoto(r))?.id || '';
+    const primaryId = (album ? CharacterPhotos.primary(r, kind) : App.rosterPrimaryPhoto(r))?.id || '';
     const ordered = photos.slice().sort((a, b) => (a.id === primaryId ? -1 : b.id === primaryId ? 1 : 0));
-    const widgetId = `${kind==='npcs'?'npc':'profile'}-gallery-${editable ? 'edit' : 'view'}-${String(r.id || 'new').replace(/[^a-z0-9_-]/gi, '-')}`;
+    const widgetId = `${prefix}-gallery-${editable ? 'edit' : 'view'}-${String(r.id || 'new').replace(/[^a-z0-9_-]/gi, '-')}`;
     const slides = ordered.map((photo, index) => {
       const src = ImageCache.resolve(kind, photo);
       if (!src) return '';
       return `<figure class="profile-photo-slide" data-photo-id="${esc(photo.id)}">
-        ${editable ? '' : `<button type="button" class="profile-photo-view-button" data-character-type="${kind==='npcs'?'npc':'player'}" data-character-id="${esc(r.id)}" data-photo-id="${esc(photo.id)}" aria-label="View photo ${index+1}" onclick="AppImageViewer.album(this.dataset.characterType,this.dataset.characterId,this.dataset.photoId)">`}<img src="${esc(src)}" alt="${esc(kind==='npcs'?r.name:App.displayName(r.name))} photo ${index + 1}" decoding="async" draggable="false">${editable ? '' : '</button>'}
+        ${editable ? '' : `<button type="button" class="profile-photo-view-button" data-character-type="${kind==='npcs'?'npc':kind==='gods'?'god':'player'}" data-character-id="${esc(r.id)}" data-photo-id="${esc(photo.id)}" aria-label="View photo ${index+1}" onclick="AppImageViewer.album(this.dataset.characterType,this.dataset.characterId,this.dataset.photoId)">`}<img src="${esc(src)}" alt="${esc(album?r.name:App.displayName(r.name))} photo ${index + 1}" decoding="async" draggable="false">${editable ? '' : '</button>'}
         <span class="profile-primary-badge" ${ordered.length>1 && photo.id === primaryId ? '' : 'hidden'}>Primary</span>
         ${editable ? `<button type="button" class="profile-photo-delete" aria-label="Remove photo ${index + 1}" onclick="App.removeProfilePhotoPreview('${widgetId}','${esc(photo.id)}')">×</button>` : ''}
       </figure>`;
     }).join('');
     const dots = ordered.map((photo, index) => `<button type="button" class="profile-photo-dot ${index === 0 ? 'active' : ''}" data-photo-id="${esc(photo.id)}" aria-label="Show photo ${index + 1}" onclick="App.scrollProfileGallery('${widgetId}','${esc(photo.id)}')"></button>`).join('');
-    return `<section class="profile-photo-widget${editable ? ' is-editable' : ''}" id="${widgetId}" data-photo-limit="${kind==='npcs'?3:10}" data-primary-photo-id="${esc(primaryId)}" role="region" aria-roledescription="carousel" aria-label="${esc(r.name || 'Character')} pictures">
+    return `<section class="profile-photo-widget${editable ? ' is-editable' : ''}" id="${widgetId}" data-photo-limit="${album?3:10}" data-primary-photo-id="${esc(primaryId)}" role="region" aria-roledescription="carousel" aria-label="${esc(r.name || 'Character')} pictures">
       <div class="profile-photo-carousel" id="${widgetId}-carousel" data-active-photo-id="${esc(ordered[0]?.id || '')}" onscroll="App.onProfileGalleryScroll(this)">${slides || '<div class="profile-photo-placeholder">Add pictures using the upload field below.</div>'}</div>
       <div class="profile-photo-nav" ${ordered.length>1?'' : 'hidden'}><span class="profile-photo-dots">${dots}</span><span class="profile-photo-counter">${ordered.length ? `1 / ${ordered.length}` : '0 / 0'}</span></div>
-      ${editable ? `<input type="hidden" id="${kind==='npcs'?'npcPrimaryPhotoId':'rosterPrimaryPhotoId'}" data-profile-primary value="${esc(primaryId)}"><input type="hidden" id="${kind==='npcs'?'npcDeletedPhotoIds':'rosterDeletedPhotoIds'}" data-profile-deleted value="[]"><button type="button" class="button small secondary profile-primary-button" ${ordered.length>1?'' : 'hidden'} disabled onclick="App.chooseProfilePrimary('${widgetId}')">Primary photo</button>` : ''}
+      ${editable ? `<input type="hidden" id="${album?prefix+'PrimaryPhotoId':'rosterPrimaryPhotoId'}" data-profile-primary value="${esc(primaryId)}"><input type="hidden" id="${album?prefix+'DeletedPhotoIds':'rosterDeletedPhotoIds'}" data-profile-deleted value="[]"><button type="button" class="button small secondary profile-primary-button" ${ordered.length>1?'' : 'hidden'} disabled onclick="App.chooseProfilePrimary('${widgetId}')">Primary photo</button>` : ''}
     </section>`;
   };
 
