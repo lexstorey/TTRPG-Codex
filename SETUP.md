@@ -3,7 +3,9 @@
 `main` delivers this on top of v43.2 (below). **Nothing changes on screen.**
 This is Phase 0 of the map rebuild: the territory prototype is reviewed,
 cleaned and moved into the app so v44 can switch it on.
-`tools/v4303-check.py` (29 assertions) passes; the full suite comparison against v43.2 is below once it finishes.
+`tools/v4303-check.py` (29 assertions) passes. The full suite matches v43.2 check for check: `v4257` – `v4303`,
+layout, contrast (WCAG AA) and globals pass, and the 16 older checks that
+fail do so identically on v43.2 (CLAUDE.md §3).
 
 ## What went in
 
