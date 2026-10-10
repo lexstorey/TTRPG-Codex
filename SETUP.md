@@ -2,7 +2,7 @@
 
 `main` delivers this on top of v44.1 (below). Tested with real taps:
 `tools/v4402-check.py` (20 assertions) passes, and `v4303`, `v4400` and
-`v4401` still pass. SUITE_LINE
+`v4401` still pass. The full suite matches v44.1 check for check.
 
 ## What changed
 
