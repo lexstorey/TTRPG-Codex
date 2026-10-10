@@ -235,3 +235,22 @@ body:has(#mpShell) #toast { top: calc(64px + env(safe-area-inset-top)); bottom: 
 .mpc:is(.mpc-edit-markers, .mpc-compact) .mpc-sheet { height: auto; }
 .mpc:is(.mpc-edit-markers, .mpc-compact) .mpc-panel { display: block; flex: 0 0 auto; }
 .mpc:is(.mpc-edit-markers, .mpc-compact) .mpc-peek { display: none; }
+
+/* web-v44.2: drawing (99-map-drawing.js) */
+.mpc-panel .mpc-corners { margin: -4px 0 8px; font-size: 14px; font-weight: 600; color: #6e4f12; font-variant-numeric: tabular-nums; }
+.mpc-panel .mpc-snap { margin-top: 10px; font-size: 14px; color: #4a3a28; }
+.mpc-panel .mpc-edit-tools { margin: 0 0 4px; grid-template-columns: minmax(0, 1fr); }
+.mpc-panel .mpc-edit-tools [aria-pressed="true"] { background: #f4e6bf; border-color: #c18a2a; font-weight: 600; }
+.mpc .mpc-cut { display: block; margin: 10px 0 0; text-align: left; color: #6e4f12; }
+.mpc .leaflet-pm-tooltip, .mpc .leaflet-tooltip.leaflet-pm-tooltip { background: #231a10; color: #fff4dc; border: 0; border-radius: 8px; font-size: 13px; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
+.mpc .leaflet-pm-tooltip::before { border-right-color: #231a10; }
+/* While tapping corners the tip under the finger says what to do; keep the sheet to its controls. */
+.mpc.mpc-compact .mpc-panel > p:not(.mpc-corners) { display: none; }
+.mpc.mpc-compact .mpc-panel h2 { margin-bottom: 4px; font-size: 17px; }
+.mpc.mpc-compact .mpc-panel .mp-actions { margin-top: 8px; }
+.mpc.mpc-compact .mpc-panel .mpc-snap { min-height: 40px; margin-top: 4px; }
+.mpc-panel :is(input, select, textarea) { font-weight: 400; }
+.mpc .mpc-panel input[type="color"] { width: 56px; max-width: 56px; }
+/* Corner handles big enough for a finger, in the chart's brass. */
+.mpc .marker-icon { width: 20px !important; height: 20px !important; margin: -10px 0 0 -10px !important; border: 2px solid #6e4f12; background: #fff4dc; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
+.mpc .marker-icon.marker-icon-middle { width: 14px !important; height: 14px !important; margin: -7px 0 0 -7px !important; opacity: .85; }

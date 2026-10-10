@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v44.1**.
+Current version: **web-v44.2**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -86,8 +86,8 @@ Miss the third and it works online and 404s offline.
 (five files had drifted out of `sw.js` before v42.58).
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
-`assets/js/00-config.js`, and all 184 `?v=` strings in `index.html`. A
-`sed -i 's/web-v44\.1/web-v44.2/g' index.html sw.js assets/js/00-config.js`
+`assets/js/00-config.js`, and all 185 `?v=` strings in `index.html`. A
+`sed -i 's/web-v44\.2/web-v44.3/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -364,7 +364,7 @@ Details, so a new field never vanishes.
 
 ## 5 · What is next
 
-### The map rebuild (v43.3 → v44.3; v44.1 done)
+### The map rebuild (v43.3 → v44.3; v44.2 done)
 
 Alex had ChatGPT Codex build a territory prototype on Leaflet + Geoman. It
 was reviewed and ported in v43.3 (**Phase 0: installed, not switched on**);
@@ -475,10 +475,29 @@ cut, claim, history, labels, storage) is untouched.
   artwork, since local-only mode has none for the bundled chart), `v4153`,
   `v4303`, `v4400`.
 
+**v44.2 — better drawing** (`99-map-drawing.js`), free Geoman only:
+- `map.pm.setLang('shackles', …)` — tips like "Tap the first corner to
+  close the border"; brass temp/hint lines (set per map in `mount`, and
+  `map.pm.enableDraw` is wrapped per map so the engine's own draw options
+  cannot override snapping or style).
+- A live corner count (`#mpCorners`, from `pm:vertexadded` on the working
+  layer); Finish stays disabled under three corners.
+- Crossing corners: `allowSelfIntersection: false` refuses them; while
+  drawing Geoman fires `pm:intersect` on **the map** (not the layer), once
+  per red hint line; in edit it fires on the layer. Both say why.
+- "Snap to nearby borders" switch (`shackles-chart-snap`), finish on Enter.
+- Editing: bigger corner handles, a hint (drag / tap the middle dot / hold
+  to remove), **Move the whole border** (`pm.enableLayerDrag`), and the
+  border is framed above the half sheet.
+- **Cut out an area** (territory sheet): draw, then
+  `polygonClipping.difference` on that one territory → a hole ring; refused
+  if it misses the territory or would remove all of it. The engine sets
+  "Border finished…" right after `form()`; 99 reports after it.
+- Not used: `requireSnapToFinish` (would refuse any border that does not
+  end on an existing one) and the Text tool (would need a new record kind;
+  region markers already draw as names). Everything Pro stays out.
+
 **Next.**
-- **v44.2** — free Geoman upgrades: cut mode, `requireSnapToFinish`,
-  `snappingOrder`, `allowSelfIntersection` with `pm:intersect`, vertex
-  events, `setLang` tooltips, text markers.
 - **v44.3** — retire `MapEditor` (`10b`), then hardening.
 
 **Traps.**
