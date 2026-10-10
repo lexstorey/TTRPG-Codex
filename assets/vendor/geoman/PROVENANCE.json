@@ -1,0 +1,26 @@
+{
+  "name": "@geoman-io/leaflet-geoman-free",
+  "version": "2.20.2",
+  "license": "MIT",
+  "repository": "https://github.com/geoman-io/leaflet-geoman",
+  "tarball": "https://registry.npmjs.org/@geoman-io/leaflet-geoman-free/-/leaflet-geoman-free-2.20.2.tgz",
+  "note": "Byte-identical to the files at these paths inside the npm tarball. Source maps are not shipped; the sourceMappingURL comment is left untouched.",
+  "files": [
+    {
+      "file": "leaflet-geoman.min.js",
+      "source": "package/dist/leaflet-geoman.min.js",
+      "sha256": "20d0ba38069526be959287b8ae13234f660f92db28de86782ebcad028dda9ed3"
+    },
+    {
+      "file": "leaflet-geoman.css",
+      "source": "package/dist/leaflet-geoman.css",
+      "sha256": "a0df8e0f6301f9f71d772b2c61913bb9094ae0735fd2223ccd1aecd871ea250c"
+    },
+    {
+      "file": "LICENSE",
+      "source": "package/LICENSE",
+      "sha256": "b8f81bc43788014a8be76982feb763d554b5b5218a1797fe4bedffd4df22e067"
+    }
+  ],
+  "edition": "Free (MIT). No Geoman Pro features are used or bundled."
+}

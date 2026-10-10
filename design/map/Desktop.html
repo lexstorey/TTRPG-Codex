@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chart on a desktop</title>
+<style>
+  html,body{margin:0;background:#1b140e;display:flex;justify-content:center}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+a{color:#6e4f12}a:hover{color:#3f2c08}
+button{font:inherit}
+</style>
+</head>
+<body>
+<div style="width: 1280px; height: 800px; box-sizing: border-box; background: #2a1f15; color: #231a10; display: flex; flex-direction: column; overflow: hidden">
+  <div style="height: 60px; flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-bottom: 1px solid #4a3a28; color: #f1e4c4">
+    <button type="button" style="min-height: 44px; padding: 0 12px; border: 0; background: none; color: #e8c069; font-weight: 600">‹ Charts</button>
+    <span style="font-size: 18px; font-weight: 700">Isles of the Shackles</span>
+    <button type="button" style="min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid #6e5b40; background: none; color: #c3b189">Surface ⌄</button>
+    <span style="flex: 1 1 auto"></span>
+    <label style="display: flex"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Find on this chart</span><input type="search" placeholder="Find a place, territory or ruler" style="width: 300px; min-height: 40px; box-sizing: border-box; border-radius: 12px; border: 0; background: #f4ecd8; padding: 0 12px; font: inherit"></label>
+    <button type="button" style="min-height: 40px; padding: 0 14px; border-radius: 12px; border: 1px solid #6e5b40; background: none; color: #f1e4c4">Edit borders</button>
+    <button type="button" aria-label="More chart actions" style="width: 40px; height: 40px; border-radius: 12px; border: 1px solid #6e5b40; background: none; color: #f1e4c4">⋯</button>
+  </div>
+  <div style="flex: 1 1 auto; display: flex; min-height: 0">
+    <div style="flex: 1 1 auto; position: relative; background: #e9dfc4">
+      <svg width="860" height="740" viewBox="0 0 860 740" aria-hidden="true" style="position: absolute; inset: 0"><rect width="860" height="740" fill="#e9dfc4"/><path d="M60 80 L360 60 L400 330 L50 300Z" fill="#397d67" fill-opacity=".2" stroke="#397d67" stroke-width="2"/><path d="M420 120 L780 100 L800 420 L450 440Z" fill="#a34a38" fill-opacity=".32" stroke="#a34a38" stroke-width="3"/><path d="M150 420 L420 460 L400 680 L130 660Z" fill="#3d5f8f" fill-opacity=".2" stroke="#3d5f8f" stroke-width="2"/></svg>
+      <span style="position: absolute; left: 520px; top: 250px; padding: 3px 10px; border-radius: 999px; background: rgba(244,236,216,.95); font-size: 13px; font-weight: 600">Port Peril</span>
+    </div>
+    <div style="width: 400px; flex: 0 0 auto; background: #f4ecd8; display: flex; flex-direction: column; border-left: 1px solid #4a3a28">
+      <div role="tablist" aria-label="Chart sections" style="display: flex; gap: 20px; padding: 0 20px; border-bottom: 1px solid #d9c9a4; font-size: 14px; color: #6e5b40">
+        <span role="tab" aria-selected="false" style="padding: 14px 0 14px">Markers <span>4</span></span>
+        <span role="tab" aria-selected="true" style="padding: 14px 0 11px; color: #231a10; font-weight: 700; border-bottom: 3px solid #c18a2a">Territories <span style="color: #6e5b40; font-weight: 400">3</span></span>
+        <span role="tab" aria-selected="false" style="padding: 14px 0 14px">Factions <span>3</span></span>
+        <span role="tab" aria-selected="false" style="padding: 14px 0 14px">Layers</span>      </div>
+      <div style="padding: 16px 20px; display: flex; flex-direction: column; gap: 12px">
+        <button type="button" style="display: flex; align-items: center; gap: 8px; min-height: 40px; border: 0; background: none; color: #6e4f12; font-weight: 600; padding: 0">‹ All territories</button>
+        <div style="display: flex; gap: 12px; align-items: center"><span style="width: 52px; height: 52px; border-radius: 12px; background: #a34a38"></span><span style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 20px; font-weight: 700">Contested waters</span><span style="display: flex; gap: 6px"><span style="padding: 3px 11px; border-radius: 999px; background: #c18a2a; font-size: 13px; font-weight: 600">Territory</span><span style="padding: 3px 11px; border-radius: 999px; background: #f1d28c; border: 1px solid #b87a20; color: #3a2205; font-size: 13px; font-weight: 600">Contested</span></span></span></div>
+        <div style="border: 1px solid #ddd0ab; border-radius: 12px; padding: 2px 12px; background: #efe4c3">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid #e3d7b8"><span style="font-size: 13px; color: #6e5b40">Ruled by</span><span style="display: flex; align-items: center; gap: 8px; font-weight: 600"><span style="width: 28px; height: 28px; border-radius: 999px; background: #6e4f12"></span>Cheliax</span></div>
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid #e3d7b8"><span style="font-size: 13px; color: #6e5b40">Held by</span><span style="display: flex; align-items: center; gap: 8px; font-weight: 600"><span style="width: 28px; height: 28px; border-radius: 999px; background: #7a3b2a"></span>The Hurricane Crown</span></div>
+          <div style="display: flex; justify-content: space-between; padding: 10px 0"><span style="font-size: 13px; color: #6e5b40">Since</span><span style="font-weight: 600">Day 142 · captured</span></div>
+        </div>
+        <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #3f3018">Cheliax claims these waters by treaty; the Crown's ships say otherwise.</p>
+        <div style="display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 8px">
+          <button type="button" style="min-height: 44px; border-radius: 12px; border: 0; background: #c18a2a; font-weight: 600">Claim land…</button>
+          <button type="button" style="min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid #c9b88e; background: none">Edit</button>
+          <button type="button" style="min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid #c9b88e; background: none">Share</button>
+          <button type="button" style="min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid #b06a5a; background: none; color: #8a2b1d">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

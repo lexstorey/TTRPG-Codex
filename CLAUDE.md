@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v43.2**.
+Current version: **web-v43.3**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -53,12 +53,13 @@ is what rebuilds the deploy zip.
 ## 2 · Shape of the thing
 
 ```
-index.html          ~99 <script> tags + ~50 <link> tags, each with ?v=web-vNN
+index.html          ~116 <script> tags + ~65 <link> tags, each with ?v=web-vNN
 sw.js               service worker; SHELL_ASSETS precaches the same list
 _headers            Cloudflare Pages cache rules (assets immutable, shell no-cache)
 assets/js/NN-*.js   load order is the filename number; globals, no modules
 assets/css/NN-*.css same
-assets/vendor/      embla, minisearch, itemsjs, photoswipe, tom-select, supabase
+assets/vendor/      embla, minisearch, itemsjs, photoswipe, tom-select, supabase,
+                    leaflet, geoman (free), polygon-clipping
                     (each pinned, with PROVENANCE; nothing loads from a CDN)
 tools/              Playwright check scripts (§3)
 .github/workflows/  site-zip.yml — the deploy zip (below)
@@ -85,8 +86,8 @@ Miss the third and it works online and 404s offline.
 (five files had drifted out of `sw.js` before v42.58).
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
-`assets/js/00-config.js`, and all 166 `?v=` strings in `index.html`. A
-`sed -i 's/web-v43\.2/web-v43.3/g' index.html sw.js assets/js/00-config.js`
+`assets/js/00-config.js`, and all 181 `?v=` strings in `index.html`. A
+`sed -i 's/web-v43\.3/web-v43.4/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -363,6 +364,75 @@ Details, so a new field never vanishes.
 
 ## 5 · What is next
 
+### The map rebuild (v43.3 → v44.3)
+
+Alex had ChatGPT Codex build a territory prototype on Leaflet + Geoman. It
+was reviewed and ported in v43.3 (**Phase 0: installed, not switched on**);
+the redesign is the 11 boards in `design/map/` (§6).
+
+**Alex's decisions (2026-10-09).** No Geoman Pro — a subscription for a free
+app for seven people is not on. Everyone can edit borders. The new viewer
+eventually replaces the old one, and the old viewer's markers fold into it
+(the `Charts`/`Markers`/`Marker`/`EditMarkers` boards). Start fresh: no
+import of the prototype's borders.
+
+**What is in v43.3.** Vendored, byte-identical to npm (sha256 in each
+`PROVENANCE.json`): Leaflet 1.9.4, `@geoman-io/leaflet-geoman-free` 2.20.2,
+polygon-clipping 0.15.7. Then:
+- `93-map-geometry.js` — `TerritoryGeometry`: MultiPolygon rings of image
+  fractions `[x, y]` in 0..1; `of`, `area`, `valid`, `plan` (the cut: one
+  border's overlap is removed from the eligible others on the same chart
+  and level).
+- `94-map-viewer.js` — `MapPreview`: full-screen `#mpShell`, Leaflet
+  `CRS.Simple` with the chart as an `imageOverlay`
+  (`toLeaflet(x, y, w, h) = [(1 - y) * h, x * w]`), markers from the chart's
+  pins, draw / edit / cut-with-review, the territory directory.
+- `95-map-territories.js` — owner colours, history events, claim land,
+  full screen, owner avatars, import (DM only, 2 MB, 2,000 borders) and
+  export.
+- `96-map-labels.js` — layer categories and label collision.
+- `assets/css/53-map-viewer.css` — everything scoped to `.mp-shell` or `mp-`
+  classes. `78-searchable-dropdowns.js` leaves selects inside `.mp-shell`
+  native.
+
+Nothing opens it: no button, and the record-sheet Territories section
+(`MapPreview.attachTerritories`) is not installed. Borders are still a
+per-device draft in `localStorage` (`shackles-territories-draft:<campaign>`),
+never campaign data. Removed from the prototype: the injected demo faction,
+the sample borders, the floating launch button, the bundled-map fallback,
+and its edits to `00-config.js`, `05-app-shell.js` and `03-utils-rules.js`.
+`tools/v4303-check.py` draws with real taps and asserts the cut, Undo, and
+that campaign state is untouched.
+
+**Next.**
+- **v44.0** — territories become campaign data (`state.territories`, a capped
+  `territoryEvents` log, faction colours) saved through `Actions.commit`,
+  so one Undo and sync cover them; everyone can edit; install
+  `attachTerritories`; add territory notes to the `PROSE` table in 92 so
+  renames reach them.
+- **v44.1** — one viewer built from the boards: one bar, one sheet with the
+  Markers · Territories · Factions · Layers rail, History in ⋯, a side panel
+  on a desktop; markers folded in.
+- **v44.2** — free Geoman upgrades: cut mode, `requireSnapToFinish`,
+  `snappingOrder`, `allowSelfIntersection` with `pm:intersect`, vertex
+  events, `setLang` tooltips, text markers.
+- **v44.3** — retire `MapEditor` (`10b`), then hardening.
+
+**Traps.**
+- Pro-only Geoman features (marked ⭐ in its typings) are **not available**:
+  auto-trace, pinning, union/difference/split tools, scale, snap guides,
+  freehand, lasso, line simplification, measurement, copy. Do the geometry
+  with polygon-clipping instead.
+- `MapEditor` is wrapped by `13` (secrecy), `23` (holdings), `36` (chart
+  links), `38` (levels) and the marker polish; it cannot be swapped out in
+  place.
+- Opening a chart in the old viewer normalises it (adds `levels`,
+  `primaryLevelId`, a pin `levelId`). Snapshot state after that in a check.
+- `geoman.io` and `leafletjs.com` are blocked from the sandbox; the npm
+  registry and `cdn.jsdelivr.net` are not
+  (`@geoman-io/leaflet-geoman-free@2.20.2/dist/leaflet-geoman.d.ts` is the
+  API reference).
+
 ### Location views — reported, not reproduced
 
 Alex can't add location views on the live site (v42.59). Here, as the DM, with
@@ -404,9 +474,10 @@ Alive / Dead / Retired filter.
 
 ## 6 · The design files
 
-`design/` holds both canvases as plain, standalone HTML — open
-`design/codex-entries/index.html` or `design/codex-tabs/index.html` for a
-contact sheet of every board, or any board file directly.
+`design/` holds the canvases as plain, standalone HTML — open
+`design/codex-entries/index.html`, `design/codex-tabs/index.html` or
+`design/map/index.html` for a contact sheet of every board, or any board
+file directly.
 
 **`design/codex-entries/`** — 17 boards. The shared skeleton (`Main`), then one
 board per type (`NPC`, `Quest`, `Place`, `Ship`, `Organisation`, `Item`,
@@ -418,6 +489,12 @@ board per type (`NPC`, `Quest`, `Place`, `Ship`, `Organisation`, `Item`,
 `Scrolled-compact`, `Filters`, `Desktop`, the row treatments (`Rows-proposed`,
 `Rows-today`, `Rows-ships`) and the three flair studies (`Flair-A` brass
 plaques, `Flair-B` ribbon tabs, `Flair-C` the underline rail that shipped).
+
+**`design/map/`** — 11 boards for the map rebuild (§5). The chart in the
+Codex's pattern: `Main` (one bar, one sheet), `Territories`, `Territory` (a
+territory as a record sheet), `Factions`, `Layers`, `Edit` (claim land) and
+`Desktop` (the sheet becomes a side panel). The old viewer folded in:
+`Charts`, `Markers`, `Marker`, `EditMarkers`.
 
 Each folder keeps its `canvas.json` with the original board positions and
 titles. Phone boards are 390×844; every board is annotated with the reasoning.

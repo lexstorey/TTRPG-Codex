@@ -4,21 +4,22 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v43.2**
+**Current version: web-v43.3**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v43.3 — The map's new engine, installed but not switched on.**
+  - Leaflet, Geoman (free) and polygon-clipping are vendored, checked
+    byte-for-byte against npm.
+  - The territory viewer from the prototype is in the app with its demo
+    scaffolding removed. Nothing opens it yet; v44 does.
 - **v43.2 — Renames that keep their links, and god albums.**
   - Renaming an entry updates every reference and mention of it; one Undo
     reverts it all.
   - Gods take up to three pictures, like NPCs.
-- **v43.1 — Treasure, restyled.**
-  - Ship gold and plunder cards match the Codex.
-  - Tapping a figure opens a simple Set to · steps · Save sheet.
-  - Who holds what keeps a readable width on a desktop.
 - **v43.0 — Every story thread, always.**
   - Codex › All lists every active story thread; the See all button is gone.
   - Closes out the Codex redesign (v42.44 – v43.0).
