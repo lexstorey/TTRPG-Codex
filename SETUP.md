@@ -1,9 +1,10 @@
 # v44.1 — One chart viewer
 
 `main` delivers this on top of v44.0 (below). Tested with real taps on
-synthetic records: `tools/v4401-check.py` (52 assertions) passes; `v4144`
+synthetic records: `tools/v4401-check.py` (46 assertions) passes; `v4144`
 (both), `v4153`, `v4303` and `v4400` were retargeted to the new viewer and
-pass as before. SUITE_LINE
+pass as before. The full suite matches v44.0 check for check, contrast and
+layout included (they open a chart).
 
 ## What you see
 
