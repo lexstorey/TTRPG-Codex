@@ -2,7 +2,8 @@
 
 `main` delivers this on top of v43.3 (below). Tested with real taps on
 synthetic records: `tools/v4400-check.py` (26 assertions) passes, and
-`v4303` was retargeted to the new storage and passes. SUITE_LINE
+`v4303` was retargeted to the new storage and passes. The full suite
+matches v43.3 check for check (the same 16 older checks fail on both).
 
 ## How to get to it
 
@@ -46,7 +47,8 @@ not carried over. Start fresh, as agreed.
 - `01-data.js`: `territories`, `territoryEvents`, `factionColours`
 - `04-store-cloud.js`: `mergeDefaults` guards them
 - `92-codex-rename.js`: territory notes in `PROSE`
-- `94` / `95`: wording ("saved", not "saved locally")
+- `94` / `95`: wording ("saved", not "saved locally"; the form no longer
+  says borders are kept in this browser)
 - `53-map-viewer.css`: the sheet row; toasts above the map
 - `tools/v4303-check.py`: reads borders from state
 - `index.html` and `sw.js` list the new file; version bump
