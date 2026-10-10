@@ -1,3 +1,63 @@
+# v43.3 — The map's new engine, installed but not switched on
+
+`main` delivers this on top of v43.2 (below). **Nothing changes on screen.**
+This is Phase 0 of the map rebuild: the territory prototype is reviewed,
+cleaned and moved into the app so v44 can switch it on.
+`tools/v4303-check.py` (29 assertions) passes; the full suite comparison against v43.2 is below once it finishes.
+
+## What went in
+
+- **Three libraries, vendored.** Leaflet 1.9.4, Geoman 2.20.2 (the free,
+  MIT edition — no Pro features) and polygon-clipping 0.15.7, in
+  `assets/vendor/`. Each file is byte-identical to the one in the npm
+  package; each `PROVENANCE.json` records the source and its sha256, which
+  the check re-verifies. They load like the other vendored libraries and
+  are in the offline cache.
+- **The territory viewer**, as four numbered files:
+  - `93-map-geometry.js` — border shapes, areas, and the cut that removes a
+    new border's overlap from the borders it covers
+  - `94-map-viewer.js` — the full-screen chart, its markers, drawing and
+    editing borders
+  - `95-map-territories.js` — faction colours, history, claim land, full
+    screen, import and export
+  - `96-map-labels.js` — marker layers and labels that don't overlap
+  - and `assets/css/53-map-viewer.css`, scoped to the viewer
+- **Selects inside the viewer** stay native (`78-searchable-dropdowns.js`).
+- **The boards** for the rebuild, in `design/map/` (open `index.html`).
+
+## What was left out of the prototype
+
+- the demo "Cheliax" faction it added to every campaign that opened it
+- the sample borders and their clean-up code
+- the floating Territories button
+- the fallback to the bundled map image
+- its edits to `00-config.js` (cloud blanked), `05-app-shell.js` (offline
+  cache disabled) and `03-utils-rules.js`, and its Supabase blocker
+
+Nothing in the app opens the viewer yet, and record sheets don't show a
+Territories section. Borders drawn in it would only be a draft on that
+device, never campaign data. That changes in v44.0.
+
+## Next
+
+- **v44.0** — borders become campaign data: saved and synced like
+  everything else, one Undo, and everyone can edit them.
+- **v44.1** — the new viewer from the boards, with the old viewer's markers
+  folded in.
+- **v44.2** — better drawing tools (all free Geoman features).
+- **v44.3** — the old viewer retired.
+
+## Files (v43.3)
+
+- New: `assets/vendor/leaflet/`, `assets/vendor/geoman/`,
+  `assets/vendor/polygon-clipping/`, `assets/js/93-map-geometry.js`,
+  `94-map-viewer.js`, `95-map-territories.js`, `96-map-labels.js`,
+  `assets/css/53-map-viewer.css`, `design/map/`, `tools/v4303-check.py`
+- `78-searchable-dropdowns.js`: skip `.mp-shell`
+- `index.html` and `sw.js` list the new files; version bump
+
+---
+
 # v43.2 — Renames that keep their links, and god albums
 
 `main` delivers this on top of v43.1 (below). Tested on synthetic records,

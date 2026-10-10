@@ -1,0 +1,35 @@
+{
+  "name": "polygon-clipping",
+  "version": "0.15.7",
+  "license": "MIT",
+  "repository": "https://github.com/mfogel/polygon-clipping",
+  "tarball": "https://registry.npmjs.org/polygon-clipping/-/polygon-clipping-0.15.7.tgz",
+  "note": "Byte-identical to the files at these paths inside the npm tarball. Source maps are not shipped; the sourceMappingURL comment is left untouched.",
+  "files": [
+    {
+      "file": "polygon-clipping.umd.min.js",
+      "source": "package/dist/polygon-clipping.umd.min.js",
+      "sha256": "7f8619e84a86ce8dd400c9b50430e9c8cf8f26027b19eeb479f109f5c1a9d688"
+    },
+    {
+      "file": "LICENSE.md",
+      "source": "package/LICENSE.md",
+      "sha256": "864ae9e4ed75e1571a3bcf5dc9070264213445b32e7e2af5bf60eba46fb656d0"
+    }
+  ],
+  "bundledDependencies": [
+    {
+      "name": "splaytree",
+      "version": "3.1.2",
+      "license": "MIT",
+      "licenseFile": "dependency-licenses/splaytree-LICENSE.txt",
+      "licenseSource": "License section of splaytree@3.1.2 Readme.md"
+    },
+    {
+      "name": "robust-predicates",
+      "version": "3.0.2",
+      "license": "Unlicense",
+      "licenseFile": "dependency-licenses/robust-predicates-LICENSE"
+    }
+  ]
+}

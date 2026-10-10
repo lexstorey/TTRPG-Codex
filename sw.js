@@ -19,7 +19,7 @@
   ?v= stamps in index.html. The version bump is what evicts the old cache.
 */
 
-const VERSION = 'web-v43.2';
+const VERSION = 'web-v43.3';
 const SHELL_CACHE = `shackles-shell-${VERSION}`;
 const MEDIA_CACHE = `shackles-media-${VERSION}`;
 
@@ -37,6 +37,13 @@ const SHELL_ASSETS = [
   `assets/js/90-treasure.js?v=${VERSION}`,
   `assets/js/91-gods.js?v=${VERSION}`,
   `assets/js/92-codex-rename.js?v=${VERSION}`,
+  `assets/vendor/leaflet/leaflet.js?v=${VERSION}`,
+  `assets/vendor/geoman/leaflet-geoman.min.js?v=${VERSION}`,
+  `assets/vendor/polygon-clipping/polygon-clipping.umd.min.js?v=${VERSION}`,
+  `assets/js/93-map-geometry.js?v=${VERSION}`,
+  `assets/js/94-map-viewer.js?v=${VERSION}`,
+  `assets/js/95-map-territories.js?v=${VERSION}`,
+  `assets/js/96-map-labels.js?v=${VERSION}`,
   `assets/vendor/supabase/supabase.js?v=${VERSION}`,
   `assets/vendor/minisearch/minisearch.umd.js?v=${VERSION}`,
  `assets/vendor/tom-select/tom-select.css?v=${VERSION}`,
@@ -56,6 +63,9 @@ const SHELL_ASSETS = [
   `assets/css/50-editor-skeleton.css?v=${VERSION}`,
   `assets/css/51-treasure.css?v=${VERSION}`,
   `assets/css/52-gods.css?v=${VERSION}`,
+  `assets/vendor/leaflet/leaflet.css?v=${VERSION}`,
+  `assets/vendor/geoman/leaflet-geoman.css?v=${VERSION}`,
+  `assets/css/53-map-viewer.css?v=${VERSION}`,
   `assets/js/77-personal-pins-items.js?v=${VERSION}`,
   `assets/js/71-relationship-history.js?v=${VERSION}`,
   `assets/js/72-codex-final-pass.js?v=${VERSION}`,

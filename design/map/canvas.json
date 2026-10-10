@@ -1,0 +1,111 @@
+{
+  "title": "Shackles map and territories",
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Chart · one bar, one sheet"
+    },
+    "Territories.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Sheet · Territories"
+    },
+    "Territory.dc.html": {
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "A territory, as a record sheet"
+    },
+    "Factions.dc.html": {
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Sheet · Factions"
+    },
+    "Layers.dc.html": {
+      "x": 1880,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Sheet · Layers"
+    },
+    "Edit.dc.html": {
+      "x": 2350,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Editing borders · claim land"
+    },
+    "Desktop.dc.html": {
+      "x": 0,
+      "y": 964,
+      "w": 1280,
+      "h": 800,
+      "title": "Desktop · the sheet becomes a side panel"
+    },
+    "Charts.dc.html": {
+      "x": 0,
+      "y": 2184,
+      "w": 390,
+      "h": 844,
+      "title": "Maps · charts by kind"
+    },
+    "Markers.dc.html": {
+      "x": 470,
+      "y": 2184,
+      "w": 390,
+      "h": 844,
+      "title": "Sheet · Markers"
+    },
+    "Marker.dc.html": {
+      "x": 940,
+      "y": 2184,
+      "w": 390,
+      "h": 844,
+      "title": "A marker · callout, then sheet"
+    },
+    "EditMarkers.dc.html": {
+      "x": 1410,
+      "y": 2184,
+      "w": 390,
+      "h": 844,
+      "title": "Editing · markers or borders"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Territories.dc.html",
+    "Territory.dc.html",
+    "Factions.dc.html",
+    "Layers.dc.html",
+    "Edit.dc.html",
+    "Desktop.dc.html",
+    "Charts.dc.html",
+    "Markers.dc.html",
+    "Marker.dc.html",
+    "EditMarkers.dc.html"
+  ],
+  "notes": {
+    "phone": {
+      "x": 0,
+      "y": -300,
+      "text": "The chart, in the Codex's own pattern",
+      "kind": "title1",
+      "maxW": 2740
+    },
+    "old": {
+      "x": 0,
+      "y": 1884,
+      "text": "The old viewer, folded in",
+      "kind": "title1",
+      "maxW": 1800
+    }
+  }
+}

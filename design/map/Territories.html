@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Territories sheet</title>
+<style>
+  html,body{margin:0;background:#1b140e;display:flex;justify-content:center}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+a{color:#6e4f12}a:hover{color:#3f2c08}
+button{font:inherit}
+</style>
+</head>
+<body>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #2a1f15; color: #231a10; display: flex; flex-direction: column; position: relative; overflow: hidden">
+  <div style="height: 56px; flex: 0 0 auto; display: flex; align-items: center; gap: 4px; padding: 0 8px; border-bottom: 1px solid #4a3a28">
+    <button type="button" aria-label="Back to charts" style="width: 44px; height: 44px; border: 0; background: none; color: #e8c069; font-size: 22px">‹</button>
+    <span style="flex: 1 1 auto; color: #f1e4c4; display: flex; flex-direction: column"><span style="font-size: 16px; font-weight: 700">Isles of the Shackles</span><span style="font-size: 12px; color: #c3b189">World chart · surface ⌄</span></span>
+    <button type="button" aria-label="More chart actions" style="width: 44px; height: 44px; border: 1px solid #6e5b40; border-radius: 12px; background: none; color: #f1e4c4">⋯</button>
+  </div>
+  <div style="height: 150px; flex: 0 0 auto; background: #e9dfc4; position: relative">
+    <svg width="390" height="150" viewBox="0 0 390 150" aria-hidden="true"><rect width="390" height="150" fill="#e9dfc4"/><path d="M20 30 L170 15 L190 120 L15 110Z" fill="#397d67" fill-opacity=".22" stroke="#397d67" stroke-width="2"/><path d="M200 40 L360 30 L370 140 L210 140Z" fill="#a34a38" fill-opacity=".22" stroke="#a34a38" stroke-width="2"/></svg>
+  </div>
+  <div style="flex: 1 1 auto; background: #f4ecd8; border-radius: 18px 18px 0 0; margin-top: -14px; position: relative; display: flex; flex-direction: column; overflow: hidden">
+    <div style="align-self: center; width: 40px; height: 4px; border-radius: 4px; background: #c9b88e; margin: 8px 0 6px"></div>
+    <div role="tablist" aria-label="Chart sections" style="display: flex; gap: 18px; padding: 0 16px; border-bottom: 1px solid #d9c9a4; font-size: 14px; color: #6e5b40; white-space: nowrap">
+      <span role="tab" aria-selected="false" style="padding: 10px 0 12px">Markers <span>4</span></span>
+      <span role="tab" aria-selected="true" style="padding: 10px 0 9px; color: #231a10; font-weight: 700; border-bottom: 3px solid #c18a2a">Territories <span style="color: #6e5b40; font-weight: 400">3</span></span>
+      <span role="tab" aria-selected="false" style="padding: 10px 0 12px">Factions <span>3</span></span>
+      <span role="tab" aria-selected="false" style="padding: 10px 0 12px">Layers</span>    </div>
+    <div style="padding: 12px 16px 8px; display: flex; gap: 8px">
+      <label style="flex: 1 1 auto; display: flex"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Search territories</span><input type="search" placeholder="Search territories, rulers" style="flex: 1 1 auto; min-height: 44px; box-sizing: border-box; border-radius: 12px; border: 1px solid #c3b088; background: #faf3e1; padding: 0 12px; font: inherit; font-size: 15px"></label>
+      <button type="button" aria-label="Filter territories" style="width: 44px; height: 44px; border: 1px solid #c3b088; border-radius: 12px; background: #faf3e1; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3f3018" stroke-width="1.8" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg></button>
+    </div>
+    <div style="padding: 0 16px; display: flex; flex-direction: column; gap: 8px">
+      <button type="button" style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 12px; border: 1px solid #ddd0ab; border-radius: 14px; background: #efe4c3; text-align: left">
+        <span style="width: 40px; height: 40px; flex: 0 0 auto; border-radius: 10px; background: #397d67; opacity: .9"></span>
+        <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 700; font-size: 15px">Pirate waters</span><span style="font-size: 13px; color: #6e5b40">Ruled by Kerdak Bonefist</span></span>
+        <span style="padding: 3px 10px; border-radius: 999px; background: #cfe7bd; border: 1px solid #52935b; color: #0d3d1b; font-size: 12px; font-weight: 600">Independent</span>
+        <span aria-hidden="true" style="color: #6e5b40">›</span>
+      </button>
+      <button type="button" style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 12px; border: 1px solid #ddd0ab; border-radius: 14px; background: #efe4c3; text-align: left">
+        <span style="width: 40px; height: 40px; flex: 0 0 auto; border-radius: 10px; background: #a34a38; opacity: .9"></span>
+        <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 700; font-size: 15px">Contested waters</span><span style="font-size: 13px; color: #6e5b40">Ruled by Cheliax · held by the Crown</span></span>
+        <span style="padding: 3px 10px; border-radius: 999px; background: #f1d28c; border: 1px solid #b87a20; color: #3a2205; font-size: 12px; font-weight: 600">Contested</span>
+        <span aria-hidden="true" style="color: #6e5b40">›</span>
+      </button>
+      <button type="button" style="display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 12px; border: 1px solid #ddd0ab; border-radius: 14px; background: #efe4c3; text-align: left">
+        <span style="width: 40px; height: 40px; flex: 0 0 auto; border-radius: 10px; background: #3d5f8f; opacity: .9"></span>
+        <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 700; font-size: 15px">Southern reach</span><span style="font-size: 13px; color: #6e5b40">Occupied by the Free Captains</span></span>
+        <span style="padding: 3px 10px; border-radius: 999px; background: #f3c7b8; border: 1px solid #b84b38; color: #5e170e; font-size: 12px; font-weight: 600">Occupied</span>
+        <span aria-hidden="true" style="color: #6e5b40">›</span>
+      </button>
+    </div>
+  </div>
+</div>
+</body>
+</html>
