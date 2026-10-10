@@ -19,7 +19,7 @@
   ?v= stamps in index.html. The version bump is what evicts the old cache.
 */
 
-const VERSION = 'web-v44.0';
+const VERSION = 'web-v44.1';
 const SHELL_CACHE = `shackles-shell-${VERSION}`;
 const MEDIA_CACHE = `shackles-media-${VERSION}`;
 
@@ -45,6 +45,7 @@ const SHELL_ASSETS = [
   `assets/js/95-map-territories.js?v=${VERSION}`,
   `assets/js/96-map-labels.js?v=${VERSION}`,
   `assets/js/97-map-territories-data.js?v=${VERSION}`,
+  `assets/js/98-map-chart.js?v=${VERSION}`,
   `assets/vendor/supabase/supabase.js?v=${VERSION}`,
   `assets/vendor/minisearch/minisearch.umd.js?v=${VERSION}`,
  `assets/vendor/tom-select/tom-select.css?v=${VERSION}`,
@@ -67,6 +68,7 @@ const SHELL_ASSETS = [
   `assets/vendor/leaflet/leaflet.css?v=${VERSION}`,
   `assets/vendor/geoman/leaflet-geoman.css?v=${VERSION}`,
   `assets/css/53-map-viewer.css?v=${VERSION}`,
+  `assets/css/54-map-chart.css?v=${VERSION}`,
   `assets/js/77-personal-pins-items.js?v=${VERSION}`,
   `assets/js/71-relationship-history.js?v=${VERSION}`,
   `assets/js/72-codex-final-pass.js?v=${VERSION}`,

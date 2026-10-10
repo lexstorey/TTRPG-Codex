@@ -3,8 +3,9 @@
    territoryEvents, factionColours) and every change goes through
    Actions.commit — one Undo, synced, logged. Anyone can draw and edit; a
    border marked DM only is hidden from players and their cuts never touch it.
-   The old chart viewer gets a Territories button, and record sheets list the
-   territories a person, organisation or place rules or holds. */
+   Record sheets list the territories a person, organisation or place rules
+   or holds. (v44.0 also put a Territories button on the old chart bar; v44.1
+   made this viewer the only one, in 98.) */
 (()=>{
  const P=MapPreview,EVENT_CAP=500,PREFIX='Borders: ';
  const round=g=>g.map(poly=>poly.map(ring=>ring.map(([x,y])=>[Math.round(x*1e5)/1e5,Math.round(y*1e5)/1e5])));
@@ -67,22 +68,6 @@
  };
  const renderAll=Render.all;
  Render.all=function(...args){const out=renderAll.apply(this,args);try{P.syncFromState();}catch(e){console.warn('Territories repaint failed',e);}return out;};
-
- // The old chart viewer opens the territory viewer on the same chart and level.
- const render=MapEditor.render;
- MapEditor.render=function(...args){
-  const out=render.apply(this,args);
-  const tools=document.querySelector('#mapEditor .map-editor-tools'),id=this.mapId;
-  if(tools&&id&&!tools.querySelector('.map-territories-tool')){
-   const count=(state.territories||[]).filter(t=>String(t.chartId)===String(id)&&String(t.levelId)===String(this.levelId)&&(!t.secret||App.isDM())).length;
-   const b=document.createElement('button');b.type='button';b.className='map-tool map-territories-tool';
-   b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2z"></path><path d="M9 4v14M15 6v14"></path></svg>Territories${count?` (${count})`:''}`;
-   b.onclick=()=>{const levelId=MapEditor.levelId;MapEditor.close();P.open(id,{levelId});};
-   const pins=[...tools.querySelectorAll('.map-tool')].find(x=>x.getAttribute('onclick')==='MapEditor.toggleList()');
-   if(pins)pins.after(b);else tools.append(b);
-  }
-  return out;
- };
 
  // Record sheets: the territories this entry rules or holds, above Connections.
  P.attachTerritories=function(type,id){

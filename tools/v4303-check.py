@@ -132,10 +132,11 @@ def main():
         pg.evaluate("() => { Modal.close(); localStorage.removeItem('shackles-territories-draft:' + Campaign.localKey('territories')); }")
         pg.wait_for_timeout(300)
 
+        # v44.1: MapEditor.open lands in the one chart viewer (98-map-chart.js).
         pg.evaluate("() => MapEditor.open('m1')")
         pg.wait_for_timeout(800)
-        check("old chart viewer still opens", pg.locator("#mapImg").count() == 1, f"errors: {errors[:2]}")
-        pg.evaluate("() => { MapEditor.close?.(); Modal.close?.(); }")
+        check("opening a chart still works", pg.evaluate("() => MapPreview.chart?.id === 'm1' && !!document.getElementById('mpShell')"), f"errors: {errors[:2]}")
+        pg.evaluate("() => { MapPreview.close(false); Modal.close?.(); }")
         pg.wait_for_timeout(300)
 
         # The old viewer normalises the chart (levels, primaryLevelId); snapshot after it.
@@ -155,7 +156,7 @@ def main():
         after = pg.evaluate("() => JSON.stringify({ orgs: state.orgs, maps: state.maps, t: state.territories })")
         check("opening the viewer leaves campaign state untouched", before == after)
 
-        pg.locator("#mpMode").click()
+        pg.evaluate("() => MapPreview.setEditing(true, 'borders')")
         pg.wait_for_timeout(200)
         draw(pg, "West", [(0.2, 0.3), (0.5, 0.3), (0.5, 0.6), (0.2, 0.6)])
         rows = pg.evaluate(STORED) or []
@@ -178,7 +179,7 @@ def main():
         rows = {r["name"]: r["area"] for r in (pg.evaluate(STORED) or [])}
         check("one Undo restores the earlier border", set(rows) == {"West"} and abs(rows["West"] - a0) < 1e-9, json.dumps(rows))
 
-        pg.locator("#mpMode").click()
+        pg.evaluate("() => MapPreview.setEditing(false)")
         pg.wait_for_timeout(200)
         pg.evaluate("() => MapPreview.close()")
         pg.wait_for_timeout(300)

@@ -137,28 +137,33 @@ def main():
         check("second level added and its image resolves",
               two["upperSrc"] and two["levels"] == ["Main", "Upper"], two["levels"])
 
-        # --- the viewer shows a level bar and switches --------------------
+        # --- the viewer offers the levels and switches --------------------
+        # v44.1: the chart viewer (98-map-chart.js) lists levels in a menu
+        # under the chart name instead of a chip bar; same assertions.
         page.evaluate("MapEditor.open('isles-of-the-shackles')")
         page.wait_for_timeout(1800)
         bar = page.evaluate("""() => {
-            const chips = [...document.querySelectorAll('.map-level-chip')];
-            return {
+            (() => { const m = document.getElementById('mpMenu'); if (m.hidden || m.dataset.kind !== 'levels') document.getElementById('mpLevelPick').click(); })();
+            const chips = [...document.querySelectorAll('#mpMenu.mpc-menu-levels button')].filter(b => !/Manage levels/.test(b.textContent));
+            const out = {
                 n: chips.length,
-                active: chips.filter(c => c.getAttribute('aria-pressed') === 'true').map(c => c.textContent.trim()),
+                active: chips.filter(c => c.getAttribute('aria-current') === 'true').map(c => c.textContent.trim()),
                 tick: chips.some(c => c.textContent.includes('\\u2713'))
             };
+            document.getElementById('mpMenu').hidden = true;
+            return out;
         }""")
-        check("level bar renders one chip per level", bar["n"] == 2, f"{bar['n']} chips")
-        check("exactly one chip is marked active", len(bar["active"]) == 1, bar["active"])
-        check("active level carries a tick glyph, not colour alone", bar["tick"])
+        check("level menu lists one entry per level", bar["n"] == 2, f"{bar['n']} entries")
+        check("exactly one entry is marked current", len(bar["active"]) == 1, bar["active"])
+        check("current level carries a tick glyph, not colour alone", bar["tick"])
 
         page.evaluate("MapEditor.setLevel('lvl_test_upper')")
         page.wait_for_timeout(1500)
         after = page.evaluate("""() => ({
             level: MapEditor.level().name,
-            pinsOnStage: document.querySelectorAll('.map-pin').length,
-            imgOk: (() => { const i = document.getElementById('mapImg'); return !!i && i.naturalWidth > 1; })(),
-            loadingGone: !document.getElementById('mapLoading')
+            pinsOnStage: document.querySelectorAll('#mpMap .mp-feature').length,
+            imgOk: (() => { const i = document.querySelector('#mpMap img.leaflet-image-layer'); return !!i && i.naturalWidth > 1; })(),
+            loadingGone: !!MapPreview.map
         })""")
         check("setLevel switches the active level", after["level"] == "Upper", after["level"])
         check("markers are scoped to the level on screen (Upper has none)",
@@ -168,12 +173,11 @@ def main():
 
         # --- a marker dropped on Upper stays on Upper ------------------------
         page.evaluate("""() => {
-            MapEditor.editMode = true;
-            const stage = document.getElementById('mapStage').getBoundingClientRect();
-            MapEditor._dropAt(stage.x + stage.width / 2, stage.y + stage.height / 2);
+            MapPreview.setEditing(true, 'markers');
+            MapPreview.dropAt(MapPreview.map.getCenter());
         }""")
         page.wait_for_timeout(400)
-        page.evaluate("if (typeof Modal !== 'undefined' && Modal.close) Modal.close()")
+        page.evaluate("if (typeof Modal !== 'undefined' && Modal.close) Modal.close(); MapPreview.setEditing(false);")
         page.wait_for_timeout(300)
         drop = page.evaluate("""() => {
             const m = state.maps.find(x => x.id === 'isles-of-the-shackles');
@@ -189,7 +193,7 @@ def main():
         # --- switching back shows the base marker again ----------------------
         page.evaluate("MapEditor.setLevel('isles-of-the-shackles')")
         page.wait_for_timeout(1500)
-        backd = page.evaluate("() => document.querySelectorAll('.map-pin').length")
+        backd = page.evaluate("() => document.querySelectorAll('#mpMap .mp-feature').length")
         check("switching back shows the base level's markers", backd == 1, backd)
 
         # --- default level drives the cover image everywhere else ------------
@@ -252,14 +256,14 @@ def main():
         }""")
         page.evaluate("MapEditor.open('isles-of-the-shackles')")
         page.wait_for_timeout(1800)
-        chips = page.evaluate("""() => [...document.querySelectorAll('.map-level-chip')].map(c => {
+        chips = page.evaluate("""() => { (() => { const m = document.getElementById('mpMenu'); if (m.hidden || m.dataset.kind !== 'levels') document.getElementById('mpLevelPick').click(); })(); return [...document.querySelectorAll('#mpMenu.mpc-menu-levels button')].filter(b => !/Manage levels/.test(b.textContent)).map(c => {
             const cs = getComputedStyle(c);
             return { text: c.textContent.trim().slice(0, 14), fg: cs.color, bg: cs.backgroundColor,
                      size: parseFloat(cs.fontSize), weight: cs.fontWeight,
                      h: Math.round(c.getBoundingClientRect().height) };
-        })""")
-        check("both level chips render in the viewer", len(chips) == 2, len(chips))
-        check("level chips are at least 34px tall (touch target)",
+        }); }""")
+        check("both levels are offered in the viewer", len(chips) == 2, len(chips))
+        check("level entries are at least 34px tall (touch target)",
               all(c["h"] >= 34 for c in chips), [c["h"] for c in chips])
 
         # measure contrast against the real pixel behind each chip
@@ -269,7 +273,7 @@ def main():
                 return .2126*f(r) + .7152*f(g) + .0722*f(b);
             };
             const parse = s => s.match(/[\\d.]+/g).slice(0,3).map(Number);
-            return [...document.querySelectorAll('.map-level-chip')].map(c => {
+            return [...document.querySelectorAll('#mpMenu.mpc-menu-levels button')].filter(b => !/Manage levels/.test(b.textContent)).map(c => {
                 const cs = getComputedStyle(c);
                 let bg = parse(cs.backgroundColor);
                 let alpha = Number((cs.backgroundColor.match(/[\\d.]+/g) || [])[3] ?? 1);
@@ -289,14 +293,14 @@ def main():
         for c in ratios:
             large = c["size"] >= 24 or (c["size"] >= 18.66 and c["weight"] >= 700)
             need = 3.0 if large else 4.5
-            check(f"level chip contrast \u201c{c['text']}\u201d",
+            check(f"level entry contrast \u201c{c['text']}\u201d",
                   c["ratio"] >= need, f"{c['ratio']}:1 (needs {need}:1)")
 
         # --- the two modals: do they render, and are they readable? ----------
         # Both live on light parchment inside a modal, a different surface from
         # the dark hull the chips sit on. Mixing the two token sets fails AA,
         # so both are measured rather than assumed.
-        page.evaluate("MapEditor.close()")
+        page.evaluate("document.getElementById('mpMenu').hidden = true; MapEditor.close()")
         page.wait_for_timeout(400)
         page.evaluate("Forms.map('isles-of-the-shackles')")
         page.wait_for_timeout(500)

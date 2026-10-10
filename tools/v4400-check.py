@@ -75,15 +75,12 @@ def draw(pg, name, points, overlap=None, confirm=False):
 
 
 def open_viewer(pg):
+    # v44.1: there is one chart viewer; MapEditor.open lands in it (no
+    # Territories button on an old bar any more).
     pg.evaluate("() => MapEditor.open('m1')")
-    pg.wait_for_timeout(800)
-    btn = pg.locator("#mapEditor .map-territories-tool")
-    ok = btn.count() == 1
-    if ok:
-        btn.click()
-        pg.wait_for_function("() => !!MapPreview.map", timeout=15000)
-        pg.wait_for_timeout(500)
-    return ok
+    pg.wait_for_function("() => !!MapPreview.map", timeout=15000)
+    pg.wait_for_timeout(500)
+    return pg.locator("#mpShell").count() == 1
 
 
 def boot(pg, who):
@@ -103,11 +100,10 @@ def main():
         pg.on("pageerror", lambda e: errors.append(str(e)[:150]))
         boot(pg, "dm")
 
-        check("old chart viewer has a Territories button", open_viewer(pg))
-        check("it opens the territory viewer on the same chart",
-              pg.evaluate("() => MapPreview.chart?.id === 'm1' && !document.getElementById('mapEditor').classList.contains('active')"))
+        check("opening a chart opens the territory-capable viewer", open_viewer(pg))
+        check("it opens on the same chart", pg.evaluate("() => MapPreview.chart?.id === 'm1'"))
 
-        pg.locator("#mpMode").click()
+        pg.evaluate("() => MapPreview.setEditing(true, 'borders')")
         pg.wait_for_timeout(200)
         draw(pg, "West", [(0.2, 0.3), (0.5, 0.3), (0.5, 0.6), (0.2, 0.6)])
         saved = pg.evaluate("""() => ({ n: state.territories.length, t: state.territories[0], events: state.territoryEvents.length,
@@ -149,7 +145,7 @@ def main():
 
         # Record sheet section.
         pg.evaluate("""async () => { const w = state.territories.find(t => t.name === 'West'); w.ruler = 'npc:n1'; w.notes = 'Mama Dung keeps it.';
-          await Actions.commit('Test ruler'); MapPreview.close(false); }""")
+          await Actions.commit('Test ruler'); MapPreview.setEditing(false); MapPreview.close(false); }""")
         pg.wait_for_timeout(300)
         pg.evaluate("() => App.openNpc('n1')")
         pg.wait_for_timeout(600)
@@ -184,7 +180,7 @@ def main():
         check("player opens the viewer", open_viewer(pg))
         check("player does not see a DM-only border", pg.evaluate("() => MapPreview.currentItems().length") == 0
               and "Hidden cove" not in pg.locator("#mpShell").inner_text())
-        pg.locator("#mpMode").click()
+        pg.evaluate("() => MapPreview.setEditing(true, 'borders')")
         pg.wait_for_timeout(200)
         pg.locator("#mpDraw").click()
         pg.wait_for_timeout(200)

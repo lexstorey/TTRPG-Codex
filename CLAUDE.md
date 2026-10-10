@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v44.0**.
+Current version: **web-v44.1**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -86,8 +86,8 @@ Miss the third and it works online and 404s offline.
 (five files had drifted out of `sw.js` before v42.58).
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
-`assets/js/00-config.js`, and all 182 `?v=` strings in `index.html`. A
-`sed -i 's/web-v44\.0/web-v44.1/g' index.html sw.js assets/js/00-config.js`
+`assets/js/00-config.js`, and all 184 `?v=` strings in `index.html`. A
+`sed -i 's/web-v44\.1/web-v44.2/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -364,7 +364,7 @@ Details, so a new field never vanishes.
 
 ## 5 · What is next
 
-### The map rebuild (v43.3 → v44.3; v44.0 done)
+### The map rebuild (v43.3 → v44.3; v44.1 done)
 
 Alex had ChatGPT Codex build a territory prototype on Leaflet + Geoman. It
 was reviewed and ported in v43.3 (**Phase 0: installed, not switched on**);
@@ -431,10 +431,51 @@ the viewer's `read` / `commit` / `undo`:
 - 95 still contains the prototype's localStorage `read`/`commit`/`undo`;
   97 overrides them. Do not call `MapPreview.key()` for anything.
 
+**v44.1 — one chart viewer** (`98-map-chart.js`, `assets/css/54-map-chart.css`).
+The territory viewer is now the viewer for every chart, built from the
+boards: bar (‹ · name and type, level menu ⌄ on multi-level charts · ⋯),
+the chart, and one sheet — peek (summary line) · half · full on a phone, a
+380px side panel from 900px — with Markers · Territories · Factions ·
+Layers. 98 replaces only the shell and panels; the engine (94–97: draw,
+cut, claim, history, labels, storage) is untouched.
+- **Routing.** `MapEditor.open` / `openAtPin` land here; `MapEditor.render`
+  repaints this viewer (`MapPreview.refresh`); `MapEditor.close` peels one
+  layer per call (draft → editing → menu → record → chart), which is what
+  device Back calls. `MapEditor.mapId` / `levelId` / `hidden` / `editMode`
+  mirror the viewer (`MapPreview.mirror()`), so the old marker menu
+  (`openPinMenu`, chain 18 → 23 → 36), `openPinInfo`, `Forms.mapPin`,
+  `_dropAt` (kind per chart, level stamp, haptic) and the level manager
+  all work unchanged. The old DOM in `#mapEditor` is never drawn; the
+  element is marked `.active` (and hidden by CSS) because 22 (Back), 05
+  and 28 test that class.
+- **Stacking.** The shell is `z-index: 200` like the old viewer, so app
+  modals (260) open above it with no special handling. While it is open
+  toasts sit under the bar.
+- **Sheet views** (`MapPreview.view.kind`): `tab`, `marker`, `territory`,
+  `engine` (a draw/form/review panel the engine owns). The engine's
+  `list()` means "back to the tab". `refresh()` re-reads state and repaints
+  without disturbing a draft.
+- **Markers.** Tap → callout (names the territory it sits in, by
+  point-in-polygon) → Open › → marker sheet (Codex place, territory, the
+  other chart the place is on); its primary runs `MapEditor.openPinMenu`.
+  Hold → the marker menu directly. Editing markers: tap the chart to drop
+  one (via `_dropAt` with `fractionAt` stubbed), drag to move
+  (`Actions.commit('Moved map marker')`), tap to edit; a locked chart
+  (`chart.locked && !devMode`) refuses markers but not borders.
+- **Compact sheet.** While placing markers or tapping corners the sheet is
+  only its controls (`.mpc-edit-markers`, `.mpc-compact`), or the taps land
+  on the sheet; it grows back when the border form opens.
+- **Maps › Charts** groups cards by kind (World · Place · Bastion) and adds
+  territory counts and a levels badge (DOM pass after `Render.maps`).
+- The shell is `.mpc`, not `.mp-shell`, so 53's prototype rules (broad
+  button styles, `!important` weights) do not reach it; 78 skips selects in
+  either.
+- Checks retargeted to the new viewer: `v4144` (.py and .js: level chips →
+  level menu; stage → Leaflet; drops via `MapPreview.dropAt`; synthetic
+  artwork, since local-only mode has none for the bundled chart), `v4153`,
+  `v4303`, `v4400`.
+
 **Next.**
-- **v44.1** — one viewer built from the boards: one bar, one sheet with the
-  Markers · Territories · Factions · Layers rail, History in ⋯, a side panel
-  on a desktop; markers folded in.
 - **v44.2** — free Geoman upgrades: cut mode, `requireSnapToFinish`,
   `snappingOrder`, `allowSelfIntersection` with `pm:intersect`, vertex
   events, `setLang` tooltips, text markers.
@@ -446,8 +487,11 @@ the viewer's `read` / `commit` / `undo`:
   freehand, lasso, line simplification, measurement, copy. Do the geometry
   with polygon-clipping instead.
 - `MapEditor` is wrapped by `13` (secrecy), `23` (holdings), `36` (chart
-  links), `38` (levels) and the marker polish; it cannot be swapped out in
-  place.
+  links), `38` (levels) and the marker polish; that is why v44.1 routes to
+  the new viewer and keeps 10b's dialogs rather than replacing them.
+- A chart with no image (local-only mode for the bundled chart; a cloud
+  image not hydrated yet) opens with the sheet and no map; `refresh()`
+  mounts it once the image source appears.
 - Opening a chart in the old viewer normalises it (adds `levels`,
   `primaryLevelId`, a pin `levelId`), and every `Actions.commit` normalises
   records (`updatedAt`, `aliases`). Snapshot state after that in a check,

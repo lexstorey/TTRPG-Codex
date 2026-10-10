@@ -103,22 +103,35 @@ function check(name, ok, detail = '') {
   }));
 
   // --- the viewer -----------------------------------------------------------
+  // v44.1: the chart viewer (98-map-chart.js) lists levels in a menu under
+  // the chart name, and draws the chart with Leaflet; local-only mode has no
+  // bundled artwork, so give the base level a synthetic image first.
+  await page.evaluate(async () => {
+    const m = state.maps[0];
+    const c = document.createElement('canvas'); c.width = 600; c.height = 400;
+    const g = c.getContext('2d'); g.fillStyle = '#c9b88e'; g.fillRect(0, 0, 600, 400);
+    const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+    await ImageCache.set(ImageCache.cacheKey('maps', m.id), blob, await ImageCache.hashBlob(blob));
+    await ImageCache.set(ImageCache.cacheKey('mapLevels', 'lvl_test_upper'), blob, await ImageCache.hashBlob(blob));
+  });
   await page.evaluate(() => MapEditor.open(state.maps[0].id));
-  await page.waitForTimeout(900);
+  await page.waitForTimeout(1500);
 
-  check('level bar renders for a multi-level chart',
-    await page.locator('.map-level-bar .map-level-chip').count() === 2);
+  check('level menu lists both levels of a multi-level chart', await page.evaluate(() => {
+    const menu = document.getElementById('mpMenu'); if (menu.hidden || menu.dataset.kind !== 'levels') document.getElementById('mpLevelPick').click();
+    const n = [...document.querySelectorAll('#mpMenu.mpc-menu-levels button')].filter(b => !/Manage levels/.test(b.textContent)).length; return n === 2;
+  }));
 
-  check('active chip is ticked and aria-pressed', await page.evaluate(() => {
-    const on = document.querySelector('.map-level-chip.is-active');
-    return !!on && on.getAttribute('aria-pressed') === 'true'
-      && on.querySelector('.map-level-tick').textContent.trim() === '\u2713';
+  check('current level is ticked and marked current', await page.evaluate(() => {
+    const on = [...document.querySelectorAll('#mpMenu.mpc-menu-levels button')].filter(b => !/Manage levels/.test(b.textContent)).find(b => b.getAttribute('aria-current') === 'true');
+    document.getElementById('mpMenu').hidden = true;
+    return !!on && on.querySelector('.mpc-tick').textContent.trim() === '\u2713';
   }));
 
   check('viewer opens on the default level', await page.evaluate(() =>
     String(MapEditor.level().id) === String(state.maps[0].id)));
 
-  const baseMarkers = await page.locator('.map-pin').count();
+  const baseMarkers = await page.locator('#mpMap .mp-feature').count();
   check('base level shows its markers', baseMarkers > 0, `${baseMarkers} on stage`);
 
   // switch to the empty second level
@@ -129,19 +142,19 @@ function check(name, ok, detail = '') {
     await page.evaluate(() => String(MapEditor.level().id) === 'lvl_test_upper'));
 
   check('other level\u2019s markers leave the stage',
-    await page.locator('.map-pin').count() === 0);
+    await page.locator('#mpMap .mp-feature').count() === 0);
 
+  await page.evaluate(() => { MapPreview.setSheet('half'); document.getElementById('mpTab-markers').click(); });
   check('empty level explains itself in words',
-    (await page.locator('.map-empty-hint').innerText()).includes('Upper'));
+    (await page.locator('#mpPanel .mpc-empty').innerText()).includes('Upper'));
 
   // marker dropped on a level is stamped with that level
   await page.evaluate(() => {
-    MapEditor.editMode = true;
-    const stage = document.getElementById('mapStage').getBoundingClientRect();
-    MapEditor._dropAt(stage.left + stage.width / 2, stage.top + stage.height / 2);
+    MapPreview.setEditing(true, 'markers');
+    MapPreview.dropAt(MapPreview.map.getCenter());
   });
   await page.waitForTimeout(400);
-  await page.evaluate(() => Modal.close());
+  await page.evaluate(() => { Modal.close(); MapPreview.setEditing(false); });
 
   check('new marker is stamped with the level it was dropped on', await page.evaluate(() => {
     const m = state.maps[0];
@@ -157,10 +170,13 @@ function check(name, ok, detail = '') {
   // switching back restores the base level's markers
   await page.evaluate(() => MapEditor.setLevel(state.maps[0].id));
   await page.waitForTimeout(700);
+  await page.waitForTimeout(800);
   check('switching back restores the base level markers',
-    await page.locator('.map-pin').count() === baseMarkers);
+    await page.locator('#mpMap .mp-feature').count() === baseMarkers);
 
   // --- cover image follows the default level -------------------------------
+  // (the synthetic Upper artwork above was only for the drop; this premise is a level with none)
+  await page.evaluate(() => ImageCache.delete(ImageCache.cacheKey('mapLevels', 'lvl_test_upper')));
   check('cover image follows the default level', await page.evaluate(() => {
     const m = state.maps[0];
     const before = ImageCache.resolve('maps', m);
@@ -189,10 +205,12 @@ function check(name, ok, detail = '') {
     return String(list[1].id) === String(m.id) && Utils.mapLevelSrc(m, list[1]) !== undefined;
   }));
 
-  check('chips render in the chosen order', await page.evaluate(() => {
+  check('levels are listed in the chosen order', await page.evaluate(() => {
     MapEditor.render();
-    return [...document.querySelectorAll('.map-level-chip .map-level-name')]
-      .map(el => el.textContent.trim()).join(',') === 'Upper,Main';
+    const menu = document.getElementById('mpMenu'); if (menu.hidden || menu.dataset.kind !== 'levels') document.getElementById('mpLevelPick').click();
+    const names = [...document.querySelectorAll('#mpMenu.mpc-menu-levels button')].filter(b => !/Manage levels/.test(b.textContent)).map(b => { const c = b.cloneNode(true); c.querySelectorAll('.mpc-tick, small').forEach(x => x.remove()); return c.textContent.trim(); });
+    document.getElementById('mpMenu').hidden = true;
+    return names.join(',') === 'Upper,Main';
   }));
 
   check('moving past the ends is refused', await page.evaluate(async () => {
@@ -209,13 +227,14 @@ function check(name, ok, detail = '') {
   });
 
   // --- single-level charts are untouched ------------------------------------
-  check('single-level chart shows no level bar', await page.evaluate(async () => {
+  check('single-level chart offers no level menu', await page.evaluate(async () => {
     const m = state.maps[0];
     m.levels = m.levels.filter(l => String(l.id) === String(m.id));
     m.pins = (m.pins || []).filter(p => String(p.levelId || '') !== 'lvl_test_upper');
     Utils.normalizeMapLevels(m);
     MapEditor.render();
-    return !document.querySelector('.map-level-bar');
+    document.getElementById('mpLevelPick').click();
+    return document.getElementById('mpMenu').hidden && !document.querySelector('#mpBar .mpc-sub').textContent.includes('\u2304');
   }));
 
   // --- overrides survived the load order ------------------------------------
