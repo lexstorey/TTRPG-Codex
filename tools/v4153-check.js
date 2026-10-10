@@ -79,10 +79,13 @@ const check = (n, ok, d = '') => { total++; if (!ok) failed++; console.log(`${ok
 
   check('the chart viewer chips follow the new order', await p.evaluate(async () => {
     Modal.close();
+    // v44.1: levels are listed in the chart viewer's level menu (98-map-chart.js).
     MapEditor.open(state.maps[0].id);
     await new Promise(r => setTimeout(r, 700));
-    const names = [...document.querySelectorAll('.map-level-chip .map-level-name')].map(e => e.textContent.trim());
-    MapEditor.close();
+    document.getElementById('mpLevelPick').click();
+    const names = [...document.querySelectorAll('#mpMenu.mpc-menu-levels button')].filter(b => !/Manage levels/.test(b.textContent))
+      .map(b => { const c = b.cloneNode(true); c.querySelectorAll('.mpc-tick, small').forEach(x => x.remove()); return c.textContent.trim(); });
+    MapPreview.close(false);
     return names.join(',') === 'Cellar,Main,Upper';
   }));
 

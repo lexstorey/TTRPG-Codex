@@ -1,0 +1,237 @@
+/* web-v44.1: the chart viewer (98-map-chart.js), from design/map/.
+   Phone: one bar, the chart, one sheet (peek · half · full). 900px and wider:
+   the sheet becomes a side panel. Sits where the old viewer did (z-index 200),
+   so app modals (260) open above it. */
+body:has(#mpShell) #mapEditor { display: none !important; }
+
+.mpc {
+  position: fixed; inset: 0; z-index: 200;
+  display: flex; flex-direction: column;
+  background: #2a1f15; color: #231a10;
+  font-family: var(--font-ui, system-ui, sans-serif); font-size: 16px; line-height: 1.4;
+}
+.mpc button { font: inherit; cursor: pointer; }
+.mpc button:disabled { opacity: .5; cursor: default; }
+.mpc :focus-visible { outline: 2px solid #e8c069; outline-offset: 2px; }
+.mpc .mpc-sheet :focus-visible, .mpc .mpc-menu :focus-visible, .mpc .mpc-callout :focus-visible { outline-color: #14615c; }
+
+/* bar */
+.mpc-bar {
+  flex: 0 0 auto; position: relative; z-index: 2;
+  display: flex; align-items: center; gap: 4px;
+  min-height: 56px; padding: env(safe-area-inset-top) 8px 0;
+  background: #2a1f15; border-bottom: 1px solid #4a3a28;
+}
+.mpc-icon {
+  width: 44px; height: 44px; flex: 0 0 auto; display: grid; place-items: center;
+  border: 0; border-radius: 12px; background: none; color: #e8c069;
+}
+#mpMore { border: 1px solid #6e5b40; color: #f1e4c4; }
+.mpc-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mpc-icon svg circle { fill: currentColor; stroke: none; }
+.mpc-title {
+  flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 4px 6px;
+  display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+  border: 0; border-radius: 10px; background: none; color: #f1e4c4; text-align: left;
+}
+.mpc-name { max-width: 100%; font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mpc-sub { font-size: 12px; color: #c3b189; }
+
+/* edit bar */
+.mpc-editbar { flex-direction: column; align-items: stretch; gap: 8px; padding: calc(8px + env(safe-area-inset-top)) 8px 10px 16px; background: #6e4f12; color: #fff4dc; border-bottom: 0; }
+.mpc-editrow { display: flex; align-items: center; gap: 8px; }
+.mpc-edittitle { flex: 1 1 auto; min-width: 0; font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mpc-done { min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: #f4ecd8; color: #231a10; font-weight: 600; }
+.mpc-seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 3px; border-radius: 12px; background: rgba(0, 0, 0, .25); }
+.mpc-seg button { min-height: 40px; border: 0; border-radius: 9px; background: none; color: #fff4dc; }
+.mpc-seg button[aria-pressed="true"] { background: #f4ecd8; color: #231a10; font-weight: 600; }
+
+/* body and chart */
+.mpc .mp-body { position: relative; flex: 1 1 auto; min-height: 0; display: flex; }
+.mpc .mp-map, .mpc .leaflet-container { flex: 1 1 auto; min-width: 0; min-height: 0; background: #1c130a; }
+.mpc-panel select { font-weight: 400; }
+.mpc .mpc-draggable { cursor: grab; }
+
+/* sheet (phone) */
+.mpc-sheet {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 1100;
+  display: flex; flex-direction: column; max-height: calc(100% - 8px);
+  background: #f4ecd8; border-radius: 18px 18px 0 0;
+  box-shadow: 0 -6px 20px rgba(20, 14, 8, .35);
+  transition: height .2s ease;
+}
+@media (prefers-reduced-motion: reduce) { .mpc-sheet { transition: none; } }
+.mpc[data-sheet="half"] .mpc-sheet { height: 52%; }
+.mpc[data-sheet="full"] .mpc-sheet { height: calc(100% - 8px); }
+.mpc[data-sheet="peek"] .mpc-panel { display: none; }
+.mpc-handle { align-self: center; flex: 0 0 auto; width: 72px; height: 24px; display: grid; place-items: center; border: 0; background: none; touch-action: none; cursor: grab; }
+.mpc-handle span { width: 40px; height: 4px; border-radius: 4px; background: #b5a274; }
+.mpc-tabs {
+  flex: 0 0 auto; display: flex; gap: 18px; padding: 0 16px; overflow-x: auto; scrollbar-width: none;
+  border-bottom: 1px solid #d9c9a4; white-space: nowrap;
+}
+.mpc-tabs::-webkit-scrollbar { display: none; }
+.mpc-tabs[hidden] { display: none; }
+.mpc-tabs button { flex: 0 0 auto; min-height: 44px; padding: 10px 0 9px; border: 0; border-bottom: 3px solid transparent; background: none; color: #5c4a30; font-size: 14px; }
+.mpc-tabs button[aria-selected="true"] { color: #231a10; font-weight: 700; border-bottom-color: #c18a2a; }
+.mpc-count { font-weight: 400; color: #5c4a30; font-variant-numeric: tabular-nums; }
+.mpc-peek { display: none; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 8px 16px calc(10px + env(safe-area-inset-bottom)); border: 0; background: none; color: #231a10; font-size: 13px; text-align: left; }
+.mpc[data-sheet="peek"] .mpc-peek { display: flex; }
+.mpc-dots { display: inline-flex; padding-left: 5px; }
+.mpc-dot { width: 16px; height: 16px; margin-left: -5px; border-radius: 50%; border: 2px solid #f4ecd8; }
+.mpc-peek-text { min-width: 0; }
+.mpc-peek-more { margin-left: auto; flex: 0 0 auto; color: #6e4f12; font-weight: 600; }
+.mpc-panel { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 12px 16px calc(18px + env(safe-area-inset-bottom)); }
+
+/* chips */
+.mpc-chips { display: flex; gap: 8px; padding-bottom: 10px; overflow-x: auto; scrollbar-width: none; }
+.mpc-chips::-webkit-scrollbar { display: none; }
+.mpc-wrap { flex-wrap: wrap; overflow: visible; }
+.mpc-chip { flex: 0 0 auto; min-height: 36px; padding: 6px 12px; border: 1px solid #c9b88e; border-radius: 999px; background: #ece0c2; color: #231a10; font-size: 13px; white-space: nowrap; }
+.mpc-chip span { color: #5c4a30; font-variant-numeric: tabular-nums; }
+.mpc-chip[aria-pressed="true"] { background: #c18a2a; border-color: #c18a2a; font-weight: 600; }
+.mpc-chip[aria-pressed="true"] span { color: #231a10; }
+
+/* rows */
+.mpc-list { display: flex; flex-direction: column; gap: 8px; }
+.mpc-row {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 12px;
+  border: 1px solid #ddd0ab; border-radius: 14px; background: #efe4c3; color: #231a10; text-align: left;
+}
+.mpc-tile { position: relative; flex: 0 0 auto; width: 36px; height: 36px; display: grid; place-items: center; overflow: hidden; border-radius: 10px; background: #d6c7a1; }
+.mpc-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+.mpc-kind-dot { position: relative; width: 12px; height: 12px; border-radius: 999px; box-shadow: 0 0 0 2px #fff4dc; }
+.mpc-tile img + .mpc-kind-dot { position: absolute; right: 3px; bottom: 3px; width: 10px; height: 10px; }
+.mpc-swatch { border: 1px solid rgba(35, 26, 16, .3); }
+.mpc-row-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.mpc-row-name { font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+.mpc-row-sub { font-size: 13px; color: #5c4a30; }
+.mpc-chev svg { display: block; width: 16px; height: 16px; fill: none; stroke: #5c4a30; stroke-width: 2; }
+.mpc .mpc-tag { flex: 0 0 auto; white-space: nowrap; }
+.mpc-secret { padding: 1px 7px; border-radius: 999px; background: #3f3018; color: #f1e4c4; font-size: 11px; font-weight: 600; vertical-align: 1px; }
+.mpc-faction { display: flex; align-items: center; gap: 8px; }
+.mpc-faction .mpc-row { flex: 1 1 auto; min-width: 0; }
+.mpc-faction.is-on .mpc-row { border-color: #c18a2a; box-shadow: 0 0 0 1px #c18a2a; background: #f4e6bf; }
+.mpc-colour { position: relative; flex: 0 0 auto; display: block; box-sizing: border-box; width: 44px; height: 44px; padding: 0; margin: 0; border: 1px solid #c9b88e; border-radius: 12px; background: #efe4c3; cursor: pointer; }
+.mpc-colour-swatch { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: block; width: 22px; height: 22px; border-radius: 999px; box-shadow: 0 0 0 2px #fff4dc, 0 0 0 3px rgba(35, 26, 16, .35); }
+.mpc-colour input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; }
+.mpc-colour:focus-within { outline: 2px solid #14615c; outline-offset: 2px; }
+.mpc-avatar {
+  position: relative; flex: 0 0 auto; width: 40px; height: 40px; display: grid; place-items: center; overflow: hidden;
+  border-radius: 999px; background: #d6c7a1; color: #231a10; font-size: 13px; font-weight: 700;
+  box-shadow: 0 0 0 2px #f4ecd8, 0 0 0 4px var(--owner, #c18a2a);
+}
+.mpc-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+.mpc-avatar-s { width: 28px; height: 28px; font-size: 11px; box-shadow: 0 0 0 2px #efe4c3, 0 0 0 3px var(--owner, #c18a2a); }
+
+/* record sheets in the panel */
+.mpc-backlink { min-height: 40px; padding: 0; margin: 0 0 4px; border: 0; background: none; color: #6e4f12; font-weight: 600; }
+.mpc-identity { display: flex; align-items: center; gap: 12px; margin: 2px 0 10px; }
+.mpc-identity .mpc-tile { width: 52px; height: 52px; border-radius: 12px; }
+.mpc .mpc-h2 { margin: 0 0 6px; font-size: 20px; font-weight: 700; line-height: 1.2; }
+.mpc .mpc-h { margin: 16px 0 8px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #5c4a30; }
+.mpc .mpc-facts { margin: 0 0 12px; background: #efe4c3; border-color: #ddd0ab; }
+.mpc .mpc-facts .rs-fact { align-items: center; min-height: 44px; }
+.mpc-link { min-height: 36px; padding: 4px 0; border: 0; background: none; color: #231a10; font-weight: 600; text-align: right; }
+.mpc-person { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; color: #231a10; font-weight: 600; }
+.mpc-notes { margin: 0 0 8px; }
+.mpc-muted { color: #5c4a30; }
+.mpc-history { display: flex; flex-direction: column; }
+.mpc-history-row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid #e3d7b8; font-size: 14px; }
+.mpc-history-row > span:last-child { flex: 0 0 auto; }
+.mpc-history .mpc-link { align-self: flex-start; }
+.mpc .rs-edited { margin: 12px 0 0; font-size: 12px; color: #5c4a30; }
+.mpc-note, .mpc-empty { margin: 8px 0; font-size: 13px; color: #5c4a30; }
+.mpc-empty { font-size: 14px; }
+.mpc-search input { display: block; width: 100%; box-sizing: border-box; min-height: 44px; margin-bottom: 10px; padding: 10px 14px; border: 1px solid #c9b88e; border-radius: 12px; background: #fffaf0; color: #231a10; font: inherit; }
+
+/* actions */
+.mpc-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; margin-top: 14px; }
+.mpc-actions-grow { grid-template-columns: minmax(0, 1fr) auto; margin: 4px 0 14px; }
+.mpc-primary { min-height: 46px; padding: 0 16px; border: 0; border-radius: 12px; background: #c18a2a; color: #231a10; font-weight: 600; }
+.mpc-quiet { min-height: 46px; padding: 0 14px; border: 1px solid #c9b88e; border-radius: 12px; background: none; color: #231a10; }
+.mpc-danger { border-color: #b06a5a; color: #8a2b1d; }
+
+/* the engine's own panels (draw, form, review, import) */
+.mpc-panel h2 { margin: 0 0 10px; font-size: 20px; font-weight: 700; }
+.mpc-panel label { display: block; margin-top: 12px; font-size: 14px; color: #4a3a28; }
+.mpc-panel label.mp-layer { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.mpc-panel :is(input:not([type="checkbox"]):not([type="color"]), select, textarea) {
+  display: block; width: 100%; box-sizing: border-box; min-height: 44px; margin-top: 5px; padding: 8px 12px;
+  border: 1px solid #c9b88e; border-radius: 10px; background: #fffaf0; color: #231a10; font: inherit;
+}
+.mpc-panel textarea { min-height: 90px; }
+.mpc-panel input[type="color"] { display: block; width: 56px; height: 44px; margin-top: 5px; padding: 3px; border: 1px solid #c9b88e; border-radius: 10px; background: #fffaf0; }
+.mpc-panel input[type="checkbox"] { width: 20px; height: 20px; }
+.mpc-panel .mp-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.mpc-panel .mp-actions button { min-height: 46px; padding: 0 14px; border: 1px solid #c9b88e; border-radius: 12px; background: none; color: #231a10; }
+.mpc-panel .mp-actions .mp-primary { background: #c18a2a; border-color: #c18a2a; font-weight: 600; }
+.mpc-panel .mp-danger { border-color: #b06a5a; color: #8a2b1d; }
+.mpc-panel .mp-note { color: #5c4a30; }
+.mpc-panel ul { padding-left: 20px; }
+
+/* ⋯ and level menus */
+.mpc-menu {
+  position: absolute; top: calc(56px + env(safe-area-inset-top)); right: 8px; z-index: 1300;
+  display: flex; flex-direction: column; min-width: 220px; max-width: calc(100vw - 16px); padding: 6px;
+  background: #f4ecd8; border: 1px solid #ddd0ab; border-radius: 14px; box-shadow: 0 8px 24px rgba(20, 14, 8, .4);
+}
+.mpc-menu[hidden] { display: none; }
+.mpc-menu-levels { left: 52px; right: auto; }
+.mpc-menu button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: #231a10; text-align: left; }
+.mpc-menu button:hover, .mpc-menu button:focus-visible { background: #ece0c2; }
+.mpc-menu small { margin-left: auto; padding-left: 12px; color: #5c4a30; font-size: 13px; }
+.mpc-tick { width: 16px; color: #6e4f12; font-weight: 700; }
+
+/* marker callout */
+.mpc-callout {
+  position: absolute; top: 12px; left: 12px; right: 12px; z-index: 1050; max-width: 380px; margin: 0 auto;
+  display: flex; align-items: center; gap: 10px; padding: 8px 6px 8px 12px;
+  background: #f4ecd8; border: 1px solid #ddd0ab; border-radius: 14px; box-shadow: 0 6px 18px rgba(20, 14, 8, .3);
+}
+.mpc-callout[hidden] { display: none; }
+.mpc-callout .mpc-tile { width: 40px; height: 40px; }
+.mpc-callout .mpc-link { flex: 0 0 auto; min-height: 44px; padding: 0 6px; color: #6e4f12; }
+.mpc-x { flex: 0 0 auto; width: 40px; height: 40px; border: 0; background: none; color: #5c4a30; font-size: 22px; line-height: 1; }
+
+/* status line */
+.mpc .mp-status {
+  position: absolute; top: calc(64px + env(safe-area-inset-top)); bottom: auto; left: 12px; right: 12px; z-index: 1250;
+  max-width: 420px; max-height: none; margin: 0 auto; padding: 8px 14px;
+  background: #231a10; color: #fff4dc; border: 0; border-radius: 999px; box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+  font-size: 13px; text-align: center; pointer-events: none;
+}
+.mpc.mp-editing .mp-status { top: calc(118px + env(safe-area-inset-top)); }
+
+/* full screen */
+.mpc .mpc-exit-full { display: none; position: absolute; top: 12px; right: 12px; z-index: 1200; min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: #f4ecd8; color: #231a10; font-weight: 600; box-shadow: 0 2px 10px rgba(0, 0, 0, .3); }
+.mpc.mp-full-view .mpc-bar, .mpc.mp-full-view .mpc-sheet, .mpc.mp-full-view .mpc-callout { display: none; }
+.mpc.mp-full-view .mpc-exit-full { display: block; }
+
+/* desktop: the sheet becomes a side panel */
+@media (min-width: 900px) {
+  .mpc-sheet {
+    position: relative; left: auto; right: auto; bottom: auto; order: 2;
+    flex: 0 0 380px; width: 380px; min-width: 0; height: auto !important; max-height: none;
+    border-radius: 0; border-left: 1px solid #c9b88e; box-shadow: none;
+  }
+  .mpc-handle, .mpc-peek { display: none !important; }
+  .mpc[data-sheet] .mpc-panel { display: block; }
+  .mpc-tabs { padding-top: 8px; }
+  .mpc-callout { right: 392px; }
+}
+
+/* Maps › Charts grouped by kind */
+.map-grid.mpc-grouped .mpc-grid-head { grid-column: 1 / -1; margin: 10px 0 0; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.map-grid.mpc-grouped .mpc-grid-head:first-child { margin-top: 0; }
+.map-card-thumb { position: relative; }
+.mpc-levels { position: absolute; left: 8px; bottom: 8px; padding: 2px 8px; border-radius: 999px; background: rgba(35, 26, 16, .86); color: #fff4dc; font-size: 12px; }
+
+/* Toasts sit under the bar while a chart is open, clear of the sheet. */
+body:has(#mpShell) #toast { top: calc(64px + env(safe-area-inset-top)); bottom: auto; }
+
+/* Placing markers: the sheet is only the small card from EditMarkers, so the chart stays clear. */
+/* Drawing a border: the same, until the border is finished and the form opens. */
+.mpc:is(.mpc-edit-markers, .mpc-compact) .mpc-sheet { height: auto; }
+.mpc:is(.mpc-edit-markers, .mpc-compact) .mpc-panel { display: block; flex: 0 0 auto; }
+.mpc:is(.mpc-edit-markers, .mpc-compact) .mpc-peek { display: none; }

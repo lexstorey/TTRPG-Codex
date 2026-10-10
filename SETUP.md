@@ -1,3 +1,56 @@
+# v44.1 — One chart viewer
+
+`main` delivers this on top of v44.0 (below). Tested with real taps on
+synthetic records: `tools/v4401-check.py` (52 assertions) passes; `v4144`
+(both), `v4153`, `v4303` and `v4400` were retargeted to the new viewer and
+pass as before. SUITE_LINE
+
+## What you see
+
+Every chart now opens in the new viewer, built from the boards in
+`design/map/`:
+
+- **One bar.** ‹ back, the chart's name and kind, and on a chart with
+  levels the level name with ⌄ to switch. ⋯ holds editing, Territory
+  history, Fit the chart, Full screen, Export/Import borders and Chart
+  settings (plus Location views and Connections when the chart has them).
+- **One sheet** at the bottom of a phone: a summary line you pull up, then
+  four tabs.
+  - **Markers** — filter by kind; each row says what the place holds
+    ("Settlement · 2 NPCs · 1 quest", or "no Codex entry").
+  - **Territories** — who rules and holds each one, and its status.
+  - **Factions** — tap an owner to pick out their lands; set their colour.
+  - **Layers** — what the chart draws, and three quick views.
+  On a desktop the sheet is a side panel.
+- **Markers.** Tap one for a callout that names the territory it is in;
+  Open shows its sheet (the Codex place, the territory, the other chart the
+  place is on). Open place, or holding the marker, brings up the same menu
+  as before (location views, chart links, bastion facilities).
+- **Territories** open as record sheets: rulers, since when, places inside,
+  history, and Claim land · Edit · Delete.
+- **Editing** (⋯ › Edit): Markers or Borders. Tap the chart to drop a
+  marker, drag one to move it, tap it to edit. Borders: draw, or tap a
+  territory to change it. While you place or draw, the sheet shrinks so the
+  chart stays clear. A locked chart keeps its markers but borders can still
+  be drawn.
+- **Maps › Charts** is grouped into World charts, Place charts and Bastion
+  plans, and each card counts its territories.
+
+Back on a phone steps out one layer at a time: a drawing, then editing,
+then a record, then the chart.
+
+## Files (v44.1)
+
+- New: `assets/js/98-map-chart.js`, `assets/css/54-map-chart.css`,
+  `tools/v4401-check.py`
+- `97-map-territories-data.js`: the v44.0 Territories button on the old bar
+  is gone (the old bar is never shown)
+- `78-searchable-dropdowns.js`: also skips selects in the new shell
+- Checks retargeted: `v4144` (.py, .js), `v4153`, `v4303`, `v4400`
+- `index.html` and `sw.js` list the new files; version bump
+
+---
+
 # v44.0 — Territories are part of the campaign
 
 `main` delivers this on top of v43.3 (below). Tested with real taps on
