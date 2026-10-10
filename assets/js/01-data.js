@@ -317,6 +317,11 @@ const DefaultState = {
   // never disturbs it.
   orgs: [],
   gods: [],
+  // v44.0: territories on charts (borders as image-fraction MultiPolygons),
+  // their change history (capped at 500) and faction colours by owner ref.
+  territories: [],
+  territoryEvents: [],
+  factionColours: {},
   // v41.80: crafting projects — a timer, not a rules engine. Days worked are
   // logged by hand unless a project counts every day that passes.
   crafting: [],

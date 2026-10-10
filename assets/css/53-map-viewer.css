@@ -118,3 +118,7 @@
 @media(max-width:650px){.mp-feature-label{font-size:13px;max-width:165px}.mp-island-feature .mp-feature-label{font-size:16px;max-width:200px}}
 
 @media(min-width:651px){.mp-tools .mp-pin-filters>div{left:0;right:auto;width:270px;box-sizing:border-box;max-width:calc(100vw - 24px)}}
+
+/* web-v44.0: the record-sheet Territories row, and toasts (with their Undo) above the full-screen chart. */
+.mp-territory-row small{display:block;color:#6e5b40;font-weight:400}
+body:has(#mpShell) #toast{z-index:6500}

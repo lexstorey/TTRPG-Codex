@@ -1,6 +1,6 @@
 /* web-v43.3 (Phase 0): ported from the territory prototype. Nothing in the
    app opens it yet; v44 gives it campaign data and a way in. */
-/* Territory viewer. Until v44 its borders are a per-device draft, never campaign data. */
+/* Territory viewer. Since v44.0 its storage (read, commit, undo) is campaign state, in 97. */
 // Leaflet 1.9.4 normally refreshes SVG clipping only after a pan ends.
 // Refresh once per animation frame while moving, without rebuilding territory geometry.
 const TerritoryPanRenderer = L.SVG.extend({
@@ -199,7 +199,7 @@ const MapPreview = {
   form(){
     const t=this.draft,panel=document.getElementById('mpPanel');panel.classList.remove('mp-empty');this.busy(true);this.panel(true);this.confirmedPlan=null;
     const options=(types,value)=>'<option value="">Unassigned</option>'+this.refs().filter(r=>types.includes(r.type)).map(r=>`<option value="${this.esc(r.value)}" ${r.value===value?'selected':''}>${this.esc(r.name)} · ${r.label}</option>`).join('')+(value&&!this.refs().some(r=>r.value===value)?`<option value="${this.esc(value)}" selected>Unavailable or private entry</option>`:'');
-    panel.innerHTML=`<h2>${this.items.some(r=>r.id===t.id)?'Edit':'New'} territory</h2><label>Name<input id="mpName" maxlength="120" value="${this.esc(t.name)}"></label><label>Ruler<select id="mpRuler">${options(['npc','player','pc'],t.ruler)}</select></label><label>Controlling faction or leader<select id="mpController">${options(['org','npc','player','pc'],t.controller)}</select></label><label>Status<select id="mpPoliticalStatus">${['Independent','Allied','Occupied','Contested','Unknown'].map(v=>`<option ${v===t.status?'selected':''}>${v}</option>`).join('')}</select></label><label>Border colour<input id="mpColour" type="color" value="${this.esc(t.colour)}"></label><p id="mpColourNote" class="mp-note"></p><label>Overlapping borders<select id="mpOverlap"><option value="cut">Cut this area out of existing territories</option><option value="keep">Keep both borders as overlapping claims</option></select></label><p class="mp-note">Cuts happen on Save after you review the affected territories. One Undo restores every border.</p><label>Notes<textarea id="mpNotes">${this.esc(t.notes)}</textarea></label>${App.isDM()?`<label class="mp-layer"><input id="mpSecret" type="checkbox" ${t.secret?'checked':''}>DM only</label>`:''}<div class="mp-actions"><button id="mpSave" class="mp-primary">Save</button><button id="mpCancel">Cancel</button></div><p class="mp-note">Borders are saved in this browser.</p>`;
+    panel.innerHTML=`<h2>${this.items.some(r=>r.id===t.id)?'Edit':'New'} territory</h2><label>Name<input id="mpName" maxlength="120" value="${this.esc(t.name)}"></label><label>Ruler<select id="mpRuler">${options(['npc','player','pc'],t.ruler)}</select></label><label>Controlling faction or leader<select id="mpController">${options(['org','npc','player','pc'],t.controller)}</select></label><label>Status<select id="mpPoliticalStatus">${['Independent','Allied','Occupied','Contested','Unknown'].map(v=>`<option ${v===t.status?'selected':''}>${v}</option>`).join('')}</select></label><label>Border colour<input id="mpColour" type="color" value="${this.esc(t.colour)}"></label><p id="mpColourNote" class="mp-note"></p><label>Overlapping borders<select id="mpOverlap"><option value="cut">Cut this area out of existing territories</option><option value="keep">Keep both borders as overlapping claims</option></select></label><p class="mp-note">Cuts happen on Save after you review the affected territories. One Undo restores every border.</p><label>Notes<textarea id="mpNotes">${this.esc(t.notes)}</textarea></label>${App.isDM()?`<label class="mp-layer"><input id="mpSecret" type="checkbox" ${t.secret?'checked':''}>DM only</label>`:''}<div class="mp-actions"><button id="mpSave" class="mp-primary">Save</button><button id="mpCancel">Cancel</button></div>`;
     document.getElementById('mpSave').onclick=()=>this.save();document.getElementById('mpCancel').onclick=()=>this.cancel();
     const updateColour=()=>{
       const ruler=document.getElementById('mpRuler').value,controller=document.getElementById('mpController').value,input=document.getElementById('mpColour');
@@ -237,7 +237,7 @@ const MapPreview = {
       document.getElementById('mpSave').textContent='Confirm territory changes';review.scrollIntoView({block:'nearest'});
       this.status('Review the affected territories, then confirm. No borders have changed yet.');return;
     }
-    if(this.commit(plan.rows,plan.changed.length?`Saved locally; cut overlap from ${plan.changed.length} other territories. Undo restores all borders.`:'Territory saved locally.'))this.cancel(false);
+    if(this.commit(plan.rows,plan.changed.length?`Territory saved. Overlap cut from ${plan.changed.length} other ${plan.changed.length===1?'territory':'territories'}.`:'Territory saved.'))this.cancel(false);
   },
   commit(rows,message){
     try{localStorage.setItem(this.key(),JSON.stringify(rows));}catch{this.status('Browser storage is full or unavailable. Nothing was saved.');return false;}

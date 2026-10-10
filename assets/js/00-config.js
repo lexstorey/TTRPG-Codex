@@ -3,7 +3,7 @@
   Global configuration, local-storage keys, and cloud defaults.
 */
 
-const APP_VERSION = 'web-v43.3';
+const APP_VERSION = 'web-v44.0';
 
 // Optional: paste your Supabase details here before hosting so friends do not need to configure it manually.
 // Use the anon/public key only. Never use a service-role/secret key in a browser file.

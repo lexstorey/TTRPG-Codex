@@ -72,10 +72,10 @@
   const host=document.getElementById('mpLegend');if(!host)return;
   const groups=new Map();this.currentItems().forEach(t=>{const owner=this.owner(t);if(!groups.has(owner))groups.set(owner,[]);groups.get(owner).push(t);});
   const visibleRefs=this.refs();
-  host.innerHTML='<button id="mpClearFocus">Show all owners</button>'+[...groups].map(([owner,rows],i)=>`<div class="mp-legend-row"><button data-owner-index="${i}" aria-pressed="${this.highlightOwner===owner}"><span class="mp-swatch" style="background:${this.colour(rows[0])}"></span>${this.esc(owner?this.referenceLabel(owner):'Unassigned')} <small>${rows.length}</small></button>${owner&&visibleRefs.some(r=>r.value===owner)?`<input type="color" aria-label="Colour for ${this.esc(this.referenceLabel(owner))}" data-colour-index="${i}" value="${this.colour(rows[0])}">`:''}</div>`).join('')+'<p class="mp-note">Select an owner to highlight their lands. Colours apply across every local chart.</p>';
+  host.innerHTML='<button id="mpClearFocus">Show all owners</button>'+[...groups].map(([owner,rows],i)=>`<div class="mp-legend-row"><button data-owner-index="${i}" aria-pressed="${this.highlightOwner===owner}"><span class="mp-swatch" style="background:${this.colour(rows[0])}"></span>${this.esc(owner?this.referenceLabel(owner):'Unassigned')} <small>${rows.length}</small></button>${owner&&visibleRefs.some(r=>r.value===owner)?`<input type="color" aria-label="Colour for ${this.esc(this.referenceLabel(owner))}" data-colour-index="${i}" value="${this.colour(rows[0])}">`:''}</div>`).join('')+'<p class="mp-note">Select an owner to highlight their lands. Colours apply on every chart.</p>';
   const entries=[...groups.keys()];
   host.querySelectorAll('[data-owner-index]').forEach(b=>b.onclick=()=>{this.highlightOwner=entries[+b.dataset.ownerIndex];this.paintTerritories();this.legend();});
-  host.querySelectorAll('[data-colour-index]').forEach(input=>{input.disabled=!!this.draft;input.onchange=()=>{if(this.draft)return;this.commit(this.items,'Owner colour updated on all local charts.',{...this.ownerColours,[entries[+input.dataset.colourIndex]]:input.value});};});
+  host.querySelectorAll('[data-colour-index]').forEach(input=>{input.disabled=!!this.draft;input.onchange=()=>{if(this.draft)return;this.commit(this.items,'Faction colour updated on every chart.',{...this.ownerColours,[entries[+input.dataset.colourIndex]]:input.value});};});
   document.getElementById('mpClearFocus').onclick=()=>{this.highlightOwner=null;this.paintTerritories();this.legend();};
  };
  P.paintTerritories=function(){

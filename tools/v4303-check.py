@@ -11,7 +11,9 @@ The territory prototype is ported in with no visible change:
     no Territories section on a record sheet (even with a draft border on
     this device), and the old chart viewer still opens
   · opening the viewer programmatically mounts Leaflet on a seeded chart and
-    leaves campaign state untouched (no demo faction, no territories key)
+    leaves campaign state untouched (no demo faction)
+  · (v44.0 retarget: borders are now read from state.territories, and the
+    record-sheet section is v4400's to assert)
   · drawing with real taps saves a border; a second, overlapping border
     with "cut" asks for review first, then trims the first one
   · TerritoryGeometry.plan / valid and the label collision picker behave
@@ -79,9 +81,8 @@ def draw(pg, name, points, overlap=None):
     pg.wait_for_timeout(300)
 
 
-STORED = """() => { const k = Object.keys(localStorage).find(k => k.startsWith('shackles-territories-draft:'));
-  if (!k) return null; const d = JSON.parse(localStorage.getItem(k)); return (Array.isArray(d) ? d : d.territories)
-  .map(t => ({ name: t.name, area: TerritoryGeometry.area(TerritoryGeometry.of(t)) })); }"""
+# v44.0 moved borders from a per-device draft into state.territories; read them there.
+STORED = """() => (state.territories || []).map(t => ({ name: t.name, area: TerritoryGeometry.area(TerritoryGeometry.of(t)) }))"""
 
 
 def main():
@@ -139,6 +140,7 @@ def main():
 
         # The old viewer normalises the chart (levels, primaryLevelId); snapshot after it.
         before = pg.evaluate("() => JSON.stringify({ orgs: state.orgs, maps: state.maps, t: state.territories })")
+        shape_before = pg.evaluate("() => JSON.stringify({ orgs: state.orgs.map(o => [o.id, o.name]), maps: state.maps.map(m => [m.id, m.name, (m.pins || []).map(p => [p.id, p.label, p.x, p.y])]) })")
         # Programmatic only.
         pg.evaluate("() => MapPreview.open('m1')")
         pg.wait_for_function("() => !!MapPreview.map", timeout=15000)
@@ -182,8 +184,10 @@ def main():
         pg.wait_for_timeout(300)
         check("closing removes the shell and restores scrolling",
               pg.locator("#mpShell").count() == 0 and pg.evaluate("() => document.body.style.overflow") != "hidden")
-        check("campaign state still untouched after drawing",
-              pg.evaluate("() => JSON.stringify({ orgs: state.orgs, maps: state.maps, t: state.territories })") == before)
+        # Since v44.0 drawing commits (and every commit normalises records), so
+        # compare what drawing could wrongly add: factions, charts, markers.
+        shape = "() => JSON.stringify({ orgs: state.orgs.map(o => [o.id, o.name]), maps: state.maps.map(m => [m.id, m.name, (m.pins || []).map(p => [p.id, p.label, p.x, p.y])]) })"
+        check("drawing adds no factions, charts or markers", pg.evaluate(shape) == shape_before)
 
         geo = pg.evaluate("""() => { const sq = (x0, y0, x1, y1) => [[[[x0, y0], [x1, y0], [x1, y1], [x0, y1]]]];
           const a = { id: 'a', chartId: 'c', levelId: 'c', name: 'A', geometry: sq(0, 0, .5, .5) };

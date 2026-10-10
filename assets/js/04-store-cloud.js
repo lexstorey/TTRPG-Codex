@@ -75,12 +75,12 @@ const Store = {
     merged.meta = { ...DefaultState.meta, ...(saved?.meta || {}) };
     merged.settings = { ...DefaultState.settings, ...(saved?.settings || {}) };
     for (const key of ['campaign','ship']) merged[key] = { ...DefaultState[key], ...(saved?.[key] || {}) };
-    for (const key of ['shipSystems','resources','fittings','consumables','falseFlags','weaponCatalogue','weaponSlots','weaponInventory','timeEvents','quests','npcs','ships','pcs','fleet','log','roster','sessions','gameDates','documents','customFestivals','hiddenFestivals','locations','plotHooks','dayPasses','handouts']) {
+    for (const key of ['shipSystems','resources','fittings','consumables','falseFlags','weaponCatalogue','weaponSlots','weaponInventory','timeEvents','quests','npcs','ships','pcs','fleet','log','roster','sessions','gameDates','documents','customFestivals','hiddenFestivals','locations','plotHooks','dayPasses','handouts','territories','territoryEvents']) {
       merged[key] = Array.isArray(saved?.[key]) ? saved[key] : Utils.clone(DefaultState[key]);
     }
     // v39: object-shaped keys — keep whatever the save holds, but never let a
     // missing/corrupt value replace the object (cloud sync relies on these).
-    for (const key of ['playerCoins','userPrefs','actionsRef','fleetSheet']) {
+    for (const key of ['playerCoins','userPrefs','actionsRef','fleetSheet','factionColours']) {
       const v = saved?.[key];
       merged[key] = (v && typeof v === 'object' && !Array.isArray(v)) ? v : Utils.clone(DefaultState[key]);
     }
