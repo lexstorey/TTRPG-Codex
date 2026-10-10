@@ -3,7 +3,7 @@
 `main` delivers this on top of v44.2 (below). This finishes the map rebuild
 (v43.3 – v44.3). `tools/v4403-check.py` (23 assertions) passes, and every
 map check before it (`v4144` both, `v4153`, `v4303`, `v4400` – `v4402`)
-still passes. SUITE_LINE
+still passes. The full suite matches v44.2 check for check.
 
 ## Retired
 
