@@ -4,24 +4,24 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v44.1**
+**Current version: web-v44.2**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v44.2 — Better border drawing.**
+  - Plain-English drawing tips, a corner count, and a clear "that would
+    cross itself" when a corner can't go there.
+  - Snap to nearby borders, move a whole border, and cut an area out of a
+    territory (a lake, a free port).
 - **v44.1 — One chart viewer.**
   - Every chart opens in the new viewer: one bar, the chart, and one sheet
     with Markers, Territories, Factions and Layers (a side panel on a
     desktop).
   - Markers and borders are edited in one place; Maps › Charts is grouped
     by kind.
-- **v44.0 — Territories are part of the campaign.**
-  - Borders drawn on a chart save and sync like everything else, with one
-    Undo; anyone can draw and edit them, and only the DM can hide one.
-  - The chart viewer has a Territories button, and record sheets list the
-    territories a person, organisation or place rules or holds.
 
 Full notes for the current delivery are in [SETUP.md](SETUP.md). How to work on
 the project, run the checks and avoid known traps is in [CLAUDE.md](CLAUDE.md).

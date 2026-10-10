@@ -1,3 +1,43 @@
+# v44.2 — Better border drawing
+
+`main` delivers this on top of v44.1 (below). Tested with real taps:
+`tools/v4402-check.py` (20 assertions) passes, and `v4303`, `v4400` and
+`v4401` still pass. The full suite matches v44.1 check for check.
+
+## What changed
+
+All of this uses the free edition of Geoman; nothing needs a subscription.
+
+- **Plain-English tips** follow your finger while you draw: "Tap to add the
+  next corner", "Tap the first corner to close the border".
+- **A corner count** under the heading ("2 corners so far · 1 more to
+  finish"). Finish waits until there are three.
+- **No tangled borders.** A corner that would make the border cross itself
+  isn't placed, and the chart says why.
+- **Snap to nearby borders** is a switch under the drawing controls (on by
+  default). Snapping makes neighbouring territories share an edge; turn it
+  off for a border that should stop short. The choice is remembered.
+- **While you draw**, the sheet shrinks to the controls so the chart stays
+  clear; the drawing line is brass.
+- **Editing a border**: the corners are bigger handles, the border is framed
+  above the sheet, and a short note says how to add, move and remove
+  corners. **Move the whole border** drags it as one piece.
+- **Cut out an area** (on a territory's sheet): draw around a lake, a bay or
+  a free port and it is cut out of that territory as a hole, in one change
+  with one Undo. An area outside the territory changes nothing.
+
+Not used, on purpose: snapping that *requires* a border to end on another
+border (it would refuse a border drawn in open sea), and Geoman's text tool
+(region markers already show as names).
+
+## Files (v44.2)
+
+- New: `assets/js/99-map-drawing.js`, `tools/v4402-check.py`
+- `assets/css/54-map-chart.css`: drawing aids, corner handles, form inputs
+- `index.html` and `sw.js` list the new file; version bump
+
+---
+
 # v44.1 — One chart viewer
 
 `main` delivers this on top of v44.0 (below). Tested with real taps on
