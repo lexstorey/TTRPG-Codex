@@ -1,5 +1,6 @@
-/* web-v43.3 (Phase 0): ported from the territory prototype. Nothing in the
-   app opens it yet; v44 gives it campaign data and a way in. */
+/* web-v43.3: ported from the territory prototype. v44.0 made its borders
+   campaign data (97), v44.1 made it the chart viewer (98), and v44.3 removed
+   what those replaced. */
 // Image-relative MultiPolygon geometry: polygons -> rings -> [x,y].
 const TerritoryGeometry = {
   of(t) { return t.geometry || (t.vertices?.length ? [[t.vertices]] : []); },
