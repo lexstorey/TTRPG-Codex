@@ -1,110 +1,17 @@
-/* web-v43.3 (Phase 0): territory viewer styles, ported from the prototype.
-   Everything is scoped to .mp-shell or the mp- classes; nothing renders them yet. */
-.mp-shell{position:fixed;inset:0;z-index:6000;background:#292115;color:#292115;display:flex;flex-direction:column;font-family:system-ui,sans-serif}
-.mp-shell button,.mp-shell select,.mp-shell input,.mp-shell textarea{font:inherit;min-height:44px;border:1px solid #c2b78c;border-radius:10px;background:#faf5df;color:#292115;padding:8px 12px}
-.mp-shell button{cursor:pointer}.mp-shell button:disabled{opacity:.5;cursor:default}.mp-shell .mp-primary{background:#b58d2c;border-color:#b58d2c;font-weight:600}
-.mp-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#eee6bf;padding:10px 16px;border-bottom:1px solid #c2b78c}.mp-bar strong{font-size:18px}.mp-note{font-size:13px;color:#5c5035}.mp-spacer{flex:1}
-.mp-shell .mp-bar select{width:auto!important;max-width:220px;min-width:110px}.mp-shell .mp-layer{font-weight:400}.mp-shell .mp-layer input{padding:0}.mp-shell .mp-bar select:focus{outline:2px solid #286463}
-.mp-body{display:flex;flex:1;min-height:0;position:relative}.mp-map{flex:1;min-width:0;background:#362b1a}.mp-panel{width:320px;background:#f5efd7;padding:18px;overflow:auto;border-left:1px solid #c2b78c}.mp-panel h2{font-size:20px;margin:0 0 12px}.mp-panel label{display:block;margin-top:12px;font-size:14px}.mp-panel input,.mp-panel select,.mp-panel textarea{width:100%;box-sizing:border-box;margin-top:5px}.mp-panel textarea{min-height:90px}.mp-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.mp-territory{display:block;text-align:left;width:100%;margin:8px 0}.mp-status{padding:9px 16px;background:#eee6bf;font-size:14px;min-height:24px}.mp-layer{display:flex;align-items:center;gap:5px}.mp-layer input{width:18px;min-height:18px}
-.mp-map .map-pin{position:relative;left:0;top:0;transform:none;pointer-events:auto;white-space:nowrap}.mp-map .map-pin-label{display:block;opacity:1!important}.mp-pin-icon{background:transparent;border:0}.mp-map .leaflet-control-zoom a{color:#292115;background:#faf5df}.mp-map .leaflet-tooltip{background:#f5efd7;border-color:#b58d2c;color:#292115}
-@media(max-width:650px){.mp-bar{padding:8px;gap:6px}.mp-bar strong{font-size:15px}.mp-panel{position:absolute;bottom:0;left:0;right:0;width:auto;max-height:48%;border-top:1px solid #c2b78c;border-left:0;z-index:1000;box-shadow:0 -5px 20px #0004}.mp-panel.mp-empty{max-height:25%}.mp-bar select{max-width:180px}.mp-bar .mp-note{width:100%}.mp-map{min-height:300px}.mp-status{font-size:12px}}
-/* Follow the Codex's restrained type scale rather than inherited display weights. */
-.mp-shell{font-family:var(--font-ui,system-ui,sans-serif);font-size:16px;line-height:1.45}
-.mp-shell :is(button,label,select,input,textarea,p,dt,dd,summary){font-weight:400!important;letter-spacing:0;text-transform:none}
-.mp-shell h2{font-family:inherit;font-size:20px;font-weight:500!important;line-height:1.25}
-.mp-title{font-size:18px;font-weight:500}.mp-shell .mp-primary{font-weight:400!important}
-.mp-shell .mp-panel{background:var(--paper,#f5efd7);box-sizing:border-box}
-.mp-facts{margin:16px 0;border:1px solid #c2b78c;border-radius:12px;padding:2px 12px;background:#fffaf044}
-.mp-fact{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #c2b78c66;min-height:48px}.mp-fact:last-child{border:0}.mp-fact dt{color:#6e6042;font-size:14px}.mp-fact dd{margin:0;text-align:right;font-size:16px;min-width:0;overflow-wrap:anywhere}
-.mp-shell .mp-codex-link{background:none;border:0;padding:4px 0;color:var(--lagoon-deep,#14615c);text-decoration:underline dotted;text-underline-offset:3px}
-.mp-chip{display:inline-block;border:1px solid #c2b78c;border-radius:999px;padding:3px 10px;font-size:14px;background:#e8dfb7}
-.mp-shell .mp-danger{color:#8d3520;border-color:#cc9c79;background:transparent}
-.mp-map .map-pin-label{font-weight:400!important}.mp-map .leaflet-tooltip{font-weight:400}
-.mp-review{border:1px solid #b58d2c;border-radius:12px;padding:12px;margin-top:14px;background:#efe4b6}.mp-review p{margin:0 0 8px}
-.mp-more{position:relative}.mp-more summary{cursor:pointer;min-height:44px;box-sizing:border-box;padding:10px 12px;border:1px solid #c2b78c;border-radius:10px;background:#faf5df;list-style:none}.mp-more summary::after{content:' ⌄'}.mp-more>div{position:absolute;right:0;top:50px;z-index:2000;display:grid;gap:6px;min-width:180px;padding:10px;border:1px solid #c2b78c;border-radius:12px;background:#f5efd7;box-shadow:0 5px 16px #0003}
-.mp-panel-toggle{display:none}.mp-codex-territories{margin-top:16px}.mp-codex-territories h3{font-size:16px;font-weight:500!important}.mp-territory-link{display:block;width:100%;text-align:left;border:1px solid #c2b78c;background:#f5efd7;border-radius:12px;padding:10px 14px;margin:8px 0;font:inherit;font-weight:400!important;min-height:48px;color:#292115}.mp-territory-link span{display:block;font-size:14px;color:#6e6042;font-weight:400}
-.mp-tools .mp-layer{min-height:44px;cursor:pointer}
-@media(max-width:650px){
- .mp-title{font-size:16px}.mp-bar>.mp-note,.mp-spacer{display:none}.mp-bar .mp-title{flex:1}.mp-shell .mp-bar select{max-width:none;min-width:0}.mp-bar #mpChart{flex:1}.mp-bar #mpLevel{width:100px!important}
- .mp-tools{gap:6px;font-size:14px}.mp-tools button{padding:8px 9px}.mp-tools label{gap:4px}.mp-tools .mp-more{margin-left:auto}
- .mp-panel{max-height:55%;padding:16px 16px 66px;border-radius:16px 16px 0 0}.mp-panel.mp-empty{max-height:30%;padding-bottom:58px}.mp-panel-collapsed .mp-panel{display:none}
- .mp-panel-toggle{display:block;position:absolute;bottom:10px;right:12px;z-index:1100;box-shadow:0 2px 10px #0003;background:#eee6bf!important}.mp-map{min-height:0}.mp-status{padding:7px 10px;max-height:55px;overflow:auto;font-size:12px}
- .mp-actions{padding-bottom:6px}.mp-panel .mp-primary{min-width:100px}
- header.mp-bar #mpChart{flex:1 1 calc(100% - 120px);max-width:none!important}header.mp-bar #mpLevel{flex:0 0 100px}
- .mp-tools #mpDraw{font-size:0}.mp-tools #mpDraw::after{content:'Draw';font-size:14px}
- .mp-shell:not(.mp-panel-collapsed) .mp-panel-toggle{bottom:calc(55% + 8px)}
- .mp-shell:not(.mp-panel-collapsed):has(.mp-panel.mp-empty) .mp-panel-toggle{bottom:calc(30% + 8px)}
-}
+/* Chart engine styles (94–96), from the territory prototype. v44.3 removed the
+   prototype's toolbar, panel and legend rules; the shell is 54-map-chart.css. */
 
-.mp-pin-filters>div{max-height:60vh;overflow:auto;min-width:240px}
+/* Markers on the chart (96 draws them as .mp-feature; region names as .mp-region-name). */
+.mp-map .map-pin{position:relative;left:0;top:0;transform:none;pointer-events:auto;white-space:nowrap}
+.mp-map .map-pin-label{display:block;opacity:1!important}
+.mp-map .map-pin-label{font-weight:400!important}
+.mp-pin-icon{background:transparent;border:0}
+.mp-pin-icon{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.mp-map .leaflet-control-zoom a{color:#292115;background:#faf5df}
+.mp-map .leaflet-tooltip{background:#f5efd7;border-color:#b58d2c;color:#292115}
+.mp-map .leaflet-tooltip{font-weight:400}
 .mp-region-icon{background:none;border:0}
 .mp-region-name{display:block;transform:translate(-40%,-50%);width:max-content;max-width:180px;white-space:normal;text-align:center;font-size:17px;font-weight:400;letter-spacing:.04em;color:#faf5df;text-shadow:0 1px 3px #201a10,1px 0 3px #201a10,-1px 0 3px #201a10;cursor:pointer;padding:8px;-webkit-user-select:none;user-select:none}
-.mp-pin-icon{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-
-.mp-shell select{background-repeat:no-repeat!important;background-position:right 12px center!important;background-size:12px 8px!important;padding-right:30px!important}
-
-
-.mp-status[hidden]{display:none!important}
-.mp-status{position:absolute;bottom:12px;left:12px;right:12px;z-index:1200;border:1px solid #c2b78c;border-radius:10px;box-shadow:0 2px 10px #0003;min-height:0;pointer-events:none}
-.mp-shell #mpClose{padding:8px 10px;flex:none}
-
-/* Viewing first: a full map, with details opened on demand. */
-.mp-panel-collapsed .mp-panel{display:none}
-.mp-panel-toggle{display:block;position:absolute;right:12px;bottom:12px;z-index:1100;background:#eee6bf!important;box-shadow:0 2px 10px #0003}
-.mp-shell:not(.mp-panel-collapsed) .mp-panel-toggle{right:332px}
-.mp-shell:not(.mp-editing) #mpDraw{display:none}
-.mp-shell #mpExitFull{display:none;position:absolute;top:12px;right:12px;z-index:2100}
-.mp-full-view .mp-tools{display:none}.mp-full-view #mpExitFull{display:block!important}
-.mp-legend-row{display:flex;align-items:center;gap:8px}.mp-legend-row button{flex:1;text-align:left;display:flex;align-items:center;gap:8px}.mp-legend-row input[type=color]{width:44px;padding:3px;flex:none;min-height:44px}.mp-swatch{display:inline-block;width:18px;height:18px;flex:none;border-radius:50%;border:1px solid #493c28}.mp-legend-row small{margin-left:auto}
-.mp-shell button[aria-pressed=true]{background:#e4d18c}
-.mp-politics{font-size:14px;color:#645538;line-height:1.5}.mp-record-history{margin-top:20px}.mp-record-history summary{cursor:pointer;min-height:44px}.mp-history-row{padding:10px 0;border-bottom:1px solid #c2b78c66;font-size:14px}
-.mp-panel :is(#mpEdit,#mpDelete,#mpClaim)[hidden]{display:none!important}
-.mp-tools .mp-more>div{max-height:65vh;overflow:auto}
-.mp-tools #mpLegend{min-width:270px}
-@media(max-width:650px){
- .mp-tools{gap:5px}.mp-tools .mp-more{margin-left:0}.mp-tools #mpMode{margin-left:auto}.mp-tools #mpFull{font-size:0}.mp-tools #mpFull::after{content:'Full';font-size:14px}
- .mp-shell:not(.mp-panel-collapsed) .mp-panel-toggle{right:12px}
- .mp-tools .mp-more>div{position:fixed;top:120px;left:10px;right:10px;min-width:0;max-height:65vh}
- .mp-panel{max-height:48%;padding-bottom:20px}.mp-panel.mp-empty{max-height:30%}
- .mp-shell:not(.mp-panel-collapsed) .mp-panel-toggle{bottom:calc(48% + 8px)}
- .mp-shell:not(.mp-panel-collapsed):has(.mp-panel.mp-empty) .mp-panel-toggle{bottom:calc(30% + 8px)}
- .mp-shell.mp-full-view .mp-panel-toggle{bottom:12px}.mp-shell.mp-full-view:not(.mp-panel-collapsed) .mp-panel-toggle{bottom:calc(48% + 8px)}
-}
-
-.mp-tools #mpLegend{width:340px;box-sizing:border-box;max-width:calc(100vw - 20px)} .mp-legend-row{min-width:0}.mp-legend-row button{min-width:0;overflow-wrap:anywhere}.mp-legend-row input[type=color]{width:44px!important;min-width:0!important;max-width:44px!important;flex:0 0 44px!important}
-
-
-.mp-fact dd{display:flex;align-items:center;justify-content:flex-end;gap:8px}
-.mp-avatar-stack{display:inline-flex;align-items:center;flex:none;padding-left:4px}
-.mp-shell .mp-owner-avatar{position:relative;width:36px;height:36px;min-height:36px;padding:0;border:2px solid #f5efd7;border-radius:50%;background:#ddd1a4;box-shadow:0 0 0 1px #c2b78c;overflow:hidden;display:inline-grid;place-items:center;font-size:12px;color:#5c5035;margin-left:-4px}
-.mp-owner-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.mp-shell .mp-owner-avatar:focus-visible{outline:2px solid #14615c;outline-offset:3px}
-@media(max-width:650px){.mp-shell .mp-owner-avatar{width:44px;height:44px;min-height:44px}.mp-fact dd{gap:6px}}
-
-.mp-shell .mp-owner-avatar{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;max-width:44px;max-height:44px;flex:0 0 44px;box-sizing:border-box}
-
-#modalBackdrop.mp-codex-overlay{z-index:7000!important;position:fixed;inset:0}
-
-.mp-territory-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:12px 14px;border:1px solid #c2b78c;border-radius:12px;background:#f5efd7;color:#292115;font:inherit;font-weight:400!important;min-height:64px}
-.mp-territory-summary small{display:block;font-size:14px;color:#6e6042;margin-top:4px;font-weight:400}.mp-territory-action{color:#28605e;font-size:14px;flex:none}
-.mp-directory-filters{display:flex;gap:10px}.mp-directory-filters input{flex:1;min-width:0}.mp-directory-filters select{width:auto;max-width:200px}.mp-directory-note,.mp-directory-count{font-size:14px;font-weight:400;color:#6e6042}.mp-territory-directory .mp-territory-link{margin:0;border-radius:0;border-width:0 0 1px;padding:10px 0;background:transparent}.mp-directory-pages{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:16px;font-size:14px}.mp-directory-pages button{font-weight:400!important;min-height:44px}.mp-directory-pages button:disabled{opacity:.45}
-@media(max-width:650px){.mp-directory-filters{flex-direction:column}.mp-directory-filters select{max-width:none;width:100%}.mp-territory-summary{gap:8px}.mp-territory-action{font-size:13px}}
-
-/* Search owns a full row: enhanced selects cannot squeeze it into a sliver. */
-.mp-directory-filters{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
-.mp-directory-filters #mpTerritorySearch{display:block;width:100%!important;min-width:0!important;max-width:none!important;box-sizing:border-box;min-height:48px;padding:12px 16px;flex:none;border-radius:12px}
-.mp-directory-filters select{max-width:none;width:100%}
-.mp-directory-chart h3{font-size:15px;font-weight:400!important;letter-spacing:.02em;color:#6e6042;margin:20px 0 6px}
-.mp-territory-directory .mp-territory-link{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px}
-.mp-territory-directory .mp-territory-link span{font-size:16px;color:#292115;font-weight:400}
-.mp-territory-directory .mp-territory-link span:last-child{color:#8c7a4f;flex:none}
-
-
-
-#mpShell #mpImport[hidden]{display:none!important}
-
-.mp-tools .mp-layer[hidden]{display:none!important}
-.mp-layer-count{margin-left:auto;color:#7a6b4b;font-size:13px}
 .mp-feature-icon{background:none;border:0}
 .mp-map .mp-feature{position:absolute;inset:0;display:block;width:44px;height:44px;left:0;top:0;transform:none;cursor:pointer}
 .mp-feature .map-pin-dot{position:absolute;left:14px;top:14px;width:16px;height:16px;box-sizing:border-box}
@@ -115,10 +22,37 @@
 .mp-landmark-symbol svg{width:22px;height:22px}
 .mp-landmark-feature .mp-feature-label{background:#f5efd7;color:#236b69}
 .mp-feature-icon:focus-visible{outline:2px solid #286463;outline-offset:2px;border-radius:50%}
-@media(max-width:650px){.mp-feature-label{font-size:13px;max-width:165px}.mp-island-feature .mp-feature-label{font-size:16px;max-width:200px}}
 
-@media(min-width:651px){.mp-tools .mp-pin-filters>div{left:0;right:auto;width:270px;box-sizing:border-box;max-width:calc(100vw - 24px)}}
+/* The engine's panels inside the chart sheet: notes, the overlap review, the status line. */
+.mp-note{font-size:13px;color:#5c5035}
+.mp-review{border:1px solid #b58d2c;border-radius:12px;padding:12px;margin-top:14px;background:#efe4b6}
+.mp-review p{margin:0 0 8px}
+.mp-status[hidden]{display:none!important}
+.mp-status{padding:9px 16px;background:#eee6bf;font-size:14px;min-height:24px}
+.mp-status{position:absolute;bottom:12px;left:12px;right:12px;z-index:1200;border:1px solid #c2b78c;border-radius:10px;box-shadow:0 2px 10px #0003;min-height:0;pointer-events:none}
 
-/* web-v44.0: the record-sheet Territories row, and toasts (with their Undo) above the full-screen chart. */
+/* The territory directory (a modal, opened from a record sheet). */
+.mp-directory-filters{display:flex;gap:10px}
+.mp-directory-filters{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.mp-directory-filters input{flex:1;min-width:0}
+.mp-directory-filters select{width:auto;max-width:200px}
+.mp-directory-filters select{max-width:none;width:100%}
+.mp-directory-note,.mp-directory-count{font-size:14px;font-weight:400;color:#6e6042}
+.mp-directory-pages{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:16px;font-size:14px}
+.mp-directory-pages button{font-weight:400!important;min-height:44px}
+.mp-directory-pages button:disabled{opacity:.45}
+.mp-directory-filters #mpTerritorySearch{display:block;width:100%!important;min-width:0!important;max-width:none!important;box-sizing:border-box;min-height:48px;padding:12px 16px;flex:none;border-radius:12px}
+.mp-directory-chart h3{font-size:15px;font-weight:400!important;letter-spacing:.02em;color:#6e6042;margin:20px 0 6px}
+.mp-territory-link{display:block;width:100%;text-align:left;border:1px solid #c2b78c;background:#f5efd7;border-radius:12px;padding:10px 14px;margin:8px 0;font:inherit;font-weight:400!important;min-height:48px;color:#292115}
+.mp-territory-link span{display:block;font-size:14px;color:#6e6042;font-weight:400}
+.mp-territory-directory .mp-territory-link{margin:0;border-radius:0;border-width:0 0 1px;padding:10px 0;background:transparent}
+.mp-territory-directory .mp-territory-link{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px}
+.mp-territory-directory .mp-territory-link span{font-size:16px;color:#292115;font-weight:400}
+.mp-territory-directory .mp-territory-link span:last-child{color:#8c7a4f;flex:none}
+
+/* A Codex record peeked over the chart (95 openReference); the record-sheet Territories row; toasts above the chart. */
+#modalBackdrop.mp-codex-overlay{z-index:7000!important;position:fixed;inset:0}
 .mp-territory-row small{display:block;color:#6e5b40;font-weight:400}
 body:has(#mpShell) #toast{z-index:6500}
+@media(max-width:650px){.mp-feature-label{font-size:13px;max-width:165px}.mp-island-feature .mp-feature-label{font-size:16px;max-width:200px}}
+@media(max-width:650px){.mp-directory-filters{flex-direction:column}.mp-directory-filters select{max-width:none;width:100%}}

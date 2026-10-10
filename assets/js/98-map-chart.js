@@ -29,6 +29,11 @@
  };
 
  P.isOpen=function(){return !!document.getElementById('mpShell')&&!!this.chart;};
+ // v44.3: the Codex lookup behind every name and avatar is built once per repaint, not once per row.
+ const refs=P.refs;
+ P.refs=function(){if(this.refsRev===this.rev&&this.refsCache)return this.refsCache;this.refsRev=this.rev;return this.refsCache=refs.call(this);};
+ const renderAllRev=Render.all;
+ Render.all=function(...args){P.rev=(P.rev||0)+1;return renderAllRev.apply(this,args);};
  P.canEditMarkers=function(){return !!this.chart&&(devMode||!this.chart.locked);};
  P.mirror=function(){
   if(!this.chart)return;
@@ -55,6 +60,8 @@
   const saved=store.get();this.tab=TABS.includes(saved)?saved:'markers';
   this.view={kind:'tab'};this.sheet='peek';
   this.focus={pinId:pin?.id||null,openInfo:!!opts.openPinInfo};
+  if(!document.getElementById('mpShell')){const a=document.activeElement;this.opener=a&&a!==document.body?{el:a,id:a.id,onclick:a.getAttribute?.('onclick')}:null;}
+  this.rev=(this.rev||0)+1;
   this.mirror();
   const el=document.createElement('section');el.id='mpShell';el.className='mpc';el.setAttribute('aria-label','Chart');
   el.innerHTML=`<header class="mpc-bar" id="mpBar"></header>
@@ -80,6 +87,7 @@
   document.getElementById('mpImportFile').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;const token=this.token;try{if(file.size>2*1024*1024)throw Error('Use a border file smaller than 2 MB.');const data=JSON.parse(await file.text());if(token!==this.token)return;this.view={kind:'engine'};this.reviewImport(this.planImport(data));}catch(error){if(token===this.token)this.status(error.message||'That border file could not be read.');}finally{e.target.value='';}};
   this.bindSheetDrag();
   this.renderBar();this.renderTabs();this.renderPanel();this.setSheet('peek');
+  document.getElementById('mpClose')?.focus({preventScroll:true});
   this.mount();
  };
 
@@ -88,6 +96,9 @@
   await mount.call(this);
   if(!this.map)return;
   this.map.zoomControl?.setPosition('topright');
+  // v44.3: panning stays near the chart instead of drifting into empty space. The margin
+  // is a whole chart on each side so any edge can still be lifted above the sheet.
+  this.map.setMaxBounds(L.latLngBounds([[0,0],[this.h,this.w]]).pad(1));
   this.map.on('click',e=>this.mapTap(e));
   this.map.on('pm:drawstart',()=>this.hideCallout());
   const f=this.focus;this.focus=null;
@@ -95,7 +106,10 @@
  };
 
  // ---------------------------------------------------------------- the bar
- P.renderBar=function(){
+ // Re-rendering a bar or tab row keeps focus on the same control.
+ const keepFocus=(host,attr,draw)=>{const a=document.activeElement,had=a&&host.contains(a)?(a.id?'#'+a.id:a.getAttribute(attr)!=null?`[${attr}="${a.getAttribute(attr)}"]`:null):null;draw();if(had)host.querySelector(had)?.focus({preventScroll:true});};
+ P.renderBar=function(){const bar=document.getElementById('mpBar');if(bar)keepFocus(bar,'data-target',()=>this.drawBar());};
+ P.drawBar=function(){
   const bar=document.getElementById('mpBar');if(!bar||!this.chart)return;
   const levels=this.levels(),level=this.level(),type=TYPE_LABEL[this.chart.chartType]||'Chart';
   if(this.editing){
@@ -145,6 +159,16 @@
  };
  document.addEventListener('pointerdown',e=>{const menu=document.getElementById('mpMenu');if(menu&&!menu.hidden&&!e.target.closest('#mpMenu,#mpMore,#mpLevelPick'))menu.hidden=true;},true);
  document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const menu=document.getElementById('mpMenu');if(menu&&!menu.hidden){menu.hidden=true;e.stopPropagation();}},true);
+ // v44.3: Escape steps out one layer (callout, draft, editing, record), like Back, but leaves the chart open.
+ document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape'||!P.isOpen()||e.defaultPrevented)return;
+  if(document.querySelector('#modalBackdrop.active, .modal-backdrop.active'))return;
+  const callout=document.getElementById('mpCallout');
+  if(callout&&!callout.hidden){P.hideCallout();return;}
+  if(P.draft){P.cancel();return;}
+  if(P.editing){P.setEditing(false);return;}
+  if(P.view.kind!=='tab'){P.view={kind:'tab'};P.selectedId=null;P.renderTabs();P.renderPanel();}
+ });
 
  P.setLevel=function(levelId){
   if(!this.chart||String(levelId)===String(this.levelId))return;
@@ -180,7 +204,8 @@
   const items=this.currentItems(),owners=new Set(items.map(t=>this.owner(t)).filter(Boolean));
   return {markers:this.visiblePins().length,territories:items.length,factions:owners.size,contested:items.filter(t=>t.status==='Contested').length};
  };
- P.renderTabs=function(){
+ P.renderTabs=function(){const host=document.getElementById('mpTabs');if(host)keepFocus(host,'data-tab',()=>this.drawTabs());};
+ P.drawTabs=function(){
   const host=document.getElementById('mpTabs');if(!host||!this.chart)return;
   const c=this.counts(),label={markers:'Markers',territories:'Territories',factions:'Factions',layers:'Layers'};
   host.hidden=!!this.editing;
@@ -507,11 +532,30 @@
  const paintPins=P.paintPins;
  P.paintPins=function(){
   paintPins.call(this);
+  // v44.3: when labels collide, the device's marker importance order (More › Marker order) decides, as it did on the old viewer.
+  const order=(App.getMarkerOrder?.()||[]).map(String);
+  if(order.length&&this.pinLabels){
+   const kindOf=id=>Utils.normalizeMapPinKind((this.chart.pins||[]).find(p=>String(p.id)===String(id))?.kind,this.chart.chartType);
+   this.pinLabels.forEach(row=>{const i=order.indexOf(kindOf(row.id));row.priority=i<0?order.length:i;});
+   this.queuePinLabels?.();
+  }
   if(!this.map||!this.editing||this.editTarget!=='markers'||!this.canEditMarkers())return;
   (this.pinLabels||[]).forEach(row=>{
    const m=row.marker;m.options.draggable=true;
    const enable=()=>{m.dragging?.enable();m.getElement()?.classList.add('mpc-draggable');};
    if(m.getElement())enable();else m.once('add',enable);
+   // Arrow keys nudge a focused marker (Shift for a bigger step); a burst of nudges is one Undo.
+   const keys=()=>m.getElement()?.addEventListener('keydown',e=>{
+    const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!dir)return;
+    e.preventDefault();e.stopPropagation();
+    const pin=(this.chart.pins||[]).find(p=>String(p.id)===String(row.id));if(!pin)return;
+    const step=e.shiftKey?.02:.004;
+    pin.x=Math.min(1,Math.max(0,Number(pin.x||0)+dir[0]*step));pin.y=Math.min(1,Math.max(0,Number(pin.y||0)+dir[1]*step));
+    m.setLatLng(this.toLeaflet(pin.x,pin.y,this.w,this.h));
+    clearTimeout(this.nudgeTimer);
+    this.nudgeTimer=setTimeout(()=>{const id=row.id;Actions.commit('Moved map marker',{chart:this.chart.name,marker:pin.label||'Marker'}).then?.(()=>{const r=this.pinLabels?.find(x=>String(x.id)===String(id));r?.marker.getElement()?.focus({preventScroll:true});});},650);
+   });
+   if(m.getElement())keys();else m.once('add',keys);
    m.on('dragend',()=>{
     const pin=(this.chart.pins||[]).find(p=>String(p.id)===String(row.id));if(!pin)return;
     const [x,y]=this.fromLeaflet(m.getLatLng(),this.w,this.h);
@@ -537,6 +581,7 @@
   if(!this.isOpen())return;
   const chart=(state.maps||[]).find(m=>String(m.id)===String(this.chart.id));
   if(!chart){this.close(false);return;}
+  if(!this.visible(chart)){this.close(false);App.toast('That chart is no longer shared with you.');return;}
   this.chart=chart;Utils.normalizeMapLevels(chart);
   if(!Utils.mapLevel(chart,this.levelId)){this.levelId=String(Utils.mapPrimaryLevel(chart)?.id||chart.id);this.mirror();this.renderBar();this.mount();return;}
   if(String(MapEditor.levelId||'')&&String(MapEditor.levelId)!==String(this.levelId)&&Utils.mapLevel(chart,MapEditor.levelId)){this.setLevel(MapEditor.levelId);return;}
@@ -568,6 +613,10 @@
    MapEditor.mapId=null;MapEditor.editMode=false;this.chart=null;this.editing=false;
    if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});
    Render.all();
+   // Focus goes back to what opened the chart; the screen may have been redrawn, so find its twin.
+   const o=this.opener;this.opener=null;
+   const back=o?(o.el.isConnected?o.el:o.id?document.getElementById(o.id):o.onclick?[...document.querySelectorAll('[onclick]')].find(e=>e.getAttribute('onclick')===o.onclick&&e.offsetParent):null):null;
+   back?.focus?.({preventScroll:true});
   }
   return out;
  };

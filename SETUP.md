@@ -1,3 +1,50 @@
+# v44.3 — The old chart viewer retired
+
+`main` delivers this on top of v44.2 (below). This finishes the map rebuild
+(v43.3 – v44.3). `tools/v4403-check.py` (23 assertions) passes, and every
+map check before it (`v4144` both, `v4153`, `v4303`, `v4400` – `v4402`)
+still passes. SUITE_LINE
+
+## Retired
+
+- **The old viewer's code is gone.** `10b-map-editor.js` goes from 1,120
+  lines to about 180: what stays is the chart and marker model and the
+  marker dialogs that the new viewer still uses (the marker menu, location
+  views, adding a marker). Nothing ever draws the old viewer now.
+- **What the prototype left behind is gone**: its browser-only storage, its
+  toolbar and panel code, and two-thirds of its stylesheet. Each piece had
+  already been replaced by v44.0 – v44.2.
+
+## Hardened
+
+- **Older phones**: drawing and editing no longer need two browser features
+  that arrived in 2021–22 (`randomUUID`, `structuredClone`).
+- **Panning** stops a chart's width beyond its edges, so it can't be lost
+  off-screen, but any edge can still be lifted above the sheet.
+- **Reduced motion** (a phone setting) turns off the chart's zoom and fade
+  animations.
+- **Keyboards**: arrow keys nudge a selected marker while editing (Shift for
+  a bigger step), as the old viewer did; Escape steps out of a callout, a
+  drawing, editing or a record, but leaves the chart open; focus starts on
+  ‹ and returns to what opened the chart.
+- **Labels** that collide follow your device's marker importance order
+  (More › Marker order), as on the old viewer.
+- **Sharing**: if the DM hides a chart while a player has it open, it closes
+  for them with a note.
+- **Speed**: the Codex lookup behind names and portraits is built once per
+  repaint instead of once per row.
+
+## Files (v44.3)
+
+- `10b-map-editor.js`: cut to the model and dialogs (header explains)
+- `94`, `95`, `96`: superseded prototype code removed; fallbacks
+- `98-map-chart.js`: the hardening above
+- `53-map-viewer.css`: only live rules
+- New: `tools/v4403-check.py`
+- Version bump
+
+---
+
 # v44.2 — Better border drawing
 
 `main` delivers this on top of v44.1 (below). Tested with real taps:

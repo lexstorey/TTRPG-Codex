@@ -1,8 +1,9 @@
-/* web-v43.3 (Phase 0): ported from the territory prototype. Nothing in the
-   app opens it yet; v44 gives it campaign data and a way in. */
+/* web-v43.3: ported from the territory prototype. v44.0 made its borders
+   campaign data (97), v44.1 made it the chart viewer (98), and v44.3 removed
+   what those replaced. */
 /* Map presentation only: original pin records and normalized coordinates stay intact. */
 (()=>{
- const P=MapPreview,oldOpen=P.open,oldMount=P.mount,oldClose=P.close;
+ const P=MapPreview,oldMount=P.mount,oldClose=P.close;
  const categories={region:'islands',port:'settlements',holding:'holdings',poi:'landmarks',quest:'landmarks',shop:'landmarks',danger:'other'};
  P.labelChoices=function(candidates,zoom){
   const occupied=[],shown=new Set();
@@ -12,23 +13,6 @@
    if(!c.selected&&occupied.some(o=>r.left<o.right+6&&r.right>o.left-6&&r.top<o.bottom+4&&r.bottom>o.top-4))return;
    shown.add(c.id);occupied.push(r);
   });return shown;
- };
- P.pinFilters=function(){
-  const host=document.getElementById('mpPinFilters');if(!host)return;
-  const pins=this.visiblePins(),counts={};pins.forEach(p=>{const cat=categories[Utils.normalizeMapPinKind(p.kind,this.chart.chartType)]||'landmarks';counts[cat]=(counts[cat]||0)+1;});
-  const options=[['islands','Island names'],['settlements','Settlements'],['holdings','Holdings'],['landmarks','Landmarks'],['other','Other markers']];
-  host.innerHTML=options.map(([key,label])=>`<label class="mp-layer"><input type="checkbox" data-map-layer="${key}" ${this.mapLayers?.has(key)?'checked':''}>${label} <span class="mp-layer-count">${counts[key]||0}</span></label>`).join('')+'<label class="mp-layer"><input id="mpLayerBorders" type="checkbox" '+(this.territoriesOn?'checked':'')+'>Territories</label><button id="mpLayerClean">Settlements & holdings</button><button id="mpLayerAll">Show all layers</button><p class="mp-note">Names appear as you zoom in. Tap a feature to reveal its name; hold to open its location.</p>';
-  host.querySelectorAll('[data-map-layer]').forEach(input=>input.onchange=()=>{if(input.checked)this.mapLayers.add(input.dataset.mapLayer);else this.mapLayers.delete(input.dataset.mapLayer);this.paintPins();});
-  document.getElementById('mpLayerBorders').onchange=e=>{this.territoriesOn=e.target.checked;document.getElementById('mpTerritories').checked=e.target.checked;this.paintTerritories();};
-  document.getElementById('mpLayerClean').onclick=()=>{this.mapLayers=new Set(['islands','settlements','holdings']);this.pinFilters();this.paintPins();};
-  document.getElementById('mpLayerAll').onclick=()=>{this.mapLayers=new Set(options.map(([key])=>key));this.territoriesOn=true;document.getElementById('mpTerritories').checked=true;this.pinFilters();this.paintPins();this.paintTerritories();};
- };
- P.open=function(id,opts={}){
-  this.mapLayers=new Set(['islands','settlements','holdings','landmarks']);this.activePin=null;
-  oldOpen.call(this,id,opts);const host=document.getElementById('mpPinFilters');if(!host)return;
-  host.closest('details').querySelector('summary').textContent='Layers';
-  ['mpPins','mpTerritories'].forEach(id=>document.getElementById(id).closest('label').hidden=true);
-  this.pinFilters();
  };
  P.landmarkSymbol=function(kind){
   const path=kind==='quest'?'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9Z"/>':kind==='shop'?'<path d="M4 10v11h16V10M3 10l2-7h14l2 7ZM9 21v-7h6v7"/>':'<path d="M6 21V8h12v13M5 8V3h4v3h6V3h4v5ZM10 21v-5h4v5M10 10h4"/>';

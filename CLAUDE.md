@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v44.2**.
+Current version: **web-v44.3**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -87,7 +87,7 @@ Miss the third and it works online and 404s offline.
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
 `assets/js/00-config.js`, and all 185 `?v=` strings in `index.html`. A
-`sed -i 's/web-v44\.2/web-v44.3/g' index.html sw.js assets/js/00-config.js`
+`sed -i 's/web-v44\.3/web-v44.4/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -364,7 +364,7 @@ Details, so a new field never vanishes.
 
 ## 5 · What is next
 
-### The map rebuild (v43.3 → v44.3; v44.2 done)
+### The map rebuild — done (v43.3 → v44.3)
 
 Alex had ChatGPT Codex build a territory prototype on Leaflet + Geoman. It
 was reviewed and ported in v43.3 (**Phase 0: installed, not switched on**);
@@ -428,8 +428,8 @@ the viewer's `read` / `commit` / `undo`:
   territories the entry rules or holds as an `rs-section` above
   Connections; it re-anchors after 83 moves Connections into place.
 - Territory `notes` are in 92's `PROSE`, so renames reach them.
-- 95 still contains the prototype's localStorage `read`/`commit`/`undo`;
-  97 overrides them. Do not call `MapPreview.key()` for anything.
+- (v44.3 removed the prototype's own localStorage `read`/`commit`/`undo`
+  and `key()` from 94/95; 97's are the only ones.)
 
 **v44.1 — one chart viewer** (`98-map-chart.js`, `assets/css/54-map-chart.css`).
 The territory viewer is now the viewer for every chart, built from the
@@ -497,8 +497,32 @@ cut, claim, history, labels, storage) is untouched.
   end on an existing one) and the Text tool (would need a new record kind;
   region markers already draw as names). Everything Pro stays out.
 
-**Next.**
-- **v44.3** — retire `MapEditor` (`10b`), then hardening.
+**v44.3 — the old viewer retired, and hardening.**
+- `10b-map-editor.js` (1,120 → ~180 lines) is now the chart model and
+  marker dialogs only: `map/level/levelPins/pin`, `kindMeta/kindOrder/
+  kindsForMap`, location views, `openPinInfo`, `_dropAt`, `queueSave/
+  flushSave`, and stubs for `open/close/render/setLevel/toggleList/focusPin`
+  (98 replaces them; 13, 38 and 40 wrap some at load, so the names must
+  exist first). Its header lists what stays and why.
+- The prototype's superseded code is gone: 94's own `open`, panels,
+  `paintPins/paintTerritories/draw` (96/95 replace them), local storage and
+  `attachTerritories` (97's); 95's `read/commit/undo/open/panel/setEditing/
+  legend/inspect/showHistory` and the `.mp-tools` listeners; 96's
+  `open/pinFilters`; 53's toolbar, panel and legend CSS (14.9 KB → 5.5 KB).
+- Hardening: `crypto.randomUUID` and `structuredClone` fall back to
+  `Utils.uid` / `Utils.clone`; `maxBounds` = the chart padded by one chart
+  each side (less and a chart's bottom edge can't be lifted above the half
+  sheet); reduced motion turns Leaflet animation off; arrow keys nudge a
+  focused marker while editing (a burst is one Undo); Escape peels a layer
+  but never closes the chart; focus goes to ‹ on open and back to the
+  opener (or its redrawn twin, matched by `id`/`onclick`) on close; bar and
+  tab re-renders keep focus; colliding labels follow `App.getMarkerOrder()`;
+  a chart that stops being visible closes with a toast; `refs()` is cached
+  per `Render.all` (`MapPreview.rev`).
+- `tools/v4403-check.py`.
+
+**Could come next** (not specced): the territory a place sits in, on that
+place's Codex sheet; territory names drawn across the territory itself.
 
 **Traps.**
 - Pro-only Geoman features (marked ⭐ in its typings) are **not available**:
@@ -506,8 +530,9 @@ cut, claim, history, labels, storage) is untouched.
   freehand, lasso, line simplification, measurement, copy. Do the geometry
   with polygon-clipping instead.
 - `MapEditor` is wrapped by `13` (secrecy), `23` (holdings), `36` (chart
-  links), `38` (levels) and the marker polish; that is why v44.1 routes to
-  the new viewer and keeps 10b's dialogs rather than replacing them.
+  links), `38` (levels) and `40` (haptics); that is why v44.1 routes to
+  the new viewer and keeps 10b's dialogs rather than replacing them, and
+  why v44.3 left stubs. Deleting a stub breaks a wrapper at load.
 - A chart with no image (local-only mode for the bundled chart; a cloud
   image not hydrated yet) opens with the sheet and no map; `refresh()`
   mounts it once the image source appears.
