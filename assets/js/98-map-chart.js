@@ -20,7 +20,18 @@
  const TONE={Independent:'ok',Allied:'ok',Occupied:'warn',Contested:'warn',Unknown:''};
  const narrow=()=>window.matchMedia('(max-width:899px)').matches;
  const store={get(){try{return localStorage.getItem(TAB_KEY);}catch{return null;}},set(v){try{localStorage.setItem(TAB_KEY,v);}catch{}}};
- const catOf=p=>CAT_OF[Utils.normalizeMapPinKind(p.kind,P.chart?.chartType)]||'landmarks';
+ // v44.4: a world chart groups its markers (Settlements, Islands…); a town plan or a bastion plan
+ // lists its own marker kinds, so a fort's Gatehouse is a Defence, not a "Landmark".
+ const KIND_PLURAL={poi:'Points of interest',port:'Settlements',region:'Regions',holding:'Holdings',quest:'Quests',danger:'Dangers',shop:'Shops and inns',
+  basic:'Basic facilities',special:'Special facilities',defence:'Defences',passage:'Passages',feature:'Features'};
+ P.categories=function(){
+  if(!this.chart||this.chart.chartType==='world')return CATS;
+  return MapEditor.kindsForMap(this.chart).map(k=>[k,KIND_PLURAL[k]||MapEditor.kindMeta(k).short]);
+ };
+ P.categoryOf=function(p){const kind=Utils.normalizeMapPinKind(p.kind,this.chart?.chartType);return this.chart?.chartType==='world'?(CAT_OF[kind]||'landmarks'):kind;};
+ const catOf=p=>P.categoryOf(p);
+ P.isPlan=function(){return this.chart?.chartType==='bastion';};
+ P.tabs=function(){return this.isPlan()?['markers','layers']:TABS;};
  const initials=name=>(String(name).match(/[\p{L}\p{N}]+/gu)||[]).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
  const icon={
   back:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
@@ -34,7 +45,10 @@
  P.refs=function(){if(this.refsRev===this.rev&&this.refsCache)return this.refsCache;this.refsRev=this.rev;return this.refsCache=refs.call(this);};
  const renderAllRev=Render.all;
  Render.all=function(...args){P.rev=(P.rev||0)+1;return renderAllRev.apply(this,args);};
- P.canEditMarkers=function(){return !!this.chart&&(devMode||!this.chart.locked);};
+ // The old viewer let anyone add and move markers on any chart; its lock (a dev setting) guards
+ // the chart's own settings and levels. v44.1 wrongly applied it to markers.
+ P.canEditMarkers=function(){return !!this.chart;};
+ P.canEditChart=function(){return !!this.chart&&(devMode||!this.chart.locked);};
  P.mirror=function(){
   if(!this.chart)return;
   MapEditor.mapId=this.chart.id;MapEditor.levelId=this.levelId;
@@ -48,19 +62,30 @@
  P.open=function(id,opts={}){
   const chart=(state.maps||[]).find(m=>String(m.id)===String(id));
   if(!chart||!this.visible(chart)){App.toast?.('That chart is not available.');return;}
-  this.close(false);
+  // v44.4: opening another chart from this one (a place's own chart, a chart link) remembers
+  // where you were, so ‹ and Back return to it instead of to the app.
+  const wasOpen=this.isOpen();
+  if(wasOpen&&String(this.chart.id)!==String(id)&&!opts.fromTrail){
+   const c=this.map?.getCenter();
+   (this.trail=this.trail||[]).push({id:this.chart.id,name:this.chart.name,levelId:this.levelId,center:c?[c.lat,c.lng]:null,zoom:this.map?.getZoom()});
+   this.trail=this.trail.slice(-10);
+  }else if(!wasOpen)this.trail=[];
+  const opener=this.opener;
+  this.closing=true;this.close(false);this.closing=false;
+  if(wasOpen)this.opener=opener;
   Utils.normalizeMapLevels(chart);
   const pin=opts.pinId?(chart.pins||[]).find(p=>String(p.id)===String(opts.pinId)):null;
   this.chart=chart;
   this.levelId=String((opts.levelId&&Utils.mapLevel(chart,opts.levelId)?opts.levelId:'')||(pin?Utils.pinLevelId(chart,pin):'')||Utils.mapPrimaryLevel(chart)?.id||chart.id);
   this.read();this.history=[];this.draft=null;this.draftLayer=null;this.pinsOn=true;this.territoriesOn=true;
-  this.mapLayers=new Set(CATS.map(c=>c[0]));this.pinKinds=new Set(MapEditor.kindOrder);this.regionNames=true;
+  this.mapLayers=new Set(this.categories().map(c=>c[0]));this.pinKinds=new Set(MapEditor.kindOrder);this.regionNames=true;
   this.editing=false;this.editTarget=this.canEditMarkers()?'markers':'borders';this.highlightOwner=null;this.individualBorders=false;
   this.selectedId=null;this.activePin=null;this.markerFilter='all';this.territoryQuery='';this.claimSource=null;
-  const saved=store.get();this.tab=TABS.includes(saved)?saved:'markers';
+  const saved=store.get();this.tab=this.tabs().includes(saved)?saved:'markers';this.markerQuery='';
   this.view={kind:'tab'};this.sheet='peek';
   this.focus={pinId:pin?.id||null,openInfo:!!opts.openPinInfo};
-  if(!document.getElementById('mpShell')){const a=document.activeElement;this.opener=a&&a!==document.body?{el:a,id:a.id,onclick:a.getAttribute?.('onclick')}:null;}
+  if(!wasOpen){const a=document.activeElement;this.opener=a&&a!==document.body?{el:a,id:a.id,onclick:a.getAttribute?.('onclick')}:null;}
+  this.restore=opts.restore||null;
   this.rev=(this.rev||0)+1;
   this.mirror();
   const el=document.createElement('section');el.id='mpShell';el.className='mpc';el.setAttribute('aria-label','Chart');
@@ -91,9 +116,15 @@
   this.mount();
  };
 
+ // The engine fills the view on every mount with an animated zoom; when returning to a chart
+ // that would finish after (and undo) the restored view, so it is skipped then.
+ const fitView=P.fitView;
+ P.fitView=function(fill){if(fill&&this.restore)return;return fitView.call(this,fill);};
  const mount=P.mount;
  P.mount=async function(){
-  await mount.call(this);
+  // v44.4: one mount at a time; a repaint while the image loads must not start a second one.
+  this.mounting=(this.mounting||0)+1;this.triedSrc=Utils.mapLevelSrc(this.chart,this.level());
+  try{await mount.call(this);}finally{this.mounting--;}
   if(!this.map)return;
   this.map.zoomControl?.setPosition('topright');
   // v44.3: panning stays near the chart instead of drifting into empty space. The margin
@@ -101,6 +132,9 @@
   this.map.setMaxBounds(L.latLngBounds([[0,0],[this.h,this.w]]).pad(1));
   this.map.on('click',e=>this.mapTap(e));
   this.map.on('pm:drawstart',()=>this.hideCallout());
+  // Returning to a chart: put the view back (the engine's animated fill was skipped, below).
+  const r=this.restore;this.restore=null;
+  if(r?.center&&Number.isFinite(r.zoom))this.map.setView(r.center,r.zoom,{reset:true});
   const f=this.focus;this.focus=null;
   if(f?.pinId){this.focusPin(f.pinId,false);if(f.openInfo)setTimeout(()=>{if(this.isOpen())MapEditor.openPinInfo(f.pinId);},150);}
  };
@@ -115,18 +149,18 @@
   if(this.editing){
    const markersOk=this.canEditMarkers();
    bar.className='mpc-bar mpc-editbar';
-   bar.innerHTML=`<div class="mpc-editrow"><span class="mpc-edittitle">Editing ${esc(this.chart.name)}</span><button type="button" class="mpc-done" id="mpDone">Done</button></div>
-    <div class="mpc-seg" role="group" aria-label="What to edit"><button type="button" aria-pressed="${this.editTarget==='markers'}" data-target="markers" ${markersOk?'':'disabled title="This chart is locked"'}>Markers</button><button type="button" aria-pressed="${this.editTarget==='borders'}" data-target="borders">Borders</button></div>`;
+   bar.innerHTML=`<span class="mpc-edittitle">Editing ${esc(this.chart.name)}</span>${this.isPlan()?'':`<div class="mpc-seg" role="group" aria-label="What to edit"><button type="button" aria-pressed="${this.editTarget==='markers'}" data-target="markers" ${markersOk?'':'disabled'}>Markers</button><button type="button" aria-pressed="${this.editTarget==='borders'}" data-target="borders">Borders</button></div>`}<button type="button" class="mpc-done" id="mpDone">Done</button>`;
    document.getElementById('mpDone').onclick=()=>this.setEditing(false);
    bar.querySelectorAll('[data-target]').forEach(b=>b.onclick=()=>this.setEditTarget(b.dataset.target));
    return;
   }
   bar.className='mpc-bar';
   const sub=`${type}${levels.length>1?` · ${esc(level?.name||'')} ⌄`:''}`;
-  bar.innerHTML=`<button type="button" class="mpc-icon mpc-back" id="mpClose" aria-label="Close chart">${icon.back}</button>
+  const prev=(this.trail||[]).at(-1);
+  bar.innerHTML=`<button type="button" class="mpc-icon mpc-back" id="mpClose" aria-label="${prev?`Back to ${esc(prev.name)}`:'Close chart'}" title="${prev?`Back to ${esc(prev.name)}`:'Close chart'}">${icon.back}</button>
    <button type="button" class="mpc-title" id="mpLevelPick" ${levels.length>1?'aria-haspopup="menu"':'tabindex="-1"'}><span class="mpc-name">${esc(this.chart.name)}</span><span class="mpc-sub">${sub}</span></button>
    <button type="button" class="mpc-icon" id="mpMore" aria-haspopup="menu" aria-label="More chart actions">${icon.more}</button>`;
-  document.getElementById('mpClose').onclick=()=>this.close();
+  document.getElementById('mpClose').onclick=()=>this.back();
   document.getElementById('mpMore').onclick=e=>{e.stopPropagation();this.toggleMenu('more');};
   document.getElementById('mpLevelPick').onclick=e=>{if(levels.length<2)return;e.stopPropagation();this.toggleMenu('levels');};
  };
@@ -137,19 +171,19 @@
   const items=[];
   if(kind==='levels'){
    this.levels().forEach(l=>{const n=(this.chart.pins||[]).filter(p=>Utils.pinLevelId(this.chart,p)===String(l.id)&&(!Utils.canViewMapPin||Utils.canViewMapPin(this.chart,p))).length;items.push([`<span class="mpc-tick" aria-hidden="true">${String(l.id)===String(this.levelId)?'✓':''}</span>${esc(l.name)} <small>${n}</small>`,()=>this.setLevel(l.id),String(l.id)===String(this.levelId)]);});
-   if(this.canEditMarkers())items.push(['Manage levels',()=>Forms.mapLevels(this.chart.id)]);
+   if(this.canEditChart())items.push(['Manage levels',()=>Forms.mapLevels(this.chart.id)]);
   }else{
    const gallery=MapEditor.locationGalleryForMap?.();
    const conn=Utils.codexConnectionData?.({type:'map',id:this.chart.id});
-   items.push([this.canEditMarkers()?'Edit markers and borders':'Edit borders',()=>this.setEditing(true)]);
+   items.push([this.isPlan()?'Edit markers':'Edit markers and borders',()=>this.setEditing(true,this.isPlan()?'markers':this.editTarget)]);
    if(gallery)items.push([`Location views <small>${gallery.photos.length}</small>`,()=>MapEditor.openLocationViews()]);
    if(conn?.categories?.length)items.push(['Connections',()=>App.openCodexConnections('map',this.chart.id)]);
-   items.push(['Territory history',()=>{this.view={kind:'engine'};this.showHistory();this.setSheet('half');}]);
+   if(!this.isPlan())items.push(['Territory history',()=>{this.view={kind:'engine'};this.showHistory();this.setSheet('half');}]);
    items.push(['Fit the chart',()=>this.fitView(false)]);
    items.push(['Full screen',()=>this.fullView(true)]);
-   items.push(['Export borders',()=>this.export()]);
-   if(this.canImport())items.push(['Import borders',()=>{if(this.draft)return this.status('Save or cancel your draft before importing.');document.getElementById('mpImportFile').click();}]);
-   if(this.canEditMarkers())items.push(['Chart settings',()=>Forms.map(this.chart.id)]);
+   if(!this.isPlan())items.push(['Export borders',()=>this.export()]);
+   if(this.canImport()&&!this.isPlan())items.push(['Import borders',()=>{if(this.draft)return this.status('Save or cancel your draft before importing.');document.getElementById('mpImportFile').click();}]);
+   if(this.canEditChart())items.push(['Chart settings',()=>Forms.map(this.chart.id)]);
   }
   menu.dataset.kind=kind;
   menu.innerHTML=items.map(([label,,on],i)=>`<button type="button" role="menuitem" data-i="${i}"${on?' aria-current="true"':''}>${label}</button>`).join('');
@@ -186,6 +220,11 @@
   const h=document.getElementById('mpHandle');if(h)h.setAttribute('aria-label',this.sheet==='full'?'Show less':'Show more');
   requestAnimationFrame(()=>this.map?.invalidateSize({pan:false}));
  };
+ // How much of the chart the sheet covers on a phone (the marker sheet opens at half).
+ P.sheetCover=function(){
+  if(!narrow())return 0;const shell=document.getElementById('mpShell');if(!shell)return 0;
+  return this.sheet==='peek'?(document.getElementById('mpSheet')?.offsetHeight||0):Math.round(shell.clientHeight*.52);
+ };
  P.panel=function(show){if(show)this.setSheet(this.sheet==='full'?'full':'half');else if(narrow())this.setSheet('peek');};
  P.bindSheetDrag=function(){
   const handle=document.getElementById('mpHandle'),sheet=document.getElementById('mpSheet');if(!handle||!sheet)return;
@@ -209,7 +248,7 @@
   const host=document.getElementById('mpTabs');if(!host||!this.chart)return;
   const c=this.counts(),label={markers:'Markers',territories:'Territories',factions:'Factions',layers:'Layers'};
   host.hidden=!!this.editing;
-  host.innerHTML=TABS.map(k=>`<button type="button" role="tab" id="mpTab-${k}" aria-selected="${this.tab===k&&this.view.kind==='tab'}" data-tab="${k}">${label[k]}${k==='layers'?'':` <span class="mpc-count">${c[k]}</span>`}</button>`).join('');
+  host.innerHTML=this.tabs().map(k=>`<button type="button" role="tab" id="mpTab-${k}" aria-selected="${this.tab===k&&this.view.kind==='tab'}" data-tab="${k}">${label[k]}${k==='layers'?'':` <span class="mpc-count">${c[k]}</span>`}</button>`).join('');
   host.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
    if(this.draft)return this.status('Save or cancel the border first.');
    this.tab=b.dataset.tab;store.set(this.tab);this.view={kind:'tab'};this.renderTabs();this.renderPanel();if(this.sheet==='peek')this.setSheet('half');
@@ -218,7 +257,7 @@
   if(peek){
    const owners=[...new Set(this.currentItems().map(t=>this.owner(t)).filter(Boolean))].slice(0,3);
    const dots=owners.map(o=>`<span class="mpc-dot" style="background:${esc(this.colour({controller:o}))}"></span>`).join('');
-   const bits=[`${c.markers} ${c.markers===1?'marker':'markers'}`,`${c.territories} ${c.territories===1?'territory':'territories'}`];
+   const bits=[`${c.markers} ${c.markers===1?'marker':'markers'}`];if(!this.isPlan())bits.push(`${c.territories} ${c.territories===1?'territory':'territories'}`);
    if(c.contested)bits.push(`${c.contested} contested`);
    peek.innerHTML=`<span class="mpc-dots">${dots}</span><span class="mpc-peek-text">${bits.join(' · ')}</span><span class="mpc-peek-more">Pull up ↑</span>`;
   }
@@ -263,11 +302,13 @@
  P.markersTab=function(){
   const pins=this.visiblePins(),counts={};pins.forEach(p=>{const c=catOf(p);counts[c]=(counts[c]||0)+1;});
   const f=this.markerFilter in counts?this.markerFilter:'all';this.markerFilter=f;
-  const shown=pins.filter(p=>f==='all'||catOf(p)===f).sort((a,b)=>String(a.label||'').localeCompare(String(b.label||''),undefined,{sensitivity:'base'}));
-  const chips=`<div class="mpc-chips" role="group" aria-label="Filter markers"><button type="button" class="mpc-chip" aria-pressed="${f==='all'}" data-filter="all">All <span>${pins.length}</span></button>${CATS.filter(([k])=>counts[k]).map(([k,label])=>`<button type="button" class="mpc-chip" aria-pressed="${f===k}" data-filter="${k}">${label} <span>${counts[k]}</span></button>`).join('')}</div>`;
+  const q=(this.markerQuery||'').trim().toLocaleLowerCase();
+  const shown=pins.filter(p=>(f==='all'||catOf(p)===f)&&(!q||[p.label,this.markerSub(p),p.note].join(' ').toLocaleLowerCase().includes(q))).sort((a,b)=>String(a.label||'').localeCompare(String(b.label||''),undefined,{sensitivity:'base'}));
+  const chips=`<div class="mpc-chips" role="group" aria-label="Filter markers"><button type="button" class="mpc-chip" aria-pressed="${f==='all'}" data-filter="all">All <span>${pins.length}</span></button>${this.categories().filter(([k])=>counts[k]).map(([k,label])=>`<button type="button" class="mpc-chip" aria-pressed="${f===k}" data-filter="${k}">${label} <span>${counts[k]}</span></button>`).join('')}</div>`;
   const rows=shown.map(p=>`<button type="button" class="mpc-row" data-pin="${esc(p.id)}">${this.pinTile(p)}<span class="mpc-row-text"><span class="mpc-row-name">${esc(p.label||'Unnamed marker')}</span><span class="mpc-row-sub">${esc(this.markerSub(p))}</span></span><span class="mpc-chev" aria-hidden="true">${icon.chev}</span></button>`).join('');
   const empty=`<p class="mpc-empty">No markers on ${this.levels().length>1?esc(this.level()?.name||'this level'):'this chart'} yet.${this.canEditMarkers()?' Choose ⋯ › Edit, then tap the chart to add one.':''}</p>`;
-  return (pins.length>1?chips:'')+`<div class="mpc-list">${rows||empty}</div>`;
+  const search=pins.length>5?`<div class="mpc-search"><input id="mpMarkerFind" type="search" placeholder="Search markers" aria-label="Search markers" value="${esc(this.markerQuery||'')}"></div>`:'';
+  return search+(pins.length>1?chips:'')+`<div class="mpc-list">${rows||(q?'<p class="mpc-empty">No markers match.</p>':empty)}</div>`;
  };
 
  // ---------------------------------------------------------------- territories tab
@@ -310,7 +351,9 @@
   const pins=this.visiblePins(),counts={};pins.forEach(p=>{const c=catOf(p);counts[c]=(counts[c]||0)+1;});
   const chip=(key,label,on,count)=>`<button type="button" class="mpc-chip" aria-pressed="${on}" data-layer="${key}">${label}${count!=null?` <span>${count}</span>`:''}</button>`;
   const views=[['places','Places only'],['borders','Borders only'],['all','Everything']];
-  return `<h3 class="mpc-h">Show</h3><div class="mpc-chips mpc-wrap">${chip('territories','Territories',this.territoriesOn,this.currentItems().length)}${CATS.filter(([k])=>counts[k]).map(([k,label])=>chip(k,k==='islands'?'Island names':label,this.mapLayers.has(k),counts[k])).join('')}${chip('outlines','Outline each territory',this.individualBorders)}</div>
+  const markerChips=this.categories().filter(([k])=>counts[k]).map(([k,label])=>chip(k,k==='islands'?'Island names':label,this.mapLayers.has(k),counts[k])).join('');
+  if(this.isPlan())return `<h3 class="mpc-h">Show</h3><div class="mpc-chips mpc-wrap">${markerChips||'<p class="mpc-empty">No markers on this plan yet.</p>'}</div><p class="mpc-note">Names appear as you zoom in. Tap a marker to see what it is; hold it to open the facility.</p>`;
+  return `<h3 class="mpc-h">Show</h3><div class="mpc-chips mpc-wrap">${chip('territories','Territories',this.territoriesOn,this.currentItems().length)}${markerChips}${chip('outlines','Outline each territory',this.individualBorders)}</div>
    <h3 class="mpc-h">Quick views</h3><div class="mpc-chips mpc-wrap">${views.map(([k,l])=>`<button type="button" class="mpc-chip" data-view="${k}">${l}</button>`).join('')}</div>
    <p class="mpc-note">Names appear as you zoom in. Tap a marker to see what it is; hold it to open the place.</p>`;
  };
@@ -318,10 +361,14 @@
 
  P.bindTab=function(panel){
   panel.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{this.markerFilter=b.dataset.filter;this.renderPanel();});
-  panel.querySelectorAll('[data-pin]').forEach(b=>b.onclick=()=>{this.focusPin(b.dataset.pin);this.markerSheet(b.dataset.pin);});
+  panel.querySelectorAll('[data-pin]').forEach(b=>b.onclick=()=>{if(this.sheet==='full')this.setSheet('half');this.focusPin(b.dataset.pin);this.markerSheet(b.dataset.pin);});
   panel.querySelectorAll('[data-territory]').forEach(b=>b.onclick=()=>this.inspect(b.dataset.territory,true));
   const find=panel.querySelector('#mpTerritoryFind');
   if(find)find.oninput=()=>{this.territoryQuery=find.value;const pos=find.selectionStart;this.renderPanel();const f=document.getElementById('mpTerritoryFind');f?.focus();try{f?.setSelectionRange(pos,pos);}catch{}};
+  const mfind=panel.querySelector('#mpMarkerFind');
+  if(mfind)mfind.oninput=()=>{this.markerQuery=mfind.value;const pos=mfind.selectionStart;this.renderPanel();const f=document.getElementById('mpMarkerFind');f?.focus();try{f?.setSelectionRange(pos,pos);}catch{}};
+  // A mouse wheel scrolls a chip row sideways (a trackpad already can).
+  panel.querySelectorAll('.mpc-chips').forEach(row=>row.addEventListener('wheel',e=>{if(row.scrollWidth<=row.clientWidth||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;row.scrollLeft+=e.deltaY;e.preventDefault();},{passive:false}));
   panel.querySelector('#mpStartDraw')?.addEventListener('click',()=>{this.setEditing(true,'borders');this.draw();});
   panel.querySelectorAll('[data-owner]').forEach(b=>b.onclick=()=>{const o=this.factionKeys[+b.dataset.owner];this.highlightOwner=this.highlightOwner===o?null:o;this.paintTerritories();this.renderPanel();});
   panel.querySelectorAll('[data-colour]').forEach(input=>input.onchange=()=>{if(this.draft)return;const o=this.factionKeys[+input.dataset.colour];this.commit(this.items,'Faction colour updated on every chart.',{...this.ownerColours,[o]:input.value});});
@@ -335,9 +382,10 @@
   });
   panel.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{
    const v=b.dataset.view;
-   if(v==='places'){this.mapLayers=new Set(['islands','settlements','holdings']);this.territoriesOn=false;}
+   const all=this.categories().map(c=>c[0]);
+   if(v==='places'){this.mapLayers=new Set(this.chart.chartType==='world'?['islands','settlements','holdings']:all);this.territoriesOn=false;}
    else if(v==='borders'){this.mapLayers=new Set();this.territoriesOn=true;}
-   else{this.mapLayers=new Set(CATS.map(c=>c[0]));this.territoriesOn=true;}
+   else{this.mapLayers=new Set(all);this.territoriesOn=true;}
    this.paintPins();this.paintTerritories();this.renderPanel();
   });
  };
@@ -399,8 +447,12 @@
   if(String(level)!==String(this.levelId)){this.focus={pinId:p.id,openInfo:false};this.levelId=String(level);this.mirror();this.renderBar();this.renderTabs();this.mount();return;}
   const cat=catOf(p);if(!this.mapLayers.has(cat)){this.mapLayers.add(cat);this.paintPins();}
   if(!this.map)return;
-  const fit=this.map.getBoundsZoom(L.latLngBounds([[0,0],[this.h,this.w]]));
-  this.map.setView(this.toLeaflet(p.x,p.y,this.w,this.h),Math.max(this.map.getZoom(),fit+1.5),{animate:!window.matchMedia('(prefers-reduced-motion: reduce)').matches});
+  const fit=this.map.getBoundsZoom(L.latLngBounds([[0,0],[this.h,this.w]])),z=Math.max(this.map.getZoom(),fit+1.5);
+  // v44.4: centre the marker in the part of the chart the sheet leaves visible.
+  let target=L.latLng(this.toLeaflet(p.x,p.y,this.w,this.h));
+  const cover=this.sheetCover();
+  if(cover)target=this.map.unproject(this.map.project(target,z).add([0,cover/2]),z);
+  this.map.setView(target,z,{animate:!window.matchMedia('(prefers-reduced-motion: reduce)').matches});
   this.activePin=p.id;this.refreshPinLabels?.();
   if(flash){const row=this.pinLabels?.find(r=>String(r.id)===String(p.id));const el=row?.marker.getElement()?.querySelector('.map-pin');if(el){el.classList.add('pin-flash');setTimeout(()=>el.classList.remove('pin-flash'),1400);}}
  };
@@ -470,6 +522,7 @@
   this.editing=!!on;
   if(target)this.editTarget=target;
   if(this.editTarget==='markers'&&!this.canEditMarkers())this.editTarget='borders';
+  if(this.isPlan())this.editTarget='markers';
   if(!on){this.view={kind:'tab'};}
   else{this.hideCallout();if(this.view.kind==='marker')this.view={kind:'tab'};}
   this.mirror();
@@ -483,7 +536,7 @@
  };
  P.setEditTarget=function(target){
   if(this.draft)return this.status('Save or cancel the border first.');
-  if(target==='markers'&&!this.canEditMarkers())return this.status('This chart is locked, so its markers stay where they are.');
+  if(target==='borders'&&this.isPlan())return;
   this.editTarget=target;this.view={kind:'tab'};this.selectedId=null;this.setEditing(true);
  };
  P.editPanel=function(){
@@ -514,7 +567,7 @@
 
  // A new marker through the old viewer's own drop (kind per chart type, level stamp, haptic, the form).
  P.dropAt=function(latlng){
-  if(!this.canEditMarkers())return this.status('This chart is locked, so markers cannot be added.');
+  if(!this.canEditMarkers())return;
   const [x,y]=this.fromLeaflet(latlng,this.w,this.h);
   if(!(x>=0&&x<=1&&y>=0&&y<=1))return this.status('Drop the marker on the chart itself.');
   this.mirror();const frac={x:Math.min(1,Math.max(0,x)),y:Math.min(1,Math.max(0,y))};
@@ -587,6 +640,7 @@
   if(String(MapEditor.levelId||'')&&String(MapEditor.levelId)!==String(this.levelId)&&Utils.mapLevel(chart,MapEditor.levelId)){this.setLevel(MapEditor.levelId);return;}
   this.read();this.renderBar();this.renderTabs();
   if(!this.map){
+   if(this.mounting)return;
    // The image may have arrived since (cache hydration, back online): try once per new source.
    const src=Utils.mapLevelSrc(this.chart,this.level());
    if(src&&src!==this.triedSrc){this.triedSrc=src;this.mount();}
@@ -601,6 +655,13 @@
  };
  P.syncFromState=function(){if(this.isOpen())this.refresh();};
 
+ // ‹ and device Back: to the chart this one was opened from, or out of charts.
+ P.back=function(){
+  if(this.draft){this.status('Save or cancel the border first.');return;}
+  const prev=(this.trail||[]).pop();
+  if(prev&&(state.maps||[]).some(m=>String(m.id)===String(prev.id))){this.open(prev.id,{levelId:prev.levelId,restore:prev,fromTrail:true});return;}
+  this.close();
+ };
  // ---------------------------------------------------------------- closing
  const close=P.close;
  P.close=function(confirmDraft=true){
@@ -611,6 +672,8 @@
   if(out!==false&&wasOpen){
    document.getElementById('mapEditor')?.classList.remove('active');
    MapEditor.mapId=null;MapEditor.editMode=false;this.chart=null;this.editing=false;
+   if(this.closing)return out; // reopening another chart: no repaint, no focus hand-back
+   this.trail=[];
    if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});
    Render.all();
    // Focus goes back to what opened the chart; the screen may have been redrawn, so find its twin.
@@ -631,7 +694,7 @@
   if(P.editing){P.setEditing(false);return;}
   if(document.getElementById('mpMenu')&&!document.getElementById('mpMenu').hidden){document.getElementById('mpMenu').hidden=true;return;}
   if(P.view.kind!=='tab'){P.view={kind:'tab'};P.selectedId=null;P.renderTabs();P.renderPanel();return;}
-  P.close(false);
+  P.back();
  };
  // A chart deleted or merged away closes outright.
  MapEditor.closeChart=function(){if(P.isOpen())P.close(false);else edClose.call(MapEditor);};
@@ -642,40 +705,59 @@
   return edRender.apply(this,args);
  };
  MapEditor.focusPin=function(pinId){if(P.isOpen())P.focusPin(pinId);};
+ // v44.4: a marker menu whose only action is "Open Place" (or one other) skips the menu and does it.
+ const pinMenu=MapEditor.openPinMenu;
+ MapEditor.openPinMenu=function(...args){
+  const out=pinMenu.apply(this,args);
+  const modal=document.getElementById('modal'),acts=modal?[...modal.querySelectorAll('.marker-action-sheet .marker-primary-action')]:[];
+  if(acts.length===1&&!modal.querySelector('.marker-manage-panel')){const btn=acts[0],run=btn.onclick;Modal.close();run?.call(btn);}
+  return out;
+ };
  MapEditor.setLevel=function(levelId){if(P.isOpen())P.setLevel(levelId);};
  MapEditor.toggleList=function(){if(P.isOpen()){P.tab='markers';P.view={kind:'tab'};P.renderTabs();P.renderPanel();P.setSheet('half');}};
 
- // ---------------------------------------------------------------- Maps › Charts, by kind
+ // ---------------------------------------------------------------- Maps › Charts (the Charts board)
+ // v44.4: the Charts and Bastions segments are drawn as the Charts board: World, then Towns
+ // and places (or Bastions), each card the chart's picture with its levels, name, kind and
+ // counts. Same .map-card / .map-card-open / .map-card-name and the pin toggle (77) as before.
+ const COUNT_ICON={markers:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>',
+  territories:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2z"/><path d="M9 4v14M15 6v14"/></svg>'};
+ const chartCard=(card,m)=>{
+  const pins=(m.pins||[]).filter(p=>!Utils.canViewMapPin||Utils.canViewMapPin(m,p)).length;
+  const terr=(state.territories||[]).filter(t=>String(t.chartId)===String(m.id)&&(!t.secret||App.isDM())).length;
+  const levels=Utils.mapLevelList(m).length,src=ImageCache.resolve?.('maps',m)||'';
+  const pin=card.querySelector(':scope > .codex-row-pin, :scope > .map-card-pin'),locked=m.locked?'<span class="map-card-lock" title="Locked" aria-label="Locked">🔒</span>':'';
+  const kind=m.chartType==='world'?'World chart':m.chartType==='bastion'?'Bastion plan':'Place chart';
+  card.className=`map-card mpc-chart-card is-${esc(m.chartType||'place')}${m.secret?' secret-record-row':''}`;
+  card.innerHTML=`<button type="button" class="map-card-open" onclick="MapEditor.open('${esc(m.id)}')" aria-label="Open ${esc(m.name)}">
+    <span class="map-card-thumb mpc-chart-thumb"${src?` style="background-image:url(&quot;${esc(Utils.safeImageUrl(src))}&quot;)"`:''}>${levels>1?`<span class="mpc-levels">${levels} levels</span>`:''}${m.secret?'<span class="mpc-levels mpc-secret-badge">Secret</span>':''}</span>
+    <span class="mpc-chart-body"><span class="mpc-chart-text"><span class="map-card-name">${esc(m.name)}${locked}</span><span class="map-card-sub">${kind}</span></span>
+     <span class="mpc-chart-counts"><span title="${pins} ${pins===1?'marker':'markers'}" aria-label="${pins} ${pins===1?'marker':'markers'}">${pins}${COUNT_ICON.markers}</span>${m.chartType==='bastion'?'':`<span title="${terr} ${terr===1?'territory':'territories'}" aria-label="${terr} ${terr===1?'territory':'territories'}">${terr}${COUNT_ICON.territories}</span>`}</span>
+     <span class="mpc-chev" aria-hidden="true">${icon.chev}</span></span></button>`;
+  if(pin)card.append(pin);
+ };
  const renderMaps=Render.maps;
  Render.maps=function(...args){
   const out=renderMaps.apply(this,args);
   try{
-   const grid=document.querySelector('#screen-maps .map-grid');
-   if(grid&&typeof mapsSegment!=='undefined'&&mapsSegment==='charts'){
-    const cards=[...grid.children].filter(c=>c.classList.contains('map-card'));
+   const screen=document.getElementById('screen-maps');
+   screen?.classList.add('mpc-maps');
+   const grid=screen?.querySelector('.map-grid');
+   if(grid&&typeof mapsSegment!=='undefined'&&mapsSegment!=='places'){
     const idOf=c=>(c.querySelector('.map-card-open')?.getAttribute('onclick')||'').match(/open\('([^']+)'/)?.[1];
-    cards.forEach(card=>{
-     const m=(state.maps||[]).find(x=>String(x.id)===String(idOf(card)));if(!m)return;
-     card.dataset.kind=m.chartType||'place';
-     const levels=Utils.mapLevelList(m).length,terr=(state.territories||[]).filter(t=>String(t.chartId)===String(m.id)&&(!t.secret||App.isDM())).length;
-     const sub=card.querySelector('.map-card-sub');
-     if(sub&&terr&&!sub.querySelector('.mpc-card-terr'))sub.insertAdjacentHTML('beforeend',`<span class="mpc-card-terr"> · ${terr} ${terr===1?'territory':'territories'}</span>`);
-     const thumb=card.querySelector('.map-card-thumb');
-     if(thumb&&levels>1&&!thumb.querySelector('.mpc-levels'))thumb.insertAdjacentHTML('beforeend',`<span class="mpc-levels">${levels} levels</span>`);
+    const cards=[...grid.querySelectorAll(':scope > .map-card')];
+    cards.forEach(card=>{const m=(state.maps||[]).find(x=>String(x.id)===String(idOf(card)));if(m){card.dataset.kind=m.chartType||'place';chartCard(card,m);}});
+    const groups=[['world','World'],['place','Towns and places'],['bastion','Bastions']].map(([k,label])=>[k,label,cards.filter(c=>(c.dataset.kind||'place')===k)]).filter(([,,own])=>own.length);
+    grid.textContent='';grid.classList.add('mpc-grouped');
+    groups.forEach(([k,label,own])=>{
+     const sec=document.createElement('section');sec.className=`mpc-chart-group is-${k}`;
+     sec.innerHTML=`<h3 class="mpc-grid-head">${label}</h3><div class="mpc-chart-grid"></div>`;
+     own.forEach(c=>sec.lastElementChild.append(c));grid.append(sec);
     });
-    const kinds=[['world','World charts'],['place','Place charts'],['bastion','Bastion plans']];
-    const present=kinds.filter(([k])=>cards.some(c=>(c.dataset.kind||'place')===k));
-    if(present.length>1){
-     const frag=document.createDocumentFragment();
-     present.forEach(([k,label])=>{
-      const own=cards.filter(c=>(c.dataset.kind||'place')===k);
-      const h=document.createElement('h3');h.className='mpc-grid-head';h.textContent=`${label} · ${own.length}`;frag.append(h);
-      own.forEach(c=>frag.append(c));
-     });
-     grid.prepend(frag);grid.classList.add('mpc-grouped');
-    }
+    // The old help line ("turn on Edit inside a map…") described the old viewer.
+    grid.nextElementSibling?.classList.contains('rule-note')&&grid.nextElementSibling.remove();
    }
-  }catch(e){console.warn('Chart grouping failed',e);}
+  }catch(e){console.warn('Charts layout failed',e);}
   return out;
  };
 })();

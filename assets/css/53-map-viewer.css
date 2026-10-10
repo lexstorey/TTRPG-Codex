@@ -15,7 +15,7 @@
 .mp-feature-icon{background:none;border:0}
 .mp-map .mp-feature{position:absolute;inset:0;display:block;width:44px;height:44px;left:0;top:0;transform:none;cursor:pointer}
 .mp-feature .map-pin-dot{position:absolute;left:14px;top:14px;width:16px;height:16px;box-sizing:border-box}
-.mp-feature .map-pin-hold-ring{position:absolute;left:7px;top:7px;width:30px;height:30px}
+.mp-feature .map-pin-hold-ring{position:absolute;left:7px;top:7px;bottom:auto;width:30px;height:30px;transform:none;margin:0}
 .mp-feature-label{position:absolute;left:34px;top:8px;display:block;white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis;font-size:14px;line-height:22px;font-weight:400;padding:2px 7px;border:1px solid #b9a779;border-radius:5px;background:#f5efd7;color:#292115;box-shadow:0 1px 3px #0003;visibility:hidden}
 .mp-island-feature .mp-feature-label{left:22px;top:22px;transform:translate(-50%,-50%);font-size:17px;letter-spacing:.06em;max-width:240px;border:0;border-radius:0;box-shadow:none;background:none;color:#fff6dc;text-shadow:0 1px 3px #201a10,1px 0 3px #201a10,-1px 0 3px #201a10;padding:6px 8px}
 .mp-landmark-symbol{display:grid;place-items:center;position:absolute;inset:8px;width:28px;height:28px;color:#236b69;background:#f5efd7dd;border:1px solid #b9a779;border-radius:5px;box-sizing:border-box;box-shadow:0 1px 3px #0004}

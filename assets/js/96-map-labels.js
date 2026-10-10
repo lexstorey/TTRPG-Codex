@@ -22,7 +22,7 @@
   if(!this.map)return;if(this.pinGroup)this.map.removeLayer(this.pinGroup);this.pinGroup=L.layerGroup();this.pinLabels=[];
   if(!this.pinsOn)return;
   this.visiblePins().forEach(p=>{
-   const kind=Utils.normalizeMapPinKind(p.kind,this.chart.chartType),category=categories[kind]||'landmarks';if(!this.mapLayers?.has(category))return;
+   const kind=Utils.normalizeMapPinKind(p.kind,this.chart.chartType),category=this.categoryOf?this.categoryOf(p):(categories[kind]||'landmarks');if(!this.mapLayers?.has(category))return;
    const region=category==='islands',landmark=category==='landmarks',meta=MapEditor.kindMeta(kind);
    const glyph=region?'':landmark?`<span class="mp-landmark-symbol">${this.landmarkSymbol(kind)}</span>`:`<span class="map-pin-dot"></span>`;
    const icon=L.divIcon({className:'mp-feature-icon',iconSize:[44,44],iconAnchor:[22,22],html:`<div class="map-pin mp-feature ${meta.cls} ${region?'mp-island-feature':landmark?'mp-landmark-feature':''}">${glyph}<span class="map-pin-hold-ring" aria-hidden="true"><svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="11"></circle></svg></span><span class="mp-feature-label">${this.esc(p.label)}</span></div>`});

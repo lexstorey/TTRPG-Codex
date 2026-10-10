@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v44.3**.
+Current version: **web-v44.4**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -87,7 +87,7 @@ Miss the third and it works online and 404s offline.
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
 `assets/js/00-config.js`, and all 185 `?v=` strings in `index.html`. A
-`sed -i 's/web-v44\.3/web-v44.4/g' index.html sw.js assets/js/00-config.js`
+`sed -i 's/web-v44\.4/web-v44.5/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -460,8 +460,8 @@ cut, claim, history, labels, storage) is untouched.
   other chart the place is on); its primary runs `MapEditor.openPinMenu`.
   Hold → the marker menu directly. Editing markers: tap the chart to drop
   one (via `_dropAt` with `fractionAt` stubbed), drag to move
-  (`Actions.commit('Moved map marker')`), tap to edit; a locked chart
-  (`chart.locked && !devMode`) refuses markers but not borders.
+  (`Actions.commit('Moved map marker')`), tap to edit. (v44.1 also made a
+  locked chart refuse markers; v44.4 undid that — see below.)
 - **Compact sheet.** While placing markers or tapping corners the sheet is
   only its controls (`.mpc-edit-markers`, `.mpc-compact`), or the taps land
   on the sheet; it grows back when the border form opens.
@@ -520,6 +520,40 @@ cut, claim, history, labels, storage) is untouched.
   a chart that stops being visible closes with a toast; `refs()` is cached
   per `Render.all` (`MapPreview.rev`).
 - `tools/v4403-check.py`.
+
+**v44.4 — Alex's chart list (2026-10-10).**
+- A marker menu (18 → 23 → 36) whose only action is one button runs it
+  (98 wraps `openPinMenu`; a DM's Manage panel keeps the menu).
+- **Chart trail.** Opening a chart while one is open pushes `{id, level,
+  centre, zoom}` onto `MapPreview.trail`; ‹ (`P.back`) and device Back pop it
+  and reopen there (the engine's animated fill is skipped while restoring —
+  Leaflet ignores `setView` mid-animation and then lands on the fill), and
+  only an empty trail leaves charts. Reopening skips the close's
+  `Render.all` (`this.closing`).
+- One mount at a time (`MapPreview.mounting`): a repaint while an image
+  loads no longer starts a second mount.
+- **The lock is not a marker lock.** The old viewer let anyone add and move
+  markers on a locked chart; the lock (a dev setting) guards Chart settings
+  and Manage levels. `canEditMarkers()` is true; `canEditChart()` holds the
+  lock.
+- **Chart types.** `P.categories()` / `P.categoryOf()`: a world chart groups
+  markers (Settlements, Islands, Holdings, Landmarks, Other); a place chart
+  and a bastion plan list their own kinds (`kindsForMap`, plural labels);
+  96 asks `categoryOf`. A bastion plan (`P.isPlan()`) has Markers and Layers
+  only, edits markers only, and its ⋯ has no border tools.
+- Markers tab search (`#mpMarkerFind`, from six markers); chips wrap on a
+  desktop and a mouse wheel scrolls a row sideways; a marker chosen from
+  the list is centred in the part of the chart the sheet leaves visible
+  (`P.sheetCover()`); the hold ring's legacy `translateX(-50%)` and
+  `bottom` are cancelled in 53; the edit bar is one row on a desktop.
+- Location views (18) show the view's name and a link mark, not "Linked to".
+- **Maps › Charts / Bastions** follow the Charts board: underline section
+  tabs (CSS on `.status-chips[aria-label="Maps sections"]`), sections World ·
+  Towns and places · Bastions, cards rebuilt in place (picture with levels,
+  name, kind, marker and territory counts) keeping `.map-card`,
+  `.map-card-open`, `.map-card-name` and 77's pin toggle; the old help line
+  is removed.
+- `tools/v4404-check.py`; `v4401` retargeted (lock, section labels, counts).
 
 **Could come next** (not specced): the territory a place sits in, on that
 place's Codex sheet; territory names drawn across the territory itself.

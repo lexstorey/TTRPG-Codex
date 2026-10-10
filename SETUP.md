@@ -1,3 +1,53 @@
+# v44.4 — The chart list
+
+`main` delivers this on top of v44.3 (below): the ten things Alex found on
+the new charts. `tools/v4404-check.py` (24 assertions) passes, and every
+earlier map check passes (`v4401` retargeted where this release changed
+what it asserted). SUITE_LINE
+
+## What changed
+
+1. **Tapping a place opens the place.** A marker menu with only "Open
+   Place" in it no longer appears; the place opens. Markers with more to
+   offer (location views, connections, the DM's Manage) still show the menu.
+2. **Back goes back to the chart.** Open a place's own chart from inside
+   another chart, and ‹ (or the phone's Back) returns to the first chart,
+   where you left it. Only then does Back leave charts.
+3. **The hold ring** sits on the marker, not to its left.
+4. **Editing markers is back.** ⋯ › Edit markers and borders works on every
+   chart, as the old viewer did. The chart lock only protects Chart
+   settings and levels.
+5. **Search markers** at the top of the Markers tab.
+6. **Category chips** wrap onto a second line on a computer, and a mouse
+   wheel scrolls them.
+7. **Choosing a marker** from the list puts it in the middle of the part of
+   the chart you can see, above the sheet.
+8. **Location views** show the view's name, with a small link mark when a
+   marker uses it.
+9. **Each kind of chart has its own design.**
+   - World charts group markers into Settlements, Islands, Holdings,
+     Landmarks and Other.
+   - Town and place charts list their own kinds (Points of interest,
+     Settlements, Holdings, Quests, Dangers, Shops and inns).
+   - Bastion plans list Basic and Special facilities, Defences, Passages
+     and Features, have no Territories or Factions, and edit markers only.
+10. **Maps › Charts** follows the design: underlined Charts · Places ·
+    Bastions tabs, World and Towns and places sections, and each card shows
+    the chart, its levels, its kind, and how many markers and territories it
+    has.
+
+Also fixed on the way: a slow-loading chart could start loading twice.
+
+## Files (v44.4)
+
+- `98-map-chart.js` (items 1, 2, 4, 5, 6, 7, 9, 10), `96-map-labels.js`
+  (categories per chart type), `18-marker-location-aliases.js` (item 8)
+- `53-map-viewer.css` (item 3), `54-map-chart.css`
+- New: `tools/v4404-check.py`; `tools/v4401-check.py` retargeted
+- Version bump
+
+---
+
 # v44.3 — The old chart viewer retired
 
 `main` delivers this on top of v44.2 (below). This finishes the map rebuild
