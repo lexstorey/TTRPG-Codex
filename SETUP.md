@@ -1,3 +1,58 @@
+# v44.0 — Territories are part of the campaign
+
+`main` delivers this on top of v43.3 (below). Tested with real taps on
+synthetic records: `tools/v4400-check.py` (26 assertions) passes, and
+`v4303` was retargeted to the new storage and passes. SUITE_LINE
+
+## How to get to it
+
+Open a chart and tap **Territories** in the bottom bar. The territory viewer
+opens on the same chart and level; **← Map** goes back. Tap **Edit borders**
+to draw: tap the corners, then Finish, name it, and Save.
+
+This is still the prototype's layout. The redesign from the boards
+(`design/map/`) is v44.1.
+
+## What changed
+
+- **Borders are campaign data.** They save to the cloud and sync to every
+  device like any other change. Each save is one entry in the activity log,
+  and the toast offers **Undo**. The map's own Undo button does the same
+  thing, and only while the last change was to the borders.
+- **Cutting is one change.** Drawing over another border with "Cut this
+  area out" shows what it will trim first. Save trims it and adds the new
+  one together, and one Undo puts both back.
+- **Two people at once.** If someone else saves a border while you have the
+  map open, it appears on your map, and your save keeps it.
+- **Everyone can edit.** Players can draw, edit and claim land. Only the DM
+  can mark a border DM only. Players never see those borders, and a
+  player's cut never touches one.
+- **Record sheets** for an NPC, organisation, fallen PC, character or place
+  show a Territories row when that entry rules or holds land. It sits above
+  Connections, and tapping it lists them.
+- **Renames** reach territory notes, like every other description.
+- **History.** Each border keeps its changes ("captured from", "boundary
+  changed"); the campaign keeps the last 500.
+
+Known: on a phone the old chart bar is now two rows (the zoom buttons drop
+below). That bar is replaced in v44.1.
+
+Borders drawn in the v43.3 preview were a draft on that device only and are
+not carried over. Start fresh, as agreed.
+
+## Files (v44.0)
+
+- New: `assets/js/97-map-territories-data.js`, `tools/v4400-check.py`
+- `01-data.js`: `territories`, `territoryEvents`, `factionColours`
+- `04-store-cloud.js`: `mergeDefaults` guards them
+- `92-codex-rename.js`: territory notes in `PROSE`
+- `94` / `95`: wording ("saved", not "saved locally")
+- `53-map-viewer.css`: the sheet row; toasts above the map
+- `tools/v4303-check.py`: reads borders from state
+- `index.html` and `sw.js` list the new file; version bump
+
+---
+
 # v43.3 — The map's new engine, installed but not switched on
 
 `main` delivers this on top of v43.2 (below). **Nothing changes on screen.**

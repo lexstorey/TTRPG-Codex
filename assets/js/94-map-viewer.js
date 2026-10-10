@@ -1,6 +1,6 @@
 /* web-v43.3 (Phase 0): ported from the territory prototype. Nothing in the
    app opens it yet; v44 gives it campaign data and a way in. */
-/* Territory viewer. Until v44 its borders are a per-device draft, never campaign data. */
+/* Territory viewer. Since v44.0 its storage (read, commit, undo) is campaign state, in 97. */
 // Leaflet 1.9.4 normally refreshes SVG clipping only after a pan ends.
 // Refresh once per animation frame while moving, without rebuilding territory geometry.
 const TerritoryPanRenderer = L.SVG.extend({
@@ -237,7 +237,7 @@ const MapPreview = {
       document.getElementById('mpSave').textContent='Confirm territory changes';review.scrollIntoView({block:'nearest'});
       this.status('Review the affected territories, then confirm. No borders have changed yet.');return;
     }
-    if(this.commit(plan.rows,plan.changed.length?`Saved locally; cut overlap from ${plan.changed.length} other territories. Undo restores all borders.`:'Territory saved locally.'))this.cancel(false);
+    if(this.commit(plan.rows,plan.changed.length?`Territory saved. Overlap cut from ${plan.changed.length} other ${plan.changed.length===1?'territory':'territories'}.`:'Territory saved.'))this.cancel(false);
   },
   commit(rows,message){
     try{localStorage.setItem(this.key(),JSON.stringify(rows));}catch{this.status('Browser storage is full or unavailable. Nothing was saved.');return false;}

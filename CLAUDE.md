@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v43.3**.
+Current version: **web-v44.0**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -86,8 +86,8 @@ Miss the third and it works online and 404s offline.
 (five files had drifted out of `sw.js` before v42.58).
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
-`assets/js/00-config.js`, and all 181 `?v=` strings in `index.html`. A
-`sed -i 's/web-v43\.3/web-v43.4/g' index.html sw.js assets/js/00-config.js`
+`assets/js/00-config.js`, and all 182 `?v=` strings in `index.html`. A
+`sed -i 's/web-v44\.0/web-v44.1/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -364,7 +364,7 @@ Details, so a new field never vanishes.
 
 ## 5 · What is next
 
-### The map rebuild (v43.3 → v44.3)
+### The map rebuild (v43.3 → v44.3; v44.0 done)
 
 Alex had ChatGPT Codex build a territory prototype on Leaflet + Geoman. It
 was reviewed and ported in v43.3 (**Phase 0: installed, not switched on**);
@@ -404,12 +404,34 @@ and its edits to `00-config.js`, `05-app-shell.js` and `03-utils-rules.js`.
 `tools/v4303-check.py` draws with real taps and asserts the cut, Undo, and
 that campaign state is untouched.
 
+**v44.0 — territories are campaign data** (`97-map-territories-data.js`).
+State holds `territories` (each `{id, chartId, levelId, name, status,
+ruler, controller, notes, secret, colour, geometry, vertices}`, coordinates
+rounded to 5 places), `territoryEvents` (capped at 500) and
+`factionColours` (owner ref → hex); `mergeDefaults` guards all three and
+the sync merge handles them as ordinary id arrays / a record. 97 replaces
+the viewer's `read` / `commit` / `undo`:
+- `commit` applies only what changed between the viewer's copy and its new
+  rows onto the **latest** `state.territories`, so another player's border
+  saved meanwhile survives; then `Actions.commit('Borders: …')` and a toast
+  in the same tick, so the toast carries Undo.
+- The map's Undo button is the app's Undo, enabled only while the top of
+  the stack starts with `Borders: `.
+- `Render.all` is wrapped to repaint an open viewer (Undo, realtime, pull);
+  a draft in progress is left alone.
+- Anyone draws and edits; the DM-only box is hidden from players, who never
+  see a secret border, and a cut only touches borders the cutter can see.
+- The old viewer (`MapEditor.render`, wrapped) gets a **Territories** tool
+  that opens the new viewer on the same chart and level. At 390px it pushes
+  the zoom group to a second row — accepted until v44.1 replaces the bar.
+- Record sheets (NPC, organisation, fallen PC, character, place) list the
+  territories the entry rules or holds as an `rs-section` above
+  Connections; it re-anchors after 83 moves Connections into place.
+- Territory `notes` are in 92's `PROSE`, so renames reach them.
+- 95 still contains the prototype's localStorage `read`/`commit`/`undo`;
+  97 overrides them. Do not call `MapPreview.key()` for anything.
+
 **Next.**
-- **v44.0** — territories become campaign data (`state.territories`, a capped
-  `territoryEvents` log, faction colours) saved through `Actions.commit`,
-  so one Undo and sync cover them; everyone can edit; install
-  `attachTerritories`; add territory notes to the `PROSE` table in 92 so
-  renames reach them.
 - **v44.1** — one viewer built from the boards: one bar, one sheet with the
   Markers · Territories · Factions · Layers rail, History in ⋯, a side panel
   on a desktop; markers folded in.
@@ -427,7 +449,12 @@ that campaign state is untouched.
   links), `38` (levels) and the marker polish; it cannot be swapped out in
   place.
 - Opening a chart in the old viewer normalises it (adds `levels`,
-  `primaryLevelId`, a pin `levelId`). Snapshot state after that in a check.
+  `primaryLevelId`, a pin `levelId`), and every `Actions.commit` normalises
+  records (`updatedAt`, `aliases`). Snapshot state after that in a check,
+  or compare only the fields that matter.
+- `.toast` sits at z-index 90; the viewer is 6000. 53 lifts `#toast` above
+  it while `#mpShell` is open. A new overlay above the viewer needs the
+  same.
 - `geoman.io` and `leafletjs.com` are blocked from the sandbox; the npm
   registry and `cdn.jsdelivr.net` are not
   (`@geoman-io/leaflet-geoman-free@2.20.2/dist/leaflet-geoman.d.ts` is the
