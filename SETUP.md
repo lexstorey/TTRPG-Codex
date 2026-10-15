@@ -3,7 +3,7 @@
 `main` delivers this on top of v44.3 (below): the ten things Alex found on
 the new charts. `tools/v4404-check.py` (24 assertions) passes, and every
 earlier map check passes (`v4401` retargeted where this release changed
-what it asserted). SUITE_LINE
+what it asserted). The full suite matches v44.3 check for check.
 
 ## What changed
 
