@@ -608,7 +608,7 @@ var holdingsPane = 'all';       // all | ships | islands
         ${photo.name ? `<span class="place-gallery-name">${esc(photo.name)}</span>` : ''}
       </button>`;
     }).join('');
-    const galleryAdd = App.isDM()
+    const galleryAdd = App.canEditPlaceViews(loc)
       ? `<button type="button" class="place-gallery-add" onclick="Forms.placeGallery('${loc.id || ''}', ${nameArg})"><span>＋</span><b>Add view</b></button>`
       : '';
     const gallerySection = (galleryTiles || galleryAdd)

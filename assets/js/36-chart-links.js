@@ -66,8 +66,10 @@
     const q = String(typeof placeSearchFilter === 'string' ? placeSearchFilter : '').trim().toLowerCase();
     const shown = [...grid.querySelectorAll('.map-card')]
       .map(card => {
-        const name = card.querySelector('.map-card-name')?.textContent.trim();
-        return (state.maps || []).find(m => String(m.name).trim() === name);
+        // v44.6: by id. The name text of a locked or secret chart carries its 🔒 or chip, so
+        // matching by name dropped those cards whenever any chart was pinned.
+        const id = (card.querySelector('.map-card-open')?.getAttribute('onclick') || '').match(/open\('([^']+)'/)?.[1];
+        return (state.maps || []).find(m => String(m.id) === String(id));
       })
       .filter(Boolean);
     if (!shown.some(m => Utils.isPinned(m))) return;

@@ -184,6 +184,8 @@ const App = {
     return !!owner && !!name && owner.name === name;
   },
   isDM() { return devMode || (state.settings.playerName && state.settings.playerName === App.dmName()); },
+  // v44.6: anyone signed in adds, edits and deletes location views of the places they can see (was DM only).
+  canEditPlaceViews(loc) { return !!(App.isDM() || state.settings.playerName) && (!loc || Utils.canViewSecret(loc)); },
 
   // --- v41.4 crew name migration -----------------------------------------
   // A roster id never changes, so everything keyed by id survives a rename

@@ -160,6 +160,10 @@ body:has(#mpShell) #mapEditor { display: none !important; }
 /* the engine's own panels (draw, form, review, import) */
 .mpc-panel h2 { margin: 0 0 10px; font-size: 20px; font-weight: 700; }
 .mpc-panel label { display: block; margin-top: 12px; font-size: 14px; color: #4a3a28; }
+/* v44.6: the app's label weight (800) reached the fields inside each label, so
+   every value in the border form read as bold (the field rule further down
+   lost on specificity until it gained #mpPanel). */
+.mpc-panel label { font-weight: 600; }
 .mpc-panel label.mp-layer { display: flex; align-items: center; gap: 8px; min-height: 44px; }
 .mpc-panel :is(input:not([type="checkbox"]):not([type="color"]), select, textarea) {
   display: block; width: 100%; box-sizing: border-box; min-height: 44px; margin-top: 5px; padding: 8px 12px;
@@ -254,7 +258,7 @@ body:has(#mpShell) #toast { top: calc(64px + env(safe-area-inset-top)); bottom: 
 .mpc.mpc-compact .mpc-panel h2 { margin-bottom: 4px; font-size: 17px; }
 .mpc.mpc-compact .mpc-panel .mp-actions { margin-top: 8px; }
 .mpc.mpc-compact .mpc-panel .mpc-snap { min-height: 40px; margin-top: 4px; }
-.mpc-panel :is(input, select, textarea) { font-weight: 400; }
+#mpPanel.mpc-panel :is(input, select, textarea) { font-weight: 400; }
 .mpc .mpc-panel input[type="color"] { width: 56px; max-width: 56px; }
 /* Corner handles big enough for a finger, in the chart's brass. */
 .mpc .marker-icon { width: 20px !important; height: 20px !important; margin: -10px 0 0 -10px !important; border: 2px solid #6e4f12; background: #fff4dc; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
@@ -279,7 +283,8 @@ body:has(#mpShell) #toast { top: calc(64px + env(safe-area-inset-top)); bottom: 
 #screen-maps .map-grid.mpc-grouped .mpc-chart-group .mpc-grid-head { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: 0; text-transform: none; color: #e8c069; }
 .mpc-chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .mpc-chart-group.is-world .mpc-chart-grid { grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 700px) { .mpc-chart-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .mpc-chart-group.is-world .mpc-chart-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* v44.6: as many columns as fit (they were three wide on a desktop, which made long lists slow to scan). */
+@media (min-width: 700px) { .mpc-chart-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); } .mpc-chart-group.is-world .mpc-chart-grid { grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); } }
 #screen-maps .mpc-chart-card { position: relative; display: block; margin: 0; padding: 0; overflow: hidden; border: 1px solid #ddd0ab; border-radius: 14px; background: #f4ecd8; color: #231a10; }
 #screen-maps .mpc-chart-card .map-card-open { display: flex; flex-direction: column; width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: left; }
 #screen-maps .mpc-chart-card .mpc-chart-thumb { position: relative; display: block; width: 100%; height: 90px; border-radius: 0; background-color: #d6c7a1; background-size: cover; background-position: center; }
@@ -294,7 +299,25 @@ body:has(#mpShell) #toast { top: calc(64px + env(safe-area-inset-top)); bottom: 
 .mpc-chart-counts > span { display: inline-flex; align-items: center; gap: 2px; }
 .mpc-chart-counts svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
 .mpc-chart-card .mpc-chev svg { display: block; width: 14px; height: 14px; fill: none; stroke: #5c4a30; stroke-width: 2; }
-.mpc-chart-group:not(.is-world) .mpc-chart-body { flex-direction: column; align-items: flex-start; gap: 3px; }
+/* v44.6: one meta line — kind, then the counts — on every card. */
+#screen-maps .mpc-chart-card .map-card-sub { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 8px; }
+.mpc-chart-kind { white-space: nowrap; }
 .mpc-chart-group:not(.is-world) .mpc-chart-counts { font-size: 12px; }
 .mpc-chart-group:not(.is-world) .mpc-chart-card .mpc-chev { display: none; }
+#screen-maps .mpc-chart-group.is-world .mpc-chart-card .map-card-sub { font-size: 13px; }
 #screen-maps .mpc-chart-card > :is(.map-card-pin, .codex-row-pin) { position: absolute; display: grid; place-items: center; padding: 0; border: 1px solid #c9b88e; z-index: 1; top: 6px; right: 6px; width: 36px; height: 36px; min-height: 36px; border-radius: 999px; background: rgba(244, 236, 216, .92); }
+/* v44.6: names offered from the markers inside a new border. */
+.mpc-name-ideas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+.mpc-name-ideas > span { font-size: 13px; color: #5c4a30; }
+/* v44.6: repeated markers (a plan's ballistae) as one row that opens. */
+.mpc-group-n { font-weight: 400; color: #5c4a30; font-variant-numeric: tabular-nums; }
+.mpc-group .mpc-group-chev { transition: transform .15s ease; transform: rotate(90deg); }
+.mpc-group[aria-expanded="true"] .mpc-group-chev { transform: rotate(-90deg); }
+.mpc-group-list { display: flex; flex-direction: column; gap: 6px; padding-left: 18px; margin: 2px 0 4px; border-left: 2px solid #d8c79c; margin-left: 20px; }
+@media (prefers-reduced-motion: reduce) { .mpc-group .mpc-group-chev { transition: none; } }
+/* v44.6: the brass Codex pin on the card's picture; quiet until pinned. */
+#screen-maps .mpc-chart-card > .codex-row-pin.row-pin-brass { top: 6px; right: 6px; width: 44px; height: 44px; min-height: 44px; transform: none; color: #6e5b40; filter: none; opacity: 1; }
+#screen-maps .mpc-chart-card > .codex-row-pin.row-pin-brass svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+#screen-maps .mpc-chart-card > .codex-row-pin.row-pin-brass.on.shared { color: #845c0f; background: #f1dfb1; border-color: #c18a2a; }
+#screen-maps .mpc-chart-card > .codex-row-pin.row-pin-brass.on:not(.shared) { color: #14564c; background: #d5ebe5; border-color: #1f6d5f; }
+#screen-maps .mpc-chart-card > .codex-row-pin.row-pin-brass.on svg { fill: currentColor; }

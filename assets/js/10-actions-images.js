@@ -662,11 +662,11 @@ const Actions = {
     await Actions.commit('Deleted place', { name: loc?.name || id, holdingLinksPreserved });
   },
   async savePlaceGallery(locationId, placeName, photoId) {
-    if (!App.isDM()) return;
     state.locations = state.locations || [];
     const name = (document.getElementById('placeGalleryName')?.value || '').trim();
     const file = document.getElementById('placeGalleryImage')?.files?.[0];
     let loc = locationId ? state.locations.find(x => x.id === locationId) : null;
+    if (!App.canEditPlaceViews(loc)) return;
     const canonicalName = Utils.canonicalLocation(loc?.name || placeName);
     if (!canonicalName) { App.toast('This place needs a name first.'); return; }
     const existingPhoto = loc && photoId ? (loc.gallery || []).find(x => x.id === photoId) : null;
@@ -691,8 +691,8 @@ const Actions = {
     App.openLocation(loc.id);
   },
   async deletePlaceGallery(locationId, photoId) {
-    if (!App.isDM()) return;
     const loc = (state.locations || []).find(x => x.id === locationId);
+    if (!App.canEditPlaceViews(loc)) return;
     const photo = (loc?.gallery || []).find(x => x.id === photoId);
     if (!loc || !photo) return;
     if (!await App.confirmSheet({

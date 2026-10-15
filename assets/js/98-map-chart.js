@@ -17,7 +17,8 @@
  const CATS=[['settlements','Settlements'],['islands','Islands'],['holdings','Holdings'],['landmarks','Landmarks'],['other','Other markers']];
  const CAT_OF={region:'islands',port:'settlements',holding:'holdings',poi:'landmarks',quest:'landmarks',shop:'landmarks',danger:'other'};
  const TYPE_LABEL={world:'World chart',place:'Place chart',bastion:'Bastion plan'};
- const TONE={Independent:'ok',Allied:'ok',Occupied:'warn',Contested:'warn',Unknown:''};
+ const TONE={Independent:'ok',Owned:'ok',Allied:'ok',   // v44.6: Owned — the party's own land
+ Occupied:'warn',Contested:'warn',Unknown:''};
  const narrow=()=>window.matchMedia('(max-width:899px)').matches;
  const store={get(){try{return localStorage.getItem(TAB_KEY);}catch{return null;}},set(v){try{localStorage.setItem(TAB_KEY,v);}catch{}}};
  // v44.4: a world chart groups its markers (Settlements, Islands…); a town plan or a bastion plan
@@ -299,13 +300,22 @@
   const src=place?Utils.safeImageUrl(CodexEntries.image('location',place,'connection')||''):'';
   return `<span class="mpc-tile">${src?`<img src="${esc(src)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}<span class="mpc-kind-dot" style="background:${esc(meta.color)}"></span></span>`;
  };
+ P.markerGroupKey=function(p){return Utils.normalizeMapPinKind(p.kind,this.chart.chartType)+'|'+String(p.label||'').trim().toLocaleLowerCase();};
  P.markersTab=function(){
   const pins=this.visiblePins(),counts={};pins.forEach(p=>{const c=catOf(p);counts[c]=(counts[c]||0)+1;});
   const f=this.markerFilter in counts?this.markerFilter:'all';this.markerFilter=f;
   const q=(this.markerQuery||'').trim().toLocaleLowerCase();
   const shown=pins.filter(p=>(f==='all'||catOf(p)===f)&&(!q||[p.label,this.markerSub(p),p.note].join(' ').toLocaleLowerCase().includes(q))).sort((a,b)=>String(a.label||'').localeCompare(String(b.label||''),undefined,{sensitivity:'base'}));
   const chips=`<div class="mpc-chips" role="group" aria-label="Filter markers"><button type="button" class="mpc-chip" aria-pressed="${f==='all'}" data-filter="all">All <span>${pins.length}</span></button>${this.categories().filter(([k])=>counts[k]).map(([k,label])=>`<button type="button" class="mpc-chip" aria-pressed="${f===k}" data-filter="${k}">${label} <span>${counts[k]}</span></button>`).join('')}</div>`;
-  const rows=shown.map(p=>`<button type="button" class="mpc-row" data-pin="${esc(p.id)}">${this.pinTile(p)}<span class="mpc-row-text"><span class="mpc-row-name">${esc(p.label||'Unnamed marker')}</span><span class="mpc-row-sub">${esc(this.markerSub(p))}</span></span><span class="mpc-chev" aria-hidden="true">${icon.chev}</span></button>`).join('');
+  const row=(p,child)=>`<button type="button" class="mpc-row${child?' is-child':''}" data-pin="${esc(p.id)}">${this.pinTile(p)}<span class="mpc-row-text"><span class="mpc-row-name">${esc(p.label||'Unnamed marker')}</span><span class="mpc-row-sub">${esc(this.markerSub(p))}</span></span><span class="mpc-chev" aria-hidden="true">${icon.chev}</span></button>`;
+  // v44.6: markers that share a name and kind (twelve ballistae) are one row, opened to list them.
+  const groups=new Map();shown.forEach(p=>{const k=this.markerGroupKey(p);groups.set(k,[...(groups.get(k)||[]),p]);});
+  this.openGroups=this.openGroups||new Set();
+  const rows=[...groups.entries()].map(([k,list])=>{
+   if(list.length<2)return row(list[0]);
+   const p=list[0],open=this.openGroups.has(k),meta=MapEditor.kindMeta(Utils.normalizeMapPinKind(p.kind,this.chart.chartType));
+   return `<button type="button" class="mpc-row mpc-group" data-group="${esc(k)}" aria-expanded="${open}">${this.pinTile(p)}<span class="mpc-row-text"><span class="mpc-row-name">${esc(p.label||'Unnamed marker')} <span class="mpc-group-n">×${list.length}</span></span><span class="mpc-row-sub">${esc(meta.label)} · ${list.length} on this ${this.isPlan()?'plan':'chart'}</span></span><span class="mpc-chev mpc-group-chev" aria-hidden="true">${icon.chev}</span></button>`+(open?`<div class="mpc-group-list">${list.map(x=>row(x,true)).join('')}</div>`:'');
+  }).join('');
   const empty=`<p class="mpc-empty">No markers on ${this.levels().length>1?esc(this.level()?.name||'this level'):'this chart'} yet.${this.canEditMarkers()?' Choose ⋯ › Edit, then tap the chart to add one.':''}</p>`;
   const search=pins.length>5?`<div class="mpc-search"><input id="mpMarkerFind" type="search" placeholder="Search markers" aria-label="Search markers" value="${esc(this.markerQuery||'')}"></div>`:'';
   return search+(pins.length>1?chips:'')+`<div class="mpc-list">${rows||(q?'<p class="mpc-empty">No markers match.</p>':empty)}</div>`;
@@ -352,15 +362,16 @@
   const chip=(key,label,on,count)=>`<button type="button" class="mpc-chip" aria-pressed="${on}" data-layer="${key}">${label}${count!=null?` <span>${count}</span>`:''}</button>`;
   const views=[['places','Places only'],['borders','Borders only'],['all','Everything']];
   const markerChips=this.categories().filter(([k])=>counts[k]).map(([k,label])=>chip(k,k==='islands'?'Island names':label,this.mapLayers.has(k),counts[k])).join('');
-  if(this.isPlan())return `<h3 class="mpc-h">Show</h3><div class="mpc-chips mpc-wrap">${markerChips||'<p class="mpc-empty">No markers on this plan yet.</p>'}</div><p class="mpc-note">Names appear as you zoom in. Tap a marker to see what it is; hold it to open the facility.</p>`;
+  if(this.isPlan())return `<h3 class="mpc-h">Show</h3><div class="mpc-chips mpc-wrap">${markerChips||'<p class="mpc-empty">No markers on this plan yet.</p>'}</div><p class="mpc-note">Repeated names (twelve ballistae) appear as you zoom in. Tap a marker to see what it is; hold it to open the facility.</p>`;
   return `<h3 class="mpc-h">Show</h3><div class="mpc-chips mpc-wrap">${chip('territories','Territories',this.territoriesOn,this.currentItems().length)}${markerChips}${chip('outlines','Outline each territory',this.individualBorders)}</div>
    <h3 class="mpc-h">Quick views</h3><div class="mpc-chips mpc-wrap">${views.map(([k,l])=>`<button type="button" class="mpc-chip" data-view="${k}">${l}</button>`).join('')}</div>
-   <p class="mpc-note">Names appear as you zoom in. Tap a marker to see what it is; hold it to open the place.</p>`;
+   <p class="mpc-note">Names that would overlap appear as you zoom in. Tap a marker to see what it is; hold it to open the place.</p>`;
  };
  P.pinFilters=function(){if(this.view?.kind==='tab'&&this.tab==='layers')this.renderPanel();};
 
  P.bindTab=function(panel){
   panel.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{this.markerFilter=b.dataset.filter;this.renderPanel();});
+  panel.querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>{const k=b.dataset.group,s=this.openGroups;if(s.has(k))s.delete(k);else s.add(k);this.renderPanel();[...document.querySelectorAll('#mpPanel [data-group]')].find(x=>x.dataset.group===k)?.focus({preventScroll:true});});
   panel.querySelectorAll('[data-pin]').forEach(b=>b.onclick=()=>{if(this.sheet==='full')this.setSheet('half');this.focusPin(b.dataset.pin);this.markerSheet(b.dataset.pin);});
   panel.querySelectorAll('[data-territory]').forEach(b=>b.onclick=()=>this.inspect(b.dataset.territory,true));
   const find=panel.querySelector('#mpTerritoryFind');
@@ -722,17 +733,22 @@
  // counts. Same .map-card / .map-card-open / .map-card-name and the pin toggle (77) as before.
  const COUNT_ICON={markers:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>',
   territories:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2z"/><path d="M9 4v14M15 6v14"/></svg>'};
+ const PIN_SVG='<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M9 4h6l-1 5 3 3v2h-4v6l-1 1-1-1v-6H7v-2l3-3z"/></svg>';
  const chartCard=(card,m)=>{
   const pins=(m.pins||[]).filter(p=>!Utils.canViewMapPin||Utils.canViewMapPin(m,p)).length;
   const terr=(state.territories||[]).filter(t=>String(t.chartId)===String(m.id)&&(!t.secret||App.isDM())).length;
   const levels=Utils.mapLevelList(m).length,src=ImageCache.resolve?.('maps',m)||'';
   const pin=card.querySelector(':scope > .codex-row-pin, :scope > .map-card-pin'),locked=m.locked?'<span class="map-card-lock" title="Locked" aria-label="Locked">🔒</span>':'';
   const kind=m.chartType==='world'?'World chart':m.chartType==='bastion'?'Bastion plan':'Place chart';
+  // v44.6: the pin is the Codex's brass pin, not the 📌 emoji.
+  if(pin&&!pin.querySelector('svg')){pin.innerHTML=PIN_SVG;pin.classList.add('row-pin-brass');}
+  // v44.6: the counts share the kind's line (they sat on a line of their own), and a
+  // territory count shows only when there is one.
+  const counts=`<span class="mpc-chart-counts"><span title="${pins} ${pins===1?'marker':'markers'}" aria-label="${pins} ${pins===1?'marker':'markers'}">${pins}${COUNT_ICON.markers}</span>${m.chartType==='bastion'||!terr?'':`<span title="${terr} ${terr===1?'territory':'territories'}" aria-label="${terr} ${terr===1?'territory':'territories'}">${terr}${COUNT_ICON.territories}</span>`}</span>`;
   card.className=`map-card mpc-chart-card is-${esc(m.chartType||'place')}${m.secret?' secret-record-row':''}`;
   card.innerHTML=`<button type="button" class="map-card-open" onclick="MapEditor.open('${esc(m.id)}')" aria-label="Open ${esc(m.name)}">
     <span class="map-card-thumb mpc-chart-thumb"${src?` style="background-image:url(&quot;${esc(Utils.safeImageUrl(src))}&quot;)"`:''}>${levels>1?`<span class="mpc-levels">${levels} levels</span>`:''}${m.secret?'<span class="mpc-levels mpc-secret-badge">Secret</span>':''}</span>
-    <span class="mpc-chart-body"><span class="mpc-chart-text"><span class="map-card-name">${esc(m.name)}${locked}</span><span class="map-card-sub">${kind}</span></span>
-     <span class="mpc-chart-counts"><span title="${pins} ${pins===1?'marker':'markers'}" aria-label="${pins} ${pins===1?'marker':'markers'}">${pins}${COUNT_ICON.markers}</span>${m.chartType==='bastion'?'':`<span title="${terr} ${terr===1?'territory':'territories'}" aria-label="${terr} ${terr===1?'territory':'territories'}">${terr}${COUNT_ICON.territories}</span>`}</span>
+    <span class="mpc-chart-body"><span class="mpc-chart-text"><span class="map-card-name">${esc(m.name)}${locked}</span><span class="map-card-sub"><span class="mpc-chart-kind">${kind}</span>${counts}</span></span>
      <span class="mpc-chev" aria-hidden="true">${icon.chev}</span></span></button>`;
   if(pin)card.append(pin);
  };
@@ -742,11 +758,22 @@
   try{
    const screen=document.getElementById('screen-maps');
    screen?.classList.add('mpc-maps');
-   const grid=screen?.querySelector('.map-grid');
+   let grid=screen?.querySelector('.map-grid');
    if(grid&&typeof mapsSegment!=='undefined'&&mapsSegment!=='places'){
     const idOf=c=>(c.querySelector('.map-card-open')?.getAttribute('onclick')||'').match(/open\('([^']+)'/)?.[1];
-    const cards=[...grid.querySelectorAll(':scope > .map-card')];
+    // v44.6: 36 splits a DM's charts into "Pinned Charts" and "Other Charts", each its own grid;
+    // only the first was being rebuilt, so the rest were lost or left in the old style. Gather
+    // every card into one grid (pinned charts still come first in each section).
+    const grids=[...screen.querySelectorAll('.map-grid')],cards=grids.flatMap(g=>[...g.querySelectorAll(':scope > .map-card')]);
+    if(grids.length>1||grid.closest('.place-list-section')){
+     const one=document.createElement('div');one.className='map-grid';
+     const first=grid.closest('.place-list-section')||grid;first.before(one);
+     grids.forEach(g=>(g.closest('.place-list-section')||g).remove());grid=one;
+    }
     cards.forEach(card=>{const m=(state.maps||[]).find(x=>String(x.id)===String(idOf(card)));if(m){card.dataset.kind=m.chartType||'place';chartCard(card,m);}});
+    // v44.6: pinned first, then A–Z, so a long list can be scanned.
+    const meta=c=>(state.maps||[]).find(x=>String(x.id)===String(idOf(c)))||{};
+    cards.sort((a,b)=>Number(Utils.isPinned(meta(b)))-Number(Utils.isPinned(meta(a)))||String(meta(a).name||'').localeCompare(String(meta(b).name||''),undefined,{sensitivity:'base',numeric:true}));
     const groups=[['world','World'],['place','Towns and places'],['bastion','Bastions']].map(([k,label])=>[k,label,cards.filter(c=>(c.dataset.kind||'place')===k)]).filter(([,,own])=>own.length);
     grid.textContent='';grid.classList.add('mpc-grouped');
     groups.forEach(([k,label,own])=>{
@@ -757,6 +784,12 @@
     // The old help line ("turn on Edit inside a map…") described the old viewer.
     grid.nextElementSibling?.classList.contains('rule-note')&&grid.nextElementSibling.remove();
    }
+   // v44.6: the Charts count leaves bastion plans out on every tab (it counted them on Places).
+   const chartsChip=screen?.querySelector('.status-chips[aria-label="Maps sections"] .fchip[onclick*="\'charts\'"] .fcount');
+   const q=String(typeof placeSearchFilter!=='undefined'?placeSearchFilter||'':'').trim().toLowerCase();
+   if(chartsChip&&mapsSegment==='places')chartsChip.textContent=String((state.maps||[]).filter(m=>m.chartType!=='bastion'&&!m.bastionId&&m.orphanedBastionChart!==true&&(!q||String(m.name||'').toLowerCase().includes(q))).length);
+   // Places rows get the Codex row pass (brass pins) as they are drawn, not on the next full render.
+   App.restyleCodexRows?.();
   }catch(e){console.warn('Charts layout failed',e);}
   return out;
  };

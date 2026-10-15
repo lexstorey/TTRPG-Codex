@@ -183,7 +183,8 @@ def main():
             note: !!document.querySelector('#screen-maps .map-grid + .rule-note') }; }""")
         check("Maps › Charts: World, then Towns and places", maps["heads"] == ["World", "Towns and places"], json.dumps(maps["heads"]))
         check("Maps sections are underline tabs", maps["underline"] == "rgb(193, 138, 42)" and maps["fill"] in ("rgba(0, 0, 0, 0)", "transparent"), json.dumps(maps))
-        check("chart cards count markers and territories", "7 markers" in maps["counts"] and "0 territories" in maps["counts"], maps["counts"])
+        # v44.6: a territory count shows only when there is a territory (v4406 asserts a non-zero one).
+        check("chart cards count markers, and no '0 territories'", "7 markers" in maps["counts"] and "territor" not in maps["counts"], maps["counts"])
         check("the old viewer's help line is gone", not maps["note"])
         check("no JS errors", not errors, "; ".join(errors[:3]))
 
