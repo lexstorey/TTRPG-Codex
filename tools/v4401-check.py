@@ -18,6 +18,8 @@ tools/v4401-check.py — v44.1 (one chart viewer, from design/map/).
   · editing: Done, Markers | Borders; tap the chart to drop a marker on the
     level on screen (the marker form opens); drag to move it (one Undo);
     a locked chart refuses markers but players can still edit borders
+    (v44.4 retarget: like the old viewer, a locked chart's markers stay
+    editable; the lock guards chart settings — asserted in v4404)
   · Back peels a layer at a time; deleting the chart closes the viewer
   · desktop: the sheet is a side panel
   · Maps › Charts groups charts by kind and counts territories
@@ -270,7 +272,8 @@ def main():
         pg.evaluate("() => MapPreview.setEditing(true)")
         pg.wait_for_timeout(300)
         lock = pg.evaluate("() => ({ target: MapPreview.editTarget, disabled: document.querySelector(\"#mpBar [data-target='markers']\").disabled })")
-        check("a locked chart refuses markers but borders stay editable", lock == {"target": "borders", "disabled": True}, json.dumps(lock))
+        # v44.4: the lock guards chart settings, not markers (as on the old viewer).
+        check("a player can edit a locked chart's markers and borders", lock == {"target": "markers", "disabled": False}, json.dumps(lock))
         pg.evaluate("() => MapPreview.close(false)")
 
         # Deleting the chart closes the viewer.
@@ -295,8 +298,8 @@ def main():
         pg.evaluate("() => { App.go('maps'); App.switchMapsSegment('charts'); }")
         pg.wait_for_timeout(400)
         heads = pg.evaluate("() => [...document.querySelectorAll('#screen-maps .mpc-grid-head')].map(h => h.textContent)")
-        terr_count = pg.evaluate("() => document.querySelector('#screen-maps .mpc-card-terr')?.textContent || ''")
-        want = pg.evaluate("() => [['world', 'World charts'], ['place', 'Place charts'], ['bastion', 'Bastion plans']].map(([k, l]) => [l, state.maps.filter(m => (m.chartType || 'place') === k).length]).filter(([, n]) => n).map(([l, n]) => l + ' · ' + n)")
+        terr_count = pg.evaluate("() => [...document.querySelectorAll('#screen-maps .mpc-chart-counts > span')].map(s => s.getAttribute('aria-label')).join(',')")
+        want = pg.evaluate("() => [['world', 'World'], ['place', 'Towns and places']].map(([k, l]) => [l, state.maps.filter(m => (m.chartType || 'place') === k).length]).filter(([, n]) => n).map(([l]) => l)")
         check("Charts are grouped by kind", len(want) > 1 and heads == want, json.dumps([heads, want]))
         check("a chart card counts its territories", "3 territories" in terr_count, terr_count)
 
