@@ -1,3 +1,56 @@
+# v44.5 — Treasure, dice and faces
+
+`main` delivers this on top of v44.4 (below): four small things Alex asked
+for. `tools/v4405-check.py` (20 assertions) passes. The full suite matches v44.4 check for check once four
+older checks are retargeted to what this release changed (below).
+
+## What changed
+
+1. **Treasure is its own category.** Codex › Treasure sits between
+   Organisations and Handouts with its own icon: ship gold and plunder,
+   Who holds what, and the items. Other is now Gods and Events. Anything
+   that used to open Other › Treasure (the old Spoils links, a saved
+   session, a sub-category tap) opens Treasure.
+2. **Nat 1s and nat 20s by who rolled them.** The session form has a
+   counter per person (− n + for each), and the totals are their sum.
+   Admin's Dice Ledger keeps its chart of party totals per session and adds
+   "Who rolled them": everyone's totals, the leader in each column in bold.
+   Sessions logged before this keep their counts as "Not split by player".
+   **Earlier totals** takes each person's counts from before, if anyone
+   kept them, and adds them on.
+3. **Bigger portraits.** Codex row portraits are 56px square, long lists
+   included (they were 44×34 there). Names lose 12px to them.
+4. **The category icons stay** when the Codex header shrinks on scroll.
+
+## Data
+
+- `sessions[].byPlayer` — roster id → `{ ones, twenties }`, optional. The
+  session's `ones` / `twenties` stay the totals.
+- `diceBacklog` — roster id → `{ ones, twenties }`, a new object key
+  (default `{}`, guarded in `mergeDefaults`, merged like `factionColours`).
+
+## Files
+
+- New: `assets/js/100-dice-rolls.js`, `assets/css/55-dice.css` (both in
+  `index.html` and `SHELL_ASSETS`), `tools/v4405-check.py`.
+- Changed: `14-codex-overview.js`, `80-codex-facets.js`,
+  `85-codex-tab-icons.js`, `90-treasure.js` (Treasure); `01-data.js`,
+  `04-store-cloud.js`, `07-render.js`, `09-forms.js`,
+  `10-actions-images.js` (dice); `48-codex-rows.css` (portraits);
+  `49-codex-filters.css` (icons).
+- `tools/v4258-check.py`: the name-width floors drop by the 12px the
+  portraits now take (measured 107 / 86 / 57px at 412 / 390 / 360).
+  `v4259` the same (55px at 360).
+- `v4262`, `v4263`, `v4266`: Treasure is read from the type rail, and
+  Other's rail is All · Gods · Events.
+
+## Gate
+
+`node --check` on every changed file, `tools/globals-check.js` clean,
+`v4405`, `v4258`, `v4259`, `v4262`, `v4263` and `v4266` pass.
+
+---
+
 # v44.4 — The chart list
 
 `main` delivers this on top of v44.3 (below): the ten things Alex found on

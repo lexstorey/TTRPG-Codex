@@ -917,8 +917,9 @@ const Forms = {
     Modal.open(sess ? 'Edit Session' : 'Add Session', `<div class="modal-form-grid">
       <div><label>Session number</label><input id="sessNumber" type="number" min="0" value="${Utils.esc(v.number)}"></div>
       <div><label>Session date</label><input id="sessDate" type="date" value="${Utils.esc(v.date)}"></div>
-      <div><label>Nat 1s rolled</label><input id="sessOnes" type="number" min="0" value="${Utils.esc(v.ones)}"></div>
-      <div><label>Nat 20s rolled</label><input id="sessTwenties" type="number" min="0" value="${Utils.esc(v.twenties)}"></div>
+      <div><label for="sessOnes">Nat 1s in total</label><input id="sessOnes" type="number" min="0" value="${Utils.esc(v.ones)}" readonly tabindex="-1"></div>
+      <div><label for="sessTwenties">Nat 20s in total</label><input id="sessTwenties" type="number" min="0" value="${Utils.esc(v.twenties)}" readonly tabindex="-1"></div>
+      <div class="dice-grid-field"><label>Who rolled them</label>${DiceRolls.sessionGrid(v)}</div>
     </div><div class="form-actions"><button class="button primary" onclick="Actions.saveSession('${id || ''}')">Save Session</button>${sess ? `<button class="button danger" onclick="Actions.deleteSession('${id}')">Delete</button>` : ''}<button class="button secondary" onclick="Modal.close()">Cancel</button></div>`);
   },
   playerCoins(name) {

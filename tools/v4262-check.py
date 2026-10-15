@@ -55,7 +55,8 @@ def main():
         check("  no template names them", not any(k in nav["templates"] for k in gone))
         check("  no Spoils feature toggle", "treasure" not in nav["features"], str(nav["features"]))
         pg.evaluate("() => App.go('treasure')"); pg.wait_for_timeout(500)
-        landed = pg.evaluate("() => ({ screen: activeScreen, sub: document.querySelector('.codex-entry-kind .fchip.active')?.textContent.trim() })")
+        # v44.5: Treasure is its own category, so read the type rail, not Other's.
+        landed = pg.evaluate("() => ({ screen: activeScreen, sub: document.querySelector('#screen-codex .codex-type-chips .fchip.active')?.textContent.trim() })")
         check("going to Spoils lands on Codex › Treasure", landed["screen"] == "codex" and (landed["sub"] or "").startswith("Treasure"), str(landed))
 
         print("\nTreasure")
@@ -63,8 +64,9 @@ def main():
           cards: [...document.querySelectorAll('.treasure-coins .coin-card .coin-label')].map(c => c.firstChild.textContent.trim() + (c.querySelector('.coin-info') ? ' (i)' : '')),
           order: (() => { const c = document.querySelector('.treasure-coins'), m = document.querySelector('.codex-inventory-table .pitem-matrix'); return c && m ? c.getBoundingClientRect().bottom <= m.getBoundingClientRect().top : false; })(),
           size: parseFloat(getComputedStyle(document.querySelector('.treasure-coins .coin-value')).fontSize) })""")
-        # v42.63 added Gods between Treasure and Events.
-        check("the sub-category reads All · Treasure · (Gods ·) Events", t["chips"] in (["All", "Treasure", "Events"], ["All", "Treasure", "Gods", "Events"]), str(t["chips"]))
+        # v42.63 added Gods between Treasure and Events; v44.5 made Treasure its
+        # own category, with no sub-category rail.
+        check("Treasure has no sub-category rail", t["chips"] == [], str(t["chips"]))
         check("  ship gold, then plunder with its (i)", t["cards"] == ["Ship gold", "Plunder (i)"], str(t["cards"]))
         check("  above Who holds what", t["order"])
         check("  the figure is display size (24px+), not the inherited 16px", t["size"] >= 24, str(t["size"]))

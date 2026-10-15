@@ -2,7 +2,7 @@
    Canonical, authorized records are the only input; indexes stay in memory. */
 const CodexFacets = (() => {
   const labels={characterState:'Character status',entryKind:'Entries',category:'Category',status:'Status',life:'Life status',attitude:'Relationship',relation:'Relationship',location:'Location',job:'Role',race:'Race',giver:'Quest giver',rarity:'Rarity',itemType:'Item type',owner:'Held by',region:'Region',kind:'Place type',chartType:'Chart type',eventState:'Event status',player:'Player',quest:'Associated quest',domain:'Domain',favour:'Favour'};
-  const schemas={all:['location','attitude'],npc:['life','attitude','location','job','race'],ship:['status','relation','location'],quest:['status','location','giver'],items:['rarity','itemType','owner'],loot:['rarity','itemType','owner'],playerItem:['rarity','itemType','owner'],location:['region','kind'],map:['chartType'],event:['eventState'],player:['characterState','player'],pc:[],org:['location'],handout:['quest'],other:['entryKind','rarity','itemType','owner','eventState','domain','favour'],god:['favour','domain']};
+  const schemas={all:['location','attitude'],npc:['life','attitude','location','job','race'],ship:['status','relation','location'],quest:['status','location','giver'],items:['rarity','itemType','owner'],loot:['rarity','itemType','owner'],playerItem:['rarity','itemType','owner'],treasure:['rarity','itemType','owner'],location:['region','kind'],map:['chartType'],event:['eventState'],player:['characterState','player'],pc:[],org:['location'],handout:['quest'],other:['entryKind','rarity','itemType','owner','eventState','domain','favour'],god:['favour','domain']};
   let scope='',engines=new Map(),preferences=new Map();
   const key=row=>`${row.type}:${row.id}`;
   const clean=(value,fallback='Unknown')=>String(value||'').trim()||fallback;
@@ -85,14 +85,14 @@ const CodexFacets = (() => {
   function controls(view,type=view.type){
     const mode=App.codexFacetContext().otherMode;
     const available=type==='other'&&mode!=='all'?['entryKind',...(mode==='event'?schemas.event:mode==='god'?schemas.god:schemas.items)]:(schemas[type]||[]);
-    const fields=available.filter(f=>!(type==='other'&&mode==='items'&&f==='owner')).filter(f=>view.buckets[f]?.buckets.length||view.selected[f]);
+    const fields=available.filter(f=>!(((type==='other'&&mode==='items')||type==='treasure')&&f==='owner')).filter(f=>view.buckets[f]?.buckets.length||view.selected[f]);
     lastView.set(type,view);
     // v42.59: the facets live in the filter sheet (Filters.html). Only Other's
     // Items/Events rail stays inline — it is a sub-category, not a filter.
     const fieldsHtml=fields.filter(field=>type==='other'&&field==='entryKind').map(field=>{
       const selected=view.selected[field]?.[0]||'';
       if(type==='other'&&field==='entryKind'){
-        const choices=[['','All'],['Items','Treasure'],['Gods','Gods'],['Events','Events']];   // v42.62: the value stays 'Items'
+        const choices=[['','All'],['Gods','Gods'],['Events','Events']];   // v44.5: Treasure is its own category now
         return '<div class="codex-entry-kind"><div class="status-chips codex-entry-kind-rail" aria-label="Entry categories">'+choices.map(([value,label])=>`<button type="button" class="fchip${selected===value?' active':''}" aria-pressed="${selected===value}" data-entry-kind="${value}" onclick="App.setCodexFacet('other','entryKind',this.dataset.entryKind)">${label} <span class="fcount">${view.alone(field,value)}</span></button>`).join('')+'</div></div>';
       }
       const options=(view.buckets[field]?.buckets||[]).map(b=>`<option value="${Utils.esc(b.key)}" ${selected===b.key?'selected':''}>${Utils.esc(display(field,b.key))} (${b.doc_count})</option>`).join('');
@@ -128,7 +128,7 @@ const CodexFacets = (() => {
      recomputed from the draft on every tap (ItemsJS, disjunctive), Show applies
      it through the same setters the old inline dropdowns used, and Cancel,
      Escape or the backdrop throw it away. */
-  const NOUN={all:['entry','entries'],npc:['NPC','NPCs'],quest:['quest','quests'],ship:['ship','ships'],location:['place','places'],org:['organisation','organisations'],god:['god','gods'],handout:['handout','handouts'],player:['character','characters'],other:['entry','entries'],map:['chart','charts'],event:['event','events'],items:['item','items']};
+  const NOUN={all:['entry','entries'],npc:['NPC','NPCs'],quest:['quest','quests'],ship:['ship','ships'],location:['place','places'],org:['organisation','organisations'],god:['god','gods'],handout:['handout','handouts'],player:['character','characters'],other:['entry','entries'],treasure:['item','items'],map:['chart','charts'],event:['event','events'],items:['item','items']};
   const SHEET_LABEL={npc:{life:'Status',attitude:'Attitude'},quest:{status:'Status'},ship:{status:'Status'},player:{characterState:'Status'},other:{entryKind:'Show'}};
   const SORTS={name:'Name A–Z','name-desc':'Name Z–A',recent:'Recently edited'};
   const DEFAULT_SORT={quest:'Status, then name',event:'By date',map:'World charts first'};
@@ -147,7 +147,7 @@ const CodexFacets = (() => {
     const available=type==='other'&&mode!=='all'?['entryKind',...(mode==='event'?schemas.event:mode==='god'?schemas.god:schemas.items)]:(schemas[type]||[]);
     // A field with one value offers no choice ("Role: Cook 10"); show it only
     // while it is selected, so it can be cleared.
-    return available.filter(f=>!(type==='other'&&mode==='items'&&f==='owner')).filter(f=>(view.buckets[f]?.buckets.length||0)>1||view.selected[f]);
+    return available.filter(f=>!(((type==='other'&&mode==='items')||type==='treasure')&&f==='owner')).filter(f=>(view.buckets[f]?.buckets.length||0)>1||view.selected[f]);
   };
   const asFilters=draft=>Object.fromEntries(Object.entries(draft).filter(([,v])=>v).map(([f,v])=>[f,[v]]));
   function sheetView(){

@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v44.4**.
+Current version: **web-v44.5**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -86,8 +86,8 @@ Miss the third and it works online and 404s offline.
 (five files had drifted out of `sw.js` before v42.58).
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
-`assets/js/00-config.js`, and all 185 `?v=` strings in `index.html`. A
-`sed -i 's/web-v44\.4/web-v44.5/g' index.html sw.js assets/js/00-config.js`
+`assets/js/00-config.js`, and all 187 `?v=` strings in `index.html`. A
+`sed -i 's/web-v44\.5/web-v44.6/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -236,7 +236,8 @@ right edge only — the fixed 96px column (v42.56–65) gave a bare count the
 width of "Suspicious" and cost names 30–60px. Count chips (`.count-chip`)
 stay out of the tag column; organisations count members with the person
 icon. Thumbnails use `object-position: top center` so faces are not
-beheaded. Lists of `DENSE_FROM = 12` or more get `.is-dense`. Place rows count NPCs
+beheaded, and are 56px square, dense lists included (v44.5, Alex: "a bit
+hard to see"); that costs names 12px, and `v4258`'s name floors say so. Lists of `DENSE_FROM = 12` or more get `.is-dense`. Place rows count NPCs
 and quests as number + tab icon (`.chip.place-counts`, v42.61); a chip whose
 badge carries `html` renders it unescaped, with `text` as its label. Shared pins are
 brass, personal pins teal — they must not look alike.
@@ -255,7 +256,8 @@ Scrolling past `ON_AT = 120` adds `.codex-condensed`; it comes back below
 costs ~100px instead of 138px. Changing category keeps it condensed while
 scrolled (v42.61), and `restoreCodexTypeRail` calls `App.decorateCodexTabs`
 first so the icons are in before the first paint — adding them a frame late
-is what made the rail bounce.
+is what made the rail bounce. The icons stay when condensed (v44.5; the
+Scrolled-compact board dropped them, and Alex missed them).
 
 ### Filtering
 
@@ -266,8 +268,12 @@ Sort per category). The inline dropdown panel is gone.
 
 ### Treasure — `90-treasure.js`, `assets/css/51-treasure.css` (v42.62)
 
-Codex › Other › Items is labelled **Treasure** (the facet value is still
-`Items`). Ship gold and plunder sit above Who holds what, built with the
+Since v44.5 **Treasure is its own Codex category** (`codexType`
+`treasure`, between Organisations and Handouts; facet schema `treasure`;
+its own tab icon). Other is Gods and Events only. `setCodexOverviewType`
+maps `loot`, `playerItem` and `items` to it, `setCodexSubcategory('items')`
+and a saved Other › Treasure session land on it. (v42.62–v44.4 it was
+Codex › Other › Items, labelled Treasure.) Ship gold and plunder sit above Who holds what, built with the
 Spoils coin cards (`Components.coinCard`, exported from `29-spoils.js`). The
 (i) opens `App.openPlunderValue`. Tapping a figure opens `App.editCoin(id)`
 (v43.1): Now · Set to · steps that change the field · one Save — not the
@@ -279,6 +285,18 @@ toggle is gone, and `App.go('treasure')` redirects to `App.openCodexTreasure()`.
 filter handlers call them; nothing shows that screen. Coin sizes inside
 `#codexOverviewBody` need the `editor-pilot` layer (the type-scale trap).
 `tools/v4168` and `v4169` still drive the old screen and need retargeting.
+
+### Dice ledger — `100-dice-rolls.js`, `assets/css/55-dice.css` (v44.5)
+
+Admin's Dice Ledger counts nat 1s and nat 20s by who rolled them. A session
+keeps its totals (`ones`, `twenties` — the chart reads them) and adds
+`byPlayer` (roster id → `{ones, twenties}`); the totals beyond `byPlayer`
+are "Not split by player", which is every session logged before v44.5.
+`state.diceBacklog` (roster id → counts) holds what people had before, and
+adds to their totals. `Forms.session` (09), `Actions.saveSession` (10) and
+`Render.admin` (07) call `DiceRolls`; 70 still owns the form's drafts and
+validation, which is why `#sessOnes` / `#sessTwenties` stay (read-only,
+summed from the counters).
 
 ### Gods — `91-gods.js`, `assets/css/52-gods.css` (v42.63)
 

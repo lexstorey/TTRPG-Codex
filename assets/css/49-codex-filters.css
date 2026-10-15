@@ -29,7 +29,7 @@
 }
 #screen-codex.codex-condensed #codexCategoryRail { top: 44px; }
 #screen-codex.codex-condensed .codex-type-chips .fchip { min-height: 38px; padding-bottom: 7px; }
-#screen-codex.codex-condensed .codex-type-chips .codex-tab-icon { display: none; }
+/* v44.5: the icons stay when condensed — Alex found the rail harder to read without them. */
 @media (prefers-reduced-motion: no-preference) {
   #screen-codex .codex-global-search input,
   #screen-codex .codex-type-chips .fchip { transition: min-height .16s ease, padding .16s ease; }

@@ -105,7 +105,7 @@
   App.openCodexTreasure = function() {
     Modal.close?.();
     App.go('codex');
-    App.setCodexOverviewType('loot');   // Other, with Treasure selected
+    App.setCodexOverviewType('treasure');   // v44.5: its own category
   };
 
   // ---- Spoils leaves the nav -----------------------------------------------

@@ -322,6 +322,7 @@ const DefaultState = {
   territories: [],
   territoryEvents: [],
   factionColours: {},
+  diceBacklog: {},       // v44.5: roster id → { ones, twenties } from before sessions were split by player
   // v41.80: crafting projects — a timer, not a rules engine. Days worked are
   // logged by hand unless a project counts every day that passes.
   crafting: [],
@@ -379,7 +380,7 @@ const DefaultState = {
   // (imageUrl/imagePath follow the same Storage-URL model as NPC photos).
   roster: [],
   // v39: Admin screen data.
-  sessions: [],        // { id, number, date, ones, twenties } — party-wide per session
+  sessions: [],        // { id, number, date, ones, twenties, byPlayer? } — totals per session; byPlayer (v44.5) roster id → { ones, twenties }
   playerCoins: {},     // { [profileName]: { gold, silver, inspiration, updatedAt, updatedBy, updatedByRole } } — current totals + last-save audit
   gameDates: [],       // { id, iso } — upcoming real-world game datetimes (DM/dev set)
   dayPasses: [],       // { id, at, player, days } — recent Pass-day presses (rolling 48h, mistake detector)

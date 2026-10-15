@@ -644,7 +644,7 @@ const Render = {
     const chart = sessions.length
       ? `<div class="dice-legend"><span><i class="dice-dot dice-dot-1"></i>Nat 1s</span><span><i class="dice-dot dice-dot-20"></i>Nat 20s</span></div>
          <div class="dice-chart" id="diceChart">${bars}</div>
-         <div class="mobile-note">Tap a session's bars to edit it. Scroll sideways for older sessions.</div>`
+         <div class="mobile-note">Tap a session's bars to edit it. Scroll sideways for older sessions.</div>${DiceRolls.board()}`
       : '<div class="empty empty-compact empty-centered">No sessions logged yet. Add the first one.</div>';
 
     // --- Coin counts ---
