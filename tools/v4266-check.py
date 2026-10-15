@@ -60,7 +60,8 @@ def main():
         pg.evaluate("() => App.setCodexFacet('other', 'entryKind', 'Gods')"); pg.wait_for_timeout(300)
         gods = pg.evaluate(read)
         check("the counts are the same whichever sub-category is open", before == events == gods, str([before, events]))
-        check("  Treasure 5 · Gods 3 · Events 2", before[1:] == ["Treasure 5", "Gods 3", "Events 2"], str(before))
+        # v44.5: Treasure left Other for its own category.
+        check("  Gods 3 · Events 2", before[1:] == ["Gods 3", "Events 2"], str(before))
 
         print("\nGod favour")
         rows = pg.evaluate("() => Object.fromEntries([...document.querySelectorAll('#screen-codex .lrow')].map(r => [r.querySelector('.lrow-title').textContent, [...r.querySelector('.chip').classList].filter(c => ['ok','warn','danger'].includes(c)).join('') + ':' + r.querySelector('.chip').textContent]))")

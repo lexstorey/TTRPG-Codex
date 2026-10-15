@@ -116,7 +116,9 @@ def main():
             # the trade v42.56 made deliberately. Floors measured on v42.58 with
             # a photo and a pin: 121px at 412, 100 at 390, 71 at 360.
             check(f"  no tag is clipped", not any(r[3] for r in rights), str([r[0] for r in rights if r[3]]))
-            floor = {412: 115, 390: 95, 360: 65}[width]
+            # v44.5: portraits went from 44 to 56px at Alex's request, which
+            # costs every name exactly 12px (measured: 107/86/57 from 119/98/69).
+            floor = {412: 103, 390: 83, 360: 53}[width]
             check(f"  every name keeps {floor}px or more", min(r[2] for r in rights) >= floor, str([r[2] for r in rights]))
             page.close()
         browser.close()

@@ -297,7 +297,8 @@ def pills(p):
         # v42.66: tags are as wide as their text, so they share the right edge only.
         check(f"{w}px: one right edge, one height, centred text, no clipping",
               same("r") and same("h") and all(abs(x["v"]) <= 1 and abs(x["c"]) <= 1 and not x["clip"] for x in r), str(r[:2]))
-        check(f"  chevrons line up; names keep 65px or more", same("ch") and min(x["name"] for x in r) >= 65, str([x["name"] for x in r]))
+        # v44.5: 56px portraits cost names 12px (v4258 says the same).
+        check(f"  chevrons line up; names keep 53px or more", same("ch") and min(x["name"] for x in r) >= 53, str([x["name"] for x in r]))
         b.close()
 
 

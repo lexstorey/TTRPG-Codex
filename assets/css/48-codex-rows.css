@@ -125,6 +125,10 @@
 /* Dense rows: for a list you scan rather than read. */
 .lrow-list.is-dense .lrow { padding: 6px 9px; }
 .lrow-list.is-dense .lrow .avatar { width: 34px; height: 34px; }
+/* v44.5: Codex portraits at 56px, dense lists too — at 44×34 a face was hard
+   to make out. The 72px row already has the height for it. */
+.codex-entry-row .avatar, .lrow-list.is-dense .codex-entry-row .avatar,
+.codex-entry-row .codex-row-portrait { width: 56px; height: 56px; flex: 0 0 56px; min-width: 56px; }
 .lrow-list.is-dense .lrow .lrow-title { font-size: var(--t1); }
 .lrow-list.is-dense .lrow .codex-row-pin.row-pin-brass { width: 32px; height: 32px; }
 

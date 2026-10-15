@@ -1318,6 +1318,9 @@ const Actions = {
       ones: Math.max(0, Utils.int(document.getElementById('sessOnes').value)),
       twenties: Math.max(0, Utils.int(document.getElementById('sessTwenties').value))
     });
+    // v44.5: who rolled them (100-dice-rolls.js); the totals are their sum.
+    const rolls = DiceRolls.readSession();
+    if (rolls) Object.assign(sess, { ones: rolls.ones, twenties: rolls.twenties, byPlayer: rolls.byPlayer });
     if (!id) state.sessions.push(sess);
     Modal.close();
     await Actions.commit(id ? 'Edited session' : 'Logged session', { session: sess.number, ones: sess.ones, twenties: sess.twenties });

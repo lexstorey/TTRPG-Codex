@@ -53,7 +53,7 @@ def main():
 
         print("\nOther › Gods")
         chips = pg.evaluate("() => [...document.querySelectorAll('.codex-entry-kind .fchip')].map(c => c.textContent.trim().replace(/\\s+\\d+$/, ''))")
-        check("Other reads All · Treasure · Gods · Events", chips == ["All", "Treasure", "Gods", "Events"], str(chips))
+        check("Other reads All · Gods · Events (Treasure is its own category since v44.5)", chips == ["All", "Gods", "Events"], str(chips))
         check("  Gods is selected and lists Gozreh", pg.evaluate("() => document.querySelector('.codex-entry-kind .fchip.active')?.textContent.trim().startsWith('Gods') && [...document.querySelectorAll('#screen-codex .lrow-title')].map(t => t.textContent).includes('Gozreh')"))
 
         print("\nThe editor")
