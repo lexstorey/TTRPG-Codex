@@ -758,6 +758,10 @@
   try{
    const screen=document.getElementById('screen-maps');
    screen?.classList.add('mpc-maps');
+   // v44.7: search, the section tabs and the region chips stay put while you scroll, like the Codex's.
+   const rail=screen?.querySelector(':scope > .filter-rail'),tabs=screen?.querySelector(':scope > .status-chips[aria-label="Maps sections"]');
+   if(rail&&tabs){const stick=document.createElement('div');stick.className='mpc-maps-sticky';rail.before(stick);stick.append(rail,tabs);
+    const regions=screen.querySelector(':scope > .status-chips[aria-label="Region filter"]');if(regions)stick.append(regions);}
    let grid=screen?.querySelector('.map-grid');
    if(grid&&typeof mapsSegment!=='undefined'&&mapsSegment!=='places'){
     const idOf=c=>(c.querySelector('.map-card-open')?.getAttribute('onclick')||'').match(/open\('([^']+)'/)?.[1];

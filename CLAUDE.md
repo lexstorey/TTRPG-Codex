@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v44.6**.
+Current version: **web-v44.7**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -87,7 +87,7 @@ Miss the third and it works online and 404s offline.
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
 `assets/js/00-config.js`, and all 187 `?v=` strings in `index.html`. A
-`sed -i 's/web-v44\.6/web-v44.7/g' index.html sw.js assets/js/00-config.js`
+`sed -i 's/web-v44\.7/web-v44.8/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -601,6 +601,13 @@ cut, claim, history, labels, storage) is untouched.
 - Boards for the next pass: the Design canvas "Maps screen redesign"
   (Charts, Places, Bastions, Desktop) — not yet in `design/`.
 - `tools/v4406-check.py`.
+
+**v44.7 — the Maps header stays put.** 98's `Render.maps` pass wraps the
+search (`.filter-rail`), the section tabs and, on Places, the region chips
+in `.mpc-maps-sticky` (sticky, top 0), as the Codex's search and rail are.
+Trap: `App.switchMapsSegment` runs inside a view transition (43-motion), so
+the new segment is drawn a frame later; a check must wait for
+`mapsSegment`. `tools/v4407-check.py`.
 
 **Could come next** (not specced): the territory a place sits in, on that
 place's Codex sheet; territory names drawn across the territory itself.
