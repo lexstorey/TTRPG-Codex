@@ -1,3 +1,18 @@
+# v44.7 — Maps search stays put
+
+`main` delivers this on top of v44.6 (below). On Maps › Charts, Places and
+Bastions the search, the section tabs and (on Places) the region chips now
+stay at the top of the screen while the list scrolls, as the Codex's search
+and category rail do. `tools/v4407-check.py` passes. The full suite matches v44.6 check for check.
+
+- Changed: `98-map-chart.js` (the Maps render pass wraps the header in
+  `.mpc-maps-sticky`), `54-map-chart.css`.
+- `v4406`: the Places pin assertion now waits for the tab switch, which
+  runs inside a view transition and lands a frame later (it failed about
+  one run in four).
+
+---
+
 # v44.6 — The chart list, part two
 
 `main` delivers this on top of v44.5 (below): seven things Alex found on

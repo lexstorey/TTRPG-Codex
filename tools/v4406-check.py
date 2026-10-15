@@ -162,12 +162,16 @@ def main():
         check("  the world chart counts its territories", world == ["10 markers", "1 territory"], json.dumps(world))
         count = lambda: pg.evaluate("() => document.querySelector('#screen-maps .status-chips[aria-label=\"Maps sections\"] .fchip .fcount').textContent")
         on_charts = count()
+        # The switch runs inside a view transition (43), a frame later. Wait for the rows, then read the pins
+        # at once: 98 restyles them inside Render.maps, before any later full render.
         pg.evaluate("() => App.switchMapsSegment('places')")
-        pg.wait_for_timeout(100)
+        pg.wait_for_function("() => mapsSegment === 'places' && !!document.querySelector('#screen-maps .lrow')", timeout=5000)
+        drawn = pg.evaluate("""() => {
+          return { seg: mapsSegment, rows: document.querySelectorAll('#screen-maps .lrow').length,
+            pins: [...document.querySelectorAll('#screen-maps .lrow > .codex-row-pin')].map(p => !!p.querySelector('svg') && p.classList.contains('row-pin-brass')) }; }""")
         on_places = count()
         check("the Charts count is the same on every tab", on_charts == on_places == "4", json.dumps([on_charts, on_places]))
-        pins = pg.evaluate("() => [...document.querySelectorAll('#screen-maps .lrow > .codex-row-pin')].map(p => !!p.querySelector('svg') && p.classList.contains('row-pin-brass'))")
-        check("Places rows have brass pins as soon as the tab is drawn", pins and all(pins), json.dumps(pins))
+        check("Places rows have brass pins as soon as the tab is drawn", drawn["pins"] and all(drawn["pins"]), json.dumps(drawn))
         pg.close()
 
         # 7 — a player adds a location view.

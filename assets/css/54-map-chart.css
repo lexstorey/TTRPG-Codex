@@ -321,3 +321,7 @@ body:has(#mpShell) #toast { top: calc(64px + env(safe-area-inset-top)); bottom: 
 #screen-maps .mpc-chart-card > .codex-row-pin.row-pin-brass.on.shared { color: #845c0f; background: #f1dfb1; border-color: #c18a2a; }
 #screen-maps .mpc-chart-card > .codex-row-pin.row-pin-brass.on:not(.shared) { color: #14564c; background: #d5ebe5; border-color: #1f6d5f; }
 #screen-maps .mpc-chart-card > .codex-row-pin.row-pin-brass.on svg { fill: currentColor; }
+/* v44.7: the Maps search and tabs stay at the top while the list scrolls (as the Codex's do). */
+#screen-maps .mpc-maps-sticky { position: sticky; top: 0; z-index: 4; background: var(--deck, #2b2118); padding: 6px 0 4px; margin-bottom: 8px; }
+#screen-maps .mpc-maps-sticky > .filter-rail { margin-bottom: 4px; }
+#screen-maps .mpc-maps-sticky > .status-chips[aria-label="Region filter"] { margin: 8px 0 2px; }
