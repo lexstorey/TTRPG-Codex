@@ -62,7 +62,7 @@
   // the roomier row.
   const DENSE_FROM = 12;
   function setDensity() {
-    document.querySelectorAll('#screen-codex .lrow-list, #screen-npcs .lrow-list, #screen-ships .lrow-list')
+    document.querySelectorAll('#screen-codex .lrow-list, #screen-npcs .lrow-list, #screen-ships .lrow-list, #screen-maps .lrow-list')
       .forEach(list => {
         const rows = list.querySelectorAll(':scope > .lrow').length;
         list.classList.toggle('is-dense', rows >= DENSE_FROM);

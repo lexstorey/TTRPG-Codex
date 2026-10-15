@@ -21,7 +21,11 @@
  P.paintPins=function(){
   if(!this.map)return;if(this.pinGroup)this.map.removeLayer(this.pinGroup);this.pinGroup=L.layerGroup();this.pinLabels=[];
   if(!this.pinsOn)return;
+  // v44.6: a name shared by three or more markers of one kind (a plan's ballistae) is
+  // shown as you zoom in, not on every one of them at once.
+  const dup={};this.visiblePins().forEach(p=>{const k=this.markerGroupKey?this.markerGroupKey(p):p.label;dup[k]=(dup[k]||0)+1;});
   this.visiblePins().forEach(p=>{
+   const repeated=(dup[this.markerGroupKey?this.markerGroupKey(p):p.label]||0)>=3;
    const kind=Utils.normalizeMapPinKind(p.kind,this.chart.chartType),category=this.categoryOf?this.categoryOf(p):(categories[kind]||'landmarks');if(!this.mapLayers?.has(category))return;
    const region=category==='islands',landmark=category==='landmarks',meta=MapEditor.kindMeta(kind);
    const glyph=region?'':landmark?`<span class="mp-landmark-symbol">${this.landmarkSymbol(kind)}</span>`:`<span class="map-pin-dot"></span>`;
@@ -33,7 +37,9 @@
    marker.on('click',()=>{if(!this.draft){select();this.pinInfo(p);}});
    marker.on('mouseover',()=>{this.hoverPin=p.id;this.refreshPinLabels();});marker.on('mouseout',()=>{this.hoverPin=null;this.refreshPinLabels();});
    marker.on('add',()=>{const el=marker.getElement();el?.addEventListener('focus',select);});
-   this.pinLabels.push({id:p.id,marker,category,priority:category==='settlements'?0:category==='holdings'?1:region?2:3,minZoom:landmark?1:0});
+   // v44.6: names show at any zoom (only collisions hide one). Measured against the zoom that fits the
+   // chart, so a chart shown whole with a margin sat a fraction below 0 and hid every name.
+   this.pinLabels.push({id:p.id,marker,category,priority:repeated?4:category==='settlements'?0:category==='holdings'?1:region?2:3,minZoom:repeated?1.5:-Infinity});
   });this.pinGroup.addTo(this.map);this.refreshPinLabels();
  };
  P.refreshPinLabels=function(){

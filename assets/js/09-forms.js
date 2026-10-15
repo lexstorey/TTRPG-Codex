@@ -496,8 +496,8 @@ const Forms = {
   locationImage(id) { return AppImageViewer.single('location', id); },
 
   placeGallery(locationId, placeName='', photoId='') {
-    if (!App.isDM()) return;
     const loc = (state.locations || []).find(x => x.id === locationId) || null;
+    if (!App.canEditPlaceViews(loc)) return;
     const photo = loc ? (loc.gallery || []).find(x => x.id === photoId) : null;
     const name = Utils.tidyLocation(loc?.name || placeName) || 'Place';
     const src = photo ? ImageCache.resolve('placeGallery', photo) : '';
@@ -546,7 +546,7 @@ const Forms = {
       authorize,
       actions:slide=>[
         ...(mentionedIn ? [{label:'Mentioned in',run:()=>App.openSheet('Mentioned in',mentionedIn)}] : []),
-        ...(App.isDM() ? [
+        ...(App.canEditPlaceViews(loc) ? [
           {label:'Edit',run:()=>Forms.placeGallery(loc.id,'',slide.id)},
           {label:'Delete',tone:'danger',run:()=>Actions.deletePlaceGallery(loc.id,slide.id)}
         ] : [])

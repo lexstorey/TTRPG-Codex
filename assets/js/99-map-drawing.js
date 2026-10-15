@@ -128,7 +128,7 @@
  };
  const form=P.form;
  P.form=function(...args){
-  if(!this.cutTarget)return form.apply(this,args);
+  if(!this.cutTarget){const out=form.apply(this,args);this.suggestNames();return out;}
   const target=this.cutTarget;
   let shape;try{shape=this.geometryFromLayer(this.draftLayer);}catch{shape=[];}
   const before=TerritoryGeometry.of(target);
@@ -146,6 +146,28 @@
  };
  const cancel=P.cancel;
  P.cancel=function(...args){this.cutTarget=null;this.moving=false;return cancel.apply(this,args);};
+
+ // ------------------------------------------------------------ v44.6: a name from the markers inside
+ // A new border offers the names of the markers it encloses (islands first, then
+ // settlements, holdings, the rest) and takes the first while it is still "New territory".
+ const RANK={islands:0,settlements:1,holdings:2};
+ P.pinsInside=function(geometry){
+  const inRing=(r,x,y)=>{let inside=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const [xi,yi]=r[i],[xj,yj]=r[j];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/((yj-yi)||1e-12)+xi))inside=!inside;}return inside;};
+  const hit=(x,y)=>geometry.some(poly=>poly[0]&&inRing(poly[0],x,y)&&!poly.slice(1).some(r=>inRing(r,x,y)));
+  const rank=p=>RANK[this.categoryOf?this.categoryOf(p):'']??3;
+  return this.visiblePins().filter(p=>p.label&&hit(Number(p.x),Number(p.y))).sort((a,b)=>rank(a)-rank(b)||String(a.label).localeCompare(String(b.label)));
+ };
+ P.suggestNames=function(){
+  if(!this.draft||!this.draftLayer||this.claimSource||this.items.some(r=>r.id===this.draft.id))return;
+  let geometry;try{geometry=this.geometryFromLayer(this.draftLayer);}catch{return;}
+  const names=[...new Set(this.pinsInside(geometry).map(p=>String(p.label).trim()))].slice(0,6);
+  const input=document.getElementById('mpName');if(!input||!names.length)return;
+  if(this.draft.name==='New territory'&&input.value==='New territory'){input.value=names[0];this.draft.name=names[0];}
+  input.closest('label').insertAdjacentHTML('afterend',`<div class="mpc-name-ideas" role="group" aria-label="Markers inside this border"><span>Inside:</span>${names.map(n=>`<button type="button" class="mpc-chip mpc-name-idea${n===input.value?' active':''}" data-name="${esc(n)}" aria-pressed="${n===input.value}">${esc(n)}</button>`).join('')}</div>`);
+  const box=input.closest('label').nextElementSibling;
+  box.querySelectorAll('.mpc-name-idea').forEach(b=>b.onclick=()=>{input.value=b.dataset.name;this.draft.name=b.dataset.name;box.querySelectorAll('.mpc-name-idea').forEach(x=>{const on=x===b;x.classList.toggle('active',on);x.setAttribute('aria-pressed',String(on));});});
+  input.addEventListener('input',()=>box.querySelectorAll('.mpc-name-idea').forEach(x=>{const on=x.dataset.name===input.value;x.classList.toggle('active',on);x.setAttribute('aria-pressed',String(on));}));
+ };
 
  // The territory sheet gains "Cut out an area".
  const inspect=P.inspect;

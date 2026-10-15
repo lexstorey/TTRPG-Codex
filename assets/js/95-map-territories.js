@@ -79,7 +79,7 @@
    for(const key of ['ruler','controller'])if(raw[key]&&!refs.has(raw[key]))throw Error('A linked ruler or controller is missing from this campaign. Add the Codex entry first.');
    const geometry=TerritoryGeometry.of(raw);if(!TerritoryGeometry.valid(geometry))throw Error('The file contains an invalid border.');
    if(typeof raw.name!=='string'||!raw.name.trim()||raw.name.length>120||typeof raw.notes!=='undefined'&&typeof raw.notes!=='string'||(raw.notes||'').length>20000)throw Error('A territory name or note is invalid.');
-   if(!['Independent','Allied','Occupied','Contested','Unknown'].includes(raw.status))throw Error('The file contains an unknown territory status.');
+   if(!['Independent','Owned','Allied','Occupied','Contested','Unknown'].includes(raw.status))throw Error('The file contains an unknown territory status.');
    if(!/^#[0-9a-f]{6}$/i.test(raw.colour||''))throw Error('The file contains an invalid colour.');
    return this.cleanTerritory({id:raw.id,chartId:raw.chartId,levelId:String(raw.levelId),name:raw.name.trim(),notes:raw.notes||'',status:raw.status,ruler:raw.ruler||'',controller:raw.controller||'',colour:raw.colour,secret:!!raw.secret,geometry:Utils.clone(geometry),vertices:Utils.clone(geometry[0][0])});
   });

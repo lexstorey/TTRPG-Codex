@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v44.5**.
+Current version: **web-v44.6**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -87,7 +87,7 @@ Miss the third and it works online and 404s offline.
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
 `assets/js/00-config.js`, and all 187 `?v=` strings in `index.html`. A
-`sed -i 's/web-v44\.5/web-v44.6/g' index.html sw.js assets/js/00-config.js`
+`sed -i 's/web-v44\.6/web-v44.7/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -573,6 +573,35 @@ cut, claim, history, labels, storage) is untouched.
   is removed.
 - `tools/v4404-check.py`; `v4401` retargeted (lock, section labels, counts).
 
+**v44.6 — Alex's chart list, part two (2026-10-15).**
+- **Names at every zoom.** 96 gated labels on zoom relative to the zoom
+  that fits the chart; a chart shown whole with a margin sits a fraction
+  under it, so every name hid. Now only collisions hide a name, except a
+  name shared by three or more markers of one kind (a plan's ballistae),
+  which waits for +1.5 zoom.
+- **Repeated markers group** in the Markers tab (`P.markerGroupKey`: kind +
+  name): "Ballista ×12" opens to list each (`P.openGroups`).
+- **The border form** was all bold: the app's 800 label weight reached the
+  fields inside each label; 54's field rule lost on specificity until it
+  gained `#mpPanel`.
+- **Name ideas** (99, `P.pinsInside`/`P.suggestNames`): a new border offers
+  the markers it encloses, islands first, and takes the first while the
+  name is still "New territory". Claims and edits are left alone.
+- **Owned** is a territory status (94 form, 95 import, 98 tone `ok`).
+- **Location views for everyone**: `App.canEditPlaceViews(loc)` (05) — any
+  signed-in person adds, edits and deletes views of places they can see
+  (was DM only; 08b, 09, 10). Marker view management stays DM only.
+- **Maps › Charts**: kind and counts on one line, territory count only when
+  non-zero, brass pins (not 📌), pinned then A–Z, as many columns as fit.
+  36 split a DM's charts into "Pinned"/"Other" grids and matched cards by
+  name (a locked chart's 🔒 broke the match, dropping it); 36 now matches by
+  id and 98 gathers every grid into one. The Charts count leaves bastion
+  plans out on the Places tab too. **Maps › Places** rows get 87's pass as
+  they are drawn (`App.restyleCodexRows`), and 87 densifies `#screen-maps`.
+- Boards for the next pass: the Design canvas "Maps screen redesign"
+  (Charts, Places, Bastions, Desktop) — not yet in `design/`.
+- `tools/v4406-check.py`.
+
 **Could come next** (not specced): the territory a place sits in, on that
 place's Codex sheet; territory names drawn across the territory itself.
 
@@ -604,7 +633,7 @@ place's Codex sheet; territory names drawn across the territory itself.
 
 Alex can't add location views on the live site (v42.59). Here, as the DM, with
 real taps and small or camera-sized photos, it saves and shows (asserted in
-`v4260-check.py`). Players never see "Add view" (by design). Waiting on what
+`v4260-check.py`). Since v44.6 players can add views too (Alex asked; he is not the DM, which may be the whole report). Waiting on what
 exactly fails on his phone; suspects are the cloud image upload and Android
 reloading the tab after the camera picker.
 

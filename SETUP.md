@@ -1,3 +1,54 @@
+# v44.6 — The chart list, part two
+
+`main` delivers this on top of v44.5 (below): seven things Alex found on
+the charts and the Maps screen. `tools/v4406-check.py` (23 assertions)
+passes. The full suite matches v44.5 check for check once `v4404` is retargeted
+(a chart with no territories no longer shows "0 territories").
+
+## What changed
+
+1. **Marker names show zoomed out.** Names hid whenever the whole chart was
+   in view with a margin around it. Now only names that would overlap
+   wait; a name shared by three or more markers of one kind (twelve
+   ballistae) waits until you zoom in.
+2. **The border form isn't bold.** Labels are semi-bold; what you type is
+   regular.
+3. **New borders suggest a name.** Draw around Bag Island and Port Peril
+   and the form offers both ("Inside: Bag Island · Port Peril"), islands
+   first, and fills in the first.
+4. **Owned** is a territory status, for the party's own land.
+5. **Maps › Charts** cards keep their kind and counts on one line, show a
+   territory count only when there is one, use the brass pin, and are
+   ordered pinned first then A–Z, as many to a row as fit. A DM's world
+   chart no longer disappears when another chart is pinned (a locked
+   chart's padlock broke a name match). The Charts count no longer changes
+   between tabs. **Maps › Places** rows have the brass pins straight away.
+6. **Repeated markers group.** On a bastion plan, "Ballista ×12" is one
+   row that opens to list each.
+7. **Anyone can add location views** to a place they can see, and edit or
+   delete them. (Alex isn't the DM; until now only the DM could.)
+
+## Next: the Maps screen boards
+
+Four boards on the Design canvas "Maps screen redesign" — Charts, Places,
+Bastions and Desktop — for Alex to mark up before the rest is built.
+
+## Files
+
+- Changed: `05-app-shell.js`, `08b-v37-components.js`, `09-forms.js`,
+  `10-actions-images.js` (location views); `36-chart-links.js`,
+  `87-codex-rows.js`, `98-map-chart.js` (Maps screen, grouping);
+  `94-map-viewer.js`, `95-map-territories.js`, `96-map-labels.js`,
+  `99-map-drawing.js` (labels, Owned, name ideas); `54-map-chart.css`.
+- New: `tools/v4406-check.py`. Retargeted: `v4404` (no zero territory count).
+
+## Gate
+
+`node --check` on every changed file, `tools/globals-check.js` clean,
+`v4258`, `v4404` and `v4406` pass.
+
+---
+
 # v44.5 — Treasure, dice and faces
 
 `main` delivers this on top of v44.4 (below): four small things Alex asked
