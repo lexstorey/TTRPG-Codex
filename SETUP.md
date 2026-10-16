@@ -1,7 +1,7 @@
 # v44.12 — Whose rolls
 
 `main` delivers this on top of v44.11 (below). `tools/v4412-check.py` passes.
-SUITE_LINE
+The full suite matches v44.11 check for check.
 
 On Admin's Dice Ledger, each person under **Who rolled them** is now a
 button. It opens their sessions, newest first, each with its date and their
