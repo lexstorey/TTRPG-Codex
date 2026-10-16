@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v44.9**.
+Current version: **web-v44.10**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -87,7 +87,7 @@ Miss the third and it works online and 404s offline.
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
 `assets/js/00-config.js`, and all 187 `?v=` strings in `index.html`. A
-`sed -i 's/web-v44\.9/web-v44.10/g' index.html sw.js assets/js/00-config.js`
+`sed -i 's/web-v44\.10/web-v44.11/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -647,6 +647,15 @@ file only fits that chart. The file says `placeOnOpenChart: true`; 95's
 `planImport` then gives every border the open chart and level instead of
 refusing a chart id it does not know (it had none to know). Import is
 still DM / dev only. `tools/v4409-check.py` imports the real file.
+
+**v44.10 — fewer corners** (99). Editing a border adds **Remove corners**
+(`removingCorners`: Geoman's `removeVertexOn` becomes `click`, so a tap on
+a corner removes it) and **Fewer corners** (`P.fewerCorners`:
+`L.LineUtil.simplify` on each ring in chart pixels, the tolerance growing
+×1.6 a tap), with a live count (`#mpCornerCount`). A
+`removeVertexValidation` keeps every ring at three corners or more —
+Geoman's own floor did not hold. Saved rings repeat their first corner, so
+count corners, not points. `tools/v4410-check.py`.
 
 **Could come next** (not specced): the territory a place sits in, on that
 place's Codex sheet; territory names drawn across the territory itself.

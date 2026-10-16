@@ -83,7 +83,10 @@
   const d=this.map.pm.Draw.Polygon;if(d?._enabled){d.options.snappable=this.snapOn;}
   if(this.draftLayer?.pm?.enabled?.())this.draftLayer.pm.enable({...this.editOptions()});
  };
- P.editOptions=function(){return {allowSelfIntersection:false,snappable:this.snapOn,snapDistance:18,removeVertexOn:'contextmenu'};};
+ P.editOptions=function(){return {allowSelfIntersection:false,snappable:this.snapOn,snapDistance:18,removeVertexOn:this.removingCorners?'click':'contextmenu',
+  // v44.10: a ring keeps at least three corners (Geoman would otherwise empty it).
+  removeVertexValidation:({layer,marker})=>{const ll=marker?.getLatLng?.(),walk=l=>Array.isArray(l[0])?l.flatMap(walk):[l];
+   const ring=walk(layer.getLatLngs()).find(r=>r.some(p=>ll&&p.equals(ll)));const ok=!ring||ring.length>3;if(!ok)this.status('A border needs at least three corners.');return ok;}};};
 
  // ------------------------------------------------------------ editing a border
  const edit=P.edit;
@@ -95,9 +98,17 @@
   this.moving=false;
   const panel=document.getElementById('mpPanel');
   panel.querySelector('h2')?.insertAdjacentHTML('afterend',`<p class="mpc-note" id="mpEditHint">Drag a corner to move it. Tap the small dot between two corners to add one; hold a corner to remove it.</p>
-   <div class="mpc-actions mpc-actions-grow mpc-edit-tools"><button type="button" class="mpc-quiet" id="mpMoveBorder" aria-pressed="false">Move the whole border</button></div>${this.snapSwitch()}`);
+   <div class="mpc-actions mpc-actions-grow mpc-edit-tools"><button type="button" class="mpc-quiet" id="mpMoveBorder" aria-pressed="false">Move the whole border</button>
+    <button type="button" class="mpc-quiet" id="mpRemoveCorners" aria-pressed="false">Remove corners</button>
+    <button type="button" class="mpc-quiet" id="mpFewerCorners">Fewer corners</button></div>
+   <p class="mpc-note" id="mpCornerCount" aria-live="polite"></p>${this.snapSwitch()}`);
   this.bindSnapSwitch(panel);
+  this.removingCorners=false;this.thinTolerance=0;
   document.getElementById('mpMoveBorder').onclick=()=>this.toggleMove();
+  document.getElementById('mpRemoveCorners').onclick=()=>this.toggleRemoveCorners();
+  document.getElementById('mpFewerCorners').onclick=()=>this.fewerCorners();
+  this.draftLayer.on('pm:vertexremoved pm:vertexadded',()=>this.showCornerCount());
+  this.showCornerCount();
   this.status('Drag the corners to change the border. Nothing is saved until you press Save.');
   // Keep the border in view above the sheet.
   if(this.sheet==='full'||this.sheet==='peek')this.setSheet('half');
@@ -107,9 +118,42 @@
    try{this.map.fitBounds(this.draftLayer.getBounds(),{paddingTopLeft:[24,64],paddingBottomRight:[24,below],maxZoom:fit+3,animate:false});}catch{}});
   return out;
  };
+ // ------------------------------------------------------------ v44.10: fewer corners
+ // An imported border (or a careful hand) can have hundreds of corners. Remove corners turns a
+ // tap on a corner into removing it; Fewer corners thins the whole outline a step at a time
+ // (Leaflet's simplify, in chart pixels), keeping its shape. Nothing is saved until Save.
+ const rings=ll=>Array.isArray(ll[0])?ll.flatMap(rings):[ll];
+ P.cornerTotal=function(){return this.draftLayer?rings(this.draftLayer.getLatLngs()).reduce((n,r)=>n+r.length,0):0;};
+ P.showCornerCount=function(before){const el=document.getElementById('mpCornerCount');if(!el)return;const n=this.cornerTotal();el.textContent=before&&before!==n?`${before} → ${n} corners`:`${n} corners`;};
+ P.toggleRemoveCorners=function(){
+  const layer=this.draftLayer,b=document.getElementById('mpRemoveCorners');if(!layer)return;
+  if(!this.removingCorners&&this.moving)this.toggleMove();
+  this.removingCorners=!this.removingCorners;
+  layer.pm.disable();layer.pm.enable(this.editOptions());
+  if(b){b.setAttribute('aria-pressed',String(this.removingCorners));b.textContent=this.removingCorners?'Done removing':'Remove corners';}
+  this.status(this.removingCorners?'Tap a corner to remove it. A border keeps at least three.':'Drag corners to fine-tune, then Save.');
+ };
+ P.fewerCorners=function(){
+  const layer=this.draftLayer;if(!layer)return;
+  if(this.moving)this.toggleMove();
+  const before=this.cornerTotal();
+  this.thinTolerance=this.thinTolerance?this.thinTolerance*1.6:Math.max(1.5,Math.min(this.w,this.h)/700);
+  const thin=ll=>{
+   if(!Array.isArray(ll[0])){
+    const pts=ll.map(p=>L.point(p.lng,p.lat)),out=L.LineUtil.simplify(pts,this.thinTolerance);
+    return out.length>=3?out.map(p=>L.latLng(p.y,p.x)):ll;
+   }
+   return ll.map(thin);
+  };
+  layer.pm.disable();layer.setLatLngs(thin(layer.getLatLngs()));layer.pm.enable(this.editOptions());
+  const after=this.cornerTotal();
+  this.showCornerCount(before);
+  this.status(after<before?'Fewer corners. Tap again for fewer still, or Cancel to keep the border as it was.':'This border is as simple as it gets without losing its shape.');
+ };
  P.toggleMove=function(){
   const layer=this.draftLayer,b=document.getElementById('mpMoveBorder');if(!layer)return;
   this.moving=!this.moving;
+  if(this.moving&&this.removingCorners)this.toggleRemoveCorners();
   if(this.moving){layer.pm.disable();layer.pm.enableLayerDrag();this.status('Drag the border to where it belongs, then tap Move the whole border again.');}
   else{layer.pm.disableLayerDrag();layer.pm.enable(this.editOptions());this.status('Border placed. Drag corners to fine-tune, then Save.');}
   if(b){b.setAttribute('aria-pressed',String(this.moving));b.textContent=this.moving?'Done moving':'Move the whole border';}

@@ -1,3 +1,23 @@
+# v44.10 — Fewer corners
+
+`main` delivers this on top of v44.9 (below). `tools/v4410-check.py` passes.
+The full suite matched v44.9 on the first 44 checks; the rest were still running at this commit.
+
+Editing a border (⋯ › Edit markers and borders, then a territory › Edit
+border) now has two more tools beside Move the whole border, and a line
+showing how many corners the border has:
+
+- **Remove corners** — while it is on, tapping a corner removes it. Tap
+  Done removing to go back to dragging.
+- **Fewer corners** — thins the whole outline, keeping its shape ("412 → 96
+  corners"); tap again for fewer still. The Gazetteer borders were traced
+  finely, so this is the quick way to make one easy to edit.
+
+A border keeps at least three corners. Nothing changes until Save, and
+Cancel leaves it as it was. Changed: `99-map-drawing.js`.
+
+---
+
 # v44.9 — The Gazetteer borders
 
 `main` delivers this on top of v44.8 (below). `tools/v4409-check.py` passes.
