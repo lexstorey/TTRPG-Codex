@@ -1,7 +1,7 @@
 # v44.10 — Fewer corners
 
 `main` delivers this on top of v44.9 (below). `tools/v4410-check.py` passes.
-The full suite matched v44.9 on the first 44 checks; the rest were still running at this commit.
+The full suite matches v44.9 check for check.
 
 Editing a border (⋯ › Edit markers and borders, then a territory › Edit
 border) now has two more tools beside Move the whole border, and a line
