@@ -1,3 +1,31 @@
+# v44.8 — Borders
+
+`main` delivers this on top of v44.7 (below): Alex's four border items.
+`tools/v4408-check.py` passes. The full suite matches v44.7 check for check.
+
+1. **Pinch zoom on a phone.** Borders stayed the size of the screen while
+   pinching, then jumped into place. They now grow and shrink with the chart
+   (measured mid-pinch: the border keeps its exact share of the chart).
+2. **A blank chart on a PC.** When the chart picture fails to load, the
+   viewer used to stop before drawing its sheet — a dark chart and an empty
+   panel. Now the sheet always draws, and the chart says the picture didn't
+   load, with Try again. A large picture that the browser's quick check
+   rejects but can still show is now shown. The PC case wasn't reproduced
+   here with test data; if it happens again, the message it now shows is the
+   clue.
+3. **Border colours.** The colour box was locked once a border had a ruler
+   or controller. Now it always works: for a border nobody holds it is that
+   border's colour; for a held one it is the owner's colour, and changing it
+   recolours every territory they hold (as the Factions tab does).
+4. **Ruler and Controlling faction** are searchable (type a few letters)
+   and grouped — Organisations, NPCs, Characters, Fallen characters —
+   instead of one long list.
+
+- Changed: `94-map-viewer.js`, `78-searchable-dropdowns.js`,
+  `54-map-chart.css`. New: `tools/v4408-check.py`.
+
+---
+
 # v44.7 — Maps search stays put
 
 `main` delivers this on top of v44.6 (below). On Maps › Charts, Places and
