@@ -25,7 +25,10 @@ Log will show it as an "Undid: …" line.
   entries the cloud lacks, it lists them by kind and offers **Put them
   back** (one change, synced, undoable), **Not now** (asks again next
   visit) or **Leave them out**. Nothing is restored without asking, since
-  something deleted on another device looks the same. The list is kept
+  something deleted on another device looks the same. It only asks on a
+  device whose copy was frozen (a refused save left a copy in IndexedDB)
+  or knew it was ahead of the cloud; an ordinary phone whose copy simply
+  predates someone else's delete is not asked. The list is kept
   apart from the campaign copy, so it survives the cloud copy replacing it.
   **Open the app on the phone that still shows the gods for a second, and
   tap Put them back.** (Lists the app rebuilds, history and the roster are

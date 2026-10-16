@@ -2,8 +2,10 @@
 """
 tools/v4411-check.py — v44.11 (entries vanishing a second after a refresh).
 
-  1  a device whose offline copy has entries the cloud copy lacks (gods,
-     handouts, crafting) offers them back after the first cloud copy lands,
+  1  a device whose offline copy was frozen (a refused save left the mirror)
+     and has entries the cloud copy lacks (gods, handouts, crafting) offers
+     them back after the first cloud copy lands — an ordinary device whose
+     copy merely predates someone else's delete is not asked —
      and "Put them back" restores them for everyone; "Not now" offers again
      next visit, "Leave them out" does not
   2  Undo takes back only its own change: another player's entry saved
@@ -81,9 +83,21 @@ def main():
         errors = []
         pg.on("pageerror", lambda e: errors.append(str(e)))
 
-        # 1 — the frozen copy's entries are offered back.
+        # 1a — an ordinary device whose copy predates someone else's delete
+        # is not asked: that is a delete, not a loss.
         boot(pg)
         cloud = pg.evaluate(CLOUD)
+        pg.reload(wait_until="load")
+        pg.wait_for_function("() => typeof state !== 'undefined' && !!state && typeof StateRecovery !== 'undefined'", timeout=20000)
+        pg.wait_for_timeout(600)
+        pg.evaluate(GATE)
+        apply_cloud(pg, cloud)
+        check("1 an ordinary device is not asked about entries deleted elsewhere", modal(pg) is None and pg.evaluate("() => state.gods.length") == 0)
+
+        # 1b — a frozen copy (a refused save left the mirror) is asked.
+        pg.evaluate(SEED)
+        pg.wait_for_timeout(300)
+        pg.evaluate("async () => { await Store.saveMirrorDb({ ...state }); }")
         pg.reload(wait_until="load")
         pg.wait_for_function("() => typeof state !== 'undefined' && !!state && typeof StateRecovery !== 'undefined'", timeout=20000)
         pg.wait_for_timeout(600)

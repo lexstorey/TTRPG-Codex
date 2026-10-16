@@ -64,11 +64,19 @@
  // before the state is replaced, then offer whatever is still missing after.
  const oldApply=Store.applyCloudRow;
  Store.applyCloudRow=function(row,opts){
-  const boot=Store._bootLocal;
-  if(boot&&row?.data){Store._bootLocal=null;write(merge(read(),missing(boot,row.data)));}
+  const boot=Store._bootLocal;let found=null;
+  if(boot&&row?.data){Store._bootLocal=null;found=missing(boot,row.data);}
   const applied=oldApply.call(this,row,opts);
+  // Only a copy that was frozen (a refused save left a mirror) or knew it was
+  // ahead is evidence. An ordinary device whose copy predates someone else's
+  // delete would otherwise offer that entry back to everyone.
+  if(found&&count(found)){const ahead=boot.meta?.localAhead===true;
+   Promise.resolve(Store._bootMirror).then(frozen=>{if(frozen||ahead){write(merge(read(),found));Recovery.offered=false;offerOnce();}});}
+  offerOnce();
+  return applied;
+ };
+ const offerOnce=()=>{
   // Once a visit; "Not now" keeps them for the next one.
   if(!Recovery.offered&&count(read())){Recovery.offered=true;setTimeout(()=>{if(syncState.modalOpen)Recovery.offered=false;else Recovery.offer();},400);}
-  return applied;
  };
 })();

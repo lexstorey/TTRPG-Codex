@@ -34,6 +34,9 @@ const Store = {
     // with the first cloud copy so entries only this device still has can be
     // offered back instead of vanishing a second after the page opens.
     Store._bootLocal = saved ? Utils.clone(saved) : null;
+    // A copy in the mirror means a local save was refused (localStorage full):
+    // read before any save of this visit clears it.
+    Store._bootMirror = Store.readMirrorDb().then(raw => !!raw, () => false);
     state = saved ? Store.mergeDefaults(saved) : Utils.clone(DefaultState);
     // v39.1: a fresh boot (no save yet) must seed the same runtime shapes a
     // merged save gets — the party roster, coin/pref objects, and any other
