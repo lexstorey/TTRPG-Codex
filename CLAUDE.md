@@ -131,7 +131,8 @@ load opened that frozen copy and the cloud copy replaced it. Since then:
   records it has and the cloud lacks (`shacklesRecoveryV1`, small) before
   the state is replaced — only when the copy was frozen (`Store._bootMirror`:
   the IndexedDB mirror held a copy at load) or `meta.localAhead`, because an
-  ordinary copy that predates someone's delete looks the same — then offers them: Put them back · Not now · Leave
+  ordinary copy that predates someone's delete looks the same — or for the
+  DM always; it waits while another dialog is open; then offers them: Put them back · Not now · Leave
   them out. A new id-array collection is compared automatically; catalogue
   and history lists are in its `SKIP`. `tools/v4411-check.py`.
 

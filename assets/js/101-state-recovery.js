@@ -69,14 +69,17 @@
   const applied=oldApply.call(this,row,opts);
   // Only a copy that was frozen (a refused save left a mirror) or knew it was
   // ahead is evidence. An ordinary device whose copy predates someone else's
-  // delete would otherwise offer that entry back to everyone.
+  // delete would otherwise offer that entry back to every player. The DM is
+  // always asked: putting back what was deleted is the DM's call, and the
+  // DM's own devices may have frozen without leaving a mirror.
   if(found&&count(found)){const ahead=boot.meta?.localAhead===true;
-   Promise.resolve(Store._bootMirror).then(frozen=>{if(frozen||ahead){write(merge(read(),found));Recovery.offered=false;offerOnce();}});}
+   Promise.resolve(Store._bootMirror).then(frozen=>{if(frozen||ahead||App.isDM()){write(merge(read(),found));Recovery.offered=false;offerOnce();}});}
   offerOnce();
   return applied;
  };
  const offerOnce=()=>{
   // Once a visit; "Not now" keeps them for the next one.
-  if(!Recovery.offered&&count(read())){Recovery.offered=true;setTimeout(()=>{if(syncState.modalOpen)Recovery.offered=false;else Recovery.offer();},400);}
+  // Another dialog open (a profile prompt, an editor): wait for it to close.
+  if(!Recovery.offered&&count(read())){Recovery.offered=true;const tryOffer=()=>{if(syncState.modalOpen)setTimeout(tryOffer,1500);else Recovery.offer();};setTimeout(tryOffer,400);}
  };
 })();

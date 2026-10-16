@@ -38,6 +38,10 @@ GATE = """() => { document.querySelectorAll('.player-gate').forEach(g => g.class
   document.body.style.overflow = ''; App.selectPlayer(App.dmRosterEntry().name); devMode = false;
   Store.saveCloud = async () => true; }"""
 
+PLAYER = """() => { document.querySelectorAll('.player-gate').forEach(g => g.classList.remove('active'));
+  document.body.style.overflow = ''; App.selectPlayer(App.nonDmRoster()[0].name); devMode = false;
+  Store.saveCloud = async () => true; }"""
+
 SEED = """async () => {
   state.gods = [{ id: 'g1', name: 'Dagon', favour: 'Wrathful' }, { id: 'g2', name: 'Lamashtu', favour: 'Unknown' }];
   state.handouts = [{ id: 'h1', name: 'Letter' }, { id: 'h2', name: 'Map scrap' }];
@@ -83,16 +87,32 @@ def main():
         errors = []
         pg.on("pageerror", lambda e: errors.append(str(e)))
 
-        # 1a — an ordinary device whose copy predates someone else's delete
-        # is not asked: that is a delete, not a loss.
+        # 1a — a player's ordinary device whose copy predates someone else's
+        # delete is not asked: that is a delete, not a loss.
         boot(pg)
         cloud = pg.evaluate(CLOUD)
         pg.reload(wait_until="load")
         pg.wait_for_function("() => typeof state !== 'undefined' && !!state && typeof StateRecovery !== 'undefined'", timeout=20000)
         pg.wait_for_timeout(600)
+        pg.evaluate(PLAYER)
+        apply_cloud(pg, cloud)
+        check("1 a player's ordinary device is not asked about entries deleted elsewhere", modal(pg) is None and pg.evaluate("() => state.gods.length") == 0)
+
+        # 1a' — the DM is asked even on an ordinary device. (1a's merge left
+        # this device marked ahead, which would merge the gods back instead.)
+        pg.evaluate(GATE)
+        pg.evaluate(SEED)
+        pg.wait_for_timeout(300)
+        pg.evaluate("() => { state.meta.localAhead = false; Store.saveLocal(); }")
+        pg.reload(wait_until="load")
+        pg.wait_for_function("() => typeof state !== 'undefined' && !!state && typeof StateRecovery !== 'undefined'", timeout=20000)
+        pg.wait_for_timeout(600)
         pg.evaluate(GATE)
         apply_cloud(pg, cloud)
-        check("1 an ordinary device is not asked about entries deleted elsewhere", modal(pg) is None and pg.evaluate("() => state.gods.length") == 0)
+        m = modal(pg)
+        check("1 the DM is asked even on an ordinary device", bool(m) and "Dagon" in m["text"], str(m)[:300])
+        pg.click("#modal button:has-text('Leave them out')")
+        pg.wait_for_timeout(300)
 
         # 1b — a frozen copy (a refused save left the mirror) is asked.
         pg.evaluate(SEED)

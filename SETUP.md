@@ -1,7 +1,7 @@
 # v44.11 — Entries that vanished a second after a refresh
 
 `main` delivers this on top of v44.10 (below). `tools/v4411-check.py` passes.
-SUITE_LINE
+The full suite matches v44.10 check for check.
 
 **What was happening.** Gods, handouts, crafting and Codex entries showed
 for a moment after a refresh, then went. The moment you saw was the
@@ -27,11 +27,16 @@ Log will show it as an "Undid: …" line.
   visit) or **Leave them out**. Nothing is restored without asking, since
   something deleted on another device looks the same. It only asks on a
   device whose copy was frozen (a refused save left a copy in IndexedDB)
-  or knew it was ahead of the cloud; an ordinary phone whose copy simply
-  predates someone else's delete is not asked. The list is kept
+  or knew it was ahead of the cloud, and always for the DM; a player's
+  ordinary phone whose copy simply predates someone else's delete is not
+  asked. If another dialog is open it waits for it to close. The list is kept
   apart from the campaign copy, so it survives the cloud copy replacing it.
-  **Open the app on the phone that still shows the gods for a second, and
-  tap Put them back.** (Lists the app rebuilds, history and the roster are
+  **As the DM, open the app on a device that still shows the gods for a
+  second, and tap Put them back.** Every device seen so far (phones and PCs)
+  had frozen at about the same time, since the limit is about 5 MB on each
+  and they all hold the same campaign; the frozen copies hold the
+  organisations, gods, handouts and crafting the cloud lost, while the
+  cloud keeps what was added since (the Test handout). (Lists the app rebuilds, history and the roster are
   not compared.)
 - **Undo takes back only its own change.** Each Undo entry keeps the state
   after the change as well as before, and Undo merges the before onto now.
