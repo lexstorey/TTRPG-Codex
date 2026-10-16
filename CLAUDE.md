@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v44.7**.
+Current version: **web-v44.8**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -87,7 +87,7 @@ Miss the third and it works online and 404s offline.
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
 `assets/js/00-config.js`, and all 187 `?v=` strings in `index.html`. A
-`sed -i 's/web-v44\.7/web-v44.8/g' index.html sw.js assets/js/00-config.js`
+`sed -i 's/web-v44\.8/web-v44.9/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -608,6 +608,28 @@ in `.mpc-maps-sticky` (sticky, top 0), as the Codex's search and rail are.
 Trap: `App.switchMapsSegment` runs inside a view transition (43-motion), so
 the new segment is drawn a frame later; a check must wait for
 `mapsSegment`. `tools/v4407-check.py`.
+
+**v44.8 — Alex's border list (2026-10-16).**
+- **Pinch zoom.** 94's `TerritoryPanRenderer` redraws on `move` so borders
+  past the padding appear while panning; a pinch fires `move` too, and the
+  redraw reset the renderer's `_zoom`, so `_updateTransform` stopped scaling
+  the borders until `zoomend`. It now redraws only while the zoom is
+  unchanged (not `_animatingZoom`, not `touchZoom._zooming`).
+- **A chart picture that fails** (94 `mount`): `img.decode()` can reject a
+  large picture that loads (Chrome), and a real failure returned before the
+  sheet was drawn — a dark chart and an empty panel. It now falls back to
+  the load event, and a real failure draws the sheet (`list()`) and a
+  "Try again" notice (`P.imageFailed`). Reported on a PC after borders were
+  drawn on a phone; not reproduced with synthetic data, so this is the
+  failure path made visible, not a proven root cause.
+- **Colours.** The colour box was disabled once a border had a ruler or
+  controller. It is open now: unheld, it is the border's own colour; held,
+  it sets the owner's `factionColours` entry on Save (`ownerColourDraft`),
+  which recolours every border they hold — what the Factions tab does.
+- **Ruler / Controlling faction** are grouped by kind (optgroups,
+  organisations first for the controller) and searchable: 78 skips selects
+  in the viewer unless they carry `data-app-search`.
+- `tools/v4408-check.py` (pinch by CDP touch events).
 
 **Could come next** (not specced): the territory a place sits in, on that
 place's Codex sheet; territory names drawn across the territory itself.
