@@ -1,3 +1,26 @@
+# v44.9 — The Gazetteer borders
+
+`main` delivers this on top of v44.8 (below). `tools/v4409-check.py` passes.
+The full suite matches v44.8 check for check.
+
+- **`design/map/shackles-gazetteer-borders.json`** — the 38 dashed regions
+  of The Shackles Gazetteer map, fitted to the Isles of the Shackles chart,
+  each coloured from the Gazetteer. There are no gaps between territories,
+  no island is split between two (an island mostly in one goes wholly to
+  it), and Upper Terwa Archipelago includes the land south of Jeopardy Bay.
+  One region is unnamed on the Gazetteer: "Unnamed (east of Motaku)".
+- **`design/map/shackles-gazetteer-borders-preview.jpg`** — the regions laid
+  over the chart, to check before importing.
+- **To import:** as the DM (or in developer mode), open Isles of the
+  Shackles, ⋯ › Import borders, choose the file, review, Import. One Undo
+  takes them all back. The file has no chart of its own; it goes on the chart
+  that is open (new in `95-map-territories.js`), so open the right one.
+- The fit is by eye from matched islands on two differently drawn maps:
+  expect edges to be off by a little in places, mostly in open water. Any
+  border can be edited after import.
+
+---
+
 # v44.8 — Borders
 
 `main` delivers this on top of v44.7 (below): Alex's four border items.

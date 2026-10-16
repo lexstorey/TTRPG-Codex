@@ -71,7 +71,10 @@
   if(this.draft)throw Error('Save or Cancel your draft before importing.');
   if(!data||!['shackles-territory-preview-v1','shackles-territory-preview-v2','shackles-territories-v2'].includes(data.format)||!Array.isArray(data.territories)||!data.territories.length||data.territories.length>2000)throw Error('Choose a borders JSON export containing 1–2,000 territories.');
   const ids=new Set(),refs=new Set(this.refs().map(r=>r.value));
+  // v44.9: a file made outside the app (Gazetteer borders) has no chart id; it is placed on the open chart and level.
+  const onOpen=data.placeOnOpenChart===true;
   const incoming=data.territories.map(raw=>{
+   if(onOpen&&raw&&typeof raw==='object')raw={...raw,chartId:this.chart.id,levelId:String(this.levelId)};
    if(!raw||typeof raw.id!=='string'||!raw.id||raw.id.length>200||ids.has(raw.id))throw Error('The file contains missing or duplicate territory IDs.');ids.add(raw.id);
    if(raw.chartId!==this.chart.id||String(raw.levelId)!==String(this.levelId))throw Error('Open the chart and level this file was exported from before importing.');
    if(raw.secret&&!App.isDM())throw Error('DM-only borders require DM access.');

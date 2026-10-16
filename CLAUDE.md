@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v44.8**.
+Current version: **web-v44.9**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -87,7 +87,7 @@ Miss the third and it works online and 404s offline.
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
 `assets/js/00-config.js`, and all 187 `?v=` strings in `index.html`. A
-`sed -i 's/web-v44\.8/web-v44.9/g' index.html sw.js assets/js/00-config.js`
+`sed -i 's/web-v44\.9/web-v44.10/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -630,6 +630,23 @@ the new segment is drawn a frame later; a check must wait for
   organisations first for the controller) and searchable: 78 skips selects
   in the viewer unless they carry `data-app-search`.
 - `tools/v4408-check.py` (pinch by CDP touch events).
+
+**v44.9 — the Gazetteer borders.** `design/map/shackles-gazetteer-borders.json`
+(38 regions) and its `-preview.jpg`, made outside the app: the dashed
+regions of "The Shackles Gazetteer" map were segmented by image (dark
+pixels < 90, closed with a 13px disc, connected components; regions a
+label's outline split were merged by hand), grown into their dashed line so
+neighbours meet, then fitted onto `assets/img/shackles-map-seed.webp` (the
+Isles of the Shackles chart) by an affine first guess plus a thin-plate
+spline through 15 matched islands. Alex's rules for the result: no gaps
+between territories (every patch they enclose goes to the nearest one;
+open sea stays open), and no island half captured (on the chart, an
+island-sized shape mostly in one territory goes wholly to it). Upper Terwa
+Archipelago includes the orange land south of Jeopardy Bay. Fractions are of that picture, so the
+file only fits that chart. The file says `placeOnOpenChart: true`; 95's
+`planImport` then gives every border the open chart and level instead of
+refusing a chart id it does not know (it had none to know). Import is
+still DM / dev only. `tools/v4409-check.py` imports the real file.
 
 **Could come next** (not specced): the territory a place sits in, on that
 place's Codex sheet; territory names drawn across the territory itself.
