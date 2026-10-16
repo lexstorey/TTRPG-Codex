@@ -4,23 +4,22 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v44.11**
+**Current version: web-v44.12**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v44.12 — Whose rolls.** Tap a person under Who rolled them to see which
+  sessions their nat 1s and nat 20s came from, and open one to fix or
+  delete it.
 - **v44.11 — Entries that vanished.** A phone whose offline copy was full
   showed a frozen copy, then the cloud's. It now offers back entries only it
   still has, Undo only takes back its own change, and the undo history no
   longer fills the phone's storage.
 - **v44.10 — Fewer corners.** Editing a border can remove corners with a
   tap, or thin them all at once, with a running count.
-- **v44.9 — The Gazetteer borders.** A ready-made file of the Gazetteer's 38
-  regions, fitted to the Isles of the Shackles chart, that imports onto the
-  chart you have open.
-
 Full notes for the current delivery are in [SETUP.md](SETUP.md). How to work on
 the project, run the checks and avoid known traps is in [CLAUDE.md](CLAUDE.md).
 
