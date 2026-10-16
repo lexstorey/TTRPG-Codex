@@ -4,19 +4,20 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v44.8**
+**Current version: web-v44.9**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v44.9 — The Gazetteer borders.** A ready-made file of the Gazetteer's 38
+  regions, fitted to the Isles of the Shackles chart, that imports onto the
+  chart you have open.
 - **v44.8 — Borders.** Borders keep their place while you pinch to zoom;
   border colours can be changed; Ruler and Controlling faction are
   searchable; a chart picture that won't load says so instead of a blank
   chart.
-- **v44.7 — Maps search stays put.** The search and tabs on Maps stay at the
-  top while you scroll, like the Codex's.
 
 Full notes for the current delivery are in [SETUP.md](SETUP.md). How to work on
 the project, run the checks and avoid known traps is in [CLAUDE.md](CLAUDE.md).
