@@ -30,6 +30,13 @@ const Store = {
       }
     }
 
+    // v44.11: what this device held before the cloud answered. 101 compares it
+    // with the first cloud copy so entries only this device still has can be
+    // offered back instead of vanishing a second after the page opens.
+    Store._bootLocal = saved ? Utils.clone(saved) : null;
+    // A copy in the mirror means a local save was refused (localStorage full):
+    // read before any save of this visit clears it.
+    Store._bootMirror = Store.readMirrorDb().then(raw => !!raw, () => false);
     state = saved ? Store.mergeDefaults(saved) : Utils.clone(DefaultState);
     // v39.1: a fresh boot (no save yet) must seed the same runtime shapes a
     // merged save gets — the party roster, coin/pref objects, and any other
@@ -607,8 +614,19 @@ const Store = {
     // database before JSON.stringify performs its own traversal.
     const localState = { ...state, settings: { ...state.settings, playerName: '' } };
     let mirrored = true;
+    const key = Campaign.localKey(STORAGE_KEY);
+    const json = JSON.stringify(localState);
     try {
-      localStorage.setItem(Campaign.localKey(STORAGE_KEY), JSON.stringify(localState));
+      try { localStorage.setItem(key, json); }
+      catch (full) {
+        // v44.11: a refused write left the previous copy in place, and every
+        // later load opened that frozen copy, then the cloud replaced it a
+        // second later — "it's there when I refresh, then gone". Drop the old
+        // copy and try once more; if it still will not fit, the mirror is the
+        // only local copy and load() reads it.
+        try { localStorage.removeItem(key); } catch (e) {}
+        localStorage.setItem(key, json);
+      }
       Store.clearMirrorDb();            // the small store wins again; drop the spare
     } catch (e) {
       // v41.85: localStorage is a few MB and a long campaign outgrows it, first
@@ -934,6 +952,7 @@ const Store = {
     if (!raw) return false;
     try {
       const saved = JSON.parse(raw);
+      Store._bootLocal = Utils.clone(saved);
       state = Store.mergeDefaults(saved);
       Store.upgradeState(state);
       Utils.invalidateDerivedCaches();
@@ -1186,6 +1205,7 @@ const Store = {
           syncState.queuedRemote = remote;
           App.updateSyncPill('error', 'Pull first');
           App.toast('Cloud already has data. Pull Latest first to avoid overwriting another device.');
+          Store.markLocalAhead();
           return false;
         }
         const { data: saved, error: upsertError } = await supabaseClient
@@ -1215,6 +1235,11 @@ const Store = {
       return true;
     } catch (err) {
       console.error(err);
+      // v44.11: the change is on this device only. Say so in the saved copy, or
+      // the next load takes this copy as matching the cloud and the cloud's
+      // older copy replaces it.
+      Store.markLocalAhead();
+      try { Store.saveLocal(); } catch (e) {}
       App.updateSyncPill('error', 'Sync error');
       App.toast(`Cloud save failed: ${err.message || err}`);
       return false;
@@ -1283,7 +1308,17 @@ const Store = {
    events, cards) rather than guessing from a log summary, which is why it is
    cleaner than flagging individual log lines. Snapshots live in this browser's
    localStorage only, so they never bloat the shared cloud row; the undo itself
-   syncs to the cloud as a normal change with the usual conflict protection. */
+   syncs to the cloud as a normal change with the usual conflict protection.
+   v44.11: two changes, both after entries vanished from the cloud.
+   - Undo takes back only what its own change did: the entry keeps the state
+     after the change too, and undo is a three-way merge (Store.mergeStates)
+     of the state before it onto the state now. Restoring the whole old copy
+     also wiped everything anyone else had saved since.
+   - The stack lives in sessionStorage. Ten copies of the campaign filled
+     localStorage, the campaign's own copy then stopped saving, and a failed
+     write of the stack kept an old one for the next visit — so a reload could
+     offer an Undo from days before. A tab keeps its stack across a reload;
+     a new visit starts empty. */
 const UndoHistory = {
   stack: [],          // [{ label, at, player, snapshot }]
   baseline: null,     // snapshot of the last committed state (pre-next-change)
@@ -1311,18 +1346,36 @@ const UndoHistory = {
   },
 
   init() {
+    const key = Campaign.localKey(UNDO_KEY);
     try {
-      const raw = localStorage.getItem(Campaign.localKey(UNDO_KEY));
+      const raw = sessionStorage.getItem(key);
       this.stack = raw ? JSON.parse(raw) : [];
     } catch (e) { this.stack = []; }
     if (!Array.isArray(this.stack)) this.stack = [];
+    this.stack = this.stack.filter(e => e && e.snapshot && e.after);
+    // The old localStorage stack: keep it in IndexedDB rather than delete
+    // what may be the last copy of something, then free the space.
+    try {
+      const legacy = localStorage.getItem(key);
+      if (legacy) {
+        Store.openMirrorDb().then(db => {
+          const tx = db.transaction(Store.MIRROR_STORE, 'readwrite');
+          tx.objectStore(Store.MIRROR_STORE).put(legacy, 'legacy-undo:' + key);
+          tx.oncomplete = () => db.close();
+        }).catch(() => {});
+        localStorage.removeItem(key);
+      }
+    } catch (e) { /* storage unavailable */ }
     // The first baseline is the state as loaded; the next change can undo to here.
     this.baseline = this.snapshot();
   },
 
   persist() {
-    try { localStorage.setItem(Campaign.localKey(UNDO_KEY), JSON.stringify(this.stack)); }
-    catch (e) { /* storage full or unavailable: undo simply won't persist */ }
+    // Oldest entries go first until the stack fits; in memory it stays whole.
+    for (let n = this.stack.length; n >= 0; n--) {
+      try { sessionStorage.setItem(Campaign.localKey(UNDO_KEY), JSON.stringify(this.stack.slice(0, n))); return; }
+      catch (e) { /* too big: try with one fewer */ }
+    }
   },
 
   // Called inside commit, before the new state is saved. `label` is the action
@@ -1334,10 +1387,13 @@ const UndoHistory = {
         label: String(label || 'change'),
         at: new Date().toISOString(),
         player: state.settings.playerName || 'Unknown',
-        snapshot: this.baseline
+        snapshot: this.baseline,
+        after: this.snapshot()
       });
       this.stack = this.stack.slice(0, UNDO_HISTORY_LIMIT);
+      this.baseline = this.stack[0].after;
       this.persist();
+      return;
     }
     this.baseline = this.snapshot();
   },
@@ -1351,7 +1407,13 @@ const UndoHistory = {
     if (!this.stack.length) return '';
     const entry = this.stack.shift();
     this.persist();
-    this.restore(entry.snapshot);
+    // Before the change, laid onto now: only what the change touched goes back.
+    // All three in the shape a cloud copy takes (mergeDefaults adds empty
+    // fields), or a record another device sent back reads as changed.
+    const now = this.snapshot();
+    const norm = s => Store.mergeDefaults(Utils.clone(s));
+    this.restore(entry.after ? Store.mergeStates(norm(entry.after), norm(entry.snapshot), norm(now)) : entry.snapshot);
+    state.meta = { ...state.meta, ...(now.meta || {}) };
     // The baseline is now this restored state (so a later change records correctly).
     this.baseline = this.snapshot();
     Store.log(`Undid: ${entry.label}`, { restoredTo: `Day ${state.campaign.currentDay}` });
