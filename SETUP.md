@@ -1,3 +1,23 @@
+# v44.12 — Whose rolls
+
+`main` delivers this on top of v44.11 (below). `tools/v4412-check.py` passes.
+The full suite matches v44.11 check for check.
+
+On Admin's Dice Ledger, each person under **Who rolled them** is now a
+button. It opens their sessions, newest first, each with its date and their
+nat 1s and nat 20s, plus their Earlier totals if they have any. Tapping a
+session opens its form, where it can be changed or deleted, and their total
+updates.
+
+This is the way to find the stray session: Kosilius's and Dave's totals
+were higher than S43 because of a second session numbered 41, most likely a
+first attempt at today's rolls that **Put them back** restored. Tap Kosilius,
+find the session that shouldn't be there, open it and delete it.
+
+Changed: `100-dice-rolls.js`, `assets/css/55-dice.css`.
+
+---
+
 # v44.11 — Entries that vanished a second after a refresh
 
 `main` delivers this on top of v44.10 (below). `tools/v4411-check.py` passes.

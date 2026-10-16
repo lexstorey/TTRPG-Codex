@@ -61,7 +61,8 @@ const DiceRolls = (() => {
       const lead = tops[k] > 0 && r[k] === tops[k];
       return `<span class="dice-person-n dice-n-${k}${lead ? ' is-top' : ''}"${lead ? ` title="Most ${label.toLowerCase()}"` : ''}>${r[k]}${lead ? '<span class="sr-only"> (most)</span>' : ''}</span>`;
     };
-    const line = r => `<div class="dice-person" role="row"><span class="dice-person-who" role="cell">${face(r)}<span class="dice-person-name">${esc(r.label)}</span></span>`
+    // v44.12: a person opens the sessions their counts came from.
+    const line = r => `<div class="dice-person" role="row"><span role="cell"><button type="button" class="dice-person-who dice-person-open" onclick="DiceRolls.openPerson('${esc(r.id)}')" aria-label="${esc(r.label)}: which sessions">${face(r)}<span class="dice-person-name">${esc(r.label)}</span></button></span>`
       + `<span role="cell">${cell(r, 'ones', 'Nat 1s')}</span><span role="cell">${cell(r, 'twenties', 'Nat 20s')}</span></div>`;
     const restRow = rest.ones || rest.twenties
       ? `<div class="dice-person is-rest" role="row"><span class="dice-person-who" role="cell"><span class="dice-person-name">Not split by player</span></span><span role="cell"><span class="dice-person-n">${rest.ones}</span></span><span role="cell"><span class="dice-person-n">${rest.twenties}</span></span></div>` : '';
@@ -70,6 +71,33 @@ const DiceRolls = (() => {
       ${rows.map(line).join('')}${restRow}
     </div>
     <div class="dice-people-foot"><button type="button" class="button small secondary dice-backlog-btn" onclick="DiceRolls.openBacklog()">Earlier totals</button><span class="mobile-note">Counts from before sessions were split by player.</span></div>`;
+  }
+
+  // ---- one person's sessions (v44.12) ------------------------------------
+  // Every session with a count split to them, newest first, and their earlier
+  // totals. A row opens that session's form, which can edit or delete it.
+  const when = d => { const t = Date.parse(d || ''); return Number.isFinite(t) ? new Date(t).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' }) : 'No date'; };
+  function personSessions(id) {
+    return (state.sessions || [])
+      .map(s => ({ s, v: split(s).by[id] }))
+      .filter(x => x.v && (n(x.v.ones) || n(x.v.twenties)))
+      .sort((a, b) => (Utils.n(b.s.number) - Utils.n(a.s.number)) || String(b.s.date || '').localeCompare(String(a.s.date || '')));
+  }
+  function openPerson(id) {
+    const p = people([id]).find(x => x.id === String(id));
+    if (!p) return;
+    const list = personSessions(String(id));
+    const back = (state.diceBacklog || {})[id];
+    const counts = v => `<span class="dice-person-n dice-n-ones">${n(v?.ones)}</span><span class="dice-person-n dice-n-twenties">${n(v?.twenties)}</span>`;
+    const rows = list.map(({ s, v }) => `<button type="button" class="dice-person dice-sess-row" onclick="Modal.close(); Forms.session('${esc(s.id)}')">`
+      + `<span class="dice-sess-what"><span class="dice-person-name">Session ${esc(s.number)}</span><span class="dice-sess-date">${esc(when(s.date))}</span></span>${counts(v)}</button>`).join('');
+    const backRow = back && (n(back.ones) || n(back.twenties))
+      ? `<button type="button" class="dice-person dice-sess-row" onclick="Modal.close(); DiceRolls.openBacklog()"><span class="dice-sess-what"><span class="dice-person-name">Earlier totals</span><span class="dice-sess-date">From before sessions were split</span></span>${counts(back)}</button>` : '';
+    Modal.open(p.label, `<div class="dice-person-sessions">
+      ${rows || backRow ? `<div class="dice-people" role="list"><div class="dice-person dice-people-head"><span>Session</span><span><i class="dice-dot dice-dot-1"></i>1s</span><span><i class="dice-dot dice-dot-20"></i>20s</span></div>${rows}${backRow}</div>
+      <p class="field-hint">Tap a session to change its counts or delete it.</p>`
+      : '<p class="field-hint">No nat 1s or nat 20s counted for them yet.</p>'}
+    </div>`);
   }
 
   // ---- the counters --------------------------------------------------------
@@ -135,5 +163,5 @@ const DiceRolls = (() => {
     await Actions.commit('Saved earlier dice totals', { people: Object.keys(read.byPlayer).length });
   }
 
-  return { people, tally, board, sessionGrid, step, sum, readSession, openBacklog, saveBacklog };
+  return { people, tally, board, sessionGrid, step, sum, readSession, openBacklog, saveBacklog, personSessions, openPerson };
 })();

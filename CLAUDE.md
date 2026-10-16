@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v44.11**.
+Current version: **web-v44.12**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -87,7 +87,7 @@ Miss the third and it works online and 404s offline.
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
 `assets/js/00-config.js`, and all 187 `?v=` strings in `index.html`. A
-`sed -i 's/web-v44\.11/web-v44.12/g' index.html sw.js assets/js/00-config.js`
+`sed -i 's/web-v44\.12/web-v44.13/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -321,7 +321,10 @@ are "Not split by player", which is every session logged before v44.5.
 adds to their totals. `Forms.session` (09), `Actions.saveSession` (10) and
 `Render.admin` (07) call `DiceRolls`; 70 still owns the form's drafts and
 validation, which is why `#sessOnes` / `#sessTwenties` stay (read-only,
-summed from the counters).
+summed from the counters). Since v44.12 each person on the ledger is a button
+(`DiceRolls.openPerson(id)`): their sessions with a split count, newest
+first (`personSessions`), and their backlog; a row opens `Forms.session`,
+which edits or deletes it. `tools/v4412-check.py`.
 
 ### Gods — `91-gods.js`, `assets/css/52-gods.css` (v42.63)
 

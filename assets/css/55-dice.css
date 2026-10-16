@@ -45,3 +45,18 @@
 .dice-step-input::-webkit-outer-spin-button, .dice-step-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .dice-grid-field { grid-column: 1 / -1; }
 #sessOnes[readonly], #sessTwenties[readonly] { background: transparent; }
+
+/* v44.12: a person on the ledger opens their sessions. */
+.dice-person-open {
+  border: 0; background: none; padding: 0; margin: 0; font: inherit; color: inherit; text-align: left;
+  min-height: 44px; width: 100%; cursor: pointer;
+}
+.dice-person-open .dice-person-name { text-decoration: underline; text-decoration-color: rgba(31,22,12,.28); text-underline-offset: 3px; }
+.dice-sess-row {
+  width: 100%; border: 0; border-bottom: 1px solid rgba(31,22,12,.08); background: none; margin: 0;
+  font: inherit; color: inherit; text-align: left; cursor: pointer; border-radius: 0;
+}
+.dice-sess-row:active { background: rgba(193,138,42,.12); }
+.dice-sess-what { display: flex; flex-direction: column; min-width: 0; }
+.dice-sess-date { font-size: var(--ui-meta); color: var(--muted); }
+.dice-person-sessions .dice-people { margin-top: 0; border-top: 0; }
