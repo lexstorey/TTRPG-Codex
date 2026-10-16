@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v44.10**.
+Current version: **web-v44.11**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -87,7 +87,7 @@ Miss the third and it works online and 404s offline.
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
 `assets/js/00-config.js`, and all 187 `?v=` strings in `index.html`. A
-`sed -i 's/web-v44\.10/web-v44.11/g' index.html sw.js assets/js/00-config.js`
+`sed -i 's/web-v44\.11/web-v44.12/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -110,6 +110,28 @@ address has `?cloud=live`, because the checks seed fixture state and several of
 them save. A test project is used only when a harness injects
 `window.__SHACKLES_TEST_CLOUD__ = { url, key }` before load, and one that is
 really production is refused. Do not weaken this.
+
+**Undo and the offline copy (v44.11).** Gods, handouts and crafting vanished
+a second after every refresh on Alex's phone: localStorage was full (Undo
+kept ten whole campaigns there), a refused save left the old copy, every
+load opened that frozen copy and the cloud copy replaced it. Since then:
+- `UndoHistory` lives in **sessionStorage** (`persist` trims oldest entries
+  to fit); an old localStorage stack is moved to the mirror DB
+  (`legacy-undo:<key>`) on load. Each entry keeps `snapshot` (before) and
+  `after`; `undo` is `Store.mergeStates(after, before, now)`, each through
+  `mergeDefaults` first (it adds empty fields like `updatedAt: ''`, and
+  without it a record that went through the cloud reads as changed). Undo
+  never restores a whole old campaign again — that wiped everyone else's
+  saves since, and is the likeliest way the cloud lost those entries.
+- `saveLocal` on a refused write removes the old copy and retries once.
+- A cloud save that throws (or "Pull first") calls `markLocalAhead`, and
+  saves it, so the next load merges instead of taking the cloud copy.
+- `101-state-recovery.js` (`StateRecovery`): `Store._bootLocal` is what
+  load opened; the first `applyCloudRow` of a visit stores the id-array
+  records it has and the cloud lacks (`shacklesRecoveryV1`, small) before
+  the state is replaced, then offers them: Put them back · Not now · Leave
+  them out. A new id-array collection is compared automatically; catalogue
+  and history lists are in its `SKIP`. `tools/v4411-check.py`.
 
 Images live in Supabase Storage as hosted URLs, surfaced through `ImageCache`.
 The JSON export (`10-actions-images.js`) deliberately *inlines* images as

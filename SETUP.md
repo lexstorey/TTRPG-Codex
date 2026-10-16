@@ -1,3 +1,52 @@
+# v44.11 — Entries that vanished a second after a refresh
+
+`main` delivers this on top of v44.10 (below). `tools/v4411-check.py` passes.
+SUITE_LINE
+
+**What was happening.** Gods, handouts, crafting and Codex entries showed
+for a moment after a refresh, then went. The moment you saw was the
+phone's own offline copy; what replaced it was the cloud's copy, which does
+not have them. The phone's copy had stopped updating because its storage
+was full: Undo kept ten whole copies of the campaign there, and the new
+borders tipped it over. A refused save kept the old copy, so every refresh
+opened that same frozen copy.
+
+How the cloud lost them can't be seen from here (production stays
+disconnected). The likeliest cause is Undo. It put back a whole earlier copy
+of the campaign, wiping everything anyone had saved since. A full phone
+could also keep an Undo from days before across a reload (the map's Undo
+button offers it when the last change was a border). The DM's More › Past
+Log will show it as an "Undid: …" line.
+
+**What changes.**
+
+- **Entries only this device has.** After the first cloud copy of a visit,
+  the app compares it with what the device opened with. If the device has
+  entries the cloud lacks, it lists them by kind and offers **Put them
+  back** (one change, synced, undoable), **Not now** (asks again next
+  visit) or **Leave them out**. Nothing is restored without asking, since
+  something deleted on another device looks the same. The list is kept
+  apart from the campaign copy, so it survives the cloud copy replacing it.
+  **Open the app on the phone that still shows the gods for a second, and
+  tap Put them back.** (Lists the app rebuilds, history and the roster are
+  not compared.)
+- **Undo takes back only its own change.** Each Undo entry keeps the state
+  after the change as well as before, and Undo merges the before onto now.
+  Another player's entry saved in between survives.
+- **The undo history moved to sessionStorage.** It survives a reload in the
+  same tab, and a new visit starts empty. The old localStorage history is
+  moved into IndexedDB on load (kept, not deleted), which frees the space.
+- **A refused local save** drops the frozen copy and tries again, so the
+  next refresh opens the current one.
+- **A cloud save that fails** now marks the device as ahead of the cloud,
+  in the saved copy too. Before, a refresh would take the cloud's older
+  copy as the truth and lose the unsaved change.
+
+Changed: `04-store-cloud.js`; new `101-state-recovery.js` (in `index.html`
+and `SHELL_ASSETS`).
+
+---
+
 # v44.10 — Fewer corners
 
 `main` delivers this on top of v44.9 (below). `tools/v4410-check.py` passes.
