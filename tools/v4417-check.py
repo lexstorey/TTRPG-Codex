@@ -83,7 +83,9 @@ def main():
         open_chart(pg)
         again = pg.evaluate(STATE)
         check("1 reopening keeps territories, layers and outlines", {k: again[k] for k in ("territories", "layers", "outlines")} == {k: mine[k] for k in ("territories", "layers", "outlines")}, str(again))
-        check("2 reopening goes back to where it was looking", again["zoom"] == mine["zoom"] and abs(again["lat"] - mine["lat"]) <= 2 and abs(again["lng"] - mine["lng"]) <= 2, f"{mine} → {again}")
+        # v44.29: a chart always opens on Fit the chart; only the settings come back
+        fitz = pg.evaluate("() => MapPreview.map.getBoundsZoom(L.latLngBounds([[0, 0], [MapPreview.h, MapPreview.w]]))")
+        check("2 reopening fits the chart (v44.29), settings kept", abs(again["zoom"] - fitz) < 0.15 and again["territories"] == mine["territories"] and again["layers"] == mine["layers"], f"{mine} → {again} fit {fitz}")
         check("1 the bar switch reflects it", pg.get_attribute("#mpBordersToggle", "aria-pressed") == "false")
         close(pg)
 
@@ -113,8 +115,8 @@ def main():
         pg.wait_for_timeout(900)
         close(pg)
         open_chart(pg)
-        z = pg.evaluate("() => ({ zoom: MapPreview.map.getZoom(), fill: Math.min(4, MapPreview.map.getBoundsZoom(L.latLngBounds([[0, 0], [MapPreview.h, MapPreview.w]]), true)) })")
-        check("2 a zoomed-out view is not remembered: the chart opens filled", abs(z["zoom"] - z["fill"]) < 0.05, str(z))
+        z = pg.evaluate("() => ({ zoom: MapPreview.map.getZoom(), fit: MapPreview.map.getBoundsZoom(L.latLngBounds([[0, 0], [MapPreview.h, MapPreview.w]])) })")
+        check("2 a zoomed-out view is not remembered: the chart opens fitted (v44.29)", abs(z["zoom"] - z["fit"]) < 0.15, str(z))
         close(pg)
         check("no JS errors", not errors, "; ".join(errors[:3]))
         b.close()

@@ -593,11 +593,11 @@ var holdingsPane = 'all';       // all | ships | islands
     const pinIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>';
     const chartRows = links.charts.map(m => `
       <button type="button" class="loc-chart-tile" onclick="Modal.close(); MapEditor.open('${m.id}')">
-        <span class="loc-chart-icon">${chartIcon}</span><span class="loc-chart-name">Open chart</span><span class="loc-chart-sub">${esc(m.name || 'Chart')} · ${(m.pins || []).length} marker${(m.pins || []).length === 1 ? '' : 's'}</span>
+        <span class="loc-chart-icon">${chartIcon}</span><span class="loc-chart-name">Open chart</span>
       </button>`).join('');
     const pinRows = links.pins.map(({ map, pin }) => `
       <button type="button" class="loc-chart-tile" onclick="Modal.close(); MapEditor.openAtPin('${map.id}', '${pin.id}')">
-        <span class="loc-chart-icon">${pinIcon}</span><span class="loc-chart-name">Show on ${esc(map.chartType === 'world' ? 'world chart' : 'chart')}</span><span class="loc-chart-sub">${esc(map.name || 'Chart')}</span>
+        <span class="loc-chart-icon">${pinIcon}</span><span class="loc-chart-name">Show on ${esc(map.chartType === 'world' ? 'world chart' : 'chart')}</span>
       </button>`).join('');
     const nameArg = `decodeURIComponent('${encodeURIComponent(loc.name || '')}')`;
     const gallery = saved ? (loc.gallery || []) : [];
@@ -653,7 +653,7 @@ var holdingsPane = 'all';       // all | ships | islands
       media: null,
       body: `${cover}${summary ? Utils.codexNote(summary, { type:'location', id:loc.id || '', location:loc.name }) : ''}`,
       sections: [
-        chartSectionRows ? { html: `<div class="loc-chart-tiles">${chartSectionRows}</div>` } : null,
+        chartSectionRows ? { html: `<div class="loc-chart-tiles${links.charts.length + links.pins.length === 1 ? ' is-one' : ''}">${chartSectionRows}</div>` } : null,
         gallerySection ? { html: gallerySection } : null
       ].filter(Boolean),
       // Connections and Share come from the existing wrappers, as for NPCs.
