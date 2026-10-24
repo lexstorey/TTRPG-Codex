@@ -225,10 +225,10 @@ def connections(pg):
     pg.evaluate("""async () => { Modal.close();
       state.locations = [{ id:'l1', name:'Port Peril', kind:'Settlement' }];
       state.orgs = [{ id:'o1', name:'The Hurricane Crown', memberNpcIds:['n1'] }];
-      state.npcs = [{ id:'n1', name:'Mama Dung', status:'Alive', location:'Port Peril', notes:'Works with Kerdak Bonefist.' },
-        { id:'n2', name:'Kerdak Bonefist', status:'Alive' }, { id:'n4', name:'Ann', status:'Dead' }].concat([5,6,7,8].map(i => ({ id:'n'+i, name:'Deckhand '+i, status:'Alive' })));
+      state.npcs = [{ id:'n1', name:'Mama Dung', status:'Alive', location:'Port Peril', notes:'Works with Kerdak Bonefist and Peg Leg.' },
+        { id:'n2', name:'Kerdak Bonefist', status:'Alive' }, { id:'n3', name:'Peg Leg', status:'Alive' }, { id:'n4', name:'Ann', status:'Dead' }].concat([5,6,7,8,9,10,11,12].map(i => ({ id:'n'+i, name:'Deckhand '+i, status:'Alive' })));
       Utils.invalidateDerivedCaches?.();
-      for (const [role, t] of [['ally','n2'],['sibling','n4'],['friend','n5'],['friend','n6'],['friend','n7'],['friend','n8']]) { try { await CodexRelations.change({type:'npc',id:'n1'}, role, {type:'npc',id:t}, 'add'); } catch (e) {} }
+      for (const [role, t] of [['ally','n2'],['sibling','n4'],['friend','n5'],['friend','n6'],['friend','n7'],['friend','n8'],['friend','n9'],['friend','n10'],['friend','n11'],['friend','n12']]) { try { await CodexRelations.change({type:'npc',id:'n1'}, role, {type:'npc',id:t}, 'add'); } catch (e) {} }
       Utils.invalidateDerivedCaches?.(); App.openNpc('n1'); document.querySelector('#modal .codex-connections-hub').open = true;
       document.querySelector('#modal .codex-connections-view-all').click(); }""")
     pg.wait_for_timeout(600)
@@ -245,7 +245,7 @@ def connections(pg):
     check("  sections by how a tie is known, in order", r["sections"][:3] == ["hand", "data", "notes"], str(r["sections"]))
     check("  a tie to a dead record says so", r["ann"] == "Recorded · Dead", r["ann"])
     check("  mentions say they do not confirm a tie", r["mention"] is True)
-    check("  long sections show three and 'Show N more'", r["more"] == ["Show 3 more"], str(r["more"]))
+    check("  long sections show eight and 'Show N more'", r["more"] == ["Show 2 more"], str(r["more"]))  # v44.25: eight first
     pg.fill("#modal .cx-tools input", "kerdak"); pg.wait_for_timeout(250)
     found = pg.evaluate("() => [...document.querySelectorAll('#modal .cx-row')].filter(r => !r.hidden && !r.closest('[hidden]')).map(r => r.querySelector('b').textContent)")
     check("  search narrows the rows", "Kerdak Bonefist" in found and "Deckhand 5" not in found, str(found))
