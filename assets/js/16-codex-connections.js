@@ -529,12 +529,18 @@
   const clusterHtml = (ref, entry, options={}) => {
     const full = !!options.full;
     const limit = Number.isFinite(options.limit) ? options.limit : 3;
-    const shown = full ? entry.items : entry.items.slice(0, limit);
+    // v44.25: every row is drawn; past the first few they wait behind "Show N more",
+    // which reveals them here in one tap (it used to open the full view, which
+    // then folded them again behind another "Show more").
+    const fold = !full && entry.items.length > limit + 1;
     const aliases = entry.items.every(item => item.alias);
-    const rows = shown.map(item => Components.codexConnectionItem(item,{full})).join('');
-    const hiddenCount = entry.items.length - shown.length;
+    const rows = entry.items.map((item, i) => {
+      const html = Components.codexConnectionItem(item,{full});
+      return fold && i >= limit ? `<div class="cxn-row-hidden">${html}</div>` : html;
+    }).join('');
+    const hiddenCount = fold ? entry.items.length - limit : 0;
     const more = hiddenCount > 0
-      ? `<button type="button" class="cxn-more" onclick="App.openCodexConnections('${Utils.esc(ref.type)}','${Utils.esc(ref.id)}','category:${Utils.esc(entry.key)}')">Show ${hiddenCount} more</button>`
+      ? `<button type="button" class="cxn-more" onclick="this.previousElementSibling.querySelectorAll('.cxn-row-hidden').forEach(r=>r.classList.remove('cxn-row-hidden'));this.remove()">Show ${hiddenCount} more</button>`
       : '';
     // v41.76: collapsible. A long category starts closed so one big group no
     // longer buries everything under it.
@@ -687,7 +693,8 @@
   const sectionFor = entry => entry.group === 'direct' ? (entry.key === 'recorded-roles' ? 'data' : 'hand')
     : entry.group === 'story' ? 'data' : entry.group === 'reference' ? 'notes'
     : entry.group === 'suggestion' ? 'suggest' : entry.group === 'past' ? 'past' : 'data';
-  const SHOW_FIRST = 3;
+  // v44.25: the full view shows eight per section before folding (was three).
+  const SHOW_FIRST = 8;
   const explorerRow = (item, section, badge) => {
     const row = Components.codexConnectionItem(item);
     // Archived rows say what happened (Dead, Sunk, Completed); the others say
