@@ -127,6 +127,19 @@ def main():
         check("2 it is red, labelled, and unlike a marker", look["red"] == "rgb(179, 38, 30)" and look["label"] == "The party" and look["pinBg"] != look["red"], str(look))
         if OUT:
             pg.screenshot(path=os.path.join(OUT, "v4414-party.png"))
+        # v44.15: when not moving, a tap on the party goes through to the marker beneath.
+        pg.evaluate("async () => { const m = state.maps.find(x => x.id === 'm1'), q = m.pins[0]; m.party = { ...m.party, x: q.x, y: q.y }; await Actions.commit('Test party on Quent'); MapPreview.refresh(); }")
+        pg.wait_for_timeout(600)
+        pg.evaluate("() => MapPreview.map.setView(L.latLng(MapPreview.toLeaflet(.5, .5, MapPreview.w, MapPreview.h)), MapPreview.map.getZoom(), { animate: false })")
+        pg.wait_for_timeout(300)
+        fb = pg.locator(".mpc-party-flag").bounding_box()
+        top = pg.evaluate(f"() => {{ const el = document.elementFromPoint({fb['x'] + fb['width'] / 2}, {fb['y'] + fb['height'] / 2}); return !!el?.closest('.mpc-party'); }}")
+        check("2 the party ignores taps unless it is being moved", top is False and "leaflet-interactive" not in (pg.get_attribute(".mpc-party-icon", "class") or ""))
+        pg.mouse.click(fb["x"] + fb["width"] / 2, fb["y"] + fb["height"] / 2)
+        pg.wait_for_timeout(500)
+        check("2 a tap there reaches the marker beneath", pg.evaluate("() => !document.getElementById('mpCallout').hidden || MapPreview.view.kind === 'marker'"))
+        pg.evaluate("() => MapPreview.hideCallout()")
+        party = pg.evaluate("() => state.maps.find(m => m.id === 'm1').party")
         # drag
         pg.click("#mpParty")
         pg.wait_for_timeout(300)

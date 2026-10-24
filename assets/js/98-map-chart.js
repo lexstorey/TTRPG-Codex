@@ -308,8 +308,9 @@
   this.partyMarker?.remove();this.partyMarker=null;
   const p=this.partyHere();if(!this.map||!p)return;
   const html=`<div class="mpc-party${this.movingParty?' is-moving':''}"><span class="mpc-party-ring" aria-hidden="true"></span><span class="mpc-party-flag">${icon.party}</span><span class="mpc-party-label">The party</span></div>`;
-  const m=L.marker(this.toLeaflet(+p.x,+p.y,this.w,this.h),{icon:L.divIcon({className:'mpc-party-icon',iconSize:[44,44],iconAnchor:[22,22],html}),zIndexOffset:5000,draggable:!!this.movingParty,keyboard:true,title:'The party',alt:'The party'});
-  m.on('click',e=>{L.DomEvent.stop(e);if(this.movingParty)return;this.status(`The party${p.by?` · moved by ${App.displayName?.(p.by)||p.by}`:''}. Tap the flag at the top to move it.`);});
+  const m=L.marker(this.toLeaflet(+p.x,+p.y,this.w,this.h),{icon:L.divIcon({className:'mpc-party-icon',iconSize:[44,44],iconAnchor:[22,22],html}),zIndexOffset:5000,draggable:!!this.movingParty,interactive:!!this.movingParty,keyboard:!!this.movingParty,title:'The party',alt:'The party'});
+  // v44.15: only while moving does it take taps (to drag); otherwise a tap goes through to the marker or place beneath.
+  m.on('click',e=>L.DomEvent.stop(e));
   m.on('dragend',()=>this.placeParty(m.getLatLng()));
   m.addTo(this.map);this.partyMarker=m;
  };

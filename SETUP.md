@@ -1,3 +1,15 @@
+# v44.15 — The party lets taps through
+
+`main` delivers this on top of v44.14 (below). `tools/v4414-check.py` passes.
+
+With the party on a place, the place under it could no longer be tapped.
+The party marker now ignores taps (Leaflet `interactive: false`, and
+`pointer-events: none` in 54) unless the bar's flag is on, when it can be
+dragged. Moving it is only ever through the flag. Changed: `98-map-chart.js`,
+`assets/css/54-map-chart.css`; `tools/v4414-check.py` gains two assertions.
+
+---
+
 # v44.14 — The party on the chart
 
 `main` delivers this on top of v44.13 (below). `tools/v4414-check.py` passes.
