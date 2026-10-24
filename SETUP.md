@@ -1,3 +1,17 @@
+# v44.18 — A quieter party marker
+
+`main` delivers this on top of v44.17 (below). `tools/v4414-check.py` passes.
+
+- The party marker never responds to a touch, even while moving it: no
+  dragging, no tap. Taps go through to whatever is beneath. The only way to
+  move it is the flag in the bar, then a tap on the chart.
+- Off screen it was a 24px disc. It is now a thin red sliver (3 × 16px) on
+  the edge nearest the party, level with it, and it is not tappable.
+
+Changed: `98-map-chart.js`, `assets/css/54-map-chart.css`.
+
+---
+
 # v44.17 — Charts remember you
 
 `main` delivers this on top of v44.16 (below). `tools/v4417-check.py` passes.

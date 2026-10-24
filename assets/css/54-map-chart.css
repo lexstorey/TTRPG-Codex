@@ -373,13 +373,11 @@ body:has(#mpShell) #toast { top: calc(64px + env(safe-area-inset-top)); bottom: 
 .mpc-danger-fill { background: #b3261e !important; border-color: #b3261e !important; color: #fff4dc !important; }
 
 /* v44.15: the party marker lets taps through unless the party is being moved. */
-.mpc-party-icon:not(.leaflet-interactive), .mpc-party-icon:not(.leaflet-interactive) * { pointer-events: none !important; }
+.mpc-party-icon, .mpc-party-icon * { pointer-events: none !important; }
 
-/* v44.15: the party off screen — a red half-disc at the edge on its side. */
-.mpc-party-edge {
-  position: absolute; z-index: 450; width: 24px; height: 24px; padding: 0; border: 2px solid #fff4dc; border-radius: 999px;
-  background: #b3261e; box-shadow: 0 2px 6px rgba(0,0,0,.45); cursor: pointer;
-}
-.mpc-party-edge::after { content: ""; position: absolute; inset: -12px; }
+/* v44.18: the party off screen — a thin red sliver on that edge, not a control. */
+.mpc-party-edge { position: absolute; z-index: 450; pointer-events: none; background: #b3261e; border-radius: 2px; box-shadow: 0 0 4px rgba(179,38,30,.6); }
+.mpc-party-edge[data-side="left"], .mpc-party-edge[data-side="right"] { width: 3px; height: 16px; }
+.mpc-party-edge[data-side="top"], .mpc-party-edge[data-side="bottom"] { width: 16px; height: 3px; }
 .mpc-party-edge[hidden] { display: none; }
 .mpc .mp-body { overflow: hidden; }

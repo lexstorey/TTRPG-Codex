@@ -106,7 +106,7 @@
   el.innerHTML=`<header class="mpc-bar" id="mpBar"></header>
    <div class="mp-body"><div id="mpMap" class="mp-map" aria-label="Chart: ${esc(chart.name)}"></div>
     <div id="mpCallout" class="mpc-callout" hidden></div>
-    <button type="button" id="mpPartyEdge" class="mpc-party-edge" aria-label="The party is off screen. Go to the party" hidden></button>
+    <div id="mpPartyEdge" class="mpc-party-edge" aria-hidden="true" hidden></div>
     <aside id="mpSheet" class="mpc-sheet" aria-label="Chart details">
      <button type="button" class="mpc-handle" id="mpHandle" aria-label="Show more"><span aria-hidden="true"></span></button>
      <div class="mpc-tabs" id="mpTabs" role="tablist" aria-label="Chart sections"></div>
@@ -321,14 +321,11 @@
   this.partyMarker?.remove();this.partyMarker=null;
   const p=this.partyHere();if(!this.map||!p)return;
   const html=`<div class="mpc-party${this.movingParty?' is-moving':''}"><span class="mpc-party-ring" aria-hidden="true"></span><span class="mpc-party-flag">${icon.party}</span><span class="mpc-party-label">The party</span></div>`;
-  const m=L.marker(this.toLeaflet(+p.x,+p.y,this.w,this.h),{icon:L.divIcon({className:'mpc-party-icon',iconSize:[44,44],iconAnchor:[22,22],html}),zIndexOffset:5000,draggable:!!this.movingParty,interactive:!!this.movingParty,keyboard:!!this.movingParty,title:'The party',alt:'The party'});
-  // v44.15: only while moving does it take taps (to drag); otherwise a tap goes through to the marker or place beneath.
-  m.on('click',e=>L.DomEvent.stop(e));
-  m.on('dragend',()=>this.placeParty(m.getLatLng()));
+  const m=L.marker(this.toLeaflet(+p.x,+p.y,this.w,this.h),{icon:L.divIcon({className:'mpc-party-icon',iconSize:[44,44],iconAnchor:[22,22],html}),zIndexOffset:5000,draggable:false,interactive:false,keyboard:false,title:'The party',alt:'The party'});
+  // v44.18: the marker never takes a touch; taps go through to what is beneath. Only the bar's flag moves it.
   m.addTo(this.map);this.partyMarker=m;
   // v44.15: off screen, a red half-disc peeks in from the edge on the party's side.
   if(!this.partyEdgeBound){this.partyEdgeBound=this.map;this.map.on('move zoom resize',()=>this.placePartyEdge());}
-  const edge=document.getElementById('mpPartyEdge');if(edge)edge.onclick=()=>this.focusParty();
   this.placePartyEdge();
  };
  P.placePartyEdge=function(){
@@ -337,8 +334,12 @@
   const size=this.map.getSize(),pt=this.map.latLngToContainerPoint(this.toLeaflet(+p.x,+p.y,this.w,this.h));
   const bottom=size.y-(narrow()?(document.getElementById('mpSheet')?.offsetHeight||0):0);
   if(pt.x>=0&&pt.x<=size.x&&pt.y>=0&&pt.y<=bottom){edge.hidden=true;return;}
-  const r=12,x=Math.min(size.x,Math.max(0,pt.x)),y=Math.min(bottom,Math.max(0,pt.y));
-  edge.hidden=false;edge.style.left=(x-r)+'px';edge.style.top=(y-r)+'px';
+  // A thin red sliver on the edge nearest the party, level with it: a hint, not a control.
+  const side=pt.x<0?'left':pt.x>size.x?'right':pt.y<0?'top':'bottom',len=16,pad=4;
+  const y=Math.min(bottom-len/2-pad,Math.max(len/2+pad,pt.y)),x=Math.min(size.x-len/2-pad,Math.max(len/2+pad,pt.x));
+  edge.hidden=false;edge.dataset.side=side;
+  edge.style.left=(side==='left'?0:side==='right'?size.x-3:x-len/2)+'px';
+  edge.style.top=(side==='top'?0:side==='bottom'?bottom-3:y-len/2)+'px';
  };
  P.toggleMoveParty=function(on=!this.movingParty){
   if(this.draft)return this.status('Save or cancel the border first.');
@@ -346,7 +347,7 @@
   this.movingParty=on;this.hideCallout();
   document.getElementById('mpShell')?.classList.toggle('mpc-moving-party',on);
   this.renderBar();this.paintParty();
-  if(on){if(narrow())this.setSheet('peek');this.status(this.partyHere()?'Tap the chart where the party is now, or drag the red flag.':'Tap the chart where the party is.');}
+  if(on){if(narrow())this.setSheet('peek');this.status('Tap the chart where the party is.');}
   else this.status('');
  };
  P.placeParty=function(latlng){
