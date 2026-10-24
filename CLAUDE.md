@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v44.26**.
+Current version: **web-v44.27**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -87,7 +87,7 @@ Miss the third and it works online and 404s offline.
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
 `assets/js/00-config.js`, and all 187 `?v=` strings in `index.html`. A
-`sed -i 's/web-v44\.26/web-v44.27/g' index.html sw.js assets/js/00-config.js`
+`sed -i 's/web-v44\.27/web-v44.28/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -740,7 +740,9 @@ less the sheet; it calls `focusParty`.
 outlines, view: {center, zoom, level}}`): read in `P.open` (and a saved view
 becomes `opts.restore` unless a pin or trail restore is given), written by
 `P.saveViewSettings()` from the Layers chips, quick views and the bar switch,
-and on `moveend`. `tools/v4417-check.py`.
+and on `moveend`. `tools/v4417-check.py`. Since v44.27 a saved view (`restore.saved`) further out
+than the fill zoom (`min(4, getBoundsZoom(bounds, true))`) is dropped and the
+chart fills instead.
 
 **v44.19 — islands give way** (96): island markers get `zIndexOffset: -1000`, so
 a tap where one overlaps a settlement, holding or landmark opens that one.

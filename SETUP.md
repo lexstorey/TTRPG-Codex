@@ -1,3 +1,16 @@
+# v44.27 — Charts open filled
+
+`main` delivers this on top of v44.26 (below). `tools/v4417-check.py` passes
+(its new assertion fails on v44.26).
+
+Since v44.17 a chart reopens where you last left it. Having zoomed out once,
+it then always opened zoomed out — the whole chart small in dark bars. A
+remembered view further out than "fill the screen" is no longer brought back:
+the chart opens filled, as it did before. A closer remembered view (and its
+position) still comes back. Changed: `98-map-chart.js`.
+
+---
+
 # v44.26 — See-through pictures
 
 `main` delivers this with v44.25 (below) on top of v44.24.
