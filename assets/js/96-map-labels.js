@@ -30,7 +30,9 @@
    const region=category==='islands',landmark=category==='landmarks',meta=MapEditor.kindMeta(kind);
    const glyph=region?'':landmark?`<span class="mp-landmark-symbol">${this.landmarkSymbol(kind)}</span>`:`<span class="map-pin-dot"></span>`;
    const icon=L.divIcon({className:'mp-feature-icon',iconSize:[44,44],iconAnchor:[22,22],html:`<div class="map-pin mp-feature ${meta.cls} ${region?'mp-island-feature':landmark?'mp-landmark-feature':''}">${glyph}<span class="map-pin-hold-ring" aria-hidden="true"><svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="11"></circle></svg></span><span class="mp-feature-label">${this.esc(p.label)}</span></div>`});
-   const marker=L.marker(this.toLeaflet(p.x,p.y,this.w,this.h),{icon,pmIgnore:true,title:p.label||'Location',alt:p.label||'Location'});
+   // v44.19: islands sit under everything else, so a tap that lands on an island and a
+   // settlement, holding or landmark together picks the smaller marker.
+   const marker=L.marker(this.toLeaflet(p.x,p.y,this.w,this.h),{icon,pmIgnore:true,zIndexOffset:region?-1000:0,title:p.label||'Location',alt:p.label||'Location'});
    this.bindPinHold(marker,p);marker.addTo(this.pinGroup);
    marker.bindTooltip(this.esc(p.label),{direction:'top',offset:[0,-16],className:'mp-feature-tooltip'});
    const select=()=>{this.activePin=p.id;this.refreshPinLabels();};
