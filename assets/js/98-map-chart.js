@@ -93,7 +93,7 @@
   const kept=views.get(chart.id);
   if(kept){if(typeof kept.territoriesOn==='boolean')this.territoriesOn=kept.territoriesOn;if(typeof kept.outlines==='boolean')this.individualBorders=kept.outlines;
    if(Array.isArray(kept.layers)){const known=new Set(this.categories().map(c=>c[0]));this.mapLayers=new Set(kept.layers.filter(k=>known.has(k)));}}
-  if(!opts.restore&&!pin&&kept?.view&&String(kept.view.level)===String(this.levelId))opts={...opts,restore:{center:kept.view.center,zoom:kept.view.zoom}};
+  if(!opts.restore&&!pin&&kept?.view&&String(kept.view.level)===String(this.levelId))opts={...opts,restore:{center:kept.view.center,zoom:kept.view.zoom,saved:true}};
   this.selectedId=null;this.activePin=null;this.markerFilter='all';this.territoryQuery='';this.claimSource=null;
   const saved=store.get();this.tab=this.tabs().includes(saved)?saved:'markers';this.markerQuery='';
   this.view={kind:'tab'};this.sheet='peek';
@@ -150,7 +150,11 @@
   this.map.on('pm:drawstart',()=>this.hideCallout());
   // Returning to a chart: put the view back (the engine's animated fill was skipped, below).
   const r=this.restore;this.restore=null;
-  if(r?.center&&Number.isFinite(r.zoom))this.map.setView(r.center,r.zoom,{reset:true});
+  // v44.27: a remembered view further out than "fill the screen" is not brought back —
+  // charts open filled, as before v44.17; a closer remembered view still is.
+  const fillZoom=Math.min(4,this.map.getBoundsZoom(L.latLngBounds([[0,0],[this.h,this.w]]),true));
+  if(r?.saved&&Number.isFinite(r.zoom)&&r.zoom<fillZoom-0.01)this.fitView(true);
+  else if(r?.center&&Number.isFinite(r.zoom))this.map.setView(r.center,r.zoom,{reset:true});
   const f=this.focus;this.focus=null;
   if(f?.pinId){this.focusPin(f.pinId,false);if(f.openInfo)setTimeout(()=>{if(this.isOpen())MapEditor.openPinInfo(f.pinId);},150);}
  };
