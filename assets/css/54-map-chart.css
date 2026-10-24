@@ -371,3 +371,6 @@ body:has(#mpShell) #toast { top: calc(64px + env(safe-area-inset-top)); bottom: 
 .mpc-history-clear { margin-top: 14px; flex-wrap: wrap; }
 .mpc-history-clear .mpc-note { flex: 1 1 100%; margin: 0 0 6px; }
 .mpc-danger-fill { background: #b3261e !important; border-color: #b3261e !important; color: #fff4dc !important; }
+
+/* v44.15: the party marker lets taps through unless the party is being moved. */
+.mpc-party-icon:not(.leaflet-interactive), .mpc-party-icon:not(.leaflet-interactive) * { pointer-events: none !important; }
