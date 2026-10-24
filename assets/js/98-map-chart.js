@@ -20,6 +20,13 @@
  const TONE={Independent:'ok',Owned:'ok',Allied:'ok',   // v44.6: Owned — the party's own land
  Occupied:'warn',Contested:'warn',Unknown:''};
  const narrow=()=>window.matchMedia('(max-width:899px)').matches;
+ // v44.17 (Alex): each person's view of each chart is remembered on this device —
+ // territories on or off, which marker layers, outlines, and where they were looking.
+ const VIEW_KEY=()=>Campaign.localKey('shackles-chart-view:'+(App.currentRosterEntry?.()?.id||state.settings.playerName||'guest'));
+ const views={all(){try{return JSON.parse(localStorage.getItem(VIEW_KEY())||'{}')||{};}catch{return {};}},
+  get(id){return this.all()[String(id)]||null;},
+  set(id,patch){try{const a=this.all();a[String(id)]={...(a[String(id)]||{}),...patch};localStorage.setItem(VIEW_KEY(),JSON.stringify(a));}catch{}}};
+ P.saveViewSettings=function(){if(!this.chart)return;views.set(this.chart.id,{territoriesOn:!!this.territoriesOn,layers:[...this.mapLayers],outlines:!!this.individualBorders});};
  const store={get(){try{return localStorage.getItem(TAB_KEY);}catch{return null;}},set(v){try{localStorage.setItem(TAB_KEY,v);}catch{}}};
  // v44.4: a world chart groups its markers (Settlements, Islands…); a town plan or a bastion plan
  // lists its own marker kinds, so a fort's Gatehouse is a Defence, not a "Landmark".
@@ -83,6 +90,10 @@
   this.read();this.history=[];this.draft=null;this.draftLayer=null;this.pinsOn=true;this.territoriesOn=true;this.movingParty=false;document.getElementById('mpShell')?.classList.remove('mpc-moving-party');
   this.mapLayers=new Set(this.categories().map(c=>c[0]));this.pinKinds=new Set(MapEditor.kindOrder);this.regionNames=true;
   this.editing=false;this.editTarget=this.canEditMarkers()?'markers':'borders';this.highlightOwner=null;this.individualBorders=false;
+  const kept=views.get(chart.id);
+  if(kept){if(typeof kept.territoriesOn==='boolean')this.territoriesOn=kept.territoriesOn;if(typeof kept.outlines==='boolean')this.individualBorders=kept.outlines;
+   if(Array.isArray(kept.layers)){const known=new Set(this.categories().map(c=>c[0]));this.mapLayers=new Set(kept.layers.filter(k=>known.has(k)));}}
+  if(!opts.restore&&!pin&&kept?.view&&String(kept.view.level)===String(this.levelId))opts={...opts,restore:{center:kept.view.center,zoom:kept.view.zoom}};
   this.selectedId=null;this.activePin=null;this.markerFilter='all';this.territoryQuery='';this.claimSource=null;
   const saved=store.get();this.tab=this.tabs().includes(saved)?saved:'markers';this.markerQuery='';
   this.view={kind:'tab'};this.sheet='peek';
@@ -135,6 +146,7 @@
   // is a whole chart on each side so any edge can still be lifted above the sheet.
   this.map.setMaxBounds(L.latLngBounds([[0,0],[this.h,this.w]]).pad(1));
   this.map.on('click',e=>this.mapTap(e));
+  this.map.on('moveend',()=>{clearTimeout(this.viewTimer);this.viewTimer=setTimeout(()=>{if(!this.map||!this.chart||this.mounting)return;const c=this.map.getCenter();views.set(this.chart.id,{view:{center:[c.lat,c.lng],zoom:this.map.getZoom(),level:String(this.levelId)}});},400);});
   this.map.on('pm:drawstart',()=>this.hideCallout());
   // Returning to a chart: put the view back (the engine's animated fill was skipped, below).
   const r=this.restore;this.restore=null;
@@ -360,7 +372,7 @@
  // While moving the party, a tap on a border or a marker puts the party there instead of opening it.
  // (the guards sit at the top of P.inspect and P.pinInfo, below, which replace earlier ones)
  P.toggleTerritories=function(){
-  this.territoriesOn=!this.territoriesOn;this.paintTerritories();this.renderBar();
+  this.territoriesOn=!this.territoriesOn;this.paintTerritories();this.renderBar();this.saveViewSettings();
   if(this.view?.kind==='tab'&&this.tab==='layers')this.renderPanel();
   this.status(this.territoriesOn?'Territories shown.':'Territories hidden.');
  };
@@ -517,7 +529,7 @@
    if(k==='territories'){this.territoriesOn=!this.territoriesOn;this.paintTerritories();this.renderBar();}
    else if(k==='outlines'){this.individualBorders=!this.individualBorders;this.paintTerritories();}
    else{if(this.mapLayers.has(k))this.mapLayers.delete(k);else this.mapLayers.add(k);this.paintPins();}
-   this.renderPanel();
+   this.saveViewSettings();this.renderPanel();
   });
   panel.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{
    const v=b.dataset.view;
@@ -525,7 +537,7 @@
    if(v==='places'){this.mapLayers=new Set(this.chart.chartType==='world'?['islands','settlements','holdings']:all);this.territoriesOn=false;}
    else if(v==='borders'){this.mapLayers=new Set();this.territoriesOn=true;}
    else{this.mapLayers=new Set(all);this.territoriesOn=true;}
-   this.paintPins();this.paintTerritories();this.renderPanel();this.renderBar();
+   this.paintPins();this.paintTerritories();this.renderPanel();this.renderBar();this.saveViewSettings();
   });
  };
 

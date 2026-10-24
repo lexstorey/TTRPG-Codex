@@ -1,3 +1,22 @@
+# v44.17 — Charts remember you
+
+`main` delivers this on top of v44.16 (below). `tools/v4417-check.py` passes.
+The full suite (run across v44.14–v44.16) matches v44.12 apart from the new
+checks, which pass.
+
+Each chart used to open with territories on, every marker layer on and the
+whole chart in view. Now, per person on this device, each chart remembers:
+territories shown or hidden, which marker layers are on, Outline each
+territory, and where it was looking (centre and zoom, for that level). It
+comes back on reopening and after a reload. Opening a chart at a marker
+still goes to the marker; Fit the chart still fits. Another person signed
+in on the same device has their own. Stored in localStorage
+(`shackles-chart-view:<person>`), never in the campaign.
+
+Changed: `98-map-chart.js`.
+
+---
+
 # v44.16 — Where the party is
 
 `main` delivers this on top of v44.15 (below). `tools/v4414-check.py` passes.
