@@ -1,3 +1,25 @@
+# v44.13 — People on charts
+
+`main` delivers this on top of v44.12 (below). `tools/v4413-check.py` passes.
+SUITE_LINE
+
+Seeing who lives at a place took ⋯ › Connections › People › a person › Open
+source entry, and the list had no faces. Now:
+
+- **A People tab** on every chart (not bastion plans), with a count: the
+  people whose location is the chart's own place first, then each marker's
+  place, grouped under the place's name (tap it to open the place). Each
+  person is a row with a round portrait (or initial), name, role · race and
+  attitude; the dead sort last and say Dead; a DM sees secret people marked
+  DM only, players never see them. Eight or more people get a search.
+- **A marker's sheet** shows "People here" with the first four and See all,
+  which opens the People tab at that place.
+- Tapping a person opens them.
+
+Changed: `98-map-chart.js`, `assets/css/54-map-chart.css`.
+
+---
+
 # v44.12 — Whose rolls
 
 `main` delivers this on top of v44.11 (below). `tools/v4412-check.py` passes.

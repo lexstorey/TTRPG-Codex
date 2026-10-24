@@ -13,7 +13,7 @@
    the screens that pause while a chart is open keep working. */
 (()=>{
  const P=MapPreview,esc=v=>Utils.esc(String(v??''));
- const TAB_KEY='shackles-chart-tab',TABS=['markers','territories','factions','layers'];
+ const TAB_KEY='shackles-chart-tab',TABS=['markers','people','territories','factions','layers'];
  const CATS=[['settlements','Settlements'],['islands','Islands'],['holdings','Holdings'],['landmarks','Landmarks'],['other','Other markers']];
  const CAT_OF={region:'islands',port:'settlements',holding:'holdings',poi:'landmarks',quest:'landmarks',shop:'landmarks',danger:'other'};
  const TYPE_LABEL={world:'World chart',place:'Place chart',bastion:'Bastion plan'};
@@ -242,12 +242,12 @@
 
  P.counts=function(){
   const items=this.currentItems(),owners=new Set(items.map(t=>this.owner(t)).filter(Boolean));
-  return {markers:this.visiblePins().length,territories:items.length,factions:owners.size,contested:items.filter(t=>t.status==='Contested').length};
+  return {markers:this.visiblePins().length,people:this.peopleCount(),territories:items.length,factions:owners.size,contested:items.filter(t=>t.status==='Contested').length};
  };
  P.renderTabs=function(){const host=document.getElementById('mpTabs');if(host)keepFocus(host,'data-tab',()=>this.drawTabs());};
  P.drawTabs=function(){
   const host=document.getElementById('mpTabs');if(!host||!this.chart)return;
-  const c=this.counts(),label={markers:'Markers',territories:'Territories',factions:'Factions',layers:'Layers'};
+  const c=this.counts(),label={markers:'Markers',people:'People',territories:'Territories',factions:'Factions',layers:'Layers'};
   host.hidden=!!this.editing;
   host.innerHTML=this.tabs().map(k=>`<button type="button" role="tab" id="mpTab-${k}" aria-selected="${this.tab===k&&this.view.kind==='tab'}" data-tab="${k}">${label[k]}${k==='layers'?'':` <span class="mpc-count">${c[k]}</span>`}</button>`).join('');
   host.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
@@ -277,10 +277,52 @@
   if(this.view.kind==='territory')return this.inspect(this.view.id);
   if(this.view.kind==='marker')return this.markerSheet(this.view.id);
   if(this.view.kind==='engine')return;
-  const html={markers:()=>this.markersTab(),territories:()=>this.territoriesTab(),factions:()=>this.factionsTab(),layers:()=>this.layersTab()}[this.tab]();
+  const html={markers:()=>this.markersTab(),people:()=>this.peopleTab(),territories:()=>this.territoriesTab(),factions:()=>this.factionsTab(),layers:()=>this.layersTab()}[this.tab]();
   panel.innerHTML=html;panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby','mpTab-'+this.tab);
   this.bindTab(panel);panel.scrollTop=0;
+  if(this.tab==='people'&&this.peopleFocus){const g=[...panel.querySelectorAll('[data-people-place]')].find(x=>x.dataset.peoplePlace===this.peopleFocus);this.peopleFocus=null;if(g)panel.scrollTop=g.offsetTop-panel.offsetTop-8;}
  };
+
+ // ---------------------------------------------------------------- people tab
+ // v44.13 (Alex: "viewing the people who live at a place is pretty important
+ // and it's hidden away"). Everyone whose location is this chart's own place,
+ // then each marker's place, with faces; a marker's sheet shows them too.
+ P.peopleOf=function(place){
+  const key=place&&Utils.locationKey(place.name);if(!key)return [];
+  const vis=r=>!Utils.canViewSecret||Utils.canViewSecret(r);
+  return (state.npcs||[]).filter(n=>vis(n)&&Utils.locationKey(n.location)===key)
+   .sort((a,b)=>((a.status==='Dead')-(b.status==='Dead'))||String(a.name||'').localeCompare(String(b.name||'')));
+ };
+ P.peopleGroups=function(){
+  if(!this.chart)return [];
+  const seen=new Set(),out=[];
+  const add=(place,pin)=>{if(!place||seen.has(String(place.id)))return;seen.add(String(place.id));const people=this.peopleOf(place);if(people.length)out.push({place,pin,people});};
+  add(this.placeFor({label:this.chart.name}),null);
+  this.visiblePins().map(p=>({p,place:this.placeFor(p)})).filter(x=>x.place)
+   .sort((a,b)=>a.place.name.localeCompare(b.place.name)).forEach(x=>add(x.place,x.p));
+  return out;
+ };
+ P.peopleCount=function(){return new Set(this.peopleGroups().flatMap(g=>g.people.map(n=>String(n.id)))).size;};
+ P.personFace=function(n,cls='mpc-face'){
+  const src=Utils.safeImageUrl(ImageCache.resolve('npcs',n)||'');
+  return `<span class="${cls}${n.status==='Dead'?' is-dead':''}" aria-hidden="true">${src?`<img src="${esc(src)}" alt="" loading="lazy" decoding="async">`:esc((n.name||'?').trim().charAt(0).toUpperCase())}</span>`;
+ };
+ P.personRow=function(n){
+  const dead=n.status==='Dead',sub=[n.job,n.race].filter(Boolean).join(' · ');
+  const tag=dead?'Dead':(n.attitude||'');
+  const cls=tag?(Utils.attitudeChipClass?Utils.attitudeChipClass(n.attitude,dead):''):'';
+  return `<button type="button" class="mpc-row mpc-person" data-npc="${esc(n.id)}">${this.personFace(n)}<span class="mpc-row-text"><span class="mpc-row-name">${esc(n.name||'Unnamed')}${n.secret===true?' <span class="mpc-secret">DM only</span>':''}</span>${sub?`<span class="mpc-row-sub">${esc(sub)}</span>`:''}</span>${tag?`<span class="chip mpc-tag ${esc(cls)}">${esc(tag)}</span>`:''}<span class="mpc-chev" aria-hidden="true">${icon.chev}</span></button>`;
+ };
+ P.peopleTab=function(){
+  const groups=this.peopleGroups(),q=Utils.locationKey(this.peopleQuery||'');
+  if(!groups.length)return '<p class="mpc-note">No one in the Codex lives at a place on this chart yet. Set a person\'s location to one of its places and they appear here.</p>';
+  const total=this.peopleCount(),match=n=>!q||Utils.locationKey([n.name,n.job,n.race,n.attitude].join(' ')).includes(q);
+  const find=total>=8?`<label class="mpc-search"><input type="search" id="mpPeopleFind" placeholder="Search ${total} people" aria-label="Search people" value="${esc(this.peopleQuery||'')}"></label>`:'';
+  const body=groups.map(g=>{const list=g.people.filter(match);if(!list.length)return '';
+   return `<section class="mpc-people-group" data-people-place="${esc(g.place.id)}"><h3 class="mpc-group-h"><button type="button" class="mpc-link" data-place="${esc(g.place.id)}">${esc(g.place.name)} ›</button><span class="mpc-count">${list.length}</span></h3><div class="mpc-list">${list.map(n=>this.personRow(n)).join('')}</div></section>`;}).join('');
+  return find+(body||'<p class="mpc-note">No one matches.</p>');
+ };
+ P.showPeople=function(placeId){this.tab='people';this.peopleFocus=String(placeId||'');this.view={kind:'tab'};this.renderTabs();this.renderPanel();if(this.sheet!=='full')this.setSheet('half');};
 
  // ---------------------------------------------------------------- markers tab
  P.placeFor=function(p){const key=Utils.locationKey(Utils.tidyLocation(p.label||''));return key?(state.locations||[]).find(l=>Utils.locationKey(l.name)===key&&(!Utils.canViewSecret||Utils.canViewSecret(l))):null;};
@@ -374,6 +416,10 @@
   panel.querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>{const k=b.dataset.group,s=this.openGroups;if(s.has(k))s.delete(k);else s.add(k);this.renderPanel();[...document.querySelectorAll('#mpPanel [data-group]')].find(x=>x.dataset.group===k)?.focus({preventScroll:true});});
   panel.querySelectorAll('[data-pin]').forEach(b=>b.onclick=()=>{if(this.sheet==='full')this.setSheet('half');this.focusPin(b.dataset.pin);this.markerSheet(b.dataset.pin);});
   panel.querySelectorAll('[data-territory]').forEach(b=>b.onclick=()=>this.inspect(b.dataset.territory,true));
+  panel.querySelectorAll('[data-npc]').forEach(b=>b.onclick=()=>App.openNpc(b.dataset.npc));
+  panel.querySelectorAll('.mpc-people-group [data-place]').forEach(b=>b.onclick=()=>App.openLocation(b.dataset.place));
+  const pfind=panel.querySelector('#mpPeopleFind');
+  if(pfind)pfind.oninput=()=>{this.peopleQuery=pfind.value;const pos=pfind.selectionStart;this.renderPanel();const f=document.getElementById('mpPeopleFind');f?.focus();try{f?.setSelectionRange(pos,pos);}catch{}};
   const find=panel.querySelector('#mpTerritoryFind');
   if(find)find.oninput=()=>{this.territoryQuery=find.value;const pos=find.selectionStart;this.renderPanel();const f=document.getElementById('mpTerritoryFind');f?.focus();try{f?.setSelectionRange(pos,pos);}catch{}};
   const mfind=panel.querySelector('#mpMarkerFind');
@@ -434,11 +480,12 @@
   const kind=Utils.normalizeMapPinKind(p.kind,this.chart.chartType),meta=MapEditor.kindMeta(kind),place=this.placeFor(p),t=this.territoryAt(Number(p.x),Number(p.y)),also=this.alsoOn(p),levels=this.levels();
   const fact=(label,value)=>value?`<div class="rs-fact"><dt>${label}</dt><dd>${value}</dd></div>`:'';
   const link=(text,attrs)=>`<button type="button" class="mpc-link" ${attrs}>${esc(text)} ›</button>`;
-  const editOk=this.canEditMarkers();
+  const editOk=this.canEditMarkers(),people=this.peopleOf(place);
   panel.innerHTML=`<button type="button" class="mpc-backlink" id="mpSheetBack">‹ Markers</button>
    <header class="rs-identity mpc-identity">${this.pinTile(p)}<div class="rs-identity-body"><h2 class="mpc-h2">${esc(p.label||'Unnamed marker')}</h2><div class="rs-chips"><span class="rs-chip rs-chip-lead">${esc(meta.label)}</span><span class="rs-chip">Marker</span></div></div></header>
    <dl class="rs-facts mpc-facts">${fact('Codex place',place?link(place.name,`data-place="${esc(place.id)}"`):'')}${fact('Territory',t?link(t.name,`data-territory="${esc(t.id)}"`):'')}${levels.length>1?fact('Level',esc(this.level()?.name||'')):''}${also.map(a=>fact('Also on',link(a.map.name,`data-also="${esc(a.map.id)}" data-also-pin="${esc(a.pin?.id||'')}"`))).join('')}</dl>
    ${p.note?`<p class="mpc-notes">${Utils.nl?Utils.nl(p.note):esc(p.note)}</p>`:''}
+   ${people.length?`<section class="mpc-here"><h3 class="mpc-group-h">People here <span class="mpc-count">${people.length}</span></h3><div class="mpc-list">${people.slice(0,4).map(n=>this.personRow(n)).join('')}</div>${people.length>4?`<button type="button" class="mpc-link mpc-see-all" id="mpPeopleAll">See all ${people.length} ›</button>`:''}</section>`:''}
    <div class="mpc-actions"><button type="button" class="mpc-primary" id="mpPinOpen">${place?'Open place':'Open'}</button>${editOk?'<button type="button" class="mpc-quiet" id="mpPinEdit">Edit</button><button type="button" class="mpc-quiet mpc-danger" id="mpPinDelete">Delete</button>':''}</div>`;
   panel.scrollTop=0;if(this.sheet==='peek')this.setSheet('half');
   document.getElementById('mpSheetBack').onclick=()=>{this.tab='markers';this.view={kind:'tab'};this.renderTabs();this.renderPanel();};
@@ -447,6 +494,8 @@
   document.getElementById('mpPinDelete')?.addEventListener('click',()=>{this.view={kind:'tab'};this.hideCallout();Actions.deleteMapPin(this.chart.id,p.id);});
   panel.querySelector('[data-place]')?.addEventListener('click',e=>App.openLocation(e.currentTarget.dataset.place));
   panel.querySelector('[data-territory]')?.addEventListener('click',e=>this.inspect(e.currentTarget.dataset.territory,true));
+  panel.querySelectorAll('[data-npc]').forEach(b=>b.onclick=()=>App.openNpc(b.dataset.npc));
+  document.getElementById('mpPeopleAll')?.addEventListener('click',()=>this.showPeople(place.id));
   panel.querySelectorAll('[data-also]').forEach(b=>b.onclick=()=>this.open(b.dataset.also,b.dataset.alsoPin?{pinId:b.dataset.alsoPin}:{}));
  };
  // Long-press: the marker's own menu (place, location views, chart links, facility).
