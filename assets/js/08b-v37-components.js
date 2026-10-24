@@ -588,15 +588,16 @@ var holdingsPane = 'all';       // all | ships | islands
       ? `<span class="npc-detail-avatar"><img src="${esc(avatarSrc)}" alt="" loading="lazy" decoding="async"></span>`
       : '';
     // Charts NAMED after this place open directly; pin rows jump to markers.
+    // v44.28: two icon tiles side by side (were two full-width rows).
+    const chartIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l6-3 6 3 4-2v12l-4 2-6-3-6 3z"/><path d="M10 4v13M16 7v12"/></svg>';
+    const pinIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>';
     const chartRows = links.charts.map(m => `
-      <button type="button" class="lrow loc-link-row" onclick="Modal.close(); MapEditor.open('${m.id}')">
-        <span class="lrow-main"><span class="lrow-text"><span class="lrow-title">Open the ${esc(m.name || 'chart')} chart</span><span class="lrow-sub">Dedicated chart of this place · ${(m.pins || []).length} marker${(m.pins || []).length === 1 ? '' : 's'}</span></span></span>
-        <span class="lrow-end"><span class="lrow-chevron">›</span></span>
+      <button type="button" class="loc-chart-tile" onclick="Modal.close(); MapEditor.open('${m.id}')">
+        <span class="loc-chart-icon">${chartIcon}</span><span class="loc-chart-name">Open chart</span><span class="loc-chart-sub">${esc(m.name || 'Chart')} · ${(m.pins || []).length} marker${(m.pins || []).length === 1 ? '' : 's'}</span>
       </button>`).join('');
     const pinRows = links.pins.map(({ map, pin }) => `
-      <button type="button" class="lrow loc-link-row" onclick="Modal.close(); MapEditor.openAtPin('${map.id}', '${pin.id}')">
-        <span class="lrow-main"><span class="lrow-text"><span class="lrow-title">Show on ${esc(map.name || 'map')}</span><span class="lrow-sub">Opens the chart centred on this marker</span></span></span>
-        <span class="lrow-end"><span class="lrow-chevron">›</span></span>
+      <button type="button" class="loc-chart-tile" onclick="Modal.close(); MapEditor.openAtPin('${map.id}', '${pin.id}')">
+        <span class="loc-chart-icon">${pinIcon}</span><span class="loc-chart-name">Show on ${esc(map.chartType === 'world' ? 'world chart' : 'chart')}</span><span class="loc-chart-sub">${esc(map.name || 'Chart')}</span>
       </button>`).join('');
     const nameArg = `decodeURIComponent('${encodeURIComponent(loc.name || '')}')`;
     const gallery = saved ? (loc.gallery || []) : [];
@@ -652,7 +653,7 @@ var holdingsPane = 'all';       // all | ships | islands
       media: null,
       body: `${cover}${summary ? Utils.codexNote(summary, { type:'location', id:loc.id || '', location:loc.name }) : ''}`,
       sections: [
-        chartSectionRows ? { html: `<div class="lrow-list loc-sheet-list loc-pin-list">${chartSectionRows}</div>` } : null,
+        chartSectionRows ? { html: `<div class="loc-chart-tiles">${chartSectionRows}</div>` } : null,
         gallerySection ? { html: gallerySection } : null
       ].filter(Boolean),
       // Connections and Share come from the existing wrappers, as for NPCs.

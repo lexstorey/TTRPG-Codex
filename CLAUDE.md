@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v44.27**.
+Current version: **web-v44.28**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -87,7 +87,7 @@ Miss the third and it works online and 404s offline.
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
 `assets/js/00-config.js`, and all 187 `?v=` strings in `index.html`. A
-`sed -i 's/web-v44\.27/web-v44.28/g' index.html sw.js assets/js/00-config.js`
+`sed -i 's/web-v44\.28/web-v44.29/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -754,6 +754,13 @@ outside the territory view): weight 4, a 0.14 fill and `.mpc-terr-selected`
 (a `drop-shadow` pulse in `--terr-glow`). 54 removes the focus outline on
 `.leaflet-interactive` and hides territory tooltips under `(hover: none)`
 (unbinding them instead throws in Leaflet on the tap). `tools/v4423-check.py`.
+
+**v44.28 — the marker is the place** (98, 08b). A place marker's sheet has
+no Open button (only a marker with no place keeps `#mpPinOpen`); it shows the
+place's location views (`.mpc-view`, tap → `Forms.placeGalleryImage`; `#mpViewAdd`
+when `App.canEditPlaceViews`) and the place's other charts as icon tiles
+(`.mpc-chart-tile`, was the "Also on" fact). The Codex place sheet's chart rows
+are two `.loc-chart-tile`s in `.loc-chart-tiles` (48). `tools/v4428-check.py`.
 
 **Could come next** (not specced): the territory a place sits in, on that
 place's Codex sheet; territory names drawn across the territory itself.

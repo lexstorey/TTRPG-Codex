@@ -1,3 +1,19 @@
+# v44.28 — A marker is the place
+
+`main` delivers this on top of v44.27 (below). `tools/v4428-check.py` passes;
+`v4424`, `v4413` and `v4404` still pass.
+
+On a chart, a place marker's sheet had an Open place button that opened the
+Codex sheet of the same place. It is gone: the marker sheet now shows the
+place's location views (tap one to open it; Add view for anyone who can add
+views) and the other charts the place is on as icon tiles, instead of the
+"Also on" line. A marker with no place keeps Open. On the Codex place sheet,
+Open chart and Show on world chart are two icon tiles side by side. Changed:
+`98-map-chart.js`, `08b-v37-components.js`, `48-codex-rows.css`,
+`54-map-chart.css`.
+
+---
+
 # v44.27 — Charts open filled
 
 `main` delivers this on top of v44.26 (below). `tools/v4417-check.py` passes

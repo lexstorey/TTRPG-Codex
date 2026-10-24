@@ -249,3 +249,14 @@
 .place-list-tag { flex: 0 0 auto; white-space: nowrap; }
 .place-list-secret { font-size: 11px; vertical-align: 1px; }
 .place-list-chev { color: #5c4a30; font-size: 20px; }
+
+/* v44.28: a place's charts as icon tiles, two to a row. */
+.loc-chart-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.loc-chart-tile {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 0; padding: 10px 12px; text-align: left;
+  border: 1px solid #ddd0ab; border-radius: 14px; background: #efe4c3; color: #231a10; font: inherit; cursor: pointer;
+}
+.loc-chart-icon { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; background: rgba(193,138,42,.18); color: #845c0f; }
+.loc-chart-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.loc-chart-name { font-weight: 700; }
+.loc-chart-sub { font-size: 13px; color: #5c4a30; overflow-wrap: anywhere; }

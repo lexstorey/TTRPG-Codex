@@ -594,15 +594,25 @@
   const fact=(label,value)=>value?`<div class="rs-fact"><dt>${label}</dt><dd>${value}</dd></div>`:'';
   const link=(text,attrs)=>`<button type="button" class="mpc-link" ${attrs}>${esc(text)} ›</button>`;
   const editOk=this.canEditMarkers(),people=this.peopleOf(place);
+  // v44.28: this sheet is the place's view on the chart, so it carries the place's
+  // location views and its other charts (as icon tiles), and no "Open place" button.
+  const photos=place?(place.gallery||[]).map(ph=>({ph,src:ImageCache.resolve('placeGallery',ph)})).filter(x=>x.src):[];
+  const canAddView=place&&App.canEditPlaceViews?.(place);
+  const views=place&&(photos.length||canAddView)?`<section class="mpc-views"><h3 class="mpc-group-h">Location views <span class="mpc-count">${photos.length||''}</span></h3><div class="mpc-view-strip">${photos.map(({ph,src})=>`<button type="button" class="mpc-view" data-view-photo="${esc(ph.id)}" aria-label="Open ${esc(ph.name||'location view')}"><img src="${esc(Utils.safeImageUrl(src))}" alt="" loading="lazy" decoding="async">${ph.name?`<span>${esc(ph.name)}</span>`:''}</button>`).join('')}${canAddView?'<button type="button" class="mpc-view mpc-view-add" id="mpViewAdd"><b>＋</b><span>Add view</span></button>':''}</div></section>`:'';
+  const tileIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l6-3 6 3 4-2v12l-4 2-6-3-6 3z"/><path d="M10 4v13M16 7v12"/></svg>';
+  const chartTiles=also.length?`<div class="mpc-chart-tiles">${also.map(a=>{const own=place&&Utils.locationKey(a.map.name)===Utils.locationKey(place.name);return `<button type="button" class="mpc-chart-tile" data-also="${esc(a.map.id)}" data-also-pin="${esc(a.pin?.id||'')}"><span class="mpc-chart-icon">${tileIcon}</span><span class="mpc-chart-name">${own?'Open chart':'Show on chart'}</span><span class="mpc-chart-sub">${esc(a.map.name||'Chart')}</span></button>`;}).join('')}</div>`:'';
   panel.innerHTML=`<button type="button" class="mpc-backlink" id="mpSheetBack">‹ Markers</button>
    <header class="rs-identity mpc-identity">${this.pinTile(p)}<div class="rs-identity-body"><h2 class="mpc-h2">${esc(p.label||'Unnamed marker')}</h2><div class="rs-chips"><span class="rs-chip rs-chip-lead">${esc(meta.label)}</span><span class="rs-chip">Marker</span></div></div></header>
-   <dl class="rs-facts mpc-facts">${fact('Codex place',place?link(place.name,`data-place="${esc(place.id)}"`):'')}${fact('Territory',t?link(t.name,`data-territory="${esc(t.id)}"`):'')}${levels.length>1?fact('Level',esc(this.level()?.name||'')):''}${also.map(a=>fact('Also on',link(a.map.name,`data-also="${esc(a.map.id)}" data-also-pin="${esc(a.pin?.id||'')}"`))).join('')}</dl>
+   <dl class="rs-facts mpc-facts">${fact('Codex place',place?link(place.name,`data-place="${esc(place.id)}"`):'')}${fact('Territory',t?link(t.name,`data-territory="${esc(t.id)}"`):'')}${levels.length>1?fact('Level',esc(this.level()?.name||'')):''}</dl>
    ${p.note?`<p class="mpc-notes">${Utils.nl?Utils.nl(p.note):esc(p.note)}</p>`:''}
    ${people.length?`<section class="mpc-here"><h3 class="mpc-group-h">People here <span class="mpc-count">${people.length}</span></h3><div class="mpc-list">${people.slice(0,4).map(n=>this.personRow(n)).join('')}</div>${people.length>4?`<button type="button" class="mpc-link mpc-see-all" id="mpPeopleAll">See all ${people.length} ›</button>`:''}</section>`:''}
-   <div class="mpc-actions"><button type="button" class="mpc-primary" id="mpPinOpen">${place?'Open place':'Open'}</button>${editOk?'<button type="button" class="mpc-quiet" id="mpPinEdit">Edit</button><button type="button" class="mpc-quiet mpc-danger" id="mpPinDelete">Delete</button>':''}</div>`;
+   ${views}${chartTiles}
+   <div class="mpc-actions">${place?'':'<button type="button" class="mpc-primary" id="mpPinOpen">Open</button>'}${editOk?'<button type="button" class="mpc-quiet" id="mpPinEdit">Edit</button><button type="button" class="mpc-quiet mpc-danger" id="mpPinDelete">Delete</button>':''}</div>`;
   panel.scrollTop=0;if(this.sheet==='peek')this.setSheet('half');
   document.getElementById('mpSheetBack').onclick=()=>{this.tab='markers';this.view={kind:'tab'};this.renderTabs();this.renderPanel();};
-  document.getElementById('mpPinOpen').onclick=()=>{this.mirror();MapEditor.highlightContextPin?.(p.id);MapEditor.openPinMenu?MapEditor.openPinMenu(p):MapEditor.openPinInfo(p);};
+  panel.querySelectorAll('[data-view-photo]').forEach(b=>b.onclick=()=>Forms.placeGalleryImage(place.id,b.dataset.viewPhoto,true,this.chart.id,p.id,true));
+  document.getElementById('mpViewAdd')?.addEventListener('click',()=>Forms.placeGallery(place.id,place.name));
+  const openBtn=document.getElementById('mpPinOpen');if(openBtn)openBtn.onclick=()=>{this.mirror();MapEditor.highlightContextPin?.(p.id);MapEditor.openPinMenu?MapEditor.openPinMenu(p):MapEditor.openPinInfo(p);};
   document.getElementById('mpPinEdit')?.addEventListener('click',()=>Forms.mapPin(this.chart.id,p.id));
   document.getElementById('mpPinDelete')?.addEventListener('click',()=>{this.view={kind:'tab'};this.hideCallout();Actions.deleteMapPin(this.chart.id,p.id);});
   panel.querySelector('[data-place]')?.addEventListener('click',e=>App.openLocation(e.currentTarget.dataset.place));

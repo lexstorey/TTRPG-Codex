@@ -391,3 +391,20 @@ body:has(#mpShell) #toast { top: calc(64px + env(safe-area-inset-top)); bottom: 
 @media (prefers-reduced-motion: reduce) { .mpc path.mpc-terr-selected { animation: none; filter: drop-shadow(0 0 4px var(--terr-glow, #c18a2a)); } }
 /* On a touch screen a territory's name box only got in the way of the tap; the sheet names it. */
 @media (hover: none) { .mpc .leaflet-tooltip:not(.mp-feature-tooltip) { display: none !important; } }
+
+/* v44.28: a place marker's sheet — location views and its charts as icon tiles. */
+.mpc-views { margin: 6px 0 12px; }
+.mpc-view-strip { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.mpc-view-strip::-webkit-scrollbar { display: none; }
+.mpc-view { flex: 0 0 auto; position: relative; width: 112px; height: 84px; padding: 0; border: 1px solid #ddd0ab; border-radius: 12px; overflow: hidden; background: #d6c7a1; cursor: pointer; }
+.mpc-view img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mpc-view span { position: absolute; left: 0; right: 0; bottom: 0; padding: 3px 6px; font-size: 11px; font-weight: 600; color: #fff4dc; background: linear-gradient(transparent, rgba(0,0,0,.65)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+.mpc-view-add { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: #efe4c3; border-style: dashed; color: #845c0f; }
+.mpc-view-add b { font-size: 22px; line-height: 1; }
+.mpc-view-add span { position: static; background: none; color: #845c0f; text-align: center; }
+.mpc-chart-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 12px; }
+.mpc-chart-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-height: 88px; padding: 10px 12px; text-align: left; border: 1px solid #ddd0ab; border-radius: 14px; background: #efe4c3; color: #231a10; font: inherit; cursor: pointer; }
+.mpc-chart-icon { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: rgba(193,138,42,.18); color: #845c0f; }
+.mpc-chart-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.mpc-chart-name { font-weight: 700; font-size: 15px; }
+.mpc-chart-sub { font-size: 13px; color: #5c4a30; overflow-wrap: anywhere; }
