@@ -131,9 +131,9 @@ def main():
         check("a row opens the marker sheet", sheet["title"] == "Port Peril" and sheet["active"] == "p1", json.dumps(sheet))
         check("marker sheet: Codex place, territory and the other chart",
               any("Codex place" in f and "Port Peril" in f for f in sheet["facts"]) and any("Territory" in f and "Pirate waters" in f for f in sheet["facts"])
-              and any("Also on" in f and "Port Peril" in f for f in sheet["facts"]), json.dumps(sheet["facts"]))
-        check("marker actions: Open place · Edit · Delete", sheet["actions"] == ["Open place", "Edit", "Delete"], json.dumps(sheet["actions"]))
-        pg.locator("#mpPinOpen").click()
+              and pg.locator("#mpPanel .mpc-chart-tile").count() == 1, json.dumps(sheet["facts"]))  # v44.28: the other chart is a tile
+        check("marker actions: Edit · Delete (v44.28: no Open place)", sheet["actions"] == ["Edit", "Delete"], json.dumps(sheet["actions"]))
+        pg.evaluate("() => MapEditor.openPinMenu(MapPreview.chart.pins.find(p => p.id === 'p1'))")
         pg.wait_for_timeout(500)
         top = pg.evaluate("""() => { const m = document.getElementById('modal'); if (!m || !m.offsetParent) return null; const r = m.getBoundingClientRect();
           const el = document.elementFromPoint(r.left + r.width / 2, r.top + Math.min(40, r.height / 2)); return { inModal: !!el?.closest('#modal'), title: document.getElementById('modalTitle')?.textContent }; }""")

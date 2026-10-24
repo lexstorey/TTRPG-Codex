@@ -70,6 +70,9 @@ def open_chart(pg):
     pg.evaluate("() => MapEditor.open('m1')")
     pg.wait_for_function("() => !!MapPreview.map", timeout=15000)
     pg.wait_for_timeout(600)
+    # v44.29 opens on Fit the chart; these taps were placed on the filled view
+    pg.evaluate("() => MapPreview.fitView(true)")
+    pg.wait_for_timeout(500)
 
 
 def main():

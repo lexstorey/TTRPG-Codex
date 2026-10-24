@@ -232,7 +232,7 @@
 
 /* v44.24: a place's people and quests, opened from its "NPCs here" / "Quests here". */
 .rs-fact .fact-link { border: 0; background: none; padding: 6px 0 6px 12px; margin: -6px 0; min-height: 44px; font: inherit; font-weight: 700; color: var(--teal, #1a6a66); cursor: pointer; }
-.place-list { display: flex; flex-direction: column; gap: 8px; }
+#modal .place-list { display: flex; flex-direction: column; gap: 8px; }
 .place-list-row {
   display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 8px 12px; text-align: left;
   border: 1px solid #ddd0ab; border-radius: 14px; background: #efe4c3; color: #231a10; font: inherit; cursor: pointer;
@@ -260,3 +260,7 @@
 .loc-chart-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .loc-chart-name { font-weight: 700; }
 .loc-chart-sub { font-size: 13px; color: #5c4a30; overflow-wrap: anywhere; }
+/* v44.29: labels only; centred; one tile spans the row, icon beside its label. */
+.loc-chart-tile { align-items: center; text-align: center; }
+.loc-chart-tiles.is-one { grid-template-columns: minmax(0, 1fr); }
+.loc-chart-tiles.is-one .loc-chart-tile { flex-direction: row; justify-content: center; gap: 10px; padding: 8px 14px; }

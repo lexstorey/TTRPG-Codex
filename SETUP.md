@@ -1,3 +1,25 @@
+# v44.29 — Charts open fitted
+
+`main` delivers this on top of v44.28 (below). `tools/v4429-check.py` passes.
+`v4401`, `v4403`, `v4414`, `v4417` and `v4428` were retargeted to the new
+behaviour and pass.
+
+- **Maps › Places rows ran off the right edge.** The People-at list from
+  v44.24 shared the class `.place-list` with the Maps list, and its rule
+  reached both. It is scoped to the dialog now.
+- **A chart opens on Fit the chart** (the whole chart), every time. The app's
+  own opening zoom animation finished after the fit and undid it; it is
+  skipped on open now. Back along the chart trail still returns you to where
+  you were, and layer settings are still remembered.
+- **Marker sheet:** no location views; the chart buttons sit above People
+  here and say only "Open chart" or "Show on world chart". A single button
+  spans the row and is shorter. The Codex place sheet's buttons match.
+
+Changed: `98-map-chart.js`, `08b-v37-components.js`, `48-codex-rows.css`,
+`54-map-chart.css`.
+
+---
+
 # v44.28 — A marker is the place
 
 `main` delivers this on top of v44.27 (below). `tools/v4428-check.py` passes;

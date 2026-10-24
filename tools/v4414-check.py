@@ -61,6 +61,9 @@ def open_chart(pg, mid):
     pg.evaluate(f"() => MapEditor.open('{mid}')")
     pg.wait_for_function(f"() => MapPreview.chart?.id === '{mid}' && !!MapPreview.map", timeout=15000)
     pg.wait_for_timeout(700)
+    # v44.29 opens on Fit the chart; these taps were placed on the filled view
+    pg.evaluate("() => MapPreview.fitView(true)")
+    pg.wait_for_timeout(500)
 
 
 def bar(pg):
