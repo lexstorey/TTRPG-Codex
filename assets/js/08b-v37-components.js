@@ -627,6 +627,8 @@ var holdingsPane = 'all';       // all | ships | islands
     // marker actions are the existing blocks, re-slotted; the pin control is
     // gone from the sheet and stays on the list row.
     const chartSectionRows = `${chartRows}${pinRows}`;
+    const canSeeHere = r => !Utils.canViewSecret || Utils.canViewSecret(r);
+    const hereNpcs = (links.npcs || []).filter(canSeeHere), hereQuests = (links.quests || []).filter(canSeeHere);
     return Components.recordSheet({
       name: loc.name || 'Unnamed place',
       secret: loc.secret === true,
@@ -639,8 +641,9 @@ var holdingsPane = 'all';       // all | ships | islands
       ].filter(Boolean),
       facts: [
         { label: 'Region', value: Utils.tidyLocation(loc.region) || '' },
-        { label: 'NPCs here', value: links.npcs?.length ? String(links.npcs.length) : '' },
-        { label: 'Quests here', value: links.quests?.length ? String(links.quests.length) : '' }
+        // v44.24: the counts open the list of who and what is here (secrets counted only for those who can see them).
+        { label: 'NPCs here', html: true, value: hereNpcs.length ? `<button type="button" class="fact-link" onclick="App.openPlaceList(decodeURIComponent('${encodeURIComponent(loc.name || '')}'),'npcs')">${hereNpcs.length} <span aria-hidden="true">›</span><span class="sr-only"> — see them</span></button>` : '' },
+        { label: 'Quests here', html: true, value: hereQuests.length ? `<button type="button" class="fact-link" onclick="App.openPlaceList(decodeURIComponent('${encodeURIComponent(loc.name || '')}'),'quests')">${hereQuests.length} <span aria-hidden="true">›</span><span class="sr-only"> — see them</span></button>` : '' }
       ],
       // v42.50: `cover` below already renders this image, with the right tap
       // target (its own photo opens the viewer, a chart image opens the chart).
@@ -1452,3 +1455,35 @@ var holdingsPane = 'all';       // all | ships | islands
 
 
 
+
+/* v44.24 (Alex): a place's "NPCs here" and "Quests here" counts open the list
+   itself — round faces for people, status for quests — each row opening the
+   record. Back returns to the place (Modal keeps the history). */
+App.openPlaceList = function(name, kind) {
+  const links = Utils.locationLinks(name);
+  const vis = r => !Utils.canViewSecret || Utils.canViewSecret(r);
+  const esc = Utils.esc;
+  const face = n => {
+    const src = Utils.safeImageUrl(ImageCache.resolve('npcs', n) || '');
+    return `<span class="place-list-face${n.status === 'Dead' ? ' is-dead' : ''}" aria-hidden="true">${src ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async">` : esc((n.name || '?').trim().charAt(0).toUpperCase())}</span>`;
+  };
+  let rows = '', title = '';
+  if (kind === 'quests') {
+    const order = { Active: 0, 'In progress': 0, Open: 1, Completed: 3, Failed: 4 };
+    const list = (links.quests || []).filter(vis).slice().sort((a, b) => ((order[a.status] ?? 2) - (order[b.status] ?? 2)) || String(a.title || '').localeCompare(String(b.title || '')));
+    title = `Quests at ${name}`;
+    rows = list.map(q => `<button type="button" class="place-list-row" onclick="App.openQuest('${esc(q.id)}')">
+      <span class="place-list-text"><span class="place-list-name">${esc(q.title || q.name || 'Untitled quest')}</span>${q.giver ? `<span class="place-list-sub">From ${esc(q.giver)}</span>` : ''}</span>
+      ${q.status ? `<span class="chip place-list-tag">${esc(q.status)}</span>` : ''}<span class="place-list-chev" aria-hidden="true">›</span></button>`).join('');
+  } else {
+    const list = (links.npcs || []).filter(vis).slice().sort((a, b) => ((a.status === 'Dead') - (b.status === 'Dead')) || String(a.name || '').localeCompare(String(b.name || '')));
+    title = `People at ${name}`;
+    rows = list.map(n => {
+      const dead = n.status === 'Dead', sub = [n.job, n.race].filter(Boolean).join(' · '), tag = dead ? 'Dead' : (n.attitude || '');
+      return `<button type="button" class="place-list-row" onclick="App.openNpc('${esc(n.id)}')">${face(n)}
+        <span class="place-list-text"><span class="place-list-name">${esc(n.name || 'Unnamed')}${n.secret === true ? ' <span class="chip place-list-secret">DM only</span>' : ''}</span>${sub ? `<span class="place-list-sub">${esc(sub)}</span>` : ''}</span>
+        ${tag ? `<span class="chip place-list-tag ${esc(Utils.attitudeChipClass ? Utils.attitudeChipClass(n.attitude, dead) : '')}">${esc(tag)}</span>` : ''}<span class="place-list-chev" aria-hidden="true">›</span></button>`;
+    }).join('');
+  }
+  Modal.open(title, `<div class="place-list">${rows || `<p class="field-hint">No ${kind === 'quests' ? 'quests' : 'one'} here yet.</p>`}</div>`);
+};

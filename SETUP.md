@@ -1,3 +1,23 @@
+# v44.24 — Who is here
+
+`main` delivers this on top of v44.23 (below). `tools/v4424-check.py` passes.
+
+A place's sheet (from the Codex, or holding a marker on a chart) showed
+"NPCs here 12" and "Quests here 3" as plain numbers. Now they are buttons:
+
+- **NPCs here** opens *People at <place>*: a row per person with a round
+  portrait (or initial), role · race and attitude; the dead last, marked
+  Dead; secret people marked DM only for the DM and never shown to players.
+- **Quests here** opens *Quests at <place>*: open quests first, then
+  completed and failed, each with who gave it and its status.
+- A row opens the person or quest; Back returns to the list.
+- The counts now leave out secrets a player can't see, so the number
+  matches the list.
+
+Changed: `08b-v37-components.js`, `assets/css/48-codex-rows.css`.
+
+---
+
 # v44.23 — Territories light up
 
 `main` delivers this on top of v44.22 (below). `tools/v4423-check.py` passes.
