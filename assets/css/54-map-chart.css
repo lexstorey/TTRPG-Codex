@@ -329,3 +329,45 @@ body:has(#mpShell) #toast { top: calc(64px + env(safe-area-inset-top)); bottom: 
 .mpc .mp-image-failed { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; color: #f1e4c4; z-index: 1; }
 .mpc .mp-image-failed p { margin: 0; max-width: 32ch; line-height: 1.45; }
 .mpc .mp-image-failed .mpc-quiet { min-height: 44px; padding: 0 18px; border: 1px solid #c18a2a; border-radius: 12px; background: none; color: #f1e4c4; }
+
+/* v44.13: people at a place — the People tab and a marker's "People here". */
+.mpc-face {
+  position: relative; flex: 0 0 auto; width: 44px; height: 44px; display: grid; place-items: center; overflow: hidden;
+  border-radius: 999px; background: #d6c7a1; color: #3f3018; font-weight: 700; font-size: 17px;
+  box-shadow: 0 0 0 2px #fff4dc, 0 0 0 3px rgba(193,138,42,.55);
+}
+.mpc-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+.mpc-face.is-dead img { filter: grayscale(1); opacity: .75; }
+.mpc-person { min-height: 64px; }
+.mpc-group-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0 8px; font-size: 15px; font-weight: 700; color: #3f3018; }
+.mpc-people-group:first-of-type .mpc-group-h { margin-top: 4px; }
+.mpc-group-h .mpc-link { padding: 0; font-size: 15px; font-weight: 700; }
+.mpc-here { margin: 6px 0 12px; }
+.mpc-see-all { display: block; margin-top: 8px; min-height: 44px; }
+@media (max-width: 420px) { .mpc-tabs { gap: 13px; padding: 0 12px; } .mpc-tabs button { font-size: 13.5px; } }
+
+/* v44.14: the bar's party flag and territories switch; the party marker. */
+.mpc-bar .mpc-party-btn, .mpc-bar .mpc-borders-btn { margin-left: -4px; }
+.mpc-bar .mpc-party-btn { color: #e0614b; }
+.mpc-bar .mpc-party-btn[aria-pressed="true"] { background: #b3261e; color: #fff4dc; }
+.mpc-bar .mpc-borders-btn[aria-pressed="true"] { background: rgba(193,138,42,.22); box-shadow: inset 0 0 0 1px #c18a2a; color: #e8c069; }
+.mpc-bar .mpc-borders-btn[aria-pressed="false"] { opacity: .75; }
+.mpc-party-icon { background: none; border: 0; }
+.mpc-party { position: relative; width: 44px; height: 44px; display: grid; place-items: center; }
+.mpc-party-flag {
+  position: relative; z-index: 1; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 999px;
+  background: #b3261e; color: #fff4dc; box-shadow: 0 0 0 3px #fff4dc, 0 3px 8px rgba(0,0,0,.45);
+}
+.mpc-party-flag svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.mpc-party-ring { position: absolute; inset: 2px; border-radius: 999px; border: 3px solid rgba(179,38,30,.55); animation: mpc-party-pulse 2.2s ease-out infinite; }
+.mpc-party.is-moving .mpc-party-flag { box-shadow: 0 0 0 3px #fff4dc, 0 0 0 6px #b3261e, 0 3px 8px rgba(0,0,0,.45); }
+.mpc-party-label {
+  position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: 2px; white-space: nowrap;
+  padding: 2px 8px; border-radius: 999px; background: #b3261e; color: #fff4dc; font-size: 12px; font-weight: 700;
+}
+@keyframes mpc-party-pulse { from { transform: scale(.8); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .mpc-party-ring { animation: none; opacity: .6; } }
+.mpc-moving-party .leaflet-container { cursor: crosshair; }
+.mpc-history-clear { margin-top: 14px; flex-wrap: wrap; }
+.mpc-history-clear .mpc-note { flex: 1 1 100%; margin: 0 0 6px; }
+.mpc-danger-fill { background: #b3261e !important; border-color: #b3261e !important; color: #fff4dc !important; }

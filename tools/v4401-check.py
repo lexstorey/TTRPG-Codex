@@ -109,8 +109,9 @@ def main():
 
         peek = pg.evaluate("() => ({ sheet: document.getElementById('mpShell').dataset.sheet, text: document.getElementById('mpPeek').textContent, panel: getComputedStyle(document.getElementById('mpPanel')).display })")
         check("the sheet opens at peek with a summary", peek["sheet"] == "peek" and "4 markers · 3 territories · 1 contested" in peek["text"] and peek["panel"] == "none", json.dumps(peek))
+        # v44.13 added the People tab (its count is the seed's NPCs at the chart's places).
         counts = pg.evaluate("() => Object.fromEntries([...document.querySelectorAll('#mpTabs [data-tab]')].map(b => [b.dataset.tab, b.textContent.replace(/\\s+/g, ' ').trim()]))")
-        check("tabs carry live counts", counts == {"markers": "Markers 4", "territories": "Territories 3", "factions": "Factions 2", "layers": "Layers"}, json.dumps(counts))
+        check("tabs carry live counts", counts == {"markers": "Markers 4", "people": "People 3", "territories": "Territories 3", "factions": "Factions 2", "layers": "Layers"}, json.dumps(counts))
 
         tab(pg, "markers")
         check("choosing a tab raises the sheet to half", pg.evaluate("() => document.getElementById('mpShell').dataset.sheet") == "half")
