@@ -1,3 +1,17 @@
+# v44.19 — Islands give way
+
+`main` delivers this on top of v44.18 (below). `tools/v4419-check.py` passes
+(and fails on v44.18: islands sat on top).
+
+Zoomed out, a tap on a settlement, holding or landmark sometimes opened the
+island it sits on, whose wide name label covered it. Island markers are now
+drawn under every other marker (`zIndexOffset: -1000` in 96), so where they
+overlap the smaller marker gets the tap. An island on its own opens as before.
+
+Changed: `96-map-labels.js`.
+
+---
+
 # v44.18 — A quieter party marker
 
 `main` delivers this on top of v44.17 (below). `tools/v4414-check.py` passes.
