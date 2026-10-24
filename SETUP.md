@@ -1,3 +1,17 @@
+# v44.22 — The edge mark always shows
+
+`main` delivers this on top of v44.21 (below). `tools/v4422-check.py` passes
+(and fails on v44.21).
+
+The off-screen party mark hooked into the first map only. Opening another
+chart, a level, or the picture reloading builds a new map, and from then on
+the mark never appeared until a refresh. It now hooks into each map. Also:
+a chart with no party no longer shows a mark left over from the last one,
+and pulling the sheet up or down updates the mark (the sheet covers part of
+the chart). Changed: `98-map-chart.js`.
+
+---
+
 # v44.21 — A corner L
 
 `main` delivers this on top of v44.20 (below). `tools/v4414-check.py` passes.

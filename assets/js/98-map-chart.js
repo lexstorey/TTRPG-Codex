@@ -319,13 +319,15 @@
  };
  P.paintParty=function(){
   this.partyMarker?.remove();this.partyMarker=null;
-  const p=this.partyHere();if(!this.map||!p)return;
+  const p=this.partyHere();if(!this.map||!p){const e=document.getElementById('mpPartyEdge');if(e)e.hidden=true;return;}
   const html=`<div class="mpc-party${this.movingParty?' is-moving':''}"><span class="mpc-party-ring" aria-hidden="true"></span><span class="mpc-party-flag">${icon.party}</span><span class="mpc-party-label">The party</span></div>`;
   const m=L.marker(this.toLeaflet(+p.x,+p.y,this.w,this.h),{icon:L.divIcon({className:'mpc-party-icon',iconSize:[44,44],iconAnchor:[22,22],html}),zIndexOffset:5000,draggable:false,interactive:false,keyboard:false,title:'The party',alt:'The party'});
   // v44.18: the marker never takes a touch; taps go through to what is beneath. Only the bar's flag moves it.
   m.addTo(this.map);this.partyMarker=m;
   // v44.15: off screen, a red half-disc peeks in from the edge on the party's side.
-  if(!this.partyEdgeBound){this.partyEdgeBound=this.map;this.map.on('move zoom resize',()=>this.placePartyEdge());}
+  // v44.22: a new map (another chart, a level, a picture reloading) needs binding too; binding only once is
+  // why the mark sometimes never appeared until a refresh.
+  if(this.partyEdgeBound!==this.map){const map=this.map;this.partyEdgeBound=map;map.on('move zoom resize',()=>{if(this.map===map)this.placePartyEdge();});}
   this.placePartyEdge();
  };
  // v44.21: two bars, one on the top or bottom edge and one on a side. Each is as long as
@@ -348,6 +350,9 @@
   Object.assign(h.style,{display:lh>1?'block':'none',width:lh+'px',height:T+'px',left:span(cx,lh,W)+'px',top:(pt.y<0?0:H-T)+'px'});
   Object.assign(v.style,{display:lv>1?'block':'none',width:T+'px',height:lv+'px',top:span(cy,lv,H)+'px',left:(pt.x<0?0:W-T)+'px'});
  };
+ // The sheet covers part of the chart; when it moves, so does what counts as off screen.
+ const setSheetParty=P.setSheet;
+ P.setSheet=function(...a){const out=setSheetParty.apply(this,a);setTimeout(()=>this.placePartyEdge?.(),260);return out;};
  P.toggleMoveParty=function(on=!this.movingParty){
   if(this.draft)return this.status('Save or cancel the border first.');
   if(on&&!state.settings.playerName&&!App.isDM())return this.status('Choose who you are first.');
