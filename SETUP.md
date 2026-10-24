@@ -1,3 +1,17 @@
+# v44.21 — A corner L
+
+`main` delivers this on top of v44.20 (below). `tools/v4414-check.py` passes.
+
+The off-screen party mark jumped between the top edge and a side as the
+party went round a corner. It is now two bars, one on the top or bottom
+and one on a side, each as long as the party is far off that way compared
+with the other: straight above is one bar along the top, a corner is an L
+meeting in the corner, and in between one bar shrinks as the other grows.
+Both pulse; neither can be tapped. Changed: `98-map-chart.js`,
+`assets/css/54-map-chart.css`.
+
+---
+
 # v44.20 — An easier edge mark
 
 `main` delivers this on top of v44.19 (below). `tools/v4414-check.py` passes.
