@@ -383,3 +383,11 @@ body:has(#mpShell) #toast { top: calc(64px + env(safe-area-inset-top)); bottom: 
 @media (prefers-reduced-motion: reduce) { .mpc-party-edge > span { animation: none; } }
 .mpc-party-edge[hidden] { display: none; }
 .mpc .mp-body { overflow: hidden; }
+
+/* v44.23: no focus rectangle round a tapped territory; the territory itself is picked out. */
+.mpc .leaflet-interactive:focus, .mpc .leaflet-interactive:focus-visible { outline: none; }
+.mpc path.mpc-terr-selected { animation: mpc-terr-pulse 1.8s ease-in-out infinite; }
+@keyframes mpc-terr-pulse { 0%, 100% { filter: drop-shadow(0 0 1px var(--terr-glow, #c18a2a)); } 50% { filter: drop-shadow(0 0 7px var(--terr-glow, #c18a2a)); } }
+@media (prefers-reduced-motion: reduce) { .mpc path.mpc-terr-selected { animation: none; filter: drop-shadow(0 0 4px var(--terr-glow, #c18a2a)); } }
+/* On a touch screen a territory's name box only got in the way of the tap; the sheet names it. */
+@media (hover: none) { .mpc .leaflet-tooltip:not(.mp-feature-tooltip) { display: none !important; } }

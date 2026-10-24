@@ -295,6 +295,7 @@
  };
  P.renderPanel=function(){
   const panel=document.getElementById('mpPanel');if(!panel||!this.chart)return;
+  if(this.view.kind!=='territory'&&this.highlightedTerritory)this.highlightTerritory(null);
   panel.classList.remove('mp-empty');
   if(this.editing&&!this.draft&&this.view.kind!=='territory'&&this.view.kind!=='engine'){panel.innerHTML=this.editPanel();this.bindEditPanel(panel);return;}
   if(this.view.kind==='territory')return this.inspect(this.view.id);
@@ -631,10 +632,32 @@
   if(!ev)return '';
   return `Day ${ev.day??'?'}${ev.type==='captured'?' · captured':ev.type==='ownership'?' · changed hands':''}`;
  };
+ // v44.23 (Alex): a tapped territory is picked out on the chart itself — a bolder
+ // outline, a light fill and a soft pulse in its own colour — instead of the browser's
+ // focus rectangle and a tooltip box. It clears when the sheet leaves the territory.
+ P.highlightTerritory=function(id){
+  this.highlightedTerritory=id||null;
+  (this.layers||new Map()).forEach((layer,key)=>{
+   const el=layer.getElement?.();const on=key===id;
+   if(on){const t=this.currentItems().find(x=>x.id===key);const c=this.colour(t);
+    layer.setStyle({weight:4,opacity:1,fillOpacity:.14,fillColor:c});layer.bringToFront?.();
+    if(el){el.classList.add('mpc-terr-selected');el.style.setProperty('--terr-glow',c);}}
+   else if(el?.classList.contains('mpc-terr-selected')){el.classList.remove('mpc-terr-selected');
+    const t=this.currentItems().find(x=>x.id===key);
+    layer.setStyle({weight:this.individualBorders||this.editing||t?.status==='Contested'?2:0,opacity:.8,fillOpacity:0});}
+  });
+ };
+ const paintTerritoriesSel=P.paintTerritories;
+ P.paintTerritories=function(...a){
+  const out=paintTerritoriesSel.apply(this,a);
+  if(this.view?.kind==='territory'&&this.highlightedTerritory)this.highlightTerritory(this.highlightedTerritory);
+  return out;
+ };
  P.inspect=function(id,fromList=false){
   if(this.movingParty)return;
   const t=this.currentItems().find(x=>x.id===id),panel=document.getElementById('mpPanel');
   if(!t||!panel){this.view={kind:'tab'};return this.renderPanel();}
+  this.highlightTerritory(id);
   if(this.editing&&this.editTarget==='markers')return;
   this.selectedId=id;this.view={kind:'territory',id};this.hideCallout();this.renderTabs();
   const refOk=v=>this.refs().some(r=>r.value===v);
