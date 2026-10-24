@@ -376,8 +376,11 @@ body:has(#mpShell) #toast { top: calc(64px + env(safe-area-inset-top)); bottom: 
 .mpc-party-icon, .mpc-party-icon * { pointer-events: none !important; }
 
 /* v44.18: the party off screen — a thin red sliver on that edge, not a control. */
-.mpc-party-edge { position: absolute; z-index: 450; pointer-events: none; background: #b3261e; border-radius: 2px; box-shadow: 0 0 4px rgba(179,38,30,.6); }
-.mpc-party-edge[data-side="left"], .mpc-party-edge[data-side="right"] { width: 3px; height: 16px; }
-.mpc-party-edge[data-side="top"], .mpc-party-edge[data-side="bottom"] { width: 16px; height: 3px; }
+/* v44.20: longer (40px), and it pulses like the party marker. */
+.mpc-party-edge { position: absolute; z-index: 450; pointer-events: none; background: #b3261e; border-radius: 3px; box-shadow: 0 0 4px rgba(179,38,30,.6); animation: mpc-party-edge-pulse 2.2s ease-out infinite; }
+.mpc-party-edge[data-side="left"], .mpc-party-edge[data-side="right"] { width: 4px; height: 40px; }
+.mpc-party-edge[data-side="top"], .mpc-party-edge[data-side="bottom"] { width: 40px; height: 4px; }
+@keyframes mpc-party-edge-pulse { 0% { box-shadow: 0 0 0 0 rgba(179,38,30,.75); } 70% { box-shadow: 0 0 0 7px rgba(179,38,30,0); } 100% { box-shadow: 0 0 0 0 rgba(179,38,30,0); } }
+@media (prefers-reduced-motion: reduce) { .mpc-party-edge { animation: none; } }
 .mpc-party-edge[hidden] { display: none; }
 .mpc .mp-body { overflow: hidden; }

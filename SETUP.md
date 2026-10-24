@@ -1,3 +1,14 @@
+# v44.20 — An easier edge mark
+
+`main` delivers this on top of v44.19 (below). `tools/v4414-check.py` passes.
+
+The red mark at the edge when the party is off screen was too small to
+notice (3 × 16px). It is now 4 × 40px and pulses like the party marker
+(still off with reduced motion). It still can't be tapped. Changed:
+`98-map-chart.js`, `assets/css/54-map-chart.css`.
+
+---
+
 # v44.19 — Islands give way
 
 `main` delivers this on top of v44.18 (below). `tools/v4419-check.py` passes
