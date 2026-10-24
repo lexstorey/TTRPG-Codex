@@ -1,3 +1,43 @@
+# v44.26 — See-through pictures
+
+`main` delivers this with v44.25 (below) on top of v44.24.
+`tools/v4426-check.py` passes. SUITE_LINE
+
+**What was wrong.** Pictures keep their transparency when uploaded (they are
+saved as WebP), and every frame has its own backing colour — the album slide
+is near-black (`#1d130b`). A black symbol on a see-through PNG was drawn on
+near-black, so it all but vanished (Dagon's symbol).
+
+**What changes.** When a picture loads it is sampled once (24×24); if any of
+it is see-through, a soft off-white (`#fbf7ec`) goes behind it, in the album,
+the sheet's thumbnail and list rows alike. Ordinary photos keep their
+frames as they were; chart artwork is not touched. A picture from the cloud
+that can't be read directly is read once through a CORS copy (Supabase's
+public storage allows it); if that is refused, it is left as it was.
+
+New `103-image-alpha.js` (in `index.html` and `SHELL_ASSETS`).
+
+---
+
+# v44.25 — Connections refined
+
+`tools/v4425-check.py` passes (and fails on v44.24 in all four ways below).
+
+- **A person's own location** is no longer listed again under their
+  connections (it showed as "Roles · Port Peril"); it is a fact at the top.
+- **No doubles.** A record already tied by hand or through the data is no
+  longer listed again under description references / mentioned in notes, and
+  the connection count matches what is shown.
+- **Referenced by** rows now have the small round picture.
+- **Show more** on a sheet reveals the rest there, in one tap (it opened the
+  full view, which folded them again). The full view shows eight a section
+  before folding (was three).
+
+New `102-connection-refine.js` (wraps `Utils.codexConnectionData` and
+`Components.codexConnectionItem`); `16-codex-connections.js` (show more).
+
+---
+
 # v44.24 — Who is here
 
 `main` delivers this on top of v44.23 (below). `tools/v4424-check.py` passes.
