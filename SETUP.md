@@ -1,3 +1,22 @@
+# v44.23 — Territories light up
+
+`main` delivers this on top of v44.22 (below). `tools/v4423-check.py` passes.
+
+Tapping a territory drew the browser's focus box round its whole rectangle,
+plus a name tooltip. Now:
+
+- **No box.** The focus outline on chart shapes is gone.
+- **The territory is picked out instead.** A 4px outline, a light fill in its
+  own colour, and a soft glow that pulses (steady with reduced motion). It
+  moves to another territory when you tap one, and clears when the sheet
+  goes back to the list.
+- **No tooltip on a phone.** The sheet already names the territory. With a
+  mouse, the name still shows on hover.
+
+Changed: `98-map-chart.js`, `assets/css/54-map-chart.css`.
+
+---
+
 # v44.22 — The edge mark always shows
 
 `main` delivers this on top of v44.21 (below). `tools/v4422-check.py` passes
