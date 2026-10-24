@@ -145,9 +145,20 @@ def main():
         pg.evaluate("() => MapPreview.map.setView(L.latLng(MapPreview.toLeaflet(.05, .5, MapPreview.w, MapPreview.h)), MapPreview.map.getZoom() + 1, { animate: false })")
         pg.wait_for_timeout(300)
         edge = pg.evaluate("() => ({ hidden: document.getElementById('mpPartyEdge').hidden })")
-        dims = pg.evaluate("() => { const r = document.getElementById('mpPartyEdge').getBoundingClientRect(), m = document.getElementById('mpMap').getBoundingClientRect(); return { w: r.width, h: r.height, atRight: Math.round(m.right - r.right), pe: getComputedStyle(document.getElementById('mpPartyEdge')).pointerEvents, anim: getComputedStyle(document.getElementById('mpPartyEdge')).animationName }; }")
+        dims = pg.evaluate("() => { const e = document.getElementById('mpPartyEdge'), v = e.querySelector('.mpc-edge-v'), r = v.getBoundingClientRect(), m = document.getElementById('mpMap').getBoundingClientRect(); return { w: r.width, h: r.height, atRight: Math.round(m.right - r.right), pe: getComputedStyle(e).pointerEvents, anim: getComputedStyle(v).animationName, top: getComputedStyle(e.querySelector('.mpc-edge-h')).display }; }")
         check("2 off screen, a thin red sliver on the party's side", edge["hidden"] is False and dims["w"] <= 5 and 36 <= dims["h"] <= 44 and dims["anim"] == "mpc-party-edge-pulse" and abs(dims["atRight"]) <= 1, str(dims))
         check("2 the sliver is a hint, not a control", dims["pe"] == "none")
+        check("2 straight off one side is one bar", dims["top"] == "none", str(dims))
+        # a corner: off to the right and above by the same amount → an L, meeting at the corner
+        pg.evaluate("() => { const P = MapPreview, s = P.map.getSize(), pt = P.map.latLngToContainerPoint(L.latLng(P.toLeaflet(.5, .5, P.w, P.h))); P.map.panBy([pt.x - s.x - 120, pt.y + 120], { animate: false }); }")
+        pg.wait_for_timeout(300)
+        corner = pg.evaluate("() => { const m = document.getElementById('mpMap').getBoundingClientRect(), h = document.querySelector('.mpc-edge-h').getBoundingClientRect(), v = document.querySelector('.mpc-edge-v').getBoundingClientRect(); return { h: [Math.round(h.width), Math.round(m.right - h.right), Math.round(h.top - m.top)], v: [Math.round(v.height), Math.round(m.right - v.right), Math.round(v.top - m.top)] }; }")
+        check("2 in a corner it is an L that meets at the corner", corner["h"][0] >= 36 and corner["v"][0] >= 36 and corner["h"][1] == 0 and corner["h"][2] == 0 and corner["v"][1] == 0 and corner["v"][2] == 0, str(corner))
+        # swinging round: mostly right, a little above → the top bar is shorter, not gone or full
+        pg.evaluate("() => { const P = MapPreview, s = P.map.getSize(), pt = P.map.latLngToContainerPoint(L.latLng(P.toLeaflet(.5, .5, P.w, P.h))); P.map.panBy([pt.x - s.x - 120, pt.y + 40], { animate: false }); }")
+        pg.wait_for_timeout(300)
+        part = pg.evaluate("() => [Math.round(document.querySelector('.mpc-edge-h').getBoundingClientRect().width), Math.round(document.querySelector('.mpc-edge-v').getBoundingClientRect().height)]")
+        check("2 between a side and a corner the bars grow and shrink smoothly", 5 < part[0] < 36 and part[1] >= 36, str(part))
         if OUT:
             pg.screenshot(path=os.path.join(OUT, "v4420-edge.png"))
         pg.evaluate("() => MapPreview.focusParty()")

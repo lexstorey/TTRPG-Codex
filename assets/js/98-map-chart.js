@@ -328,18 +328,25 @@
   if(!this.partyEdgeBound){this.partyEdgeBound=this.map;this.map.on('move zoom resize',()=>this.placePartyEdge());}
   this.placePartyEdge();
  };
+ // v44.21: two bars, one on the top or bottom edge and one on a side. Each is as long as
+ // the party is far off that way, relative to the other, so straight above is one bar,
+ // a corner is an L, and swinging round one bar shrinks as the other grows — no jump.
  P.placePartyEdge=function(){
   const edge=document.getElementById('mpPartyEdge'),p=this.partyHere();
   if(!edge)return;if(!this.map||!p||this.partyEdgeBound!==this.map){edge.hidden=true;return;}
   const size=this.map.getSize(),pt=this.map.latLngToContainerPoint(this.toLeaflet(+p.x,+p.y,this.w,this.h));
-  const bottom=size.y-(narrow()?(document.getElementById('mpSheet')?.offsetHeight||0):0);
-  if(pt.x>=0&&pt.x<=size.x&&pt.y>=0&&pt.y<=bottom){edge.hidden=true;return;}
-  // A thin red sliver on the edge nearest the party, level with it: a hint, not a control.
-  const side=pt.x<0?'left':pt.x>size.x?'right':pt.y<0?'top':'bottom',len=40,pad=6;
-  const y=Math.min(bottom-len/2-pad,Math.max(len/2+pad,pt.y)),x=Math.min(size.x-len/2-pad,Math.max(len/2+pad,pt.x));
-  edge.hidden=false;edge.dataset.side=side;
-  edge.style.left=(side==='left'?0:side==='right'?size.x-4:x-len/2)+'px';
-  edge.style.top=(side==='top'?0:side==='bottom'?bottom-4:y-len/2)+'px';
+  const W=size.x,H=size.y-(narrow()?(document.getElementById('mpSheet')?.offsetHeight||0):0);
+  const ox=pt.x<0?-pt.x:pt.x>W?pt.x-W:0,oy=pt.y<0?-pt.y:pt.y>H?pt.y-H:0;
+  if(!ox&&!oy){edge.hidden=true;return;}
+  if(!edge.firstChild)edge.innerHTML='<span class="mpc-edge-h"></span><span class="mpc-edge-v"></span>';
+  const LEN=40,T=4,most=Math.max(ox,oy),cx=Math.min(W,Math.max(0,pt.x)),cy=Math.min(H,Math.max(0,pt.y));
+  // along an edge, the bar is centred on the party but kept inside the view (so in a corner it starts at the corner)
+  const span=(c,len,max)=>Math.min(max-len,Math.max(0,c-len/2));
+  const h=edge.querySelector('.mpc-edge-h'),v=edge.querySelector('.mpc-edge-v');
+  const lh=oy?LEN*Math.min(1,oy/most):0,lv=ox?LEN*Math.min(1,ox/most):0;
+  edge.hidden=false;edge.dataset.side=ox>=oy?(pt.x<0?'left':'right'):(pt.y<0?'top':'bottom');
+  Object.assign(h.style,{display:lh>1?'block':'none',width:lh+'px',height:T+'px',left:span(cx,lh,W)+'px',top:(pt.y<0?0:H-T)+'px'});
+  Object.assign(v.style,{display:lv>1?'block':'none',width:T+'px',height:lv+'px',top:span(cy,lv,H)+'px',left:(pt.x<0?0:W-T)+'px'});
  };
  P.toggleMoveParty=function(on=!this.movingParty){
   if(this.draft)return this.status('Save or cancel the border first.');
