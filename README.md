@@ -4,17 +4,17 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v44.17**
+**Current version: web-v44.18**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v44.18 — A quieter party marker.** It never takes a touch (only the flag
+  moves it), and off screen it is a thin red sliver at the edge.
 - **v44.17 — Charts remember you.** Each person's territories switch, marker
   layers, outlines and view of each chart are kept on their device.
-- **v44.16 — Where the party is.** The party marker is marker-sized, and when
-  it is off screen a red half-disc peeks in from that edge; tap it to go there.
 Full notes for the current delivery are in [SETUP.md](SETUP.md). How to work on
 the project, run the checks and avoid known traps is in [CLAUDE.md](CLAUDE.md).
 

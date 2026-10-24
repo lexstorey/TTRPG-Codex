@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v44.17**.
+Current version: **web-v44.18**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -87,7 +87,7 @@ Miss the third and it works online and 404s offline.
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
 `assets/js/00-config.js`, and all 187 `?v=` strings in `index.html`. A
-`sed -i 's/web-v44\.17/web-v44.18/g' index.html sw.js assets/js/00-config.js`
+`sed -i 's/web-v44\.18/web-v44.19/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -698,7 +698,8 @@ The marker sheet shows the first four as "People here"; See all is
 `P.paintParty()` (called from the `paintPins` wrapper) as a red `L.marker`
 (`.mpc-party`, z 5000). The bar's flag (`#mpParty`) toggles
 `P.movingParty`: `mapTap` → `placeParty` → `saveParty` (`Actions.commit('Moved
-the party')`); drag too. While moving, `P.inspect` and `P.pinInfo` return
+the party')`). Since v44.18 the marker is never interactive (no drag, no tap;
+`pointer-events: none`), and `#mpPartyEdge` is a 3×16px sliver, not a control. While moving, `P.inspect` and `P.pinInfo` return
 early (guards at the top of their 98 definitions — an earlier wrapper is
 overwritten by them), Back/Escape peel it. `#mpBordersToggle` (only with
 territories, not plans) is `P.toggleTerritories()`; the Layers chip and
