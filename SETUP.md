@@ -1,3 +1,27 @@
+# v44.14 — The party on the chart
+
+`main` delivers this on top of v44.13 (below). `tools/v4414-check.py` passes.
+SUITE_LINE
+
+- **Territories switch.** A chart with territories has a show/hide button in
+  the bar, left of ⋯ (none on a chart without territories, or a bastion
+  plan). It stays in step with the Layers tab's chip and quick views.
+- **The party marker.** The red flag in the bar starts moving the party: tap
+  the chart where the party is (or drag the red marker) and it is saved, one
+  change, with Undo. It is a red disc with a flag, a pulse and a "The party"
+  label, so it can't be taken for a marker. While moving, a tap on a border
+  or a marker puts the party there instead of opening it; Back or Escape
+  stops. ⋯ has Go to the party and Remove the party marker. Each chart keeps
+  its own (a world chart and a town chart can both show where you are), and
+  anyone signed in can move it.
+- **Clear history.** Territory history (⋯) has Clear this chart's history
+  for the DM or dev, after a confirm. Only this chart's (and level's)
+  entries go; the borders and other charts' history stay.
+
+Changed: `98-map-chart.js`, `assets/css/54-map-chart.css`.
+
+---
+
 # v44.13 — People on charts
 
 `main` delivers this on top of v44.12 (below). `tools/v4413-check.py` passes.

@@ -4,23 +4,22 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v44.13**
+**Current version: web-v44.14**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v44.14 — The party on the chart.** A red party marker you move with the
+  flag in the chart bar, a show/hide switch for territories beside it, and
+  the DM can clear a chart's territory history.
 - **v44.13 — People on charts.** A chart has a People tab: everyone living at
   its place and its markers' places, with faces. A marker's sheet shows who
   is there.
 - **v44.12 — Whose rolls.** Tap a person under Who rolled them to see which
   sessions their nat 1s and nat 20s came from, and open one to fix or
   delete it.
-- **v44.11 — Entries that vanished.** A phone whose offline copy was full
-  showed a frozen copy, then the cloud's. It now offers back entries only it
-  still has, Undo only takes back its own change, and the undo history no
-  longer fills the phone's storage.
 Full notes for the current delivery are in [SETUP.md](SETUP.md). How to work on
 the project, run the checks and avoid known traps is in [CLAUDE.md](CLAUDE.md).
 

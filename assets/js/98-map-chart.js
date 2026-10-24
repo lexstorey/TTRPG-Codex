@@ -37,7 +37,9 @@
  const icon={
   back:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
   more:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>',
-  chev:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>'
+  chev:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+  borders:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l6-3 6 3 4-2v12l-4 2-6-3-6 3z"/><path d="M10 4v13M16 7v12"/></svg>',
+  party:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4"/><path d="M6 4h11l-2.5 4L17 12H6"/></svg>'
  };
 
  P.isOpen=function(){return !!document.getElementById('mpShell')&&!!this.chart;};
@@ -78,7 +80,7 @@
   const pin=opts.pinId?(chart.pins||[]).find(p=>String(p.id)===String(opts.pinId)):null;
   this.chart=chart;
   this.levelId=String((opts.levelId&&Utils.mapLevel(chart,opts.levelId)?opts.levelId:'')||(pin?Utils.pinLevelId(chart,pin):'')||Utils.mapPrimaryLevel(chart)?.id||chart.id);
-  this.read();this.history=[];this.draft=null;this.draftLayer=null;this.pinsOn=true;this.territoriesOn=true;
+  this.read();this.history=[];this.draft=null;this.draftLayer=null;this.pinsOn=true;this.territoriesOn=true;this.movingParty=false;document.getElementById('mpShell')?.classList.remove('mpc-moving-party');
   this.mapLayers=new Set(this.categories().map(c=>c[0]));this.pinKinds=new Set(MapEditor.kindOrder);this.regionNames=true;
   this.editing=false;this.editTarget=this.canEditMarkers()?'markers':'borders';this.highlightOwner=null;this.individualBorders=false;
   this.selectedId=null;this.activePin=null;this.markerFilter='all';this.territoryQuery='';this.claimSource=null;
@@ -160,8 +162,12 @@
   const prev=(this.trail||[]).at(-1);
   bar.innerHTML=`<button type="button" class="mpc-icon mpc-back" id="mpClose" aria-label="${prev?`Back to ${esc(prev.name)}`:'Close chart'}" title="${prev?`Back to ${esc(prev.name)}`:'Close chart'}">${icon.back}</button>
    <button type="button" class="mpc-title" id="mpLevelPick" ${levels.length>1?'aria-haspopup="menu"':'tabindex="-1"'}><span class="mpc-name">${esc(this.chart.name)}</span><span class="mpc-sub">${sub}</span></button>
+   <button type="button" class="mpc-icon mpc-party-btn" id="mpParty" aria-pressed="${!!this.movingParty}" aria-label="${this.movingParty?'Stop moving the party':'Move the party marker'}" title="${this.movingParty?'Stop moving the party':'Move the party marker'}">${icon.party}</button>
+   ${!this.isPlan()&&this.currentItems().length?`<button type="button" class="mpc-icon mpc-borders-btn" id="mpBordersToggle" aria-pressed="${!!this.territoriesOn}" aria-label="${this.territoriesOn?'Hide territories':'Show territories'}" title="${this.territoriesOn?'Hide territories':'Show territories'}">${icon.borders}</button>`:''}
    <button type="button" class="mpc-icon" id="mpMore" aria-haspopup="menu" aria-label="More chart actions">${icon.more}</button>`;
   document.getElementById('mpClose').onclick=()=>this.back();
+  document.getElementById('mpParty').onclick=()=>this.toggleMoveParty();
+  document.getElementById('mpBordersToggle')?.addEventListener('click',()=>this.toggleTerritories());
   document.getElementById('mpMore').onclick=e=>{e.stopPropagation();this.toggleMenu('more');};
   document.getElementById('mpLevelPick').onclick=e=>{if(levels.length<2)return;e.stopPropagation();this.toggleMenu('levels');};
  };
@@ -180,6 +186,9 @@
    if(gallery)items.push([`Location views <small>${gallery.photos.length}</small>`,()=>MapEditor.openLocationViews()]);
    if(conn?.categories?.length)items.push(['Connections',()=>App.openCodexConnections('map',this.chart.id)]);
    if(!this.isPlan())items.push(['Territory history',()=>{this.view={kind:'engine'};this.showHistory();this.setSheet('half');}]);
+   const party=this.partyHere();
+   if(party)items.push(['Go to the party',()=>this.focusParty()]);
+   if(party)items.push(['Remove the party marker',()=>this.saveParty(null)]);
    items.push(['Fit the chart',()=>this.fitView(false)]);
    items.push(['Full screen',()=>this.fullView(true)]);
    if(!this.isPlan())items.push(['Export borders',()=>this.export()]);
@@ -201,6 +210,7 @@
   const callout=document.getElementById('mpCallout');
   if(callout&&!callout.hidden){P.hideCallout();return;}
   if(P.draft){P.cancel();return;}
+  if(P.movingParty){P.toggleMoveParty(false);return;}
   if(P.editing){P.setEditing(false);return;}
   if(P.view.kind!=='tab'){P.view={kind:'tab'};P.selectedId=null;P.renderTabs();P.renderPanel();}
  });
@@ -281,6 +291,63 @@
   panel.innerHTML=html;panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby','mpTab-'+this.tab);
   this.bindTab(panel);panel.scrollTop=0;
   if(this.tab==='people'&&this.peopleFocus){const g=[...panel.querySelectorAll('[data-people-place]')].find(x=>x.dataset.peoplePlace===this.peopleFocus);this.peopleFocus=null;if(g)panel.scrollTop=g.offsetTop-panel.offsetTop-8;}
+ };
+
+ // ---------------------------------------------------------------- the party
+ // v44.14 (Alex): a red marker for where the party is, kept on the chart
+ // (`chart.party = {x, y, levelId, at, by}`), unlike any other marker. The flag
+ // in the bar starts moving it: tap the chart (or drag the marker) to put it
+ // down. Anyone signed in can move it.
+ P.chartRecord=function(){return (state.maps||[]).find(m=>String(m.id)===String(this.chart?.id));};
+ P.partyHere=function(){
+  const p=this.chartRecord()?.party;if(!p||!Number.isFinite(+p.x)||!Number.isFinite(+p.y))return null;
+  const lv=String(p.levelId||this.chart.primaryLevelId||this.levels()[0]?.id||'');
+  return this.levels().length>1&&lv&&lv!==String(this.levelId)?null:p;
+ };
+ P.paintParty=function(){
+  this.partyMarker?.remove();this.partyMarker=null;
+  const p=this.partyHere();if(!this.map||!p)return;
+  const html=`<div class="mpc-party${this.movingParty?' is-moving':''}"><span class="mpc-party-ring" aria-hidden="true"></span><span class="mpc-party-flag">${icon.party}</span><span class="mpc-party-label">The party</span></div>`;
+  const m=L.marker(this.toLeaflet(+p.x,+p.y,this.w,this.h),{icon:L.divIcon({className:'mpc-party-icon',iconSize:[44,44],iconAnchor:[22,22],html}),zIndexOffset:5000,draggable:!!this.movingParty,keyboard:true,title:'The party',alt:'The party'});
+  m.on('click',e=>{L.DomEvent.stop(e);if(this.movingParty)return;this.status(`The party${p.by?` · moved by ${App.displayName?.(p.by)||p.by}`:''}. Tap the flag at the top to move it.`);});
+  m.on('dragend',()=>this.placeParty(m.getLatLng()));
+  m.addTo(this.map);this.partyMarker=m;
+ };
+ P.toggleMoveParty=function(on=!this.movingParty){
+  if(this.draft)return this.status('Save or cancel the border first.');
+  if(on&&!state.settings.playerName&&!App.isDM())return this.status('Choose who you are first.');
+  this.movingParty=on;this.hideCallout();
+  document.getElementById('mpShell')?.classList.toggle('mpc-moving-party',on);
+  this.renderBar();this.paintParty();
+  if(on){if(narrow())this.setSheet('peek');this.status(this.partyHere()?'Tap the chart where the party is now, or drag the red flag.':'Tap the chart where the party is.');}
+  else this.status('');
+ };
+ P.placeParty=function(latlng){
+  const [x,y]=this.fromLeaflet(latlng,this.w,this.h);
+  if(!(x>=0&&x<=1&&y>=0&&y<=1))return this.status('Put the party on the chart itself.');
+  this.saveParty({x:Math.round(x*1e5)/1e5,y:Math.round(y*1e5)/1e5,levelId:String(this.levelId||''),at:new Date().toISOString(),by:state.settings.playerName||''});
+ };
+ P.saveParty=async function(next){
+  const rec=this.chartRecord();if(!rec)return;
+  if(next)rec.party=next;else delete rec.party;
+  this.movingParty=false;document.getElementById('mpShell')?.classList.remove('mpc-moving-party');
+  await Actions.commit(next?'Moved the party':'Removed the party marker',{chart:rec.name||''});
+  this.status('');App.toast(next?'Party moved.':'Party marker removed.');
+  if(this.isOpen()){this.renderBar();this.paintParty();}
+ };
+ P.focusParty=function(){
+  const p=this.partyHere();if(!p||!this.map)return;
+  const z=Math.max(this.map.getZoom(),this.map.getBoundsZoom(L.latLngBounds([[0,0],[this.h,this.w]]))+1.5);
+  let target=L.latLng(this.toLeaflet(+p.x,+p.y,this.w,this.h));const cover=this.sheetCover();
+  if(cover)target=this.map.unproject(this.map.project(target,z).add([0,cover/2]),z);
+  this.map.setView(target,z,{animate:!window.matchMedia('(prefers-reduced-motion: reduce)').matches});
+ };
+ // While moving the party, a tap on a border or a marker puts the party there instead of opening it.
+ // (the guards sit at the top of P.inspect and P.pinInfo, below, which replace earlier ones)
+ P.toggleTerritories=function(){
+  this.territoriesOn=!this.territoriesOn;this.paintTerritories();this.renderBar();
+  if(this.view?.kind==='tab'&&this.tab==='layers')this.renderPanel();
+  this.status(this.territoriesOn?'Territories shown.':'Territories hidden.');
  };
 
  // ---------------------------------------------------------------- people tab
@@ -432,7 +499,7 @@
   panel.querySelector('#mpAllOwners')?.addEventListener('click',()=>{this.highlightOwner=null;this.paintTerritories();this.renderPanel();});
   panel.querySelectorAll('[data-layer]').forEach(b=>b.onclick=()=>{
    const k=b.dataset.layer;
-   if(k==='territories'){this.territoriesOn=!this.territoriesOn;this.paintTerritories();}
+   if(k==='territories'){this.territoriesOn=!this.territoriesOn;this.paintTerritories();this.renderBar();}
    else if(k==='outlines'){this.individualBorders=!this.individualBorders;this.paintTerritories();}
    else{if(this.mapLayers.has(k))this.mapLayers.delete(k);else this.mapLayers.add(k);this.paintPins();}
    this.renderPanel();
@@ -443,7 +510,7 @@
    if(v==='places'){this.mapLayers=new Set(this.chart.chartType==='world'?['islands','settlements','holdings']:all);this.territoriesOn=false;}
    else if(v==='borders'){this.mapLayers=new Set();this.territoriesOn=true;}
    else{this.mapLayers=new Set(all);this.territoriesOn=true;}
-   this.paintPins();this.paintTerritories();this.renderPanel();
+   this.paintPins();this.paintTerritories();this.renderPanel();this.renderBar();
   });
  };
 
@@ -461,6 +528,7 @@
   }).slice(0,3);
  };
  P.pinInfo=function(p){
+  if(this.movingParty&&p){this.placeParty(L.latLng(this.toLeaflet(+p.x,+p.y,this.w,this.h)));return;}
   if(this.editing){if(this.editTarget==='markers'&&this.canEditMarkers())Forms.mapPin(this.chart.id,p.id);return;}
   this.activePin=p.id;this.refreshPinLabels?.();this.showCallout(p);
  };
@@ -524,6 +592,7 @@
   return `Day ${ev.day??'?'}${ev.type==='captured'?' · captured':ev.type==='ownership'?' · changed hands':''}`;
  };
  P.inspect=function(id,fromList=false){
+  if(this.movingParty)return;
   const t=this.currentItems().find(x=>x.id===id),panel=document.getElementById('mpPanel');
   if(!t||!panel){this.view={kind:'tab'};return this.renderPanel();}
   if(this.editing&&this.editTarget==='markers')return;
@@ -565,8 +634,27 @@
  P.showHistory=function(){
   const panel=document.getElementById('mpPanel');if(!panel)return;this.view={kind:'engine'};this.selectedId=null;
   const events=this.visibleEvents().slice().reverse();
-  panel.innerHTML=`<button type="button" class="mpc-backlink" id="mpSheetBack">‹ Chart</button><h2 class="mpc-h2">Territory history</h2><div class="mpc-history">${events.map(e=>this.historyRow(e)).join('')||'<p class="mpc-empty">No border changes on this chart yet.</p>'}</div>`;
+  const canClear=App.isDM()&&events.length;
+  panel.innerHTML=`<button type="button" class="mpc-backlink" id="mpSheetBack">‹ Chart</button><h2 class="mpc-h2">Territory history</h2><div class="mpc-history">${events.map(e=>this.historyRow(e)).join('')||'<p class="mpc-empty">No border changes on this chart yet.</p>'}</div>
+   ${canClear?`<div class="mpc-actions mpc-history-clear" id="mpHistoryClear"><button type="button" class="mpc-quiet mpc-danger" id="mpClearHistory">Clear this chart's history</button></div>`:''}`;
   document.getElementById('mpSheetBack').onclick=()=>{this.view={kind:'tab'};this.renderTabs();this.renderPanel();};
+  // v44.14: the DM (or dev) can clear it. Borders stay; only the list of changes goes.
+  document.getElementById('mpClearHistory')?.addEventListener('click',()=>{
+   const box=document.getElementById('mpHistoryClear');
+   box.innerHTML=`<p class="mpc-note">Clear all ${events.length} ${events.length===1?'entry':'entries'} for this chart${this.levels().length>1?' level':''}? The borders themselves stay as they are.</p><button type="button" class="mpc-primary mpc-danger-fill" id="mpClearYes">Clear history</button><button type="button" class="mpc-quiet" id="mpClearNo">Keep it</button>`;
+   document.getElementById('mpClearNo').onclick=()=>this.showHistory();
+   document.getElementById('mpClearYes').onclick=()=>this.clearHistory();
+  });
+ };
+ P.clearHistory=async function(){
+  if(!App.isDM())return;
+  const id=this.chart.id,lv=String(this.levelId);
+  const before=(state.territoryEvents||[]).length;
+  state.territoryEvents=(state.territoryEvents||[]).filter(e=>!(e.chartId===id&&String(e.levelId)===lv));
+  const n=before-state.territoryEvents.length;this.read();
+  await Actions.commit('Borders: cleared territory history',{chart:this.chart?.name||'',entries:n});
+  App.toast(`Cleared ${n} history ${n===1?'entry':'entries'}.`);
+  if(this.isOpen())this.showHistory();
  };
  P.historyRow=function(e){
   const what=e.type==='captured'?`${e.nextOwner} captured land from ${e.previousOwner}`:e.type==='ownership'?`${e.previousOwner} → ${e.nextOwner}`:e.type==='boundary'?'Border redrawn':e.type==='removed'?'Removed':e.type==='created'?`Drawn${e.nextOwner&&e.nextOwner!=='Unassigned'?' · '+e.nextOwner:''}`:'Details changed';
@@ -637,6 +725,7 @@
  P.mapTap=function(e){
   document.getElementById('mpMenu')?.setAttribute('hidden','');
   if(this.draft)return;
+  if(this.movingParty){this.placeParty(e.latlng);return;}
   if(this.editing&&this.editTarget==='markers'){this.dropAt(e.latlng);return;}
   if(!this.editing){this.hideCallout();if(this.activePin){this.activePin=null;this.refreshPinLabels?.();}}
  };
@@ -645,6 +734,7 @@
  const paintPins=P.paintPins;
  P.paintPins=function(){
   paintPins.call(this);
+  this.paintParty();
   // v44.3: when labels collide, the device's marker importance order (More › Marker order) decides, as it did on the old viewer.
   const order=(App.getMarkerOrder?.()||[]).map(String);
   if(order.length&&this.pinLabels){
@@ -751,6 +841,7 @@
   if(!P.isOpen())return edClose.call(this);
   // Device Back peels one layer: a draft, then editing, then a record, then the chart.
   if(P.draft){P.cancel();return;}
+  if(P.movingParty){P.toggleMoveParty(false);return;}
   if(P.editing){P.setEditing(false);return;}
   if(document.getElementById('mpMenu')&&!document.getElementById('mpMenu').hidden){document.getElementById('mpMenu').hidden=true;return;}
   if(P.view.kind!=='tab'){P.view={kind:'tab'};P.selectedId=null;P.renderTabs();P.renderPanel();return;}

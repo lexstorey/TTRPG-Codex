@@ -345,3 +345,29 @@ body:has(#mpShell) #toast { top: calc(64px + env(safe-area-inset-top)); bottom: 
 .mpc-here { margin: 6px 0 12px; }
 .mpc-see-all { display: block; margin-top: 8px; min-height: 44px; }
 @media (max-width: 420px) { .mpc-tabs { gap: 13px; padding: 0 12px; } .mpc-tabs button { font-size: 13.5px; } }
+
+/* v44.14: the bar's party flag and territories switch; the party marker. */
+.mpc-bar .mpc-party-btn, .mpc-bar .mpc-borders-btn { margin-left: -4px; }
+.mpc-bar .mpc-party-btn { color: #e0614b; }
+.mpc-bar .mpc-party-btn[aria-pressed="true"] { background: #b3261e; color: #fff4dc; }
+.mpc-bar .mpc-borders-btn[aria-pressed="true"] { background: rgba(193,138,42,.22); box-shadow: inset 0 0 0 1px #c18a2a; color: #e8c069; }
+.mpc-bar .mpc-borders-btn[aria-pressed="false"] { opacity: .75; }
+.mpc-party-icon { background: none; border: 0; }
+.mpc-party { position: relative; width: 44px; height: 44px; display: grid; place-items: center; }
+.mpc-party-flag {
+  position: relative; z-index: 1; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 999px;
+  background: #b3261e; color: #fff4dc; box-shadow: 0 0 0 3px #fff4dc, 0 3px 8px rgba(0,0,0,.45);
+}
+.mpc-party-flag svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.mpc-party-ring { position: absolute; inset: 2px; border-radius: 999px; border: 3px solid rgba(179,38,30,.55); animation: mpc-party-pulse 2.2s ease-out infinite; }
+.mpc-party.is-moving .mpc-party-flag { box-shadow: 0 0 0 3px #fff4dc, 0 0 0 6px #b3261e, 0 3px 8px rgba(0,0,0,.45); }
+.mpc-party-label {
+  position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: 2px; white-space: nowrap;
+  padding: 2px 8px; border-radius: 999px; background: #b3261e; color: #fff4dc; font-size: 12px; font-weight: 700;
+}
+@keyframes mpc-party-pulse { from { transform: scale(.8); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .mpc-party-ring { animation: none; opacity: .6; } }
+.mpc-moving-party .leaflet-container { cursor: crosshair; }
+.mpc-history-clear { margin-top: 14px; flex-wrap: wrap; }
+.mpc-history-clear .mpc-note { flex: 1 1 100%; margin: 0 0 6px; }
+.mpc-danger-fill { background: #b3261e !important; border-color: #b3261e !important; color: #fff4dc !important; }
