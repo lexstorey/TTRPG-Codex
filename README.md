@@ -4,17 +4,19 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v44.24**
+**Current version: web-v44.26**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v44.26 — See-through pictures.** A PNG with a transparent background
+  shows on an off-white card instead of disappearing into a dark frame.
+- **v44.25 — Connections refined.** No repeat of a person's own location, no
+  doubled entries, pictures on every row, and Show more opens in place.
 - **v44.24 — Who is here.** On a place, tap NPCs here or Quests here to see
   the list, with faces, and open any of them.
-- **v44.23 — Territories light up.** A tapped territory gets a bold, gently
-  pulsing outline in its colour instead of a box round it.
 Full notes for the current delivery are in [SETUP.md](SETUP.md). How to work on
 the project, run the checks and avoid known traps is in [CLAUDE.md](CLAUDE.md).
 

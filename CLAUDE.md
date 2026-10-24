@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v44.24**.
+Current version: **web-v44.26**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -87,7 +87,7 @@ Miss the third and it works online and 404s offline.
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
 `assets/js/00-config.js`, and all 187 `?v=` strings in `index.html`. A
-`sed -i 's/web-v44\.24/web-v44.25/g' index.html sw.js assets/js/00-config.js`
+`sed -i 's/web-v44\.26/web-v44.27/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -334,6 +334,21 @@ buttons that call `App.openPlaceList(name, 'npcs' | 'quests')` (end of 08b):
 faces (`.place-list-face`) and attitude, quests open-first; rows open the
 record and Modal's history gives Back. Styles at the end of 48.
 `tools/v4424-check.py`.
+
+### Connections refined (v44.25) and see-through pictures (v44.26)
+
+- `102-connection-refine.js` wraps `Utils.codexConnectionData` (after 23 and
+  76): a person's own location is dropped from their `direct` connections,
+  `reference` items already in `direct` are dropped, and the totals are
+  recounted. It also wraps `Components.codexConnectionItem` so 66's passage
+  rows get the `codex-connection-avatar`. In 16, `clusterHtml` draws every
+  row and folds the rest behind a "Show N more" that reveals in place; the
+  explorer's `SHOW_FIRST` is 8. `tools/v4425-check.py`.
+- `103-image-alpha.js` (`ImageAlpha`): a capture-phase `load` listener and a
+  MutationObserver sample each picture at 24×24; see-through ones get an
+  inline `background-color: #fbf7ec !important` and `.img-has-alpha`.
+  Cross-origin pictures are re-read once with `crossOrigin='anonymous'`.
+  Leaflet/chart images are skipped. `tools/v4426-check.py`.
 
 ### Gods — `91-gods.js`, `assets/css/52-gods.css` (v42.63)
 
