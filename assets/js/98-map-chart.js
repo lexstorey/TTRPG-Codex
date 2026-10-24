@@ -335,11 +335,11 @@
   const bottom=size.y-(narrow()?(document.getElementById('mpSheet')?.offsetHeight||0):0);
   if(pt.x>=0&&pt.x<=size.x&&pt.y>=0&&pt.y<=bottom){edge.hidden=true;return;}
   // A thin red sliver on the edge nearest the party, level with it: a hint, not a control.
-  const side=pt.x<0?'left':pt.x>size.x?'right':pt.y<0?'top':'bottom',len=16,pad=4;
+  const side=pt.x<0?'left':pt.x>size.x?'right':pt.y<0?'top':'bottom',len=40,pad=6;
   const y=Math.min(bottom-len/2-pad,Math.max(len/2+pad,pt.y)),x=Math.min(size.x-len/2-pad,Math.max(len/2+pad,pt.x));
   edge.hidden=false;edge.dataset.side=side;
-  edge.style.left=(side==='left'?0:side==='right'?size.x-3:x-len/2)+'px';
-  edge.style.top=(side==='top'?0:side==='bottom'?bottom-3:y-len/2)+'px';
+  edge.style.left=(side==='left'?0:side==='right'?size.x-4:x-len/2)+'px';
+  edge.style.top=(side==='top'?0:side==='bottom'?bottom-4:y-len/2)+'px';
  };
  P.toggleMoveParty=function(on=!this.movingParty){
   if(this.draft)return this.status('Save or cancel the border first.');
