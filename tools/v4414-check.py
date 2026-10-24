@@ -139,6 +139,18 @@ def main():
         pg.wait_for_timeout(500)
         check("2 a tap there reaches the marker beneath", pg.evaluate("() => !document.getElementById('mpCallout').hidden || MapPreview.view.kind === 'marker'"))
         pg.evaluate("() => MapPreview.hideCallout()")
+        sz = pg.evaluate("() => { const f = document.querySelector('.mpc-party-flag').getBoundingClientRect(); return f.width; }")
+        check("2 the party is marker-sized", sz <= 28, str(sz))
+        check("2 on screen, no edge mark", pg.evaluate("() => document.getElementById('mpPartyEdge').hidden"))
+        pg.evaluate("() => MapPreview.map.setView(L.latLng(MapPreview.toLeaflet(.05, .5, MapPreview.w, MapPreview.h)), MapPreview.map.getZoom() + 1, { animate: false })")
+        pg.wait_for_timeout(300)
+        edge = pg.evaluate("() => { const e = document.getElementById('mpPartyEdge'), r = e.getBoundingClientRect(), m = document.getElementById('mpMap').getBoundingClientRect(); return { hidden: e.hidden, right: Math.round(r.left + r.width / 2 - m.right) }; }")
+        check("2 off screen, a red half-disc peeks in from the party's side", edge["hidden"] is False and abs(edge["right"]) <= 1, str(edge))
+        if OUT:
+            pg.screenshot(path=os.path.join(OUT, "v4415-edge.png"))
+        pg.click("#mpPartyEdge", position={"x": 4, "y": 12})
+        pg.wait_for_timeout(700)
+        check("2 tapping it goes to the party", pg.evaluate("() => document.getElementById('mpPartyEdge').hidden"))
         party = pg.evaluate("() => state.maps.find(m => m.id === 'm1').party")
         # drag
         pg.click("#mpParty")

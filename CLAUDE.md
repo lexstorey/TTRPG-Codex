@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v44.15**.
+Current version: **web-v44.16**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -87,7 +87,7 @@ Miss the third and it works online and 404s offline.
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
 `assets/js/00-config.js`, and all 187 `?v=` strings in `index.html`. A
-`sed -i 's/web-v44\.15/web-v44.16/g' index.html sw.js assets/js/00-config.js`
+`sed -i 's/web-v44\.16/web-v44.17/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -705,7 +705,10 @@ territories, not plans) is `P.toggleTerritories()`; the Layers chip and
 quick views call `renderBar`. `P.clearHistory()` (DM/dev) drops this
 chart+level's `territoryEvents`. `tools/v4414-check.py`. Since v44.15 the party marker is
 `interactive` only while moving (CSS lets taps through otherwise), so the
-place beneath stays tappable.
+place beneath stays tappable. v44.16: `P.placePartyEdge()` (on map move/zoom/
+resize) shows `#mpPartyEdge`, a red disc clamped to the map's edge, half
+clipped by `.mp-body { overflow: hidden }`, when the party is outside the view
+less the sheet; it calls `focusParty`.
 
 **Could come next** (not specced): the territory a place sits in, on that
 place's Codex sheet; territory names drawn across the territory itself.
