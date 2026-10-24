@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v44.23**.
+Current version: **web-v44.24**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -87,7 +87,7 @@ Miss the third and it works online and 404s offline.
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
 `assets/js/00-config.js`, and all 187 `?v=` strings in `index.html`. A
-`sed -i 's/web-v44\.23/web-v44.24/g' index.html sw.js assets/js/00-config.js`
+`sed -i 's/web-v44\.24/web-v44.25/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -325,6 +325,15 @@ summed from the counters). Since v44.12 each person on the ledger is a button
 (`DiceRolls.openPerson(id)`): their sessions with a split count, newest
 first (`personSessions`), and their backlog; a row opens `Forms.session`,
 which edits or deletes it. `tools/v4412-check.py`.
+
+### Who is at a place (v44.24)
+
+A place's sheet (08b) turns "NPCs here" / "Quests here" into `.fact-link`
+buttons that call `App.openPlaceList(name, 'npcs' | 'quests')` (end of 08b):
+`Utils.locationLinks(name)` filtered by `canViewSecret`, people with round
+faces (`.place-list-face`) and attitude, quests open-first; rows open the
+record and Modal's history gives Back. Styles at the end of 48.
+`tools/v4424-check.py`.
 
 ### Gods — `91-gods.js`, `assets/css/52-gods.css` (v42.63)
 

@@ -229,3 +229,23 @@
 .codex-thread-card.is-compact .ctc-face { width: 32px; height: 32px; }
 .codex-thread-card.is-compact .ctc-face-place { color: var(--ink-soft); }
 .codex-thread-card.is-compact .ctc-name { flex: 1 1 auto; }
+
+/* v44.24: a place's people and quests, opened from its "NPCs here" / "Quests here". */
+.rs-fact .fact-link { border: 0; background: none; padding: 6px 0 6px 12px; margin: -6px 0; min-height: 44px; font: inherit; font-weight: 700; color: var(--teal, #1a6a66); cursor: pointer; }
+.place-list { display: flex; flex-direction: column; gap: 8px; }
+.place-list-row {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 8px 12px; text-align: left;
+  border: 1px solid #ddd0ab; border-radius: 14px; background: #efe4c3; color: #231a10; font: inherit; cursor: pointer;
+}
+.place-list-face {
+  position: relative; flex: 0 0 auto; width: 44px; height: 44px; display: grid; place-items: center; overflow: hidden; border-radius: 999px;
+  background: #d6c7a1; color: #3f3018; font-weight: 700; font-size: 17px; box-shadow: 0 0 0 2px #fff4dc, 0 0 0 3px rgba(193,138,42,.55);
+}
+.place-list-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+.place-list-face.is-dead img { filter: grayscale(1); opacity: .75; }
+.place-list-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.place-list-name { font-weight: 700; overflow-wrap: anywhere; }
+.place-list-sub { font-size: 13px; color: #5c4a30; }
+.place-list-tag { flex: 0 0 auto; white-space: nowrap; }
+.place-list-secret { font-size: 11px; vertical-align: 1px; }
+.place-list-chev { color: #5c4a30; font-size: 20px; }
