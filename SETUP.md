@@ -1,3 +1,18 @@
+# v44.16 — Where the party is
+
+`main` delivers this on top of v44.15 (below). `tools/v4414-check.py` passes.
+
+- The party marker was much bigger than the other markers. The disc is now
+  24px (was 34) with a smaller label; the pulse stays.
+- When the party is off screen, a red half-disc (`#mpPartyEdge`) peeks in
+  from the edge on the party's side, level with it (the part of the chart
+  the sheet covers counts as off screen). Tap it to go to the party. It
+  follows as the chart is moved or zoomed.
+
+Changed: `98-map-chart.js`, `assets/css/54-map-chart.css`.
+
+---
+
 # v44.15 — The party lets taps through
 
 `main` delivers this on top of v44.14 (below). `tools/v4414-check.py` passes.

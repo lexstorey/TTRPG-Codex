@@ -95,6 +95,7 @@
   el.innerHTML=`<header class="mpc-bar" id="mpBar"></header>
    <div class="mp-body"><div id="mpMap" class="mp-map" aria-label="Chart: ${esc(chart.name)}"></div>
     <div id="mpCallout" class="mpc-callout" hidden></div>
+    <button type="button" id="mpPartyEdge" class="mpc-party-edge" aria-label="The party is off screen. Go to the party" hidden></button>
     <aside id="mpSheet" class="mpc-sheet" aria-label="Chart details">
      <button type="button" class="mpc-handle" id="mpHandle" aria-label="Show more"><span aria-hidden="true"></span></button>
      <div class="mpc-tabs" id="mpTabs" role="tablist" aria-label="Chart sections"></div>
@@ -313,6 +314,19 @@
   m.on('click',e=>L.DomEvent.stop(e));
   m.on('dragend',()=>this.placeParty(m.getLatLng()));
   m.addTo(this.map);this.partyMarker=m;
+  // v44.15: off screen, a red half-disc peeks in from the edge on the party's side.
+  if(!this.partyEdgeBound){this.partyEdgeBound=this.map;this.map.on('move zoom resize',()=>this.placePartyEdge());}
+  const edge=document.getElementById('mpPartyEdge');if(edge)edge.onclick=()=>this.focusParty();
+  this.placePartyEdge();
+ };
+ P.placePartyEdge=function(){
+  const edge=document.getElementById('mpPartyEdge'),p=this.partyHere();
+  if(!edge)return;if(!this.map||!p||this.partyEdgeBound!==this.map){edge.hidden=true;return;}
+  const size=this.map.getSize(),pt=this.map.latLngToContainerPoint(this.toLeaflet(+p.x,+p.y,this.w,this.h));
+  const bottom=size.y-(narrow()?(document.getElementById('mpSheet')?.offsetHeight||0):0);
+  if(pt.x>=0&&pt.x<=size.x&&pt.y>=0&&pt.y<=bottom){edge.hidden=true;return;}
+  const r=12,x=Math.min(size.x,Math.max(0,pt.x)),y=Math.min(bottom,Math.max(0,pt.y));
+  edge.hidden=false;edge.style.left=(x-r)+'px';edge.style.top=(y-r)+'px';
  };
  P.toggleMoveParty=function(on=!this.movingParty){
   if(this.draft)return this.status('Save or cancel the border first.');

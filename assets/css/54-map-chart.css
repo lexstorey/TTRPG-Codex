@@ -355,15 +355,15 @@ body:has(#mpShell) #toast { top: calc(64px + env(safe-area-inset-top)); bottom: 
 .mpc-party-icon { background: none; border: 0; }
 .mpc-party { position: relative; width: 44px; height: 44px; display: grid; place-items: center; }
 .mpc-party-flag {
-  position: relative; z-index: 1; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 999px;
-  background: #b3261e; color: #fff4dc; box-shadow: 0 0 0 3px #fff4dc, 0 3px 8px rgba(0,0,0,.45);
+  position: relative; z-index: 1; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 999px;
+  background: #b3261e; color: #fff4dc; box-shadow: 0 0 0 2px #fff4dc, 0 2px 6px rgba(0,0,0,.45);
 }
-.mpc-party-flag svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.mpc-party-ring { position: absolute; inset: 2px; border-radius: 999px; border: 3px solid rgba(179,38,30,.55); animation: mpc-party-pulse 2.2s ease-out infinite; }
-.mpc-party.is-moving .mpc-party-flag { box-shadow: 0 0 0 3px #fff4dc, 0 0 0 6px #b3261e, 0 3px 8px rgba(0,0,0,.45); }
+.mpc-party-flag svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.mpc-party-ring { position: absolute; inset: 9px; border-radius: 999px; border: 3px solid rgba(179,38,30,.55); animation: mpc-party-pulse 2.2s ease-out infinite; }
+.mpc-party.is-moving .mpc-party-flag { box-shadow: 0 0 0 2px #fff4dc, 0 0 0 5px #b3261e, 0 3px 8px rgba(0,0,0,.45); }
 .mpc-party-label {
-  position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: 2px; white-space: nowrap;
-  padding: 2px 8px; border-radius: 999px; background: #b3261e; color: #fff4dc; font-size: 12px; font-weight: 700;
+  position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: -6px; white-space: nowrap;
+  padding: 1px 6px; border-radius: 999px; background: #b3261e; color: #fff4dc; font-size: 10.5px; font-weight: 700;
 }
 @keyframes mpc-party-pulse { from { transform: scale(.8); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .mpc-party-ring { animation: none; opacity: .6; } }
@@ -374,3 +374,12 @@ body:has(#mpShell) #toast { top: calc(64px + env(safe-area-inset-top)); bottom: 
 
 /* v44.15: the party marker lets taps through unless the party is being moved. */
 .mpc-party-icon:not(.leaflet-interactive), .mpc-party-icon:not(.leaflet-interactive) * { pointer-events: none !important; }
+
+/* v44.15: the party off screen — a red half-disc at the edge on its side. */
+.mpc-party-edge {
+  position: absolute; z-index: 450; width: 24px; height: 24px; padding: 0; border: 2px solid #fff4dc; border-radius: 999px;
+  background: #b3261e; box-shadow: 0 2px 6px rgba(0,0,0,.45); cursor: pointer;
+}
+.mpc-party-edge::after { content: ""; position: absolute; inset: -12px; }
+.mpc-party-edge[hidden] { display: none; }
+.mpc .mp-body { overflow: hidden; }
