@@ -9,9 +9,9 @@
 */
 
 .topbar.campaign-bar {
-  /* 43 pins .topbar static with !important (the bar scrolls with the page);
-     the bar needs a stacking position to sit above its own sheet's backdrop. */
-  position: relative !important; z-index: 150;
+  /* 43 pins .topbar static with !important. v45.8.1: the bar stays put
+     (sticky, D13) and stacks above its own sheet's backdrop. */
+  position: sticky !important; top: 0 !important; z-index: 150;
   display: flex; align-items: center; gap: 8px;
   min-height: 56px; padding: 0 12px;
   background: #1f1712; border-bottom: 1px solid #3a2a1d;
