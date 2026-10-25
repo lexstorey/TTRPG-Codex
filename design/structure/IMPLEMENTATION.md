@@ -48,11 +48,11 @@ Files: `05-app-shell.js`, `25-features.js`, new `104-app-groups.js`.
 
 ## Step 2 — v45.1 · identity and wording
 
-Files: `index.html` (and a web manifest, which the app does not have yet), `00b-campaign.js`, `26-campaigns.js`,
+Files: `index.html`, `site.webmanifest`, `00b-campaign.js`, `26-campaigns.js`,
 `07-render.js`, the files listed under "crew" below, icons.
 
 1. App name **TTRPG Codex+** (D1): `<title>`, `application-name`,
-   `apple-mobile-web-app-title` ("Codex+" on the home screen),
+   `apple-mobile-web-app-title`, the manifest's `name`/`short_name` ("Codex+"),
    gate headings. New icon set (192/512/maskable) — needs a design.
 2. Header title = `state.campaign.name` (D18); remove the "Shackles campaign
    control" subtitle and the ship name from the header (the ship name moves
