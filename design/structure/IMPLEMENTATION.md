@@ -7,8 +7,8 @@ suite comparison against the previous commit, docs, merge and zip.
 
 **Order matters.** Steps 1–5 change nothing a player would call broken: the
 Shackles campaign looks and works the same apart from names and the header.
-Design boards (Claude Design, `PLAN.md` §8) are needed before step 4, not
-before 1–3.
+Claude Design is needed at the points in "Design passes" below. Codex and
+Maps keep the look they have; everything else is redesigned.
 
 **Rules for every step**
 - Hide, never delete: a module or category switched off keeps all its data.
@@ -208,6 +208,59 @@ off/on. Then the CLAUDE.md rewrite for the new structure.
 
 ---
 
+## Design passes (Claude Design)
+
+Codex and Maps keep their current look (`design/codex-*`, `design/map`), and
+their screens are only fitted into the new shell. **Everything else is
+redesigned from scratch.** That means the shell (header, bottom bar, Menu,
+sidebar), and every screen of Ship, Holdings, Calendar, Crafting, Table,
+Settings, the DM Screen, the gates and campaign setup.
+
+Each pass delivers boards to `design/<folder>/`, like the existing ones:
+standalone HTML, phone 390×844 plus one desktop board, annotated. A pass must
+be in the repo before the release that builds it.
+
+| Pass | Boards | Needed before | Folder |
+|---|---|---|---|
+| **A · Shell** | Campaign bar plus each group's strip, at rest and condensed (Codex, Maps, Ship, Calendar, Holdings, Table). Bottom bar with active states. A group's channel sheet. Menu. Desktop sidebar. App icon and name lockup. The Day/Pass time sheet. The anchored switch. | **Step 3** (header). Board for the bar and Menu before step 4, desktop before step 5. | `design/shell/` |
+| **B · Gates & Settings** | Choose a campaign. Password. Profile pick. Settings home. Switch campaign (plus dev: deleted campaigns, with days left). Campaign setup (modules, parts, categories, calendar preset). Password change. The three delete steps. Export/import. | Step 2 (gates, with the new name). The rest before step 8. | `design/settings/` |
+| **C · New campaign** | Create flow (name → password → modules → calendar) and the first-run setup steps (first chart, the party, the ship). An empty campaign's Codex, Maps and bar. | Step 8 | `design/settings/` |
+| **D · Ship** | Helm, Stores (with the gold-and-plunder card), Loadout, Actions, Fleet, Captain's Favour. | Step 12 | `design/ship/` |
+| **E · Calendar & Crafting** | Month view in each preset (Golarion, Harptos, simple days), festivals and events, a crafting project, the crafting list. | Step 7 (presets), then step 13 | `design/calendar/` |
+| **F · Holdings** | Bastion list, a bastion with facilities, orders and a turn. | Step 14 | `design/holdings/` |
+| **G · Table** | Party profiles, next game, dice ledger (with a person's sessions), coin counts, documents. | Step 15 | `design/table/` |
+| **H · DM Screen** | The DM's tools as a group. | Step 15 | `design/dm/` |
+
+Order to commission them: **A, B, then C**, since the structure steps need
+them. D–H can be done one at a time while steps 1–11 are built.
+
+Brief for each pass:
+- `PLAN.md` §2 and §6 (the decisions) and §8 (content rules).
+- The current screen, as a screenshot and its features, so nothing is lost.
+- The look of Codex and Maps as the family resemblance to keep: dark brown
+  header, parchment cards, brass accents.
+
+## Visual redo releases (after the structure)
+
+These come after step 11 and follow the boards. Like the structure steps,
+each is one release with its own check.
+
+| Step | Release | Rebuilds | Board |
+|---|---|---|---|
+| 12 | v46.1 | Ship: Helm, Stores, Loadout, Actions, Fleet, Favour | D |
+| 13 | v46.2 | Calendar and Crafting | E |
+| 14 | v46.3 | Holdings | F |
+| 15 | v46.4 | Table and DM Screen | G, H |
+| 16 | v46.5 | Settings polish and everything left in the old style (search `styles.css` for screens still drawn by it) | B |
+
+Rules for these steps (the same ones the Codex redesign used):
+- Rebuild the markup to the boards, keeping every field id, action and data
+  path.
+- Retarget the old checks that assert the old markup; don't delete them.
+- Run `contrast-check` and `layout-check` on every redone screen.
+
+---
+
 ## Rough size
 
 | Step | Size | Risk |
@@ -223,3 +276,4 @@ off/on. Then the CLAUDE.md rewrite for the new structure.
 | 9 delete/backup | medium | high — destructive; server cleanup |
 | 10 characters merge | medium | high — data migration |
 | 11 cross-campaign | medium | — |
+| 12–16 visual redo | large each | medium — markup rebuilt, data paths kept |

@@ -205,6 +205,10 @@ in between.
 
 ## 8 · Brief for Claude Design
 
+This is pass A (the shell). The full schedule of passes A–H, and which
+release each must come before, is in `IMPLEMENTATION.md` › Design passes.
+
+
 Design the shell of a mobile-first campaign companion for tabletop RPG
 groups, "TTRPG Codex+". Seven-person tables, used at the table on phones and
 on a desktop by the GM. Keep today's look: dark brown header, parchment cards,
