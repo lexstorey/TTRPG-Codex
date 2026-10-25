@@ -169,6 +169,7 @@ is not shown. Old deep links and share links map to a group and channel.
 | 29 | Saved personal layouts | Dropped. The customiser and its saved data are removed. |
 | 30 | Campaign password | Set by the creator, changeable later in Settings |
 | 31 | Deleting a campaign | **DM and dev mode only.** Deleting first takes a **cloud-only** backup, never stored on a device. Backups are listed under dev options in Settings › Switch campaign, can be restored from there, and are removed after **30 days**. |
+| 31a | Confirming a delete | Three steps, in order:<br>1. Type the campaign's name exactly.<br>2. Type `abcdefghijklmnopqrstuvwxyz`.<br>3. A final "Are you sure you want to delete all campaign files for [campaign name]?" with Delete and Cancel.<br>A mistyped field keeps Next disabled, and Cancel at any step deletes nothing. |
 | 32 | Export / import | A campaign can be exported to a file and imported as a new campaign (DM or dev) |
 | 33 | Events with Calendar off | Hidden |
 
@@ -195,7 +196,8 @@ in between.
 7. **Campaign creation and removal.**
    - Create: blank, module switches, setup steps; anyone creates a campaign and
      becomes its DM; the creator sets the password.
-   - Delete (DM or dev): a cloud backup is kept for 30 days.
+   - Delete (DM or dev): type the name, type the alphabet, then a final
+     are-you-sure; a cloud backup is kept for 30 days.
    - Export and import a campaign.
 8. **Characters and Fallen merged.**
 9. **The check across campaigns.** Shackles and a blank campaign side by side,
