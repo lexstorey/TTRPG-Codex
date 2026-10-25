@@ -63,223 +63,144 @@ Absalom or Pathfinder):
 
 ---
 
-## 2 · What is required and what is optional
+## 2 · Decisions (Alex, 2026-10-25)
 
-Three tiers. **Core** can't be switched off. A **module** is switched per
-campaign by the DM. A **part** is switched inside a module.
-
-### Core: every campaign has these
-
-| Group | Contains | Why it is core |
+| # | Question | Decision |
 |---|---|---|
-| **Codex** | People, Quests, Places, Organisations, Ships, Treasure, Handouts, Gods, Characters, Fallen | It is the app. Everything else links into its records. |
-| **Maps** | Charts, Places, markers, territories, the party marker | Required by Alex's decision. Markers are Codex places. |
-| **Table** (was Admin) | Party profiles, next game, dice ledger, coin counts, documents | Every table has players and sessions. It is player-facing, so not "Admin". |
-| **Campaign** | Switch campaign, campaign setup (DM), settings, backups, navigation | Has to exist to switch at all. |
-| **Campaign day** | The day counter and Pass time | Crafting, holdings, events and "last edited Day N" all count days. A campaign without a named calendar still has days. |
+| 1 | Name | **TTRPG Codex+** |
+| 2 | Where switching campaigns lives | In **Settings**. Tapping the campaign name in the header opens it there. There is no separate Campaign group. |
+| 3 | Admin | Renamed **Table**, and core |
+| 4 | Campaign day | Core and always in the header (Day N, then Pass 1 day or Custom) |
+| 5 | Holdings | Its own optional module |
+| 6 | Treasure | Stays in Codex, with a gold-and-plunder card in Ship › Stores that opens it. With Ship off, **ship gold is called party gold** and **plunder is hidden**. |
+| 7 | Council | Folded into Codex › Organisations: a council is an organisation with a board view. It is no longer a separate button. |
+| 8 | Crafting | Inside Calendar |
+| 9 | Phone bottom bar | **Codex · Maps · two module slots · Menu** |
+| 10 | Who sets the layout | **Nobody.** The layout is fixed by the app, and the personal nav customiser is removed. The DM only switches optional modules on or off, when creating the campaign or later in Settings. |
+| 11 | Expanding a group on a phone | The first tap opens the group's last channel. Tapping the active slot again opens a sheet of its channels. |
+| 12 | Campaign bar | Campaign name (switch) · Day and Pass time · sync status · **the anchored switch, when Ship is on** |
+| 13 | Condensing | Every group's strip condenses on scroll |
+| 14 | Desktop | Left sidebar with collapsible groups |
+| 15 | New campaign | **No templates.** Start blank, flip the module switches, then follow setup steps (first chart, the party, the ship if Ship is on). **Anyone** can create one and becomes its DM. |
+| 16 | Calendar presets | Golarion (Absalom Reckoning), Forgotten Realms (Harptos, with its common events) and Simple days (for third-party settings). The DM picks one. |
+| 17 | Ship rules | Skull & Shackles rules **are** the Ship module. There is no generic ruleset. |
+| 18 | Campaign look | Name only: no subtitle, crest or accent colour |
+| 19 | Codex categories | The DM switches each category on or off. Ships (and so plunder) follows the Ship module: with Ship off it can't be turned on. |
+| 20 | Wording | "Party" everywhere: party profile, party password. No "crew". |
+| 21 | Ship parts | **Fleet** and **Captain's Favour** switch off separately. Helm, Stores, Loadout and Actions always come with Ship. |
+| 22 | Characters | Fallen PCs and Characters merge into one category, filtered Alive / Dead / Retired |
+| 23 | DM Screen | Its own group, shown only to the DM, and to anyone in dev mode, who sees what the DM sees |
+| 24 | The Shackles campaign | Becomes a normal campaign: same data, modules set to what it uses now, no special case in the UI |
 
-The Codex categories that are **types**, not modules, can be hidden per
-campaign without a module switch. For example: Ships for a land campaign, Gods
-for a godless setting. That is a Codex setting ("Show these categories"), not
-navigation.
+## 3 · Core and optional
 
-### Modules: the DM switches these per campaign
+**Core: always on, can't be switched off**
 
-| Module | Parts (each can be switched off) | Depends on | Today's feature ids |
-|---|---|---|---|
-| **Ship** | Helm, Stores, Loadout, Actions · **Fleet** · **Captain's Favour** · *Skull & Shackles rules* (infamy, plunder, morale) | Campaign day | `ship`, `fleet`, `favour` |
-| **Holdings** | Bastions, facilities, orders | Maps (located on charts), Campaign day | `bastions` |
-| **Calendar** | Named calendar and months, festivals, events, **Crafting** | Campaign day | `calendar`, `crafting` |
-| **Council** | Council board and allegiance | Codex people | not yet listed. Add it to `FEATURE_DEFS` |
-| **DM Screen** | DM-only tools | none | always on for the DM. Leave it as is |
-
-**Holdings: its own module, or a part of Maps?** The old notes put it under
-Maps. Recommendation: its own module. It works as a group of its own: bastions
-are run from their facilities and orders, with a "Show on chart" link. A 5e
-bastion game wants it; a sea game may not.
-
-**Calendar presets.** "Golarion (Absalom Reckoning)" becomes one preset
-beside "Simple (Day 1, Day 2…)" and "Custom months". The Shackles campaign
-picks Golarion, and nothing else changes for it.
-
-**Ship rules presets.** The infamy, plunder and morale rules are "Skull &
-Shackles". A generic ship (crew, stores, cargo, no infamy) is the default
-everyone else gets.
-
----
-
-## 3 · Navigation: groups and channels
-
-Discord's pattern maps cleanly:
-
-| Discord | Here |
+| Group | Contains |
 |---|---|
-| Server | Campaign (the switcher at the top) |
-| Category | Group |
-| Channel | Screen |
+| Codex | All · People · Quests · Places · Organisations (with council boards) · Ships* · Treasure · Handouts · Characters (alive, dead, retired) · Gods · Events. *Ships only with the Ship module. Each category can be switched off except People, Quests and Places. |
+| Maps | Charts · Places · markers, territories and the party marker |
+| Table | Party profiles · next game · dice ledger · coin counts · documents |
+| Settings | Switch campaign · campaign setup and modules (DM) · your preferences · backups and sync |
+| Campaign day | Header only: Day N · Pass 1 day · Custom |
 
-**Groups and their channels:**
+**Optional: the DM switches these per campaign**
+
+| Module | Always included | Parts that switch off separately | Adds elsewhere |
+|---|---|---|---|
+| Ship (Skull & Shackles rules) | Helm · Stores · Loadout · Actions | Fleet · Captain's Favour | Codex › Ships, plunder, "ship gold" naming, the anchored switch in the header |
+| Holdings | Bastions · facilities · orders | none | "Show on chart" links |
+| Calendar | Calendar (Golarion, Harptos or simple days) · events | Crafting | festivals in the Calendar strip |
+
+**DM only:** the DM Screen group (also shown in dev mode).
+
+## 4 · Navigation
 
 ```
-Campaign ▾        The Shackles · Switch campaign · Campaign setup (DM)
-Codex ▾           All · People · Quests · Places · Organisations · Ships ·
-                  Treasure · Handouts · Other            (core)
-Maps ▾            Charts · Places                        (core)
-Holdings ▾        Bastions · Orders                      (module)
-Ship ▾            Helm · Stores · Loadout · Actions · Fleet · Favour (module)
-Calendar ▾        Calendar · Events · Crafting           (module)
-Council           (module, one channel, so no group)
-Table ▾           Party · Next game · Dice ledger · Coins · Documents (core)
-DM ▾              DM screen (DM only)
-Settings          (core, under Campaign or More)
+Phone bottom bar:  Codex · Maps · [module] · [module] · Menu
+Desktop sidebar:   campaign name ▾, then every group, collapsible
+Menu (phone):      the same list as the sidebar
 ```
 
-A group with one channel left on (for example Ship with only Helm) behaves as
-a plain button. A group with every channel off disappears.
+Groups and their channels:
 
-### Phone
+```
+Codex ▾     All · People · Quests · Places · Organisations · Ships · Treasure ·
+            Handouts · Characters · Other
+Maps ▾      Charts · Places
+Ship ▾      Helm · Stores · Loadout · Actions · Fleet · Favour
+Holdings ▾  Bastions · Orders
+Calendar ▾  Calendar · Events · Crafting
+Table ▾     Party · Next game · Dice ledger · Coins · Documents
+DM ▾        DM screen                 (DM and dev mode only)
+Settings    Switch campaign · Campaign setup · Preferences · Backups
+```
 
-- **Bottom bar: at most five slots.**
-  - Codex and Maps are always there.
-  - Up to two slots for the campaign's other groups. The DM sets the default;
-    each person can change it, as with today's customiser.
-  - **Menu** is last.
-- **Tapping a group's slot** opens its last-used channel (remembered per
-  person, per campaign).
-- **Tapping the active slot again**, or holding it, opens a short sheet of that
-  group's channels. This is how a group "expands" on a phone. Every group's
-  channels are in Menu too, so nothing depends on discovering the hold.
-- **Menu** is the full Discord-style list:
-  - the campaign switcher on top;
-  - every group, collapsible, open/closed remembered;
-  - Table, Settings and the DM tools.
+A group with one channel acts as a plain button. A group whose module is off
+is not shown. Old deep links and share links map to a group and channel.
 
-This replaces today's 20-button customiser with a choice of two slots. The
-customiser can stay as "Navigation" in Settings, with groups instead of
-loose buttons.
+## 5 · Header
 
-### Desktop (from about 900px)
-
-- A left sidebar replaces the bottom bar.
-- The campaign switcher sits at the top; groups collapse and expand, with
-  channels inside them.
-- It is the same structure as Menu, always open.
-
-### Rules
-
-- Common actions stay one tap away. Pass time is in the header (§4), not
-  inside Calendar.
-- Old deep links and saved sessions (`App.go('stores')`, share links) still
-  land: each old screen key maps to group + channel.
-- Switching a module off hides its group. Its data is never deleted.
-
----
-
-## 4 · The sticky header
-
-Today one header (ship name, subtitle, sync, Pass 1 Day, Custom, day, summary)
-sits above every screen. That is the main Shackles assumption in the shell:
-the ship is the app.
-
-**Proposal: two layers.**
-
-1. **The campaign bar** is always there, one line:
-   - campaign name (the switcher);
-   - the campaign day (tap: Pass time · Custom);
+1. **The campaign bar** is always shown, on one line:
+   - campaign name (tap: Settings › Switch campaign);
+   - Day N (tap: Pass 1 day · Custom);
+   - the anchored switch (Ship on only);
    - sync status.
-   The day and Pass time stay one tap away from everywhere, because every
-   module counts days.
-2. **The group's own strip** sits under the campaign bar and changes with the
-   group. It condenses on scroll, as the Codex's does today (`89`).
+2. **The group strip** changes with the group and condenses on scroll:
 
    | Group | Its strip |
    |---|---|
-   | Codex | search · filter · add, then the type rail (today's) |
-   | Maps | search · add, then Charts / Places / Bastions (today's) |
-   | Ship | ship name, Helm summary (supplies, morale, day limit) |
-   | Calendar | month and today's date, festivals today |
-   | Holdings | the holding's name, next turn |
+   | Codex | search · filter · add, then the type rail |
+   | Maps | search · add, then Charts / Places |
+   | Ship | ship name and Helm summary (supplies, morale, day limit) |
+   | Calendar | month and date, today's festivals |
+   | Holdings | holding name, next turn |
    | Table | next game countdown |
 
-The ship summary moves out of the global header into Ship's strip.
-Campaigns without a ship never see it.
+## 6 · Still open
 
----
-
-## 5 · Leaving the Shackles behind
-
-- **App name.** "TTRPG Codex+" or one of:
-  - **Codex+**, short enough for a phone home screen;
-  - **Campaign Codex**;
-  - **Tablebook**.
-  Recommendation: **Codex+** on the home screen icon, "TTRPG Codex+" in the
-  title and gate.
-- **Campaign identity.** Name, subtitle, crest/picture and accent colour
-  belong to the campaign (`state.campaign`). The header shows the campaign
-  ("The Shackles", "Dave's Ptolus game"), not "The Eternal". The ship's name
-  is Ship-module data.
-- **Wording.** "Crew profile" becomes "your profile" (Ship campaigns can still
-  say crew). The gate's "Skull & Shackles" eyebrow becomes the campaign's
-  subtitle.
-- **Seeds.** A new campaign starts empty:
-  - no Isles chart;
-  - no ship;
-  - one "Add your first chart" step in setup.
-  The Shackles seed becomes the Shackles template's content.
-- **Templates** when creating a campaign. A template is a module set, calendar
-  preset, ship rules preset, Codex categories, default bottom-bar slots and
-  optional seed:
-
-  | Template | What it sets up |
-  |---|---|
-  | **Blank** | core only |
-  | **Pathfinder: Skull & Shackles** | today's app, exactly |
-  | **Sea campaign** | Ship with generic rules, Calendar simple |
-  | **5e with bastions** | Holdings, Calendar, Crafting |
-
-  The DM can change any switch after creation.
-- **What stays Shackles-named on purpose.** Storage keys, the bucket and the
-  table (§1). The legacy campaign keeps its keys.
-
----
-
-## 6 · Decisions for Alex
-
-1. **The name.** TTRPG Codex+ / Codex+ / something else.
-2. **Table vs Admin** for the core group. Recommendation: Table.
-3. **Holdings:** its own module, or a part of Maps. Recommendation: its own.
-4. **Treasure:** stays in Codex (as now), or splits again so ship gold and
-   plunder live in Ship › Stores. Recommendation: stays in Codex, with Stores
-   showing a gold-and-plunder card that opens it. One record, two doors.
-5. **Phone bar:** two free slots plus Codex, Maps and Menu. Or three free slots
-   without a fixed Maps.
-6. **Who sets the bottom bar.** The DM sets a default per campaign, and each
-   person can override it. Or each person only.
-7. **Council:** keep, or fold into Codex › Organisations.
-
----
+1. **Which modules take the two free bottom-bar slots.** The layout is fixed,
+   so the app needs a rule.
+   - Proposal: in the order Ship, Calendar, Holdings, Table, the first two that
+     are switched on.
+   - With fewer than two on, the slot goes to Table.
+   - Anything else is in Menu.
+2. **Pass time without Ship.** Today "Pass 1 day" spends supplies. With Ship
+   off it only advances the day and crafting. Confirm.
+3. **Is Table a bar slot or Menu-only?** It is core, but it isn't used mid-session.
+4. **Dev mode.** Still unlocked the same way (tapping the sync pill)?
+5. **The customiser's existing saved layouts** are dropped (everyone gets the
+   fixed layout). Confirm no one relies on theirs.
+6. **Campaign password at creation.** The creator sets it, and can change it in
+   Settings?
+7. **Leaving or deleting a campaign.** Who can delete one, and does deleting
+   keep a backup?
+8. **Gods and Events with Calendar off.** Are Events hidden when Calendar is off,
+   or do they stay in Codex?
 
 ## 7 · Build order (after the design pass)
 
 Each step is its own release with its own check, and nothing visible breaks
 in between.
 
-1. **Groups in the data.** Add `group` and `channels` to `NAV_DEFS`, and Council
-   to `FEATURE_DEFS`. Map old keys to group + channel. No visual change.
-2. **Campaign identity.** Name, subtitle and colour come from `state.campaign`,
-   and the branding goes to "TTRPG Codex+". The Shackles campaign looks the same
-   except for the app name.
-3. **The header split.** Campaign bar plus the group strip; the ship summary
-   moves into Ship.
-4. **The new bottom bar and Menu** (phone), then the sidebar (desktop).
-5. **Presets.** Calendar presets (Golarion becomes one) and the ship rules preset
-   (Skull & Shackles becomes one).
-6. **Campaign setup and templates.** Create a campaign from a template, with an
-   empty start; the Shackles template reproduces today.
-7. **The check across campaigns.** Blank and Shackles campaigns side by side, each
-   module off in turn, old links, offline, and no data lost on switching off.
-
----
+1. **Groups in the data.** Groups and channels on `NAV_DEFS`; Council folded
+   into Organisations; old keys mapped. No visual change.
+2. **Identity and wording.** TTRPG Codex+ branding, the campaign name in the
+   header, and "party" for "crew".
+3. **The header split.** Campaign bar plus the group strip.
+4. **The fixed bottom bar and Menu** (phone), then the sidebar (desktop).
+   Remove the customiser.
+5. **Module rules.**
+   - Ships category tied to Ship;
+   - party gold when Ship is off, and plunder hidden;
+   - category on/off switches;
+   - Crafting as a part of Calendar.
+6. **Calendar presets.** Golarion, Harptos with its events, and simple days.
+7. **Campaign creation.** Blank, module switches, setup steps; anyone creates
+   and becomes the DM.
+8. **Characters and Fallen merged.**
+9. **The check across campaigns.** Shackles and a blank campaign side by side,
+   each module off in turn, old links, offline, no data lost.
 
 ## 8 · Brief for Claude Design
 
@@ -289,7 +210,7 @@ on a desktop by the GM. Keep today's look: dark brown header, parchment cards,
 brass accents. The boards in `design/codex-tabs` and `design/map` are the
 current style.
 
-Boards wanted (390×844 phone unless noted):
+Decisions in §2 are fixed; follow them. Boards wanted (390×844 phone unless noted):
 
 1. **Campaign bar plus Codex strip**, at rest and condensed on scroll.
 2. **The same bar with the Ship strip, and with the Calendar strip.** This shows
@@ -297,17 +218,19 @@ Boards wanted (390×844 phone unless noted):
 3. **The bottom bar.** Codex · Maps · two campaign slots · Menu, with one group
    active.
 4. **A group's channel sheet** (from tapping the active slot), for Ship.
-5. **Menu**: campaign switcher on top, groups collapsible (Discord-style),
-   Table, Settings and DM tools.
-6. **The campaign switcher** open, with two or three campaigns.
+5. **Menu**: campaign name on top, groups collapsible (Discord-style),
+   Table, Settings and the DM group.
+6. **Settings › Switch campaign**, with two or three campaigns, reached from the campaign name.
 7. **A campaign with only core switched on**: what the bar and Menu look like
    with almost nothing optional.
 8. **Desktop (1280×800).** The sidebar with groups, the header and a Codex list.
-9. **Campaign setup, step 2: choosing modules**, with Core shown locked and
-   modules with their parts.
+9. **New campaign: the module switches** (Core shown locked; Ship with Fleet and
+   Favour; Holdings; Calendar with its preset and Crafting), then a setup step.
 
 Content rules:
 - Plain English, sentence case, no exclamation marks.
 - Labels from §3.
 - The campaign name in the bar is "The Shackles" on boards 1–5, and "Ptolus"
   on board 7.
+- "Party", never "crew".
+- The anchored switch appears in the campaign bar only when Ship is on.
