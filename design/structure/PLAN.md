@@ -133,7 +133,8 @@ Holdings ▾  Bastions · Orders
 Calendar ▾  Calendar · Events · Crafting
 Table ▾     Party · Next game · Dice ledger · Coins · Documents
 DM ▾        DM screen                 (DM and dev mode only)
-Settings    Switch campaign · Campaign setup · Preferences · Backups
+Settings    Switch campaign (+ dev: deleted campaigns) · Campaign setup ·
+            Preferences · Backups · Export / import
 ```
 
 A group with one channel acts as a plain button. A group whose module is off
@@ -157,26 +158,21 @@ is not shown. Old deep links and share links map to a group and channel.
    | Holdings | holding name, next turn |
    | Table | next game countdown |
 
-## 6 · Still open
+## 6 · Settled after the first round (2026-10-25)
 
-1. **Which modules take the two free bottom-bar slots.** The layout is fixed,
-   so the app needs a rule.
-   - Proposal: in the order Ship, Calendar, Holdings, Table, the first two that
-     are switched on.
-   - With fewer than two on, the slot goes to Table.
-   - Anything else is in Menu.
-2. **Pass time without Ship.** Today "Pass 1 day" spends supplies. With Ship
-   off it only advances the day and crafting. Confirm.
-3. **Is Table a bar slot or Menu-only?** It is core, but it isn't used mid-session.
-4. **Dev mode.** Still unlocked the same way (tapping the sync pill)?
-5. **The customiser's existing saved layouts** are dropped (everyone gets the
-   fixed layout). Confirm no one relies on theirs.
-6. **Campaign password at creation.** The creator sets it, and can change it in
-   Settings?
-7. **Leaving or deleting a campaign.** Who can delete one, and does deleting
-   keep a backup?
-8. **Gods and Events with Calendar off.** Are Events hidden when Calendar is off,
-   or do they stay in Codex?
+| # | Question | Decision |
+|---|---|---|
+| 25 | Who fills the two free bar slots | Fixed rule: the first two switched-on modules in the order **Ship, Calendar, Holdings**. A slot left over goes to **Table**. Everything else is in Menu. The Shackles campaign gets Codex · Maps · Ship · Calendar · Menu. |
+| 26 | Table in the bar | **Menu only**, unless a slot is left over (rule 25). It is used between sessions, not mid-play. |
+| 27 | Pass time without Ship | It advances the day, crafting and holdings, and spends no supplies |
+| 28 | Dev mode | Still unlocked by tapping the sync status |
+| 29 | Saved personal layouts | Dropped. The customiser and its saved data are removed. |
+| 30 | Campaign password | Set by the creator, changeable later in Settings |
+| 31 | Deleting a campaign | **DM and dev mode only.** Deleting first takes a **cloud-only** backup, never stored on a device. Backups are listed under dev options in Settings › Switch campaign, can be restored from there, and are removed after **30 days**. |
+| 32 | Export / import | A campaign can be exported to a file and imported as a new campaign (DM or dev) |
+| 33 | Events with Calendar off | Hidden |
+
+Nothing is open. Further questions come from the design pass.
 
 ## 7 · Build order (after the design pass)
 
@@ -196,8 +192,11 @@ in between.
    - category on/off switches;
    - Crafting as a part of Calendar.
 6. **Calendar presets.** Golarion, Harptos with its events, and simple days.
-7. **Campaign creation.** Blank, module switches, setup steps; anyone creates
-   and becomes the DM.
+7. **Campaign creation and removal.**
+   - Create: blank, module switches, setup steps; anyone creates a campaign and
+     becomes its DM; the creator sets the password.
+   - Delete (DM or dev): a cloud backup is kept for 30 days.
+   - Export and import a campaign.
 8. **Characters and Fallen merged.**
 9. **The check across campaigns.** Shackles and a blank campaign side by side,
    each module off in turn, old links, offline, no data lost.
