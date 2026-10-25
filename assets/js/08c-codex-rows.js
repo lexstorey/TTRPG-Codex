@@ -6,10 +6,11 @@ const CodexRows = (() => {
   const join = values => values.filter(Boolean).join(' · ');
   const badge = (text, tone = '') => ({ text, tone });
   const visible = record => record && (!Utils.canViewSecret || Utils.canViewSecret(record));
-  // The same glyphs as the Codex tabs (85-codex-tab-icons.js).
+  // The same glyphs as the Codex tabs (85-codex-tab-icons.js); since v45.8
+  // the approved Lucide set (design/icons: user-round, scroll).
   const COUNT_ICONS = {
-    npc: '<circle cx="12" cy="8" r="3.4"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/>',
-    quest: '<path d="M12 3l2.4 5.2 5.6.7-4.1 3.9 1.1 5.6L12 15.7 6.9 18.4 8 12.8 3.9 8.9l5.6-.7z"/>'
+    npc: '<path d="M7 8a5 5 0 1 0 10 0a5 5 0 1 0 -10 0 M20 21a8 8 0 0 0-16 0"/>',
+    quest: '<path d="M19 17V5a2 2 0 0 0-2-2H4 M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/>'
   };
   const countIcon = (count, key) => `<span class="place-count" aria-hidden="true">${Number(count)}<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${COUNT_ICONS[key]}</svg></span>`;
 

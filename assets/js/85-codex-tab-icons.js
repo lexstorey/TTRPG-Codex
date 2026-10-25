@@ -29,8 +29,16 @@
     other:    '<circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/>'
   };
 
-  const svg = key => `<span class="codex-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"
-    fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${PATHS[key]}</svg></span>`;
+  // v45.8: the approved Lucide/Tabler set (design/icons, Buttons and Codex
+  // types) draws every type it covers; All keeps its own three lines, since
+  // Lucide's menu is the bottom bar's Menu.
+  const LUCIDE = { quest: 'scroll', npc: 'user-round', player: 'users', pc: 'users', ship: 'sailboat', location: 'map-pin', org: 'flag',
+    handout: 'file-text', event: 'calendar-days', map: 'map', treasure: 'treasure-chest', item: 'gem', other: 'ellipsis' };
+  const svg = key => {
+    const lucide = LUCIDE[key] && typeof Components.icon === 'function' ? Components.icon(LUCIDE[key], { size: 16 }) : '';
+    return `<span class="codex-tab-icon" aria-hidden="true">${lucide || `<svg viewBox="0 0 24 24" width="16" height="16"
+    fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${PATHS[key]}</svg>`}</span>`;
+  };
 
   function decorate() {
     document.querySelectorAll('.codex-type-chips .fchip').forEach(chip => {
