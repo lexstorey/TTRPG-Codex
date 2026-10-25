@@ -1,0 +1,69 @@
+{
+  "title": "Codex+ Pop-ups — pass J",
+  "canvas": "https://claude.ai/artifact/QydPaFn3WZRXuA58VARFL3",
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "1 · Toasts — saved, with Undo"
+    },
+    "Sync.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "2 · Tap the cloud — sync states"
+    },
+    "Recovery.dc.html": {
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "3 · Entries only this device has"
+    },
+    "Confirm.dc.html": {
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "4 · Are you sure — a delete"
+    },
+    "Alerts.dc.html": {
+      "x": 0,
+      "y": 1250,
+      "w": 390,
+      "h": 844,
+      "title": "5 · Things to watch"
+    },
+    "Log.dc.html": {
+      "x": 470,
+      "y": 1250,
+      "w": 390,
+      "h": 844,
+      "title": "6 · What changed — the log and Undo"
+    },
+    "Suggest.dc.html": {
+      "x": 940,
+      "y": 1250,
+      "w": 390,
+      "h": 844,
+      "title": "7 · Suggestion box"
+    },
+    "Deleted.dc.html": {
+      "x": 1410,
+      "y": 1250,
+      "w": 390,
+      "h": 844,
+      "title": "8 · Blocking notices"
+    },
+    "Desktop.dc.html": {
+      "x": 0,
+      "y": 2500,
+      "w": 1280,
+      "h": 800,
+      "title": "9 · Desktop — a sheet becomes a dialog, toasts bottom-left"
+    }
+  }
+}

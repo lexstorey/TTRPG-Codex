@@ -1,3 +1,32 @@
+# v45.6 — The approved designs, and the icons
+
+Nothing in the app looks different. This release puts what the next ten
+build on into the repo.
+
+**The designs.** Every Codex+ canvas Alex approved on 2026-10-25 is now in
+`design/`, one folder each: `shell` (the campaign bar, bottom bar, Menu and
+desktop rail), `settings` (getting in, Settings, new campaigns), `ship`,
+`calendar` (with Crafting), `holdings`, `table` (with the DM Screen),
+`shared` (pop-ups) and `icons`. Open a folder's `index.html` for a contact
+sheet. Each board is a plain HTML snapshot (the next-game countdown is
+frozen in it); `source/` keeps the canvas files, and the contact sheet links
+the editable canvas.
+
+**The icons.** The 89 icons chosen on the icons canvas are in
+`assets/vendor/icons/`: 86 from Lucide (ISC) and three from Tabler (MIT:
+treasure chest, bucket, horse), with both licences and a `PROVENANCE.json`
+that pins each package and each icon by sha256. `tools/icons-build.py`
+rebuilds `icons.js` from the npm packages and refuses if anything changed.
+`Components.icon(name)` draws one. Nothing uses it yet; each screen switches
+over in its own release.
+
+**What comes next** is in `design/structure/IMPLEMENTATION.md` under
+"Build plan from the approved designs": v45.7 is the campaign bar.
+
+`tools/v4506-check.py` passes (21 checks).
+
+---
+
 # v45.5 — Deleting and importing campaigns
 
 **Deleting a campaign** (DM or dev mode), in Settings › Campaign app

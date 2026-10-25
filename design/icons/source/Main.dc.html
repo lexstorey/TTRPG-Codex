@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Group icons</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#e8c069}a:hover{color:#f1d08a}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; display: flex; flex-direction: column; background: #1f1712; font-family: Inter, system-ui, sans-serif; color: #f1e4c4; overflow: hidden">
+  <main style="flex: 1 1 auto; padding: 24px 16px; display: flex; flex-direction: column; gap: 14px">
+    <h1 style="margin: 0; font-size: 22px; font-weight: 700">The groups</h1>
+    <p style="margin: 0; font-size: 14px; line-height: 1.45; color: #bfae8c">One icon per group, used in the bottom bar, Menu and the desktop rail.</p>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+      <sc-for list="{{groups}}" as="g" hint-placeholder-count="9">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 6px 10px; border-radius: 16px; background: #2a1e15; border: 1px solid #3a2a1d">
+          <svg width="32" height="32" viewBox="0 0 24 24" role="img" aria-label="{{g.label}}" style="fill: none; stroke: #e8c069; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="{{g.d}}"></path></svg>
+          <span style="font-size: 15px; font-weight: 700">{{g.label}}</span>
+          <span style="font-size: 11px; color: #bfae8c">{{g.name}}</span>
+        </div>
+      </sc-for>
+    </div>
+    <div style="font-size: 12px; font-weight: 700; color: #bfae8c; letter-spacing: .05em; text-transform: uppercase; margin-top: 8px">Lit and unlit</div>
+    <div style="display: flex; gap: 10px">
+      <div style="flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px; border-radius: 14px; background: #33261b; color: #e8c069; position: relative"><span style="position: absolute; top: 0; left: 30%; right: 30%; height: 3px; border-radius: 0 0 3px 3px; background: #c18a2a"></span><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="{{wheel}}"></path></svg><span style="font-size: 12px; font-weight: 600">Ship · open</span></div>
+      <div style="flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px; border-radius: 14px; color: #bfae8c"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="{{wheel}}"></path></svg><span style="font-size: 12px; font-weight: 600">Ship · not open</span></div>
+    </div>
+  </main>
+  <nav aria-label="Main" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 6px 8px 10px; background: #1f1712; border-top: 1px solid #3a2a1d; flex-shrink: 0">
+    <sc-for list="{{slots}}" as="s" hint-placeholder-count="5">
+      <a href="#" aria-current="{{s.current}}" style="{{s.style}}"><span style="{{s.bar}}"></span>
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="{{s.icon}}"></path></svg>
+        <span style="font-size: 12px; font-weight: 600">{{s.label}}</span></a>
+    </sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const IC = {"book-open": "M12 5v16 M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z", "map": "M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z M15 5.764v15 M9 3.236v15", "ship-wheel": "M4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0 M12 2v7.5 M19 5 l-5.23 5.23 M22 12h-7.5 M19 19 l-5.23-5.23 M12 14.5V22 M10.23 13.77 5 19 M9.5 12H2 M10.23 10.23 5 5 M9.5 12a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0", "castle": "M10 5V3 M14 5V3 M15 21v-3a3 3 0 0 0-6 0v3 M18 3v8 M18 5H6 M22 11H2 M22 9v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9 M6 3v8", "calendar-days": "M8 2v3 M16 2v3 M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2z M3 9h18 M8 13h.01 M12 13h.01 M16 13h.01 M8 17h.01 M12 17h.01 M16 17h.01", "users": "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M16 3.128a4 4 0 0 1 0 7.744 M22 21v-2a4 4 0 0 0-3-3.87 M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0", "drama": "M10 11h.01 M14 6h.01 M18 6h.01 M6.5 13.1h.01 M22 5c0 9-4 12-6 12s-6-3-6-12c0-2 2-3 6-3s6 1 6 3 M17.4 9.9c-.8.8-2 .8-2.8 0 M10.1 7.1C9 7.2 7.7 7.7 6 8.6c-3.5 2-4.7 3.9-3.7 5.6 4.5 7.8 9.5 8.4 11.2 7.4.9-.5 1.9-2.1 1.9-4.7 M9.1 16.5c.3-1.1 1.4-1.7 2.4-1.4", "settings": "M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915 M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0", "menu": "M4 5h16 M4 12h16 M4 19h16"};
+    const g = (label, name) => ({ label, name, d: IC[name] });
+    const slot = (name, label, on) => ({ label, icon: IC[name], current: on ? 'page' : 'false',
+      style: 'position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 56px; border-radius: 14px; text-decoration: none; color: ' + (on ? '#e8c069' : '#bfae8c') + '; background: ' + (on ? '#33261b' : 'transparent'),
+      bar: 'position: absolute; top: -6px; left: 30%; right: 30%; height: 3px; border-radius: 0 0 3px 3px; background: ' + (on ? '#c18a2a' : 'transparent') });
+    return {
+      wheel: IC['ship-wheel'],
+      groups: [g('Codex', 'book-open'), g('Maps', 'map'), g('Ship', 'ship-wheel'), g('Holdings', 'castle'), g('Calendar', 'calendar-days'), g('Table', 'users'), g('DM', 'drama'), g('Settings', 'settings'), g('Menu', 'menu')],
+      slots: [slot('book-open', 'Codex', true), slot('map', 'Maps'), slot('ship-wheel', 'Ship'), slot('calendar-days', 'Calendar'), slot('menu', 'Menu')]
+    };
+  }
+}
+</script>
+</body>
+</html>

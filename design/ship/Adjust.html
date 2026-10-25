@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supplies, change the store</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#845c0f}a:hover{color:#5c3f08}
+button{font-family:inherit}
+</style>
+<style>html,body{background:#16110c}body{display:flex;justify-content:center}</style>
+</head>
+<body>
+<div style="position: relative; width: 390px; height: 844px; background: rgb(51, 38, 27); font-family: Inter, system-ui, sans-serif; color: rgb(35, 26, 16); overflow: hidden;">
+  <header style="display: flex; align-items: center; gap: 8px; height: 56px; padding: 0px 12px; background: rgb(31, 23, 18); border-bottom: 1px solid rgb(58, 42, 29);">
+    <span style="flex: 1 1 auto; font-size: 19px; font-weight: 700; color: rgb(232, 192, 105);">The Shackles</span>
+    <span style="display: flex; align-items: center; min-height: 36px; padding: 0px 12px; border-radius: 999px; border: 1px solid rgb(110, 91, 64); color: rgb(241, 228, 196); font-size: 14px; font-weight: 600;">Day 23</span>
+  </header>
+  <div style="position: absolute; inset: 56px 0px 0px; background: rgba(20, 14, 9, 0.62);"></div>
+  <section role="dialog" aria-label="Supplies" style="position: absolute; left: 0px; right: 0px; bottom: 0px; padding: 10px 16px 22px; border-radius: 22px 22px 0px 0px; background: rgb(244, 236, 216); display: flex; flex-direction: column; gap: 14px; box-shadow: rgba(0, 0, 0, 0.35) 0px -10px 30px;">
+    <span style="align-self: center; width: 44px; height: 5px; border-radius: 999px; background: rgb(205, 189, 149);"></span>
+    <div style="display: flex; align-items: baseline; justify-content: space-between;">
+      <h2 style="margin: 0px; font-size: 22px; font-weight: 700;">Supplies</h2>
+      <a href="#" style="font-size: 14px; font-weight: 600;">Edit the store</a>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0px, 1fr)); gap: 8px; text-align: center;">
+      <div style="padding: 10px 6px; border-radius: 12px; background: rgb(239, 228, 195); border: 1px solid rgb(221, 208, 171);"><div style="font-size: 12px; font-weight: 700; color: rgb(92, 74, 48);">Now</div><div style="font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums;">143</div></div>
+      <div style="padding: 10px 6px; border-radius: 12px; background: rgb(239, 228, 195); border: 1px solid rgb(221, 208, 171);"><div style="font-size: 12px; font-weight: 700; color: rgb(92, 74, 48);">Change</div><div style="font-size: 22px; font-weight: 700; color: rgb(79, 125, 63); font-variant-numeric: tabular-nums;">+40</div></div>
+      <div style="padding: 10px 6px; border-radius: 12px; background: rgb(227, 213, 174); border: 1px solid rgb(201, 185, 143);"><div style="font-size: 12px; font-weight: 700; color: rgb(92, 74, 48);">After</div><div style="font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums;">183</div></div>
+    </div>
+    <div style="font-size: 13px; color: rgb(92, 74, 48);">183 supplies last 27 days for 72 crew, and weigh 18.3 tons.</div>
+    <div role="radiogroup" aria-label="How to change it" style="display: grid; grid-template-columns: repeat(3, minmax(0px, 1fr)); padding: 4px; border-radius: 14px; background: rgb(230, 218, 185);">
+      <button type="button" role="radio" aria-checked="true" style="min-height: 44px; border: 0px; border-radius: 10px; background: rgb(251, 247, 236); color: rgb(35, 26, 16); font-size: 15px; font-weight: 700; box-shadow: rgba(0, 0, 0, 0.12) 0px 1px 3px; cursor: pointer;">Add</button>
+      <button type="button" role="radio" aria-checked="false" style="min-height: 44px; border: 0px; border-radius: 10px; background: transparent; color: rgb(92, 74, 48); font-size: 15px; font-weight: 600; cursor: pointer;">Use</button>
+      <button type="button" role="radio" aria-checked="false" style="min-height: 44px; border: 0px; border-radius: 10px; background: transparent; color: rgb(92, 74, 48); font-size: 15px; font-weight: 600; cursor: pointer;">Set to</button>
+    </div>
+    <div style="display: flex; gap: 6px;">
+      <button type="button" style="flex: 1 1 0px; min-height: 44px; border-radius: 999px; font-size: 15px; font-weight: 600; cursor: pointer; border: 1px solid rgb(185, 167, 127); background: transparent; color: rgb(35, 26, 16);"><span class="sc-interp">+1</span></button><button type="button" style="flex: 1 1 0px; min-height: 44px; border-radius: 999px; font-size: 15px; font-weight: 600; cursor: pointer; border: 1px solid rgb(185, 167, 127); background: transparent; color: rgb(35, 26, 16);"><span class="sc-interp">+10</span></button><button type="button" style="flex: 1 1 0px; min-height: 44px; border-radius: 999px; font-size: 15px; font-weight: 600; cursor: pointer; border: 1px solid rgb(132, 92, 15); background: rgb(132, 92, 15); color: rgb(244, 236, 216);"><span class="sc-interp">+40</span></button><button type="button" style="flex: 1 1 0px; min-height: 44px; border-radius: 999px; font-size: 15px; font-weight: 600; cursor: pointer; border: 1px solid rgb(185, 167, 127); background: transparent; color: rgb(35, 26, 16);"><span class="sc-interp">Other</span></button>
+    </div>
+    <label style="display: flex; flex-direction: column; gap: 6px;">
+      <span style="font-size: 13px; font-weight: 700; color: rgb(92, 74, 48);">Note for the log (optional)</span>
+      <input value="Bought in Port Peril" style="min-height: 46px; padding: 0px 12px; border-radius: 12px; border: 1px solid rgb(185, 167, 127); background: rgb(251, 247, 236); font-style: inherit; font-variant: inherit; font-weight: inherit; font-stretch: inherit; line-height: inherit; font-family: inherit; font-optical-sizing: inherit; font-size-adjust: inherit; font-kerning: inherit; font-feature-settings: inherit; font-variation-settings: inherit; font-size: 15px; color: rgb(35, 26, 16);">
+    </label>
+    <button type="button" style="min-height: 52px; border-radius: 14px; border: 0px; background: rgb(193, 138, 42); color: rgb(31, 23, 18); font-size: 16px; font-weight: 700; cursor: pointer;">Save</button>
+  </section></div>
+</body>
+</html>

@@ -1,0 +1,55 @@
+{
+  "title": "Codex+ Calendar & Crafting — pass E",
+  "canvas": "https://claude.ai/artifact/4hnq5HqBJpHU1pRyznC5By",
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "1 · Calendar — month (Golarion)"
+    },
+    "Harptos.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "2 · The same in Harptos, with a festival day"
+    },
+    "Events.dc.html": {
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "3 · Events — coming up, festivals, done"
+    },
+    "Event.dc.html": {
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "4 · Tap an event"
+    },
+    "Crafting.dc.html": {
+      "x": 0,
+      "y": 1250,
+      "w": 390,
+      "h": 844,
+      "title": "5 · Crafting — on the go and ready"
+    },
+    "Project.dc.html": {
+      "x": 470,
+      "y": 1250,
+      "w": 390,
+      "h": 844,
+      "title": "6 · A project — tick days, claim it"
+    },
+    "Desktop.dc.html": {
+      "x": 0,
+      "y": 2500,
+      "w": 1280,
+      "h": 800,
+      "title": "7 · Desktop — month and the week's events"
+    }
+  }
+}

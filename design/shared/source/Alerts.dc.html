@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Things to watch</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#845c0f}a:hover{color:#5c3f08}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; background: #33261b; font-family: Inter, system-ui, sans-serif; color: #231a10; overflow: hidden">
+  <header style="display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 12px; background: #1f1712; border-bottom: 1px solid #3a2a1d">
+    <span style="flex: 1 1 auto; font-size: 19px; font-weight: 700; color: #e8c069">The Shackles</span>
+    <span style="display: flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid #6e5b40; color: #f1e4c4; font-size: 14px; font-weight: 600">Day 23</span>
+  </header>
+  <div style="position: absolute; inset: 56px 0 0; background: rgba(20,14,9,.62)"></div>
+  <section role="dialog" aria-label="Things to watch" style="position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 16px 22px; border-radius: 22px 22px 0 0; background: #f4ecd8; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 -10px 30px rgba(0,0,0,.35)">
+    <span style="align-self: center; width: 44px; height: 5px; border-radius: 999px; background: #cdbd95"></span>
+    <div style="display: flex; align-items: baseline; justify-content: space-between"><h2 style="margin: 0; font-size: 21px; font-weight: 700">Things to watch</h2><span style="font-size: 13px; color: #5c4a30">4</span></div>
+    <sc-for list="{{alerts}}" as="a" hint-placeholder-count="4">
+      <a href="#" style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; border: 1px solid {{a.edge}}; background: {{a.bg}}; color: #231a10; text-decoration: none">
+        <span style="{{a.badge}}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="{{a.icon}}"></path></svg></span>
+        <span style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">{{a.title}}</span><span style="font-size: 13px; color: #5c4a30">{{a.sub}}</span></span>
+        <span style="font-size: 13px; font-weight: 700; color: #845c0f">{{a.go}}</span>
+      </a>
+    </sc-for>
+    <div style="font-size: 12px; color: #5c4a30">Each one goes once the thing is dealt with. They come from Ship, Holdings and Calendar, whichever are on.</div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const a = (level, title, sub, go, icon) => {
+      const warn = level === 'warn', bad = level === 'bad';
+      return { title, sub, go, icon, edge: bad ? '#c9a59a' : warn ? '#d9b46a' : '#ddd0ab', bg: bad ? '#f6e1db' : warn ? '#f6e6c4' : '#efe4c3',
+        badge: 'display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: 10px; color: #fbf7ec; background: ' + (bad ? '#a33a2a' : warn ? '#b0632b' : '#845c0f') };
+    };
+    return { alerts: [
+      a('bad', 'Hull at 74%', '77 to repair · 190 lumber in the hold', 'Repair', 'M12 4l9 16H3z M12 10v4 M12 17v.5'),
+      a('warn', 'Supplies for 21 days', 'At 7 a day for 72 crew', 'Stores', 'M4 8h16v12H4z M4 12h16 M12 8v12'),
+      a('warn', 'The bastion turn is due', 'Day 23 · missed turns become Maintain', 'Take it', 'M4 20V9l8-5 8 5v11 M8 20v-6h8v6'),
+      a('info', 'A crafting project is ready', 'Cloak of resistance +1 · Charles', 'Claim', 'M5 12l5 5 9-10')
+    ] };
+  }
+}
+</script>
+</body>
+</html>

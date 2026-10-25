@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Alana's dossier</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#845c0f}a:hover{color:#5c3f08}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; display: flex; flex-direction: column; background: #f4ecd8; font-family: Inter, system-ui, sans-serif; color: #231a10; overflow: hidden">
+  <header style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 56px; padding: 0 8px; border-bottom: 1px solid #ddd0ab; flex-shrink: 0">
+    <a href="DM.dc.html" style="justify-self: start; display: flex; align-items: center; min-height: 44px; padding: 0 10px; font-size: 15px; font-weight: 600; text-decoration: none">‹ DM Screen</a>
+    <h1 style="margin: 0; font-size: 17px; font-weight: 700">Dossier</h1>
+    <span></span>
+  </header>
+  <main style="flex: 1 1 auto; overflow: hidden; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <span style="display: grid; place-items: center; width: 56px; height: 56px; border-radius: 999px; background: #c79a8a; color: #1f1712; font-size: 22px; font-weight: 800">A</span>
+      <div><h2 style="margin: 0; font-size: 22px; font-weight: 700">Alana</h2><div style="font-size: 14px; color: #5c4a30">[Alana’s character] · Quartermaster</div></div>
+    </div>
+    <h3 style="margin: 4px 0 0; font-size: 15px; font-weight: 700">Secrets Alana is in on</h3>
+    <div style="border-radius: 14px; border: 1px solid #ddd0ab; background: #efe4c3; overflow: hidden">
+      <sc-for list="{{secrets}}" as="s" hint-placeholder-count="2">
+        <a href="#" style="display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 6px 12px; border-bottom: 1px solid #ddd0ab; color: #231a10; text-decoration: none">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink: 0; fill: none; stroke: #845c0f; stroke-width: 2; stroke-linecap: round"><path d="M6 11h12v9H6z M9 11V8a3 3 0 0 1 6 0v3"></path></svg>
+          <span style="flex: 1 1 auto; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 700">{{s.name}}</span><span style="font-size: 12px; color: #5c4a30">{{s.sub}}</span></span>
+        </a>
+      </sc-for>
+    </div>
+    <h3 style="margin: 4px 0 0; font-size: 15px; font-weight: 700">Plot hooks</h3>
+    <a href="#" style="display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 14px; border: 1px solid #ddd0ab; background: #efe4c3; color: #231a10; text-decoration: none">
+      <span style="font-size: 15px; font-weight: 700">The ledger in the captain's cabin</span>
+      <span style="font-size: 13px; line-height: 1.45; color: #3d2f1d">A page in it names Alana's character's family. Pay it off when the second ledger turns up.</span>
+    </a>
+    <div style="padding: 10px 12px; border-radius: 14px; border: 1px dashed #b9a77f; font-size: 13px; color: #5c4a30">Before a reveal: tap a secret to see everyone else who knows it, and share it with more of the party.</div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { secrets: [
+      { name: 'Who really sank the Sea Wyvern', sub: 'Quest · shared with Alana and Guy' },
+      { name: 'Sandara Quinn', sub: 'Person · her past in Senghor · Alana only' }
+    ] };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sync sheet</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#845c0f}a:hover{color:#5c3f08}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; background: #33261b; font-family: Inter, system-ui, sans-serif; color: #231a10; overflow: hidden">
+  <header style="display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 12px; background: #1f1712; border-bottom: 1px solid #3a2a1d">
+    <span style="flex: 1 1 auto; font-size: 19px; font-weight: 700; color: #e8c069">The Shackles</span>
+    <span style="display: flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid #6e5b40; color: #f1e4c4; font-size: 14px; font-weight: 600">Day 23</span>
+    <span style="display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; border: 1.5px solid #e8c069; background: #2a1e15"><span style="width: 10px; height: 10px; border-radius: 999px; background: #8f8574"></span></span>
+  </header>
+  <div style="position: absolute; inset: 56px 0 0; background: rgba(20,14,9,.62)"></div>
+  <section role="dialog" aria-label="Saving and sync" style="position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 16px 22px; border-radius: 22px 22px 0 0; background: #f4ecd8; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 -10px 30px rgba(0,0,0,.35)">
+    <span style="align-self: center; width: 44px; height: 5px; border-radius: 999px; background: #cdbd95"></span>
+    <div style="display: flex; align-items: center; gap: 12px">
+      <span style="display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: #e3d5ae"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="fill: none; stroke: #5c4a30; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z M4 4l16 16"></path></svg></span>
+      <div style="flex: 1 1 auto"><h2 style="margin: 0; font-size: 20px; font-weight: 700">Offline</h2><div style="font-size: 14px; color: #5c4a30">3 changes are waiting on this device</div></div>
+    </div>
+    <p style="margin: 0; font-size: 14px; line-height: 1.5">They're safe here and go to the cloud as soon as this device is back online. Everyone else sees them then.</p>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+      <button type="button" style="min-height: 48px; border-radius: 14px; border: 0; background: #c18a2a; color: #1f1712; font-size: 15px; font-weight: 700; cursor: pointer">Try again now</button>
+      <button type="button" style="min-height: 48px; border-radius: 14px; border: 1px solid #b9a77f; background: transparent; font-size: 15px; font-weight: 600; cursor: pointer">See the 3 changes</button>
+    </div>
+    <div style="font-size: 12px; font-weight: 700; color: #5c4a30; letter-spacing: .05em; text-transform: uppercase; margin-top: 4px">What the dot means</div>
+    <div style="border-radius: 14px; border: 1px solid #ddd0ab; background: #efe4c3; overflow: hidden">
+      <sc-for list="{{states}}" as="s" hint-placeholder-count="5">
+        <div style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 4px 12px; border-bottom: 1px solid #ddd0ab">
+          <span style="{{s.dot}}"></span>
+          <span style="flex: 1 1 auto; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 700">{{s.name}}</span><span style="font-size: 12px; color: #5c4a30">{{s.sub}}</span></span>
+        </div>
+      </sc-for>
+    </div>
+    <div style="font-size: 12px; color: #5c4a30">Last saved to the cloud 4 minutes ago</div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = (name, sub, colour, ring) => ({ name, sub, dot: 'flex-shrink: 0; width: 12px; height: 12px; border-radius: 999px; background: ' + colour + (ring ? '; box-shadow: 0 0 0 3px #f4ecd8, 0 0 0 5px ' + colour : '') });
+    return { states: [
+      s('Live', 'Everything is saved and up to date', '#4fb06b'),
+      s('Saving', 'A change is on its way to the cloud', '#e0a43a'),
+      s('Someone else saved', 'Their change is being brought in', '#5a9bd4'),
+      s('Offline', 'Changes wait here until you’re back', '#8f8574', true),
+      s('Couldn’t save', 'Tap the dot for what happened and what to do', '#a33a2a')
+    ] };
+  }
+}
+</script>
+</body>
+</html>

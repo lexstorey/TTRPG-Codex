@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>An empty campaign, first steps</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#845c0f}a:hover{color:#5c3f08}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; display: flex; flex-direction: column; background: #33261b; font-family: Inter, system-ui, sans-serif; color: #231a10; overflow: hidden">
+  <header style="display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 12px; background: #1f1712; border-bottom: 1px solid #3a2a1d; flex-shrink: 0">
+    <span style="flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; font-size: 19px; font-weight: 700; color: #e8c069"><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Rise of the Runelords</span><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round"><path d="M6 9l6 6 6-6"></path></svg></span>
+    <span style="display: flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid #6e5b40; color: #f1e4c4; font-size: 14px; font-weight: 600">Day 1</span>
+    <span style="display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; border: 1px solid #4a3a28; background: #2a1e15"><span style="width: 10px; height: 10px; border-radius: 999px; background: #4fb06b"></span></span>
+  </header>
+  <main style="flex: 1 1 auto; overflow: hidden; padding: 14px 12px; display: flex; flex-direction: column; gap: 12px">
+    <section aria-label="First steps" style="padding: 14px; border-radius: 18px; background: #f4ecd8; border: 1.5px solid #c18a2a; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: baseline; justify-content: space-between"><h1 style="margin: 0; font-size: 19px; font-weight: 700">Set up your campaign</h1><span style="font-size: 13px; font-weight: 700; color: #5c4a30">1 of 3</span></div>
+      <div style="height: 6px; border-radius: 999px; background: #ddd0ab; overflow: hidden"><span style="display: block; width: 33%; height: 100%; background: #845c0f"></span></div>
+      <sc-for list="{{steps}}" as="s" hint-placeholder-count="3">
+        <a href="#" style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 10px; border-radius: 14px; background: {{s.bg}}; color: #231a10; text-decoration: none">
+          <span style="{{s.box}}">{{s.tick}}</span>
+          <span style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 1px"><span style="{{s.titleStyle}}">{{s.title}}</span><span style="font-size: 13px; color: #5c4a30">{{s.sub}}</span></span>
+          <sc-if value="{{s.go}}" hint-placeholder-val="{{false}}"><span style="font-size: 13px; font-weight: 700; color: #845c0f">{{s.go}}</span></sc-if>
+        </a>
+      </sc-for>
+      <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #5c4a30"><span>Ship is off, so there's no ship to add.</span><a href="#" style="font-weight: 600">Hide this</a></div>
+    </section>
+    <div style="padding: 18px 14px; border-radius: 16px; border: 1px dashed #6e5b40; color: #e6d7b5; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px">
+      <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="fill: none; stroke: #e8c069; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round"><path d="M5 4h11l3 3v13H5z M15 4v4h4 M8 12h8 M8 16h6"></path></svg>
+      <div style="font-size: 16px; font-weight: 700; color: #f1e4c4">The Codex is empty</div>
+      <div style="font-size: 14px; line-height: 1.45">People, places and quests appear here as you add them.</div>
+      <div style="display: flex; gap: 8px; margin-top: 4px">
+        <button type="button" style="min-height: 44px; padding: 0 14px; border-radius: 12px; border: 0; background: #c18a2a; color: #1f1712; font-size: 14px; font-weight: 700; cursor: pointer">Add a person</button>
+        <button type="button" style="min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid #6e5b40; background: transparent; color: #f1e4c4; font-size: 14px; font-weight: 600; cursor: pointer">Add a place</button>
+      </div>
+    </div>
+  </main>
+  <nav aria-label="Main" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 6px 8px 10px; background: #1f1712; border-top: 1px solid #3a2a1d; flex-shrink: 0">
+    <sc-for list="{{slots}}" as="s" hint-placeholder-count="5">
+      <a href="#" aria-current="{{s.current}}" style="{{s.style}}"><span style="{{s.bar}}"></span>
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"><path d="{{s.icon}}"></path></svg>
+        <span style="font-size: 12px; font-weight: 600">{{s.label}}</span></a>
+    </sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const st = (title, sub, done, go) => ({ title, sub, go, tick: done ? '✓' : '', bg: done ? 'transparent' : '#efe4c3',
+      titleStyle: 'font-size: 15px; font-weight: 700; ' + (done ? 'text-decoration: line-through; color: #7a6646' : ''),
+      box: 'display: grid; place-items: center; flex-shrink: 0; width: 26px; height: 26px; border-radius: 999px; font-size: 14px; font-weight: 800; color: #f4ecd8; border: 2px solid #845c0f; background: ' + (done ? '#845c0f' : 'transparent') });
+    const ICON = { codex: 'M5 4h11l3 3v13H5z M15 4v4h4 M8 12h8 M8 16h6', maps: 'M9 4L3 7v13l6-3 6 3 6-3V4l-6 3-6-3z M9 4v13 M15 7v13', holdings: 'M4 20V9l8-5 8 5v11 M8 20v-6h8v6', calendar: 'M4 6h16v14H4z M4 10h16 M9 3v4 M15 3v4', menu: 'M5 7h14 M5 12h14 M5 17h14' };
+    const slot = (id, label) => { const on = id === 'codex'; return { label, icon: ICON[id], current: on ? 'page' : 'false',
+      style: 'position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 56px; border-radius: 14px; text-decoration: none; color: ' + (on ? '#e8c069' : '#bfae8c') + '; background: ' + (on ? '#33261b' : 'transparent'),
+      bar: 'position: absolute; top: -6px; left: 30%; right: 30%; height: 3px; border-radius: 0 0 3px 3px; background: ' + (on ? '#c18a2a' : 'transparent') }; };
+    return {
+      steps: [
+        st('Make the campaign', 'Golarion calendar · Holdings and Crafting on', true, ''),
+        st('Add your first chart', 'A world map or a town; markers come later', false, 'Maps ›'),
+        st('Add the party', 'A profile for each player, then share the name and password', false, 'Table ›')
+      ],
+      slots: [slot('codex', 'Codex'), slot('maps', 'Maps'), slot('holdings', 'Holdings'), slot('calendar', 'Calendar'), slot('menu', 'Menu')]
+    };
+  }
+}
+</script>
+</body>
+</html>

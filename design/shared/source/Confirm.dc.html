@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Confirm a delete</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#845c0f}a:hover{color:#5c3f08}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; background: #33261b; font-family: Inter, system-ui, sans-serif; color: #231a10; overflow: hidden">
+  <header style="display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 12px; background: #1f1712; border-bottom: 1px solid #3a2a1d">
+    <span style="flex: 1 1 auto; font-size: 19px; font-weight: 700; color: #e8c069">The Shackles</span>
+    <span style="display: flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid #6e5b40; color: #f1e4c4; font-size: 14px; font-weight: 600">Day 23</span>
+  </header>
+  <div style="position: absolute; inset: 56px 0 0; background: rgba(20,14,9,.7)"></div>
+  <section role="alertdialog" aria-label="Delete Port Peril?" style="position: absolute; left: 24px; right: 24px; top: 250px; padding: 20px; border-radius: 20px; background: #f4ecd8; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 16px 40px rgba(0,0,0,.45)">
+    <span style="display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: #f1d6cf; color: #8a2f20"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round"><path d="M5 7h14 M9 7V4h6v3 M7 7l1 13h8l1-13 M10 11v6 M14 11v6"></path></svg></span>
+    <h2 style="margin: 0; font-size: 20px; font-weight: 700">Delete Port Peril?</h2>
+    <p style="margin: 0; font-size: 14px; line-height: 1.5">13 people and 5 quests name it as their place. They keep the name; the link to the place goes. You can undo this from the log.</p>
+    <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 4px">
+      <button type="button" style="min-height: 50px; border-radius: 14px; border: 0; background: #c18a2a; color: #1f1712; font-size: 16px; font-weight: 700; cursor: pointer">Keep it</button>
+      <button type="button" style="min-height: 50px; border-radius: 14px; border: 1px solid #c9a59a; background: transparent; color: #8a2f20; font-size: 16px; font-weight: 700; cursor: pointer">Delete Port Peril</button>
+    </div>
+  </section>
+  <div style="position: absolute; left: 24px; right: 24px; bottom: 40px; padding: 12px 14px; border-radius: 14px; border: 1px dashed #6e5b40; color: #e6d7b5; font-size: 13px; line-height: 1.45">The same card, worded for the thing at hand, for: deleting a record, removing someone from the party, clearing map history, discarding an unsaved form. Deleting a whole campaign keeps its three steps.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
