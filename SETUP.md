@@ -1,3 +1,23 @@
+# v45.2.1 — Eleven more calendars
+
+Settings › Campaign app settings › Calendar now also offers, under "More
+settings (from Simple Calendar)":
+- Golarion (Pathfinder 2e), with a leap year every 4 years; the Shackles
+  campaign keeps Pathfinder 1e, every 8;
+- Eberron (with its holidays), Exandria (Critical Role, with its holidays)
+  and Greyhawk (its festival weeks keep their day numbers);
+- Dark Sun, Warhammer, Symbaroum, Forbidden Lands, The Dark Eye, Exalted;
+- Gregorian, the real-world calendar.
+
+They come from Simple Calendar, a Foundry VTT module under the MIT licence.
+Its licence and the checksums of the files used are in
+`assets/vendor/simple-calendar/`, and `tools/simple-calendar-build.py`
+rebuilds and verifies the data. The Shackles campaign's dates are
+unchanged; `tools/v4502-check.py` passes, including real-world date
+checks on the Gregorian calendar (25 October 2026 is a Sunday).
+
+---
+
 # v45.2 — Calendar presets
 
 The DM chooses each campaign's calendar in Settings › Campaign app settings

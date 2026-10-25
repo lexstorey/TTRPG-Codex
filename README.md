@@ -4,13 +4,15 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v45.2**
+**Current version: web-v45.2.1**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v45.2.1 — Eleven more calendars.** Eberron, Exandria, Greyhawk, Golarion
+  (PF2e), Gregorian and more, taken from Simple Calendar's MIT presets.
 - **v45.2 — Calendar presets.** Golarion (unchanged), Forgotten Realms
   (Harptos) or simple days, chosen by the DM per campaign.
 - **v45.1.2 — The Codex+ icon.** A new icon on the home screen, browser tab

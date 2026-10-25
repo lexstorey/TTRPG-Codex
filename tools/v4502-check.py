@@ -14,6 +14,12 @@ tools/v4502-check.py — v45.2 (design/structure step 7: calendar presets).
      settings; an impossible start date is refused; a player can't change
      it; junk values are normalised; the day count never moves
   5  a custom festival belongs to the calendar it was made in
+  6  (v45.2.1) eleven more calendars from Simple Calendar's presets (MIT):
+     listed in their own group in the form; Gregorian gets real dates right
+     (25 October 2026 is a Sunday; 2024 has 29 February, 2100 doesn't);
+     Golarion PF2e leaps every 4 years where PF1e leaps every 8; Eberron has
+     its holidays; a Greyhawk festival week keeps its day numbers; an
+     unknown calendar id is kept (never overwritten) and shows as Golarion
 
 Synthetic state only (local-only). Run:  python3 -m http.server 8899
                                          python3 tools/v4502-check.py
@@ -148,8 +154,39 @@ def main():
         pg.evaluate("() => { Forms.campaignCalendar(); }"); pg.wait_for_timeout(200)
         pg.fill("#calStartDay", "1"); pg.select_option("#calStartMonth", "0"); pg.fill("#calStartYear", "4720"); pg.click("#modal button.primary"); pg.wait_for_timeout(300)
         check("4 a custom day 1 moves the dates, not the day count", pg.evaluate("() => [Calendar.formatAR(1), state.campaign.currentDay, JSON.stringify(state.campaign.calendarStart)]") == ["1 Abadius, 4720 AR", 23, '{"y":4720,"m":0,"d":1}'])
-        j = pg.evaluate("() => { const t = Utils.clone(state); t.campaign.calendar = 'mars'; t.campaign.calendarStart = 'soon'; Store.upgradeState(t); return [t.campaign.calendar, t.campaign.calendarStart === undefined]; }")
-        check("4 junk values are normalised", j == ["golarion", True], json.dumps(j))
+        j = pg.evaluate("() => { const t = Utils.clone(state); t.campaign.calendar = 42; t.campaign.calendarStart = 'soon'; Store.upgradeState(t); const u = Utils.clone(state); u.campaign.calendar = 'sc-mars'; Store.upgradeState(u); return [t.campaign.calendar, t.campaign.calendarStart === undefined, u.campaign.calendar]; }")
+        check("4 junk values are normalised; an unknown id is kept", j == ["golarion", True, "sc-mars"], json.dumps(j))
+        k = pg.evaluate("async () => { const keep = state.campaign.calendar; state.campaign.calendar = 'golarion'; const g = Calendar.formatAR(23); state.campaign.calendar = 'sc-mars'; const out = [Calendar.preset().id, Calendar.formatAR(23), g]; state.campaign.calendar = keep; return out; }")
+        check("6 an unknown calendar shows as Golarion", k[0] == "golarion" and k[1] == k[2], json.dumps(k))
+
+        # 6 — Simple Calendar presets
+        ids = pg.evaluate("() => Calendar.presetIds().filter(id => id.startsWith('sc-'))")
+        check("6 eleven Simple Calendar presets", len(ids) == 11 and "sc-gregorian" in ids and "sc-eberron" in ids, json.dumps(ids))
+        pg.evaluate("() => { App.selectPlayer(App.dmRosterEntry().name); Forms.campaignCalendar(); }"); pg.wait_for_timeout(200)
+        check("6 the form lists them in their own group", pg.evaluate("() => document.querySelectorAll('#calPreset optgroup option').length") == 11)
+        pg.evaluate("() => Modal.close()")
+        g = pg.evaluate("""() => { state.campaign.calendar = 'sc-gregorian'; state.campaign.calendarStart = { y: 2026, m: 9, d: 25 };
+          const day = (d, m, y) => Calendar.arToCampaignDay(d, m, y);
+          return [Calendar.formatAR(1), Calendar.weekday(1).name, Calendar.weekday(day(1, 0, 1970)).name, Calendar.weekday(day(4, 6, 1776)).name,
+            Calendar.monthDays(1, 2024), Calendar.monthDays(1, 2100), Calendar.monthDays(1, 2000), Calendar.moonPhase(1) && Calendar.moonPhase(1).name]; }""")
+        check("6 Gregorian: 25 October 2026 is a Sunday", g[0] == "25 October, 2026" and g[1] == "Sunday", json.dumps(g))
+        check("6 Gregorian: 1 Jan 1970 a Thursday, 4 July 1776 a Thursday", g[2] == "Thursday" and g[3] == "Thursday", json.dumps(g[2:4]))
+        check("6 Gregorian leap years: 2024 and 2000 yes, 2100 no", g[4:7] == [29, 28, 29], json.dumps(g[4:7]))
+        check("6 Gregorian has a moon", bool(g[7]))
+        pf = pg.evaluate("""() => { delete state.campaign.calendarStart; const out = [];
+          for (const id of ['golarion', 'sc-golarianpf2e']) { state.campaign.calendar = id; out.push([Calendar.monthDays(1, 4712), Calendar.monthDays(1, 4716), Calendar.MONTHS[1].name, Calendar.formatAR(Calendar.arToCampaignDay(1, 0, 4720))]); }
+          return out; }""")
+        check("6 PF1e leaps every 8 years, PF2e every 4", pf[0][:2] == [29, 28] and pf[1][:2] == [29, 29] and pf[1][2] == "Calistril", json.dumps(pf))
+        check("6 PF2e dates read as AR", pf[1][3] == "1 Abadius, 4720 AR", pf[1][3])
+        e = pg.evaluate("() => { state.campaign.calendar = 'sc-eberron'; return [App.allFestivals().length, App.upcomingHolidays(1, 3).length, Calendar.formatAR(1), Calendar.dateLabel()]; }")
+        check("6 Eberron: holidays and its own era", e[0] > 20 and e[1] == 3 and e[2].endswith("YK") and e[3] == "Eberron date", json.dumps(e))
+        gh = pg.evaluate("""() => { state.campaign.calendar = 'sc-greyhawk'; const i = Calendar.MONTHS.findIndex(m => m.festival && m.days > 1);
+          if (i < 0) return null; const day = Calendar.arToCampaignDay(3, i, 591); return [Calendar.formatAR(day), Calendar.weekday(day).abbr, Calendar.MONTHS[i].name]; }""")
+        check("6 a Greyhawk festival week keeps its day numbers and stands outside the week", bool(gh) and gh[0].startswith("3 " + gh[2]) and gh[1] == "\u2726", json.dumps(gh))
+        pg.evaluate("async () => { state.campaign.calendar = 'sc-exandrian'; await Actions.commit('exandria'); App.go('calendar'); }"); pg.wait_for_timeout(400)
+        cal = pg.inner_text("#screen-calendar")
+        check("6 the Calendar screen draws an Exandrian week and its holidays", "P.D." in cal and "Exandria" in cal and pg.locator(".cal-day").count() == 49, cal[:160])
+        pg.evaluate("async () => { state.campaign.calendar = 'golarion'; await Actions.commit('back'); }")
         pg.evaluate("() => { App.selectPlayer(App.nonDmRoster()[0].name); const s = document.createElement('select'); s.id = 'calPreset'; s.innerHTML = '<option value=\"simple\" selected>x</option>'; document.body.append(s); return App.setCampaignCalendar(); }")
         pg.wait_for_timeout(200)
         check("4 a player can't change the calendar", pg.evaluate("() => state.campaign.calendar") == "golarion")

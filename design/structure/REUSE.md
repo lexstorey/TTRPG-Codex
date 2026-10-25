@@ -36,7 +36,7 @@ Its model matches the presets 105 already uses:
 Its Harptos is the same 18-entry structure Codex+ built (Shieldmeet a 0-day
 month in non-leap years), which is an independent check on v45.2.
 
-**Use:** a small adapter that turns these files into Codex+ presets, the
+**Done in v45.2.1.** A small adapter that turns these files into Codex+ presets, the
 JSON vendored under `assets/vendor/simple-calendar/` with its LICENSE and a
 `PROVENANCE.json` (as Leaflet and Geoman are). That gives about ten more
 calendars, a Golarion PF2e variant, and their Selûne anchor (30.45 days, a

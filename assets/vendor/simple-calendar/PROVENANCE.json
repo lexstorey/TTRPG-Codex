@@ -1,0 +1,22 @@
+{
+  "package": "foundryvtt-simple-calendar",
+  "version": "2.4.18",
+  "tarball": "https://registry.npmjs.org/foundryvtt-simple-calendar/-/foundryvtt-simple-calendar-2.4.18.tgz",
+  "tarball_sha256": "f5ca8a92b09ac8981264b286c6a165018aae3664858e1055441ab40c2ab6c52f",
+  "license": "MIT",
+  "repository": "https://github.com/vigoren/foundryvtt-simple-calendar",
+  "files": {
+    "golarianpf2e": "7cc8d42dc115fe9a9edd8ef1da6655c90ab9b4438901f7d30b3a1a51722986a5",
+    "eberron": "918952b689e9f2a7f9715ad6cfc84de9fcb5a48276c2ce0094cf491a4e5b456b",
+    "exandrian": "3c67dfba22ec34f1aa0366399533d22b964805e068b2291e7310945d9b3a0829",
+    "greyhawk": "cf737b63a81ef4f3d32cfe5cde89620a853d469fadd2e89f3a5709eecf633f0f",
+    "darksun": "4b13ccdca09e997337a9fc12403dbd455e9086693dc9698c20de1446f08aeabc",
+    "warhammer": "0056f3f86b191af0651354f7882e1a6425148b77c90ae7b2da1d9a7b3557c72b",
+    "symbaroum": "fb6d6dc6825f24828d79849c1a684d42fb845647cfbe368bf4b7f39713fc417f",
+    "forbidden-lands": "4b7df0a54657e1150e2084176a9c620d36276d69270d178e4e2781719808085c",
+    "dsa-tde5e": "2060d6974bfaf73a1800a7cde4a4600b585a703f11051a6373c95aad40dfac3d",
+    "exalted": "88e214d10818458bbb5153f972d8fc4f71fc3a26ef1bb784b04d18dcf244c955",
+    "gregorian": "4ce54d33eba37a1cfe69bdf855eed44c59bfdbb24ed76c5c94b6ed483283c369"
+  },
+  "generated": "calendars.js (slim subset; see tools/simple-calendar-build.py)"
+}
