@@ -854,7 +854,7 @@ const Actions = {
     if (pfVisible) {
       const d = Utils.int(document.getElementById('eArDay').value, 1);
       const mi = Utils.int(document.getElementById('eArMonth').value, 0);
-      const yr = Utils.int(document.getElementById('eArYear').value, CAMPAIGN_EPOCH_YEAR);
+      const yr = Utils.int(document.getElementById('eArYear').value, Calendar.start ? Calendar.start().y : CAMPAIGN_EPOCH_YEAR);
       day = Math.max(1, Calendar.arToCampaignDay(d, mi, yr));
     } else {
       day = Math.max(1, Utils.int(eDay.value, 1));
@@ -1551,7 +1551,9 @@ const Actions = {
       d: Math.min(31, Math.max(1, Utils.int(document.getElementById('festDay').value, 1))),
       origin: (document.getElementById('festOrigin').value || '').trim(),
       desc: document.getElementById('festDesc').value || '',
-      sea: document.getElementById('festSea').checked
+      sea: document.getElementById('festSea').checked,
+      // v45.2: a custom festival belongs to the calendar it was made in.
+      calendar: f.calendar || (Calendar.preset ? Calendar.preset().id : 'golarion')
     });
     if (!id) state.customFestivals.push(f);
     Modal.close();

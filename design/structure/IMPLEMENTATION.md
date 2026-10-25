@@ -144,7 +144,7 @@ new `105-app-nav.js` + CSS.
 7. Check `v4505`: each switch off → its UI gone, its data untouched (deep
    compare), switch back on → identical.
 
-## Step 7 — v45.6 · calendar presets
+## Step 7 — v45.6 · calendar presets (done early, as v45.2 — see CLAUDE.md)
 
 Files: `00-config.js` (the Golarion block), calendar render, new
 `106-calendars.js`.
