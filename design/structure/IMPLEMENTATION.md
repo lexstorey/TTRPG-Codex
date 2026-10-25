@@ -1,4 +1,4 @@
-# TTRPG Codex+ — implementation steps
+# Codex+ — implementation steps
 
 Written 2026-10-25 against web-v44.29. Builds what `PLAN.md` decides; the
 numbered decisions (D1…D33) refer to its tables. Each step below is one
@@ -57,8 +57,8 @@ Files: `05-app-shell.js`, `25-features.js`, new `104-app-groups.js`.
 Files: `index.html`, `site.webmanifest`, `00b-campaign.js`, `26-campaigns.js`,
 `07-render.js`, the files listed under "crew" below, icons.
 
-1. App name **TTRPG Codex+** (D1): `<title>`, `application-name`,
-   `apple-mobile-web-app-title`, the manifest's `name`/`short_name` ("Codex+"),
+1. App name **Codex+** (D1): `<title>`, `application-name`,
+   `apple-mobile-web-app-title`, the manifest's `name`/`short_name`,
    gate headings. New icon set (192/512/maskable) — needs a design.
 2. Header title = `state.campaign.name` (D18); remove the "Shackles campaign
    control" subtitle and the ship name from the header (the ship name moves

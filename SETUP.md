@@ -1,9 +1,17 @@
-# v45.1 — TTRPG Codex+
+# v45.1.1 — Codex+
+
+The app is called Codex+ everywhere: the title, the sign-in screens, the
+version footer and the home screen. It was "TTRPG Codex+" in v45.1.
+`tools/v4501-check.py` passes with the new name.
+
+---
+
+# v45.1 — Codex+
 
 `main` delivers this on top of v45.0.
 
-**The new name.** The app is now TTRPG Codex+. It shows as "Codex+" on a
-phone's home screen. The icon is unchanged for now.
+**The new name.** The app is now Codex+, on the home screen too. The
+icon is unchanged for now.
 
 **The header** shows the campaign's name instead of "The Eternal", and the
 line under it shows who is signed in. The ship's name comes back in the
@@ -28,7 +36,7 @@ and v4429 still pass.
 `main` delivers this on top of v44.29. `tools/v4500-check.py` passes; v4258,
 v4411, v4424, v4429, v4404, v4406 and v4412 still pass.
 
-The first step of the TTRPG Codex+ restructure (`design/structure/`). The app
+The first step of the Codex+ restructure (`design/structure/`). The app
 now knows its groups (Codex, Maps, Ship, Holdings, Calendar, Table, DM,
 Settings), the screens in each, and the three levels of switch (module, part,
 Codex category). Every old screen and link maps into a group. Nothing draws
