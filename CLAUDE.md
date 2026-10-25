@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v45.7**.
+Current version: **web-v45.8**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -87,8 +87,8 @@ Miss the third and it works online and 404s offline.
 (five files had drifted out of `sw.js` before v42.58).
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
-`assets/js/00-config.js`, and all 202 `?v=` strings in `index.html`. A
-`sed -i 's/web-v45\.7/web-v45.8/g' index.html sw.js assets/js/00-config.js`
+`assets/js/00-config.js`, and all 204 `?v=` strings in `index.html`. A
+`sed -i 's/web-v45\.8/web-v45.8.1/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -1052,6 +1052,31 @@ takes back `.app`'s side padding (`bleed()`). **Trap:** 43 pins `.topbar {positi
 static !important}`, so 56 needs `position: relative !important` for the bar's z-index.
 D27: 10's `advanceTime` skips the supply loop when Ship is off. Pass 1 day advances
 without a confirm, because the sheet is the confirm. `tools/v4507-check.py`.
+
+**v45.8 — the bottom bar, channels and Menu** (`111-app-nav.js`, `assets/css/57-app-nav.css`;
+boards shell Main/Sheet/Menu/CoreOnly, icons Main/Menu; IMPLEMENTATION step 4).
+`AppNav`. `App.renderNav` is replaced outright. 28's and 50's wrappers of the old
+`renderNav` are dropped by that, and 50's arrows are hidden by CSS. Slots
+(`AppNav.slots()`): `codex, maps`, then the first two of `ship, calendar, holdings`
+with `App.groupOn`, any slot left over going to `table`, then `menu`. Buttons are
+`.nv-slot[data-group]`, not `.navbtn`, so 05's `App.go` and 28's `syncShipNav` leave
+them alone. `AppNav.paint()` lights them after every `App.go`, `switchShipPane`,
+`setCodexOverviewType` and `switchMapsSegment` (all wrapped). `AppNav.here()` maps
+`activeScreen` (plus the ship pane, Codex type and maps segment) to `{group,
+channel}`, and a group not in the bar lights Menu. The last channel per group is in
+`Campaign.localKey('shackles-last-channel')`. The channel sheet is the campaign bar's
+sheet (`CampaignBar.openSheet('channels', …)`, which rises from the bar). While it is
+open `body.cb-sheet-open .bottom-nav` is lifted to z 150. Menu is `#screen-menu`
+(`Render.menu`, added to 07's screen table). It lists `App.GROUPS` that pass
+`groupOn`; `lastPlace` is where you came from. Fold state is in `shackles-menu-open`.
+A one-channel group goes straight there. Dots: an event within 7 days, or
+`App.bastionTurnDueToday().alreadyDue`. Removed from use: the customiser (07's
+"Customise Menu" row and 31's reset row; 31/09's code is left, unreachable),
+`NAV_TEMPLATES` and the saved `userPrefs[*].nav` (ignored, not deleted).
+`App.defaultScreen` is `'codex'`. `codex` and `admin` are always on and are filtered
+out of `App.FEATURE_DEFS`/`featureIds` (D3). 85's tab icons, 08c's count chips and
+14's thread counts use the approved Lucide icons (All keeps its own three lines).
+`tools/v4508-check.py`.
 
 ## 6 · The design files
 
