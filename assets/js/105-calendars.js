@@ -53,7 +53,26 @@
   simple:{id:'simple',label:'Simple days (Day 1, Day 2…)',festivalsHint:'',festivalsTitle:'Festivals',festivalsNote:'',yearHint:'',note:'Dates count campaign days.',era:'',dateLabel:'Date',months:[],weekdays:[{name:'Day',abbr:''}],simple:true,
    leap:()=>false,leapDay:()=>0,start:{y:1,m:0,d:1},moon:null,holidays:[]}
  };
- const ORDER=['golarion','harptos','simple'];
+ // v45.2.1: more calendars, from Simple Calendar's presets (MIT; the slim
+ // data is assets/vendor/simple-calendar/calendars.js, rebuilt and verified
+ // by tools/simple-calendar-build.py). Their model maps onto this one:
+ // intercalary months are festival months; one that is not "included" stands
+ // outside the week; weekdays count days since year zero (Simple Calendar's
+ // dateToDays) plus the calendar's first weekday; moons run from a known new
+ // moon (its yearly resets are not modelled); yearly notes are holidays.
+ const fromSC=c=>{
+  const r=c.leap||{},leap=r.rule==='gregorian'?y=>y%4===0&&(y%100!==0||y%400===0):r.rule==='custom'&&r.mod>0?y=>((y%r.mod)+r.mod)%r.mod===0:()=>false;
+  const months=c.months.map(m=>({name:m.name,days:m.days,leapExtra:(m.leapDays??m.days)-m.days,festival:!!m.intercalary,inWeek:!m.intercalary||!!m.include,startingWeekday:m.startingWeekday??null}));
+  const name=c.label.replace(/ \(.*\)$/,'');
+  return {id:c.id,label:c.label,source:'Simple Calendar',era:(c.postfix||'').trim(),prefix:c.prefix||'',postfix:c.postfix||'',dateLabel:`${name} date`,
+   months,weekdays:c.weekdays,leap,leapDay:(i,y)=>months[i]&&leap(y)?months[i].leapExtra:0,start:c.start,counted:true,yearZero:c.yearZero||0,firstWeekday:c.firstWeekday||0,
+   moon:c.moon?{name:c.moon.name,synodic:c.moon.cycle,new:c.moon.new}:null,
+   holidays:(c.holidays||[]).map(x=>({...x,origin:name,sea:false})),
+   festivalsHint:`${name} holidays`,festivalsTitle:`${name} holidays`,festivalsNote:`The ${name} holidays from Simple Calendar's preset, in order from today. Your GM can add more.`,
+   yearHint:`The ${name} year at a glance`,note:`Dates use the ${c.label} calendar (a preset from Simple Calendar).`};
+ };
+ (window.SimpleCalendarPresets||[]).forEach(c=>{try{PRESETS[c.id]=fromSC(c);}catch(e){console.warn('Calendar preset skipped',c&&c.id,e);}});
+ const ORDER=['golarion','harptos','simple',...Object.keys(PRESETS).filter(k=>k.startsWith('sc-'))];
  const preset=()=>PRESETS[state?.campaign?.calendar]||PRESETS.golarion;
  const start=()=>{const p=preset(),s=state?.campaign?.calendarStart;
   if(!p.simple&&s&&Number.isFinite(+s.y)&&Number.isFinite(+s.m)&&Number.isFinite(+s.d))return {y:Utils.int(s.y),m:Utils.int(s.m),d:Utils.int(s.d)};
@@ -101,36 +120,53 @@
   const p=preset();
   if(p.simple)return ((Utils.int(campaignDay)-1)%7+7)%7;
   if(p.tendays){const d=Calendar.campaignDayToAR(campaignDay);return d.festival?0:(d.day-1)%10;}
+  if(p.counted){
+   const W=p.weekdays.length||1,d=Calendar.campaignDayToAR(campaignDay),m=p.months[d.monthIndex];
+   if(!m||!m.inWeek)return 0;
+   if(m.startingWeekday!=null)return ((d.day-1+m.startingWeekday-1)%W+W)%W;
+   return ((inWeekDays(d.day,d.monthIndex,d.year)-inWeekDays(1,0,p.yearZero)+p.firstWeekday)%W+W)%W;
+  }
   const abs=Calendar.epochAbsolute()+(Utils.int(campaignDay)-1);
   return ((abs-Calendar.weekdayAnchor())%7+7)%7;
  };
+ // Days that belong to the week, from year 0 up to and including this day.
+ const inWeekDays=(day,monthIndex,year)=>{const p=preset();let t=0;
+  for(let y=0;y<year;y++)for(let i=0;i<p.months.length;i++)if(p.months[i].inWeek)t+=Calendar.monthDays(i,y);
+  for(let i=0;i<monthIndex;i++)if(p.months[i].inWeek)t+=Calendar.monthDays(i,year);
+  return t+day;};
  Calendar.weekday=function(campaignDay){
   const p=preset();
   if(p.simple)return {name:`Day ${Utils.int(campaignDay)}`,abbr:''};
   if(p.tendays){const d=Calendar.campaignDayToAR(campaignDay);if(d.festival)return {name:d.monthName,abbr:'✦'};}
+  if(p.counted){const d=Calendar.campaignDayToAR(campaignDay),m=p.months[d.monthIndex];if(m&&!m.inWeek)return {name:d.monthName,abbr:'✦'};}
   return p.weekdays[Calendar.weekdayIndex(campaignDay)];
  };
 
  // "14 Sarenith, 4712 AR" · "Midwinter, 1492 DR" · "Day 23"
- Calendar.formatMonthDay=function(day,monthIndex){const m=preset().months[monthIndex];return !m?'':m.festival?m.name:`${day} ${m.name}`;};
+ // A one-day festival is just its name; a festival week (Greyhawk) keeps the day.
+ Calendar.formatMonthDay=function(day,monthIndex){const m=preset().months[monthIndex];return !m?'':m.festival&&Math.max(m.days,m.days+(m.leapExtra||0))<=1?m.name:`${day} ${m.name}`;};
+ const yearText=y=>{const p=preset();return p.postfix!==undefined?`${p.prefix||''}${y}${p.postfix}`.trim():`${y} ${p.era}`;};
+ Calendar.formatYear=yearText;
  Calendar.formatAR=function(campaignDay){
   if(preset().simple)return `Day ${Utils.int(campaignDay)}`;
   const d=Calendar.campaignDayToAR(campaignDay);
-  return `${Calendar.formatMonthDay(d.day,d.monthIndex)}, ${d.year} ${preset().era}`;
+  return `${Calendar.formatMonthDay(d.day,d.monthIndex)}, ${yearText(d.year)}`;
  };
  Calendar.formatARShort=function(campaignDay){
   if(preset().simple)return `Day ${Utils.int(campaignDay)}`;
   const d=Calendar.campaignDayToAR(campaignDay);return Calendar.formatMonthDay(d.day,d.monthIndex);
  };
  // Largest day a month can have (date pickers and festival validation).
- Calendar.maxMonthDays=i=>{const m=preset().months[i];return m?m.days+preset().leapDay(i,8):31;};
+ Calendar.maxMonthDays=i=>{const m=preset().months[i];return m?Math.max(m.days,m.days+(m.leapExtra||0),m.days+preset().leapDay(i,8)):31;};
 
  // Moon: Somal (Golarion) or Selûne (Harptos); none on simple days.
  Object.defineProperty(Calendar,'SYNODIC',{configurable:true,get:()=>preset().moon?.synodic||29.5,set:()=>{}});
  Calendar.moonAge=function(campaignDay){
   const moon=preset().moon;if(!moon)return 0;
-  const abs=Calendar.epochAbsolute()+(Utils.int(campaignDay)-1),anchor=Calendar.arToAbsolute(moon.full.d,moon.full.m,moon.full.y);
-  return ((abs-anchor)%moon.synodic+moon.synodic)%moon.synodic;
+  const abs=Calendar.epochAbsolute()+(Utils.int(campaignDay)-1),syn=moon.synodic;
+  if(moon.new){const fromNew=((abs-Calendar.arToAbsolute(moon.new.d,moon.new.m,moon.new.y))%syn+syn)%syn;return ((fromNew-syn/2)%syn+syn)%syn;}
+  const anchor=Calendar.arToAbsolute(moon.full.d,moon.full.m,moon.full.y);
+  return ((abs-anchor)%syn+syn)%syn;
  };
  const phase=Calendar.moonPhase,toFull=Calendar.daysToFullMoon;
  Calendar.moonPhase=d=>preset().moon?phase(d):null;
@@ -188,7 +224,9 @@
  Forms.campaignCalendar=function(){
   if(!App.isDM())return App.toast('Only the DM (or dev mode) can change the calendar.');
   const cur=preset();
-  const opts=ORDER.map(id=>`<option value="${id}"${id===cur.id?' selected':''}>${Utils.esc(PRESETS[id].label)}</option>`).join('');
+  const opt=id=>`<option value="${id}"${id===cur.id?' selected':''}>${Utils.esc(PRESETS[id].label)}</option>`;
+  const more=ORDER.filter(id=>PRESETS[id].source);
+  const opts=ORDER.filter(id=>!PRESETS[id].source).map(opt).join('')+(more.length?`<optgroup label="More settings (from Simple Calendar)">${more.map(opt).join('')}</optgroup>`:'');
   Modal.open('Calendar',`<div class="form-grid">
    <div><label>Calendar</label><select id="calPreset" onchange="document.getElementById('calStartFields').innerHTML=Forms.campaignCalendarStart(this.value)">${opts}</select></div>
    <div id="calStartFields">${Forms.campaignCalendarStart(cur.id)}</div>
@@ -200,7 +238,9 @@
  Store.upgradeState=function(target){
   upgrade(target);
   const c=target.campaign||(target.campaign={});
-  if(!PRESETS[c.calendar])c.calendar='golarion';
+  // An id this build doesn't know (a preset whose data didn't load) is kept,
+  // so the campaign's choice is never overwritten; it displays as Golarion.
+  if(typeof c.calendar!=='string'||!c.calendar)c.calendar='golarion';
   const s=c.calendarStart;
   if(s&&!(s&&typeof s==='object'&&['y','m','d'].every(k=>Number.isFinite(+s[k]))))delete c.calendarStart;
  };

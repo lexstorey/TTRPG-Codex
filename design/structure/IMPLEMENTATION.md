@@ -185,7 +185,7 @@ Files: `26-campaigns.js`, `00b-campaign.js`, Settings.
    Nothing written to the device.
 3. Settings › Switch campaign › dev options: list trashed campaigns with
    days left, Restore.
-4. **30-day removal needs the server**: either a Supabase scheduled job
+4. **30-day removal needs the server** (recipe: `REUSE.md` › Deleting after 30 days): either a Supabase scheduled job
    (`pg_cron`) deleting old `__trash:` rows and folders, or the app purging
    expired ones whenever a DM/dev opens that list. The second needs no
    backend change but only runs when someone looks. Decide at this step.

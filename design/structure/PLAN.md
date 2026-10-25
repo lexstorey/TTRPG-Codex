@@ -140,6 +140,47 @@ Settings    Switch campaign (+ dev: deleted campaigns) · Campaign setup ·
 A group with one channel acts as a plain button. A group whose module is off
 is not shown. Old deep links and share links map to a group and channel.
 
+### Inspiration: Tailchat (Apache-2.0, read 2026-10-25)
+
+[Tailchat](https://github.com/msgbyte/tailchat) is a Discord-style app whose
+layout is the one planned here. Read from its source (`client/web/src/routes/
+Main/`: `Navbar`, `Content/Group/Sidebar`, `GroupHeader`, `SidebarItem`,
+`components/GroupSection`). These are ideas to design from, not code: it's
+React, Codex+ isn't.
+
+1. **Three columns on desktop:** a thin icon rail, the active group's sidebar,
+   then the content.
+   - The rail is personal items, a divider, the groups as square icons, and
+     Settings (plus "install the app") pinned at the bottom.
+   - For Codex+, the rail holds the groups (Codex, Maps, Ship…), the sidebar
+     holds that group's channels, and Settings sits at the rail's foot.
+2. **The active group is marked by a pill on the rail's edge,** and a small
+   dot means something new (Tailchat: unread).
+   - For Codex+, a dot could mean an overdue event (Calendar), a turn due
+     (Holdings), or a new handout (Codex). It's an option for the design
+     pass, not decided.
+3. **The sidebar's header is the group's name with a ▾.**
+   - Tailchat's opens Details · Invite · Leave.
+   - For Codex+, the campaign name ▾ opens Switch campaign · Campaign setup
+     (DM) · Settings. That's the "tap the name" of decision D2, made visible.
+4. **Collapsible sections:** a small header with a chevron that turns when
+   open, and the items indented behind a faint left rule. They animate by
+   max-height and are open by default.
+   - For Codex+, the same, with open/closed state remembered per person and
+     campaign (as Codex editor sections are).
+5. **A long-press (right-click on desktop) on a channel opens a short menu:**
+   Copy link, Open in new window, Pin.
+   - For Codex+: Copy link (27's share links) and Open in new tab on desktop.
+     No Pin: the layout is fixed (D10).
+6. **Modules register where they appear** (Tailchat's plugin panels name a
+   position: `navbar-personal`, `navbar-more`, a group panel). That's what
+   `App.GROUPS` in 104 already is: a module adds its group and channels, and
+   the shell draws whatever is switched on.
+7. **On a phone, Tailchat keeps the rail and slides the sidebar in from a menu
+   button.** Codex+ decided otherwise (D9, D11): a bottom bar, with the
+   group's channels in a sheet. The rail becomes the bottom bar; the sidebar
+   becomes the sheet and Menu.
+
 ## 5 · Header
 
 1. **The campaign bar** is always shown, on one line:
@@ -231,6 +272,9 @@ Decisions in §2 are fixed; follow them. Boards wanted (390×844 phone unless no
 8. **Desktop (1280×800).** The sidebar with groups, the header and a Codex list.
 9. **New campaign: the module switches** (Core shown locked; Ship with Fleet and
    Favour; Holdings; Calendar with its preset and Crafting), then a setup step.
+
+Reference: §4 › Inspiration: Tailchat (the rail, the pill, the ▾ header,
+collapsible sections). Design from those ideas in Codex+'s own look.
 
 Content rules:
 - Plain English, sentence case, no exclamation marks.

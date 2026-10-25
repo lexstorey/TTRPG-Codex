@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v45.2**.
+Current version: **web-v45.2.1**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -87,7 +87,7 @@ Miss the third and it works online and 404s offline.
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
 `assets/js/00-config.js`, and all 187 `?v=` strings in `index.html`. A
-`sed -i 's/web-v45\.2/web-v45.3/g' index.html sw.js assets/js/00-config.js`
+`sed -i 's/web-v45\.2\.1/web-v45.3/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -911,6 +911,35 @@ Calendar (`Forms.campaignCalendar` → `App.setCampaignCalendar`). Golarion
 is proved identical: `tools/v4502-check.py` compares 3,801 days of every
 date output with the v45.1.2 arithmetic, and the rendered Calendar, event,
 Set day and festival views matched v45.1.2 text for text (a one-off run).
+
+**v45.2.1 — eleven more calendars** (`design/structure/REUSE.md`).
+Simple Calendar's predefined calendars (Dean Vigoren, **MIT**, npm
+`foundryvtt-simple-calendar` 2.4.18) are vendored as
+`assets/vendor/simple-calendar/` (`calendars.js`, `LICENSE`,
+`PROVENANCE.json` with the tarball's sha256 and each source file's).
+`calendars.js` is **generated**, a slim subset (30 KB of the 160 KB). Run
+`python3 tools/simple-calendar-build.py` to rebuild and verify it, or add
+`--pin` after checking a new version. Never edit it by hand. 105's `fromSC`
+turns each entry into a preset with id `sc-<name>`:
+- intercalary months become `festival` months, and one that isn't
+  `include`d stands outside the week (`inWeek`);
+- `numberOfLeapYearDays` becomes `leapExtra`, and the leap rule is
+  none / gregorian / custom mod;
+- `counted` weekdays are the in-week days since year zero plus
+  `firstWeekday`, as in Simple Calendar's `dateToDays`, with
+  `startingWeekday` honoured;
+- the first moon runs from its known new moon (`moon.new`; their yearly
+  resets aren't modelled);
+- yearly notes become holidays.
+
+The presets are Golarion PF2e (leap every 4; ours stays PF1e), Eberron,
+Exandria, Greyhawk, Dark Sun, Warhammer, Symbaroum, Forbidden Lands, The Dark
+Eye, Exalted and Gregorian. Our own Golarion and Harptos stay. A festival
+period longer than one day (Greyhawk's festival weeks) keeps its day numbers.
+`upgradeState` keeps an unknown calendar id rather than resetting it (a
+preset whose data didn't load must not overwrite the campaign's choice);
+`preset()` shows it as Golarion. Setting names and festival text are their
+publishers' (fan content, as the Golarion list always was). `tools/v4502-check.py` §6.
 
 ## 6 · The design files
 

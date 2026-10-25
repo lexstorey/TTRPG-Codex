@@ -36,7 +36,7 @@ Its model matches the presets 105 already uses:
 Its Harptos is the same 18-entry structure Codex+ built (Shieldmeet a 0-day
 month in non-leap years), which is an independent check on v45.2.
 
-**Use:** a small adapter that turns these files into Codex+ presets, the
+**Done in v45.2.1.** A small adapter that turns these files into Codex+ presets, the
 JSON vendored under `assets/vendor/simple-calendar/` with its LICENSE and a
 `PROVENANCE.json` (as Leaflet and Geoman are). That gives about ten more
 calendars, a Golarion PF2e variant, and their Selûne anchor (30.45 days, a
@@ -86,6 +86,21 @@ schedule, or the app cleaning up when a DM opens the backup list.
 - **2024 bastion rules**: they're in the 2024 *Dungeon Master's Guide*, and
   it wasn't confirmed that SRD 5.2 (CC-BY-4.0) includes them. Don't import
   rule text. The Holdings module stays a tracker the table fills in.
+
+## Chinese projects (跑团 tools), checked 2026-10-25
+
+Gitee is blocked from the build sandbox, so only projects mirrored on GitHub
+were checked. Licences were read from each repo's LICENSE file.
+
+| Project | What it is | Licence | Use for v45 |
+|---|---|---|---|
+| [Tailchat](https://github.com/msgbyte/tailchat) (msgbyte / moonrailgun) | Discord-style app: groups, collapsible panel groups, channels | Apache-2.0 | **Reference for steps 4–5** (group → channel navigation, collapsing, ordering). It's React, so take ideas, not code. |
+| TRPG Engine ([Client](https://github.com/TRPGEngine/Client), [Server](https://github.com/TRPGEngine/Server)) | A TRPG platform with groups, character cards and templates | Client GPL-3.0, Server MIT | The client can't be copied (GPL). The server is a Node backend; Codex+ uses Supabase. Ideas only. |
+| [SealDice / 海豹核心](https://github.com/sealdice/sealdice-core) | A dice bot for chat apps (Go) | MIT | Nothing for v45. Possibly a dice-expression reference if the Dice Ledger ever rolls dice. |
+| [OlivOS](https://github.com/OlivOS-Team/OlivOS), [Dice!](https://github.com/Dice-Developer-Team/Dice) | Dice bots | AGPL-3.0 | Not usable: AGPL would bind the whole app. |
+
+None of them has calendar presets, a campaign switcher or map tools
+beyond what Codex+ already has.
 
 ## No outside help needed
 
