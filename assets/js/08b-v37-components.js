@@ -1338,7 +1338,7 @@ var holdingsPane = 'all';       // all | ships | islands
     const when = delta === 0 ? 'today' : delta === 1 ? 'tomorrow' : `in ${delta} days`;
     return `<button type="button" class="lrow holiday-row" onclick="App.openHoliday('${entry.h.id}'${origin === 'all' ? ", 'all'" : ''})">
       <span class="lrow-main lrow-open">
-        <span class="lrow-text"><span class="lrow-title">${entry.h.sea ? '⚓ ' : ''}${esc(entry.h.name)}${entry.h.custom ? ' <span class="chip">custom</span>' : ''}</span><span class="lrow-sub">${entry.h.d} ${esc(Calendar.MONTHS[entry.h.m].name)} · ${esc(entry.h.origin)}</span></span>
+        <span class="lrow-text"><span class="lrow-title">${entry.h.sea ? '⚓ ' : ''}${esc(entry.h.name)}${entry.h.custom ? ' <span class="chip">custom</span>' : ''}</span><span class="lrow-sub">${esc(Calendar.formatMonthDay(entry.h.d, entry.h.m))} · ${esc(entry.h.origin)}</span></span>
         <span class="lrow-end"><span class="lrow-day">${esc(when)}</span><span class="lrow-chevron">›</span></span>
       </span>
     </button>`;
@@ -1360,7 +1360,7 @@ var holdingsPane = 'all';       // all | ships | islands
       : '<button class="button" onclick="Modal.close()">Close</button>';
     App.openSheet(h.name, `
       <div class="holiday-sheet">
-        <div class="summary-strip">${Components.summaryPill('Date', `${h.d} ${Calendar.MONTHS[h.m].name}`, `campaign day ${day}`)}${Components.summaryPill('When', when, '')}</div>
+        <div class="summary-strip">${Components.summaryPill('Date', `${Calendar.formatMonthDay(h.d, h.m)}`, `campaign day ${day}`)}${Components.summaryPill('When', when, '')}</div>
         <div class="chip" style="margin:2px 0 10px">${esc(h.origin)}</div>
         <div class="holiday-desc">${esc(h.desc || 'No description recorded.')}</div>
         <div class="rule-note compact-rule" style="margin-top:10px">Tracking adds this festival to Upcoming, so it fires like any other time event as the days pass.</div>
@@ -1375,26 +1375,28 @@ var holdingsPane = 'all';       // all | ships | islands
     const day = App.holidayOccurrence(h, state.campaign.currentDay);
     state.timeEvents.push({ id: Utils.uid('event'), name: h.name, day, hour: 8, completed: false, secret: false, visible: true, notes: `${h.origin}. ${h.desc || ''}` });
     Modal.close();
-    await Actions.commit('Tracked festival', { name: h.name, day: `Day ${day} (${h.d} ${Calendar.MONTHS[h.m].name})` });
+    await Actions.commit('Tracked festival', { name: h.name, day: `Day ${day} (${Calendar.formatMonthDay(h.d, h.m)})` });
   };
   App.openAllHolidays = function() {
     const fromDay = state.campaign.currentDay;
     const rows = App.upcomingHolidays(fromDay).map(e => Components.holidayRow(e, fromDay, 'all')).join('');
     const manage = App.isDM() ? '<div class="list-actions" style="margin-top:10px"><button class="button small secondary" onclick="App.openFestivalManager()">Manage festivals</button></div>' : '';
-    App.openSheet('Golarion Festivals', `<div class="lrow-list">${rows}</div>${manage}<div class="rule-note compact-rule" style="margin-top:10px">Fixed-date Inner Sea holidays, in order from today. Equinox and harvest festivals move year to year — your GM sets those (or adds them as custom festivals).</div>`);
+    // v45.2: titled and explained by the campaign's calendar.
+    const cal = Calendar.preset ? Calendar.preset() : null;
+    App.openSheet(cal ? cal.festivalsTitle : 'Golarion Festivals', `<div class="lrow-list">${rows}</div>${manage}<div class="rule-note compact-rule" style="margin-top:10px">${cal ? cal.festivalsNote : 'Fixed-date Inner Sea holidays, in order from today. Equinox and harvest festivals move year to year — your GM sets those (or adds them as custom festivals).'}</div>`);
   };
   // v39: DM/dev festival manager — review every festival in calendar order,
   // remove built-ins (reversible), edit/delete custom ones, add new ones.
   App.openFestivalManager = function() {
     if (!App.isDM()) return App.toast('Only the DM (or dev mode) can manage festivals.');
     const rows = App.allFestivals().map(h => `<div class="lrow fest-row">
-      <span class="lrow-main"><span class="lrow-text"><span class="lrow-title">${h.sea ? '⚓ ' : ''}${esc(h.name)}${h.custom ? ' <span class="chip">custom</span>' : ''}</span><span class="lrow-sub">${h.d} ${esc(Calendar.MONTHS[h.m].name)} · ${esc(h.origin)}</span></span></span>
+      <span class="lrow-main"><span class="lrow-text"><span class="lrow-title">${h.sea ? '⚓ ' : ''}${esc(h.name)}${h.custom ? ' <span class="chip">custom</span>' : ''}</span><span class="lrow-sub">${esc(Calendar.formatMonthDay(h.d, h.m))} · ${esc(h.origin)}</span></span></span>
       <span class="inline-actions">${h.custom ? `<button class="button mini secondary" onclick="Forms.customFestival('${h.id}')">Edit</button>` : ''}<button class="button mini danger" onclick="App.removeFestival('${h.id}')">Remove</button></span>
     </div>`).join('');
     const hidden = (state.hiddenFestivals || []).map(id => GOLARION_HOLIDAYS.find(h => h.id === id)).filter(Boolean);
     const hiddenRows = hidden.length
       ? `<div class="section-title" style="margin-top:12px"><h2>Removed built-ins</h2><span class="hint">restore anytime</span></div>
-         <div class="lrow-list">${hidden.map(h => `<div class="lrow fest-row"><span class="lrow-main"><span class="lrow-text"><span class="lrow-title">${esc(h.name)}</span><span class="lrow-sub">${h.d} ${esc(Calendar.MONTHS[h.m].name)} · ${esc(h.origin)}</span></span></span><button class="button mini secondary" onclick="App.restoreFestival('${h.id}')">Restore</button></div>`).join('')}</div>`
+         <div class="lrow-list">${hidden.map(h => `<div class="lrow fest-row"><span class="lrow-main"><span class="lrow-text"><span class="lrow-title">${esc(h.name)}</span><span class="lrow-sub">${esc(Calendar.formatMonthDay(h.d, h.m))} · ${esc(h.origin)}</span></span></span><button class="button mini secondary" onclick="App.restoreFestival('${h.id}')">Restore</button></div>`).join('')}</div>`
       : '';
     App.openSheet('Manage Festivals', `
       <div class="rule-note compact-rule">The whole year, in order. Removing a built-in hides it for everyone (restorable below); custom festivals sync to the whole crew.</div>

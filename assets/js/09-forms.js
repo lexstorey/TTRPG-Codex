@@ -40,13 +40,13 @@ const Forms = {
     const day = Utils.int(state.campaign.currentDay);
     Modal.open('Set Campaign Day', `<div class="form-grid">
       <div><label>Day</label><input id="setDay" type="number" min="0" step="1" value="${day}" inputmode="numeric" oninput="Forms.syncSetTimeAR()"></div>
-      <div class="row-sub" id="setTimeAR">Pathfinder date: ${Utils.esc(Calendar.formatAR(day))}</div>
+      <div class="row-sub" id="setTimeAR"${Calendar.isSimple?.() ? ' hidden' : ''}>${Utils.esc(Calendar.dateLabel ? Calendar.dateLabel() : 'Pathfinder date')}: ${Utils.esc(Calendar.formatAR(day))}</div>
       <div class="row-sub">Sets the day directly without spending supplies or triggering events. Use this to fix a mistake, not to pass time — for normal play use the Pass Day / Custom buttons.</div>
     </div><div class="form-actions"><button class="button primary" onclick="Actions.setCampaignTime()">Save Day</button><button class="button secondary" onclick="Modal.close()">Cancel</button></div>`);
   },
   syncSetTimeAR() {
     const day = Utils.int(document.getElementById('setDay').value, 0);
-    document.getElementById('setTimeAR').textContent = `Pathfinder date: ${Calendar.formatAR(day)}`;
+    document.getElementById('setTimeAR').textContent = `${Calendar.dateLabel ? Calendar.dateLabel() : 'Pathfinder date'}: ${Calendar.formatAR(day)}`;
   },
   undoLast() {
     if (!UndoHistory.canUndo()) { App.toast('Nothing to undo.'); return; }
@@ -348,18 +348,18 @@ const Forms = {
     const monthOptions = Calendar.MONTHS.map((m, i) => `<option value="${i}" ${i === ar.monthIndex ? 'selected' : ''}>${m.name}</option>`).join('');
     Modal.open(id ? 'Edit Time Event' : 'Add Time Event', `<div class="modal-form-grid">
       <div class="span-2"><label>Name</label><input id="eName" value="${Utils.esc(e.name)}"></div>
-      <div class="span-2 toggle-pair" role="group" aria-label="Date entry mode">
+      <div class="span-2 toggle-pair" role="group" aria-label="Date entry mode"${Calendar.isSimple?.() ? ' hidden' : ''}>
         <button type="button" id="eModeCampaign" class="button small active" onclick="Forms.eventDateMode('campaign')">Campaign day</button>
-        <button type="button" id="eModePathfinder" class="button small" onclick="Forms.eventDateMode('pathfinder')">Pathfinder date</button>
+        <button type="button" id="eModePathfinder" class="button small" onclick="Forms.eventDateMode('pathfinder')">${Utils.esc(Calendar.dateLabel ? Calendar.dateLabel() : 'Pathfinder date')}</button>
       </div>
       <div id="eCampaignFields" class="span-2 event-date-fields"><div class="modal-form-grid">
         <div class="span-2"><label>Trigger day</label><input id="eDay" type="number" min="1" value="${Utils.esc(e.day)}" inputmode="numeric" oninput="Forms.syncEventFromCampaign()"></div>
-        <div class="span-2 row-sub" id="eCampaignAR">Pathfinder date: ${Utils.esc(Calendar.formatAR(e.day))}</div>
+        <div class="span-2 row-sub" id="eCampaignAR"${Calendar.isSimple?.() ? ' hidden' : ''}>${Utils.esc(Calendar.dateLabel ? Calendar.dateLabel() : 'Pathfinder date')}: ${Utils.esc(Calendar.formatAR(e.day))}</div>
       </div></div>
       <div id="ePathfinderFields" class="span-2 event-date-fields" style="display:none"><div class="modal-form-grid">
         <div><label>Day of month</label><input id="eArDay" type="number" min="1" max="31" value="${ar.day}" inputmode="numeric" oninput="Forms.syncEventFromPathfinder()"></div>
         <div><label>Month</label><select id="eArMonth" onchange="Forms.syncEventFromPathfinder()">${monthOptions}</select></div>
-        <div class="span-2"><label>Year (AR)</label><input id="eArYear" type="number" value="${ar.year}" inputmode="numeric" oninput="Forms.syncEventFromPathfinder()"></div>
+        <div class="span-2"><label>Year (${Utils.esc(Calendar.era ? Calendar.era() : 'AR')})</label><input id="eArYear" type="number" value="${ar.year}" inputmode="numeric" oninput="Forms.syncEventFromPathfinder()"></div>
         <div class="span-2 row-sub" id="ePathfinderCampaign">Campaign day: ${Utils.esc(e.day)}</div>
       </div></div>
       <label class="check-row"><input id="eCompleted" type="checkbox" ${e.completed?'checked':''}>Completed</label><label class="check-row"><input id="eSecret" type="checkbox" ${e.secret?'checked':''}>Secret</label>
@@ -380,12 +380,12 @@ const Forms = {
   // Keep the two views in sync as the user types.
   syncEventFromCampaign() {
     const day = Utils.int(document.getElementById('eDay').value, 1);
-    document.getElementById('eCampaignAR').textContent = `Pathfinder date: ${Calendar.formatAR(day)}`;
+    document.getElementById('eCampaignAR').textContent = `${Calendar.dateLabel ? Calendar.dateLabel() : 'Pathfinder date'}: ${Calendar.formatAR(day)}`;
   },
   syncEventFromPathfinder() {
     const d = Utils.int(document.getElementById('eArDay').value, 1);
     const mi = Utils.int(document.getElementById('eArMonth').value, 0);
-    const yr = Utils.int(document.getElementById('eArYear').value, CAMPAIGN_EPOCH_YEAR);
+    const yr = Utils.int(document.getElementById('eArYear').value, Calendar.start ? Calendar.start().y : CAMPAIGN_EPOCH_YEAR);
     const campaignDay = Calendar.arToCampaignDay(d, mi, yr);
     document.getElementById('ePathfinderCampaign').textContent = `Campaign day: ${campaignDay}`;
   },
@@ -400,7 +400,7 @@ const Forms = {
   pushPathfinderToCampaign() {
     const d = Utils.int(document.getElementById('eArDay').value, 1);
     const mi = Utils.int(document.getElementById('eArMonth').value, 0);
-    const yr = Utils.int(document.getElementById('eArYear').value, CAMPAIGN_EPOCH_YEAR);
+    const yr = Utils.int(document.getElementById('eArYear').value, Calendar.start ? Calendar.start().y : CAMPAIGN_EPOCH_YEAR);
     document.getElementById('eDay').value = Math.max(1, Calendar.arToCampaignDay(d, mi, yr));
     Forms.syncEventFromCampaign();
   },
@@ -689,6 +689,7 @@ const Forms = {
     </div>
     <div class="card">
       ${row('Campaign name', Utils.esc(Campaign.displayName()), 'Forms.renameCampaign()')}
+      ${row('Calendar', Utils.esc(Calendar.preset ? Calendar.preset().label : 'Golarion (Absalom Reckoning)'), 'Forms.campaignCalendar()')}
       ${row('Party profiles', `${App.crewProfiles().length} active${off ? `, ${off} removed` : ''} &mdash; add someone, rename, or remove a player who has left`, 'Forms.crewManager()')}
       ${row('Features', hidden.length ? `${hidden.length} hidden: ${hidden.map(id => Utils.esc(App.featureDef(id).label)).join(', ')}` : 'Every feature is on', 'Forms.campaignFeatures()')}
       ${row('Captain&rsquo;s Favour owner', owner ? Utils.esc(App.displayName(owner.name) || owner.name) : 'Nobody &mdash; DM only', 'Forms.favourOwner()')}

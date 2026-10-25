@@ -717,7 +717,7 @@ const More = {
     const upcomingRows = upcoming.map(eventRow).join('') || '<div class="empty empty-compact empty-centered">No upcoming events.</div>';
     const doneRows = done.map(eventRow).join('') || '<div class="empty empty-compact empty-centered">No completed events.</div>';
     const ar = Calendar.campaignDayToAR(state.campaign.currentDay);
-    const body = `<div class="calendar-today"><div class="calendar-today-date">${ar.day} ${Utils.esc(ar.monthName)}, ${ar.year} AR</div><div class="calendar-today-sub">Campaign Day ${state.campaign.currentDay}</div></div>
+    const body = `<div class="calendar-today"><div class="calendar-today-date">${Utils.esc(Calendar.formatAR(state.campaign.currentDay))}</div><div class="calendar-today-sub">Campaign Day ${state.campaign.currentDay}</div></div>
       <div class="summary-strip">${Components.summaryPill('Day', state.campaign.currentDay, '')}${Components.summaryPill('Upcoming', upcoming.length, 'events')}</div><div class="timeline-list">${upcomingRows}</div><details class="mini-details"><summary>Completed Events (${done.length})</summary><div class="timeline-list">${doneRows}</div></details>`;
     return More.board('Calendar & Time Events', state.timeEvents.length, body, '<button class="button small" onclick="Forms.timeEvent()">Add Event</button>');
   },
@@ -923,7 +923,7 @@ const More = {
     // --- Data & sync: shared campaign data hygiene ---
     const dataRows = `<div class="row"><div><div class="row-title">Tidy locations</div><div class="row-sub">Rename or merge location spellings to remove duplicates from the filters.</div></div><button class="button small" onclick="Forms.tidyLocations()">Tidy</button></div>
       <div class="row"><div><div class="row-title">Map marker importance</div><div class="row-sub">When two map labels overlap, the more important one stays solid and the other fades. Saved to your player profile.</div></div><button class="button small" onclick="Forms.markerImportance()">Order</button></div>
-      ${App.isDM() ? `<div class="row"><div><div class="row-title">Festival manager <span class="chip warn">DM</span></div><div class="row-sub">Review the whole festival year, remove built-ins (reversible), or add your own — synced to everyone's calendars.</div></div><button class="button small" onclick="App.openFestivalManager()">Manage</button></div>` : ''}
+      ${App.isDM() && !Calendar.isSimple?.() ? `<div class="row"><div><div class="row-title">Festival manager <span class="chip warn">DM</span></div><div class="row-sub">Review the whole festival year, remove built-ins (reversible), or add your own — synced to everyone's calendars.</div></div><button class="button small" onclick="App.openFestivalManager()">Manage</button></div>` : ''}
       <div class="row"><div><div class="row-title">Backup &amp; restore</div><div class="row-sub">${backupSub}</div></div><div class="inline-actions"><button class="button small" onclick="Actions.exportBackup()">Export</button>${importBtn}</div></div>
       <div class="row"><div><div class="row-title">Cloud sync</div><div class="row-sub">${cloudReady ? 'Connected to the cloud. Last sync: ' + Utils.esc(state.settings.lastCloudSync || 'not yet') : (CLOUD_CONFIG_LOCKED ? 'Cloud configured, but connection has not started yet.' : 'Local demo mode. Add Supabase details to share.')}</div></div>${CLOUD_CONFIG_LOCKED ? '<span class="chip">Locked</span>' : '<button class="button small" onclick="Forms.cloudSettings()">Configure</button>'}</div>`;
 

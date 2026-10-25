@@ -1,3 +1,30 @@
+# v45.2 — Calendar presets
+
+The DM chooses each campaign's calendar in Settings › Campaign app settings
+› Calendar:
+
+- **Golarion (Absalom Reckoning)** is what the Shackles campaign has always
+  used, and it stays exactly the same: every date, weekday, moon phase and
+  festival. The check compares more than ten years of dates with the old
+  arithmetic.
+- **Forgotten Realms (Harptos, Dale Reckoning)** has twelve months of three
+  tendays, the five festival days between months, Shieldmeet every fourth
+  year and Selûne's phases. Its festivals are Midwinter, Greengrass,
+  Midsummer, Shieldmeet, Highharvestide, the Feast of the Moon and the
+  solstices and equinoxes.
+- **Simple days** is just Day 1, Day 2 and so on, for settings without a
+  calendar. It has no months, moon or festivals.
+
+The DM can also set the date of campaign day 1. The campaign's day count
+never changes; only how dates are shown and entered. A custom festival
+belongs to the calendar it was made in.
+
+The Calendar screen keeps its current look until its redesign (pass E).
+
+`tools/v4502-check.py` passes. The full suite matches v45.1.2.
+
+---
+
 # v45.1.2 — The Codex+ icon
 
 The new book-and-plus icon replaces the anchor. It is used on the home

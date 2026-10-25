@@ -528,23 +528,25 @@ const Render = {
     // weeks either side so the strip scrolls horizontally to browse ahead/back;
     // it auto-centres on today's week after render. Each cell shows the weekday,
     // that night's moon phase, the day-of-month, and event dots.
+    // v45.2: the week is the calendar's own (Golarion 7 days, a Harptos tenday).
+    const WEEK = Calendar.weekLength ? Calendar.weekLength() : 7;
     const todayWd = Calendar.weekdayIndex(day);           // 0=Moonday … 6=Sunday
     const weekStart = day - todayWd;                       // campaign day of this week's Moonday
     const WEEKS_EACH_SIDE = 3;
-    const stripStart = weekStart - WEEKS_EACH_SIDE * 7;
-    const stripLen = (WEEKS_EACH_SIDE * 2 + 1) * 7;
+    const stripStart = weekStart - WEEKS_EACH_SIDE * WEEK;
+    const stripLen = (WEEKS_EACH_SIDE * 2 + 1) * WEEK;
     const week = Array.from({ length: stripLen }, (_, i) => {
       const d = stripStart + i;
       const dar = Calendar.campaignDayToAR(d);
-      const wd = Calendar.WEEKDAYS[((i % 7) + 7) % 7];
+      const wd = Calendar.weekday(d);
       const p = Calendar.moonPhase(d);
       const count = upcoming.filter(e => e.day === d).length;
       const dots = count ? `<i></i>`.repeat(Math.min(count, 3)) : '';
       const isToday = d === day;
       const newMonth = dar.day === 1;                      // mark month boundaries
-      return `<div class="cal-day${isToday ? ' today' : ''}${newMonth ? ' month-start' : ''}"${isToday ? ' id="calToday"' : ''} role="img" aria-label="${isToday ? 'Today, ' : ''}${wd.name} ${dar.day} ${Utils.esc(dar.monthName)}, ${Utils.esc(p.name)}${count ? `, ${count} event${count > 1 ? 's' : ''}` : ''}">
+      return `<div class="cal-day${isToday ? ' today' : ''}${newMonth ? ' month-start' : ''}"${isToday ? ' id="calToday"' : ''} role="img" aria-label="${isToday ? 'Today, ' : ''}${Calendar.isSimple?.() ? Utils.esc(wd.name) : `${wd.name} ${Utils.esc(Calendar.formatARShort(d))}`}${p ? `, ${Utils.esc(p.name)}` : ''}${count ? `, ${count} event${count > 1 ? 's' : ''}` : ''}">
         <span class="cal-day-wd" aria-hidden="true">${wd.abbr}</span>
-        <span class="cal-day-moon" aria-hidden="true">${p.glyph}</span>
+        <span class="cal-day-moon" aria-hidden="true">${p ? p.glyph : ''}</span>
         <div class="cal-day-num">${dar.day}</div>
         <div class="cal-day-dots">${dots}</div>
         
@@ -562,11 +564,11 @@ const Render = {
     document.getElementById('screen-calendar').innerHTML = `
       <div class="screen-title"><h2>Calendar</h2><button class="button small primary" onclick="Forms.timeEvent()">Add Event</button></div>
       <div class="cal-hero card">
-        <div class="cal-hero-date">${ar.day} ${Utils.esc(ar.monthName)}, ${ar.year} AR</div>
-        <div class="cal-hero-sub">Campaign Day ${day}</div>
-        <div class="cal-hero-moon">${phase.glyph} ${Utils.esc(phase.name)}${fullIn === 0 ? ' · full moon tonight' : ` · full moon in ${fullIn}d`}</div>
+        <div class="cal-hero-date">${Utils.esc(Calendar.formatAR(day))}</div>
+        ${Calendar.isSimple?.() ? '' : `<div class="cal-hero-sub">Campaign Day ${day}</div>`}
+        ${phase ? `<div class="cal-hero-moon">${phase.glyph} ${Utils.esc(phase.name)}${fullIn === 0 ? ' · full moon tonight' : ` · full moon in ${fullIn}d`}</div>` : ''}
       </div>
-      <div class="cal-week-head"><span>${Utils.esc(Calendar.weekday(day).name)} · ${ar.day} ${Utils.esc(ar.monthName)}</span><span class="hint">swipe to browse weeks</span></div>
+      <div class="cal-week-head"><span>${Calendar.isSimple?.() ? Utils.esc(Calendar.formatAR(day)) : `${Utils.esc(Calendar.weekday(day).name)} · ${Utils.esc(Calendar.formatARShort(day))}`}</span><span class="hint">swipe to browse weeks</span></div>
       <div class="cal-week" id="calWeekStrip">${week}</div>
       <div class="tile-grid">
         ${Components.metric('Upcoming', upcoming.length, overdue ? `${overdue} overdue` : 'events')}
@@ -575,15 +577,15 @@ const Render = {
       </div>
       <div class="section-title"><h2>Upcoming</h2><span class="hint">tap to edit · time advances trigger these</span></div>
       <div class="lrow-list">${upcoming.map(eventRow).join('') || '<div class="empty empty-compact empty-centered">No upcoming events. Add one for the next port, deadline, or ritual.</div>'}</div>
-      <div class="section-title"><h2>Festivals</h2><span class="hint">Golarion holy days</span></div>
+      ${Calendar.isSimple?.() ? '' : `<div class="section-title"><h2>Festivals</h2><span class="hint">${Utils.esc(Calendar.preset ? Calendar.preset().festivalsHint : 'Golarion holy days')}</span></div>
       <div class="lrow-list">
         ${holidays}
         <button type="button" class="lrow" onclick="App.openAllHolidays()">
-          <span class="lrow-main lrow-open"><span class="lrow-text"><span class="lrow-title">All festivals</span><span class="lrow-sub">The Inner Sea year at a glance</span></span><span class="lrow-end"><span class="chip">${App.allFestivals().length}</span><span class="lrow-chevron">›</span></span></span>
+          <span class="lrow-main lrow-open"><span class="lrow-text"><span class="lrow-title">All festivals</span><span class="lrow-sub">${Utils.esc(Calendar.preset ? Calendar.preset().yearHint : 'The Inner Sea year at a glance')}</span></span><span class="lrow-end"><span class="chip">${App.allFestivals().length}</span><span class="lrow-chevron">›</span></span></span>
         </button>
-      </div>
+      </div>`}
       <details class="compact-board" ${Board.attr('calendar-completed', false)}><summary><span>Completed Events</span><span class="chip">${done.length}</span></summary><div class="board-body"><div class="lrow-list">${done.map(eventRow).join('') || '<div class="empty empty-compact empty-centered">No completed events yet.</div>'}</div></div></details>
-      <div class="cal-more-note">Dates use Golarion's Absalom Reckoning; the moon runs a 29.5-day cycle. Advance time from the helm bar — events fire as their day passes.</div>`;
+      <div class="cal-more-note">${Utils.esc(Calendar.preset ? Calendar.preset().note : "Dates use Golarion's Absalom Reckoning; the moon runs a 29.5-day cycle.")} Advance time from the helm bar — events fire as their day passes.</div>`;
     // Centre the scrollable week strip on today so the current week is in view
     // while adjacent weeks remain a swipe away.
     requestAnimationFrame(() => {

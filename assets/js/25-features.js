@@ -49,7 +49,7 @@
     // v42.62: Spoils is gone — ship gold, plunder and every item live in Codex
     // › Other › Treasure, which the Codex toggle covers. A saved
     // features.treasure flag is simply ignored.
-    { id:'calendar', label:'Calendar', hint:'The Golarion calendar, festivals and timed events.',
+    { id:'calendar', label:'Calendar', hint:'The campaign calendar, festivals and timed events.',
       nav:['calendar'], screens:['calendar'], requires:[] },
     { id:'favour', label:'Captain’s Favour', hint:'The crew standing board owned by one player.',
       nav:['favour'], screens:['favour'], requires:[] },

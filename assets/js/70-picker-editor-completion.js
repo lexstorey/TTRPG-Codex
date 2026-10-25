@@ -22,7 +22,7 @@ const PickerCompletion={
  if(kind==='markerView'&&!document.getElementById('markerNewViewImage')?.files.length)return this.fail('markerNewViewImage','Choose a location-view image. The heading is optional.');
  if(kind==='document'){const value=document.getElementById('docUrl').value.trim();try{const url=new URL(value);if(!['http:','https:'].includes(url.protocol))throw Error();}catch(_){return this.fail('docUrl','Enter a complete http or https link.');}}
  for(const field of kind==='session'?['sessNumber','sessOnes','sessTwenties']:kind==='festival'?['festDay']:kind==='consumable'?['cQty']:kind==='weaponInventory'?['ownedWeaponQty']:[]){const n=Number(document.getElementById(field).value);if(!Number.isInteger(n)||n<0)return this.fail(field,'Enter a non-negative whole number.');}
- if(kind==='festival'){const month=Number(document.getElementById('festMonth').value),day=Number(document.getElementById('festDay').value);const max=month===1?29:(Calendar.MONTHS[month]?.days||31);if(day<1||day>max)return this.fail('festDay','Choose a valid day for this month.');}
+ if(kind==='festival'){const month=Number(document.getElementById('festMonth').value),day=Number(document.getElementById('festDay').value);const max=Calendar.maxMonthDays?Calendar.maxMonthDays(month):(month===1?29:(Calendar.MONTHS[month]?.days||31));if(day<1||day>max)return this.fail('festDay','Choose a valid day for this month.');}
  return true;
  };
  const giverRender=QuestGivers.render;QuestGivers.render=function(q){return giverRender.call(this,q).replace('class="family-connection-editor"','class="family-connection-editor" data-quest-giver-id="'+Utils.esc(q.id)+'"');};

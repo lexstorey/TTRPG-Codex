@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v45.1.2**.
+Current version: **web-v45.2**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -87,7 +87,7 @@ Miss the third and it works online and 404s offline.
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
 `assets/js/00-config.js`, and all 187 `?v=` strings in `index.html`. A
-`sed -i 's/web-v45\.1\.2/web-v45.2/g' index.html sw.js assets/js/00-config.js`
+`sed -i 's/web-v45\.2/web-v45.3/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -880,6 +880,37 @@ PNGs (`android-chrome-192/512`, `apple-touch-icon` 180, `favicon-16/32`) and
 then a Lanczos downscale. To change the icon, replace the SVG and render
 them again. The manifest lists the 192 and 512 icons as `any` and as
 `maskable`; the artwork sits inside the 80% safe circle. `tools/v4501-check.py`.
+
+**v45.2 — calendar presets** (`105-calendars.js`; IMPLEMENTATION step 7, done
+before the design-gated steps 3–5). `state.campaign.calendar` is `golarion`
+(the default, so existing campaigns don't move), `harptos` or `simple`;
+`state.campaign.calendarStart = {y, m, d}` is the date of campaign day 1
+(absent → the preset's own). 105 replaces `Calendar`'s core functions with
+preset-aware ones. `MONTHS`, `WEEKDAYS` and `SYNODIC` are getters, and
+`App.builtInFestivals`, `allFestivals`, `festivalById`, `holidayOccurrence`
+and `upcomingHolidays` read the preset. Harptos festival days are one-day
+"months" flagged `festival`; Shieldmeet is a 0-day month outside leap years
+(`leapOnly`); the tenday restarts each month, and a festival day stands outside
+it (`✦`). Simple has no months: `formatAR` is "Day N". New helpers:
+`Calendar.preset/start/isSimple/hasMoon/era/dateLabel/weekLength/
+formatMonthDay/maxMonthDays`. Template edits that used to hard-code Golarion:
+- 07: the Calendar screen (hero, week strip of `weekLength()` cells, moon only
+  if `hasMoon`, the festivals section and the note from the preset);
+- 08: the today card, and the Festival manager hidden on simple days;
+- 08b: festival dates use `formatMonthDay`, and the sheet title and note come
+  from the preset;
+- 09: "Pathfinder date" is `dateLabel()`, the year label is `era()`, the
+  start year is `start().y`, and the date toggle is hidden on simple days;
+- 10: the start year;
+- 70: the festival day limit;
+- 25: the feature hint.
+
+A custom festival is tagged with the `calendar` it was made in and is shown
+only on that calendar. The DM changes all this in Campaign app settings ›
+Calendar (`Forms.campaignCalendar` → `App.setCampaignCalendar`). Golarion
+is proved identical: `tools/v4502-check.py` compares 3,801 days of every
+date output with the v45.1.2 arithmetic, and the rendered Calendar, event,
+Set day and festival views matched v45.1.2 text for text (a one-off run).
 
 ## 6 · The design files
 
