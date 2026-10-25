@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v44.29**.
+Current version: **web-v45.0**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -87,7 +87,7 @@ Miss the third and it works online and 404s offline.
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
 `assets/js/00-config.js`, and all 187 `?v=` strings in `index.html`. A
-`sed -i 's/web-v44\.29/web-v44.30/g' index.html sw.js assets/js/00-config.js`
+`sed -i 's/web-v45\.0/web-v45.1/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -838,6 +838,22 @@ Merge "Fallen PCs" and "Characters" into one category with an
 Alive / Dead / Retired filter.
 
 ---
+
+### TTRPG Codex+ restructure (v45.0 →)
+
+Plan and decisions: `design/structure/PLAN.md`. Steps: `design/structure/IMPLEMENTATION.md`
+(one release each; Claude Design passes A–H gate steps 3, 4, 5, 8, 12–16).
+
+**v45.0 — groups in the data** (`104-app-groups.js`; no visible change).
+`App.GROUPS` (codex, maps, ship, holdings, calendar, table, dm, settings —
+each with channels naming today's screen, pane or Codex type);
+`App.channelFor(key)` maps every `NAV_DEFS` key and screen id (council →
+Codex › Organisations, treasure keys → Codex › Treasure); `App.moduleOn`,
+`partOn`, `categoryOn`, `groupOn`, `groupChannels` sit on 25's
+`App.featureEnabled`, which still enforces what is hidden. Holdings is 25's
+`bastions`; Ships needs Ship, Events needs Calendar; People/Quests/Places
+can't be hidden. `state.campaign.codexCategories` (booleans) and
+`featuresVersion: 2` are normalised in `upgradeState`. `tools/v4500-check.py`.
 
 ## 6 · The design files
 

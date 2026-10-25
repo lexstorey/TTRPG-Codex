@@ -1,3 +1,17 @@
+# v45.0 — Groups in the data
+
+`main` delivers this on top of v44.29. `tools/v4500-check.py` passes; v4258,
+v4411, v4424, v4429, v4404, v4406 and v4412 still pass.
+
+The first step of the TTRPG Codex+ restructure (`design/structure/`). The app
+now knows its groups (Codex, Maps, Ship, Holdings, Calendar, Table, DM,
+Settings), the screens in each, and the three levels of switch (module, part,
+Codex category). Every old screen and link maps into a group. Nothing draws
+from this yet, so the app looks and behaves exactly as before. Added:
+`104-app-groups.js`.
+
+---
+
 # v44.29 — Charts open fitted
 
 `main` delivers this on top of v44.28 (below). `tools/v4429-check.py` passes.
