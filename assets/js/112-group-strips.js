@@ -86,7 +86,10 @@ const GroupStrip = (() => {
   function measure() {
     const bar = document.querySelector('.campaign-bar');
     const strip = document.getElementById('groupStrip');
-    const h = (bar ? bar.offsetHeight : 0) + (strip && !strip.hidden ? strip.offsetHeight : 0);
+    // v45.9: on a desktop the bar and strip are hidden and #deskHead (113) is
+    // the sticky header; hidden ones measure 0, so the sum is whichever shows.
+    const desk = document.getElementById('deskHead');
+    const h = (bar ? bar.offsetHeight : 0) + (strip && !strip.hidden ? strip.offsetHeight : 0) + (desk ? desk.offsetHeight : 0);
     const root = document.documentElement.style;
     root.setProperty('--cb-h', `${bar ? bar.offsetHeight : 0}px`);
     root.setProperty('--shell-h', `${h}px`);

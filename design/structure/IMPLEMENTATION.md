@@ -85,7 +85,7 @@ wins.
 | v45.7 | **The campaign bar.** Name ▾ (opens Switch campaign) · Day pill (opens the Pass time sheet) · Anchored toggle (Ship on only) · sync cloud (states from pass J). Pass time without Ship spends no supplies. **Done.** | A 1, 5; J 2 | 3 |
 | v45.8 | **Bottom bar, Menu and channel sheets.** Codex · Maps · two module slots · Menu; tap the lit slot for its channels; Menu lists every group, folding. The nav customiser and the Codex/Admin toggles go. **Done.** | A 1, 6–9; I 1, 2, 5, 6 | 4 |
 | v45.8.1 | **Each group's strip** under the campaign bar (Ship name and stats, Calendar date, Holdings turn, Table next game), condensing on scroll (D13). Split from v45.8 so each half could be checked on its own. **Done.** | A 2–4 | 3 |
-| v45.9 | **Desktop rail and sidebar** from 900px. | A 11; I 7 | 5 |
+| v45.9 | **Desktop rail and sidebar** from 900px. **Done.** | A 11; I 7 | 5 |
 | v46.0 | **Getting in, Settings and new campaigns.** The three gates and the DM seat; Settings in four parts; Campaign setup; You; Backups and sync; password change; the delete steps restyled; the four-step create flow; the first-steps card. | B/C 1–17 | 8 |
 | v46.1 | **Ship:** Helm, Stores, Loadout, Actions, Fleet, Favour, the damage and store sheets. | D 1–9 | 12 |
 | v46.2 | **Calendar and Crafting:** month grid per preset, events, event sheet, crafting list and project. | E 1–7 | 13 |

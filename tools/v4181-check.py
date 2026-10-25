@@ -121,6 +121,9 @@ def main():
 
         # ------------------------------------------------------------------
         print("\nThe bar stays put")
+        # v45.9: from 900px the bottom bar gives way to the desktop sidebar, so
+        # its fixed position is checked at a phone width.
+        page.set_viewport_size({"width": 390, "height": 860}); page.wait_for_timeout(300)
         # v41.82: an unlayered `position: relative` added for the chevrons beat
         # the layered `position: fixed` and un-stuck the whole bottom bar.
         stuck = page.evaluate("""async () => {
