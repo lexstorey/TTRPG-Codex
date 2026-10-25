@@ -853,7 +853,11 @@ Codex › Organisations, treasure keys → Codex › Treasure); `App.moduleOn`,
 `App.featureEnabled`, which still enforces what is hidden. Holdings is 25's
 `bastions`; Ships needs Ship, Events needs Calendar; People/Quests/Places
 can't be hidden. `state.campaign.codexCategories` (booleans) and
-`featuresVersion: 2` are normalised in `upgradeState`. `tools/v4500-check.py`.
+`featuresVersion: 2` are normalised in `upgradeState` — but `App.init()` (11)
+loads state before 104 exists, so the first load is normalised on the next
+merge or commit, not at boot. 25's Codex and Admin toggles still work until
+step 4 removes them; the saved `bastions` id stays (Holdings reads it). A
+v44.29 client keeps both new fields when it saves (checked). `tools/v4500-check.py`.
 
 ## 6 · The design files
 
