@@ -238,9 +238,39 @@ be in the repo before the release that builds it.
 | **F · Holdings** | Bastion list, a bastion with facilities, orders and a turn. | Step 14 | `design/holdings/` |
 | **G · Table** | Party profiles, next game, dice ledger (with a person's sessions), coin counts, documents. | Step 15 | `design/table/` |
 | **H · DM Screen** | The DM's tools as a group. | Step 15 | `design/dm/` |
+| **I · Icons** | One icon set for the bottom bar, Menu groups, channel sheets and the desktop rail (Alex, 2026-10-25: "all of these icons need another pass"). The Codex type icons (85) stay as they are and set the style. | Step 4 (the bar ships with pass A's icons and swaps them when I lands) | `design/icons/` |
+| **J · Shared dialogs** | Everything that isn't one group's screen: toasts and Undo, the change log, alerts, sync and conflict notices, the state-recovery offer, image rescue, confirm dialogs, the suggestion box, keyboard help. Also the Codex and Maps dialogs that predate their boards: add menu, Codex health, backlinks and mentions, family and romance links, plot hooks, location gallery and views, the chart form, levels, the marker form and marker order. | Step 16 | `design/shared/` |
 
 Order to commission them: **A, B, then C**, since the structure steps need
-them. D–H can be done one at a time while steps 1–11 are built.
+them. D–J can be done one at a time while steps 1–11 are built.
+
+### Every screen has a board
+
+Alex (2026-10-25): "We don't want the old visual format anywhere present."
+Codex and Maps already have their boards. Everything else is listed here with
+its pass. A screen or dialog that is missing from this table is a gap, so add
+it before step 16 closes.
+
+| Today (screen id or opener) | Becomes | Pass |
+|---|---|---|
+| header, `#bottomNav`, `screen-more`, the nav customiser | campaign bar, bottom bar, Menu, desktop rail (the customiser is removed) | A |
+| `Forms.confirmAdvance`, `customTime`, `setCampaignTime`, `dayPassLog` | the Day sheet | A |
+| the picker (`openCampaignPicker`), `openPlayerGate`, `openDmLock`, `dmPassword` | gates | B |
+| `playerSettings`, `cloudSettings`, `campaignAdmin`, `campaignFeatures`, `codexCategories`, `campaignCalendar`, `renameCampaign`, `switchCampaign`, `deletedCampaigns`, `deleteCampaign`, `importBackup`, `importCampaign` | Settings and Campaign setup | B |
+| `createCampaign` and first run | the create flow | C |
+| `screen-overview` (Helm), `screen-stores`, `screen-loadout`, `screen-actions`, `screen-fleet`, `screen-favour`, and their forms (`resource`, `adjustResource`, `shipStats`, `shipSystem`, `weaponSlot`, `selectWeapon`, `weaponCatalogue`, `fitting`, `officer`, `crew`, `crewManager`, `fleet*`, `favourOwner`, `infamy`, `falseFlag`, `openDuty`, `openMovement`, `openOfficers`, `openShipCrew`) | Ship | D |
+| `screen-calendar`, `openCalendar`, `openHoliday`, `openAllHolidays`, `openFestivalManager`, `customFestival`, `timeEvent`, `gameDates`, `screen-crafting`, `craftProject`, `claimCraft` | Calendar and Crafting | E |
+| `screen-holdings`, `bastion*`, `openHolding`, `openBastionTurn`, `openBastionFacility`, `openFacilityReference`, `openHoldingWorldMap` | Holdings | F |
+| `screen-admin` (dice ledger, sessions), `session`, `openPartyRoster`, `rosterMember`, `rosterImage`, `playerCoins`, `document`, `openArcSlots`, `openBoardSheet` | Table | G |
+| `screen-dmscreen`, `openSecretRecord`, `openSecretPlaceReview`, `openMyPrivateThreads` | DM | H |
+| `screen-council` | goes (the council row in Organisations, v45.3) | — |
+| `screen-treasure`, `screen-npcs`, `screen-quests`, `screen-ships` | go (Codex covers them; only old filter handlers still call them) | — |
+| `screen-keyboard`, `openAlerts`, `openLog`, `undoLast`, `openSuggestionBox`, `Forms.imageRescue`, the toast, the recovery offer | shared dialogs | J |
+
+Step 16 ends with a sweep: open every row above in the app at 390px and at a
+desktop width, and compare each with its board. Then search `styles.css` for
+selectors that still draw a visible screen. Anything still in the old style
+fails the step.
 
 Brief for each pass:
 - `PLAN.md` §2 and §6 (the decisions) and §8 (content rules).
@@ -259,7 +289,7 @@ each is one release with its own check.
 | 13 | v46.2 | Calendar and Crafting | E |
 | 14 | v46.3 | Holdings | F |
 | 15 | v46.4 | Table and DM Screen | G, H |
-| 16 | v46.5 | Settings polish and everything left in the old style (search `styles.css` for screens still drawn by it) | B |
+| 16 | v46.5 | Settings polish, the shared dialogs, and everything left in the old style (the sweep in "Every screen has a board") | B, J |
 
 Rules for these steps (the same ones the Codex redesign used):
 - Rebuild the markup to the boards, keeping every field id, action and data
