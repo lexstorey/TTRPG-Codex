@@ -12,6 +12,9 @@ tools/v4501-check.py — v45.1 (design/structure step 2: identity and wording).
      still says Shackles, Eternal, crew or aboard (Ship switched off, so
      ship-rule wording like "the crew's cut" is out of view)
   5  a player can't rename the campaign
+  6  (v45.1.2) the Codex+ icon: every size the page and manifest name is
+     served at its size, the manifest lists maskable icons, favicon.svg is
+     the real SVG (Pages answers a missing file with index.html)
 
 Synthetic state only (local-only mode). Run:  python3 -m http.server 8899
                                               python3 tools/v4501-check.py
@@ -41,6 +44,15 @@ def leftovers(text):
 
 def main():
     manifest = json.loads(urllib.request.urlopen(BASE.rsplit("/", 1)[0] + "/site.webmanifest").read())
+    root = BASE.rsplit("/", 1)[0]
+    import io
+    from PIL import Image
+    for name, size in [("android-chrome-512x512.png", 512), ("android-chrome-192x192.png", 192), ("apple-touch-icon.png", 180), ("favicon-32x32.png", 32), ("favicon-16x16.png", 16)]:
+        im = Image.open(io.BytesIO(urllib.request.urlopen(f"{root}/{name}").read()))
+        check(f"6 {name} is {size}px", im.size == (size, size), str(im.size))
+    svg = urllib.request.urlopen(f"{root}/favicon.svg").read().decode()
+    check("6 favicon.svg is the Codex+ SVG", svg.lstrip().startswith("<svg") and "<title>Codex+</title>" in svg)
+    check("6 manifest lists maskable 192 and 512", sorted(i["sizes"] for i in manifest["icons"] if "maskable" in i.get("purpose", "")) == ["192x192", "512x512"], json.dumps(manifest["icons"]))
     check("1 manifest is Codex+ / Codex+", manifest["name"] == "Codex+" and manifest["short_name"] == "Codex+", json.dumps([manifest["name"], manifest["short_name"]]))
     with sync_playwright() as p:
         b = p.chromium.launch()
@@ -52,6 +64,7 @@ def main():
         pg.wait_for_function("() => typeof state !== 'undefined' && !!state && typeof App.renameCampaign === 'function'", timeout=20000)
         pg.wait_for_timeout(500)
         meta = pg.evaluate("() => [document.title, document.querySelector('meta[name=application-name]').content, document.querySelector('meta[name=apple-mobile-web-app-title]').content]")
+        check("6 the page links the SVG favicon", pg.evaluate("() => !!document.querySelector('link[rel=icon][type=\\'image/svg+xml\\'][href^=\\'favicon.svg\\']')"))
         check("1 page title and home-screen name", meta == ["Codex+", "Codex+", "Codex+"], json.dumps(meta))
 
         pg.evaluate("""async () => { document.querySelectorAll('.player-gate').forEach(g => g.classList.remove('active')); document.body.style.overflow = '';

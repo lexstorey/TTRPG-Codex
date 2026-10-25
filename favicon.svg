@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1254 1254" width="1254" height="1254">
+  <title>Codex+</title>
+  <defs>
+    <!-- Left page; the right page is its mirror -->
+    <path id="page" d="M 301 321 Q 301 305 317 305 C 440 309 562 338 598 390 Q 612 410 612 436 L 612 850 C 562 796 440 758 301 772 Z"/>
+    <!-- Left cover: band down the outer edge and under the page -->
+    <path id="cover" d="M 218 410 C 218 381 243 364 273 352 L 300 352 L 300 640 L 610 640 L 610 866 Q 602 892 578 886 C 482 838 362 822 252 862 Q 218 873 218 842 Z"/>
+    <g id="half">
+      <use href="#cover" fill="#C48A2E"/>
+      <!-- dark gap between cover and page -->
+      <use href="#page" fill="#26170F" stroke="#26170F" stroke-width="56" stroke-linejoin="round"/>
+      <use href="#page" fill="#E8D6B2"/>
+    </g>
+  </defs>
+
+  <rect width="1254" height="1254" fill="#26170F"/>
+
+  <use href="#half"/>
+  <use href="#half" transform="translate(1254 0) scale(-1 1)"/>
+
+  <!-- Spine gutter, flaring into a dark cross-shaped setting around the plus -->
+  <path fill="#26170F" d="
+    M 612 380 L 612 458
+    C 612 480 589 476 589 498
+    L 589 546 Q 589 552 583 552
+    L 528 552 Q 520 552 520 560
+    L 520 627 Q 520 635 528 635
+    L 583 635 Q 589 635 589 641
+    L 589 692
+    C 589 714 612 712 612 734
+    L 612 870 L 642 870 L 642 734
+    C 642 712 665 714 665 692
+    L 665 641 Q 665 635 671 635
+    L 726 635 Q 734 635 734 627
+    L 734 560 Q 734 552 726 552
+    L 671 552 Q 665 552 665 546
+    L 665 498
+    C 665 476 642 480 642 458
+    L 642 380 Z"/>
+
+  <!-- Top and bottom finials -->
+  <path fill="#C48A2E" d="M 627 275 Q 649 304 677 326 Q 636 350 627 401 Q 618 350 578 326 Q 605 304 627 275 Z"/>
+  <path fill="#C48A2E" d="M 627 962 Q 606 937 584 915 Q 619 890 627 853 Q 635 890 670 915 Q 648 937 627 962 Z"/>
+
+  <!-- Gold plus -->
+  <g fill="#C48A2E">
+    <rect x="607" y="508" width="40" height="174" rx="5"/>
+    <rect x="546" y="572" width="162" height="43" rx="5"/>
+  </g>
+</svg>

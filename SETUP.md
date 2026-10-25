@@ -1,3 +1,14 @@
+# v45.1.2 — The Codex+ icon
+
+The new book-and-plus icon replaces the anchor. It is used on the home
+screen (Android and iPhone), in the browser tab, and in the app list.
+Android crops it to its own shape (maskable), and the book stays inside the
+crop. A phone that already has the app saved may keep the old icon until
+the app is removed and added to the home screen again, which is how phones
+cache icons. `tools/v4501-check.py` checks every size.
+
+---
+
 # v45.1.1 — Codex+
 
 The app is called Codex+ everywhere: the title, the sign-in screens, the
