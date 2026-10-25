@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v45.8**.
+Current version: **web-v45.8.1**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -87,8 +87,8 @@ Miss the third and it works online and 404s offline.
 (five files had drifted out of `sw.js` before v42.58).
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
-`assets/js/00-config.js`, and all 204 `?v=` strings in `index.html`. A
-`sed -i 's/web-v45\.8/web-v45.8.1/g' index.html sw.js assets/js/00-config.js`
+`assets/js/00-config.js`, and all 206 `?v=` strings in `index.html`. A
+`sed -i 's/web-v45\.8\.1/web-v45.9/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -1077,6 +1077,26 @@ A one-channel group goes straight there. Dots: an event within 7 days, or
 out of `App.FEATURE_DEFS`/`featureIds` (D3). 85's tab icons, 08c's count chips and
 14's thread counts use the approved Lucide icons (All keeps its own three lines).
 `tools/v4508-check.py`.
+
+**v45.8.1 — group strips and the sticky header** (`112-group-strips.js`,
+`assets/css/58-group-strips.css`; the strips of ship/Main, calendar/Main,
+holdings/Main, table/Main and table/DM, and shell Condensed; step 3 items 2–3).
+`GroupStrip` draws `#groupStrip` (under the bar, bled like it) for `ship`,
+`calendar`, `holdings`, `table` and `dm` (from `AppNav.here()`). It is hidden on
+Codex, Maps, Menu and Settings. Tabs are `App.groupChannels` through
+`AppNav.pick`, labels shortened by `SHORT` (Favour). `body[data-strip]` names
+the group; 58 uses it to hide 28's `.ship-pane-chips` and headings that only
+repeat a tab (Calendar, Crafting, Admin). Where the later passes redrew a
+strip (D's ship name · captain, E's weekday · moon), the later board wins over
+shell/Ship's stat tiles. **The header is sticky:** 56 has `position: sticky
+!important; top: 0 !important` (43 forces static/auto with `!important`), the
+strip is sticky at `--cb-h`. 112 measures `--cb-h`, `--shell-h` and
+`--sticky-offset` (27's place headings), using a ResizeObserver plus scroll.
+**Trap:** 43 also pins `.codex-sticky-tools {top: 0}`, the wrapper around the
+Codex search and rail. 58 sets it to `--shell-h`, or the rail hides under the
+search. Condensed: `body.shell-condensed` from 120px, back under 40px (89's
+hysteresis); the bar goes to 48px and the strip's title row folds when it has
+tabs. `tools/v45081-check.py`.
 
 ## 6 · The design files
 
