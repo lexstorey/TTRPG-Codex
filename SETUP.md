@@ -1,3 +1,41 @@
+# v46.0 — The way in, Settings and Campaign setup
+
+**Getting in** looks like the boards now: each step is a full dark page.
+
+- **Choose a campaign** shows each campaign with its badge and when it was
+  last opened on this device. The one this device has loaded also shows its
+  DM. The version is at the foot.
+- **Party password** shows the campaign's badge and name, and has an eye to
+  show or hide what you type. The field turns red when the password is
+  wrong.
+- **Who's playing?** shows a tile per player, with their portrait or initial.
+  The DM is a separate card, "Take the DM seat". If the DM has a password,
+  the card leads to the DM password page; the password box that used to
+  sit under the names is gone.
+
+**Settings** is one list in four parts:
+
+- *This campaign:* Switch campaign, Campaign setup (DM), and the Officer
+  roster when the campaign uses Ship.
+- *You:* Your profile (name, the party, the DM password, marker
+  importance) and This device (vibration, special modes, developer tools).
+- *Keeping it safe:* Backups and sync.
+- *Help:* Suggestion box, What changed (Undo and the past log) and About.
+
+Everything the old Settings screen had is still there, on one of these
+pages. The campaign day moved to the Day button in v45.7.
+
+**Campaign setup** (DM) has the campaign name, then Ship, Holdings and
+Calendar as switches. Ship's Fleet and Captain's Favour, and Calendar's
+Crafting, are chips you tap. After those come Codex categories, the
+calendar, the festival manager, tidying locations, party profiles and the
+Favour owner, then Import and Delete at the foot. Changing the party
+password arrives with v46.0.1.
+
+`tools/v4600-check.py` passes (25 checks).
+
+---
+
 # v45.9 — The desktop sidebar
 
 From 900px wide, which is a laptop or a tablet held sideways, the app follows

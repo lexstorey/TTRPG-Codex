@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v45.9**.
+Current version: **web-v46.0**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -87,8 +87,8 @@ Miss the third and it works online and 404s offline.
 (five files had drifted out of `sw.js` before v42.58).
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
-`assets/js/00-config.js`, and all 208 `?v=` strings in `index.html`. A
-`sed -i 's/web-v45\.9/web-v46.0/g' index.html sw.js assets/js/00-config.js`
+`assets/js/00-config.js`, and all 212 `?v=` strings in `index.html`. A
+`sed -i 's/web-v46\.0/web-v46.0.1/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -1114,6 +1114,37 @@ nav and the Codex's `#codexCategoryRail`, and pins `.app` at `margin-left:
 320px`. 112's `measure` adds `#deskHead`, so `--shell-h` is 64 there. **Trap:**
 the legacy layer sizes every `h1` with `!important` from 700px; the page title
 needs `@layer editor-pilot` with `!important`. `tools/v4509-check.py`.
+
+**v46.0 — the way in, Settings, Campaign setup** (`114-gates.js`, `115-settings.js`,
+`assets/css/60-gates.css`, `61-settings.css`; boards settings Main/Password/Who/DMLock/
+Settings/Setup; step 8, part one).
+
+- **The gates keep their markup, ids and flows** (26's picker, 05's access and player
+  gates, 13's DM lock). 114 wraps `openCampaignPicker`, `openAccessGate`,
+  `openPlayerGate` and `openDmLock` to add what the boards show:
+  - badges, and `shackles-last-opened` (stamped by a `startApp` wrapper);
+  - the version footer and the Password label;
+  - the eye (`App.toggleGatePassword`), and `aria-invalid` while the error shows;
+  - player tiles (portrait from `App.rosterPrimarySrc`, as on Table's coin rows);
+  - `#gateDmCard` in place of 13's `#playerGateDmForm`, which is hidden;
+  - the lock disc and seat name.
+- **60 draws them full screen.** Gates are z 280, above the sticky bar. **Trap:**
+  10-controls styles every input at (0,3,1), so the password fields need `#accessGate
+  input.access-input`. Another: 09 hides `.gate-crest svg`.
+- **Settings.** 115 replaces `Render.more` with the board's four sections. Each row
+  opens a `SettingsPages` page (`you`, `device`, `backups`, `changes`, `about`, `setup`)
+  in the Modal, reusing the same Forms and Actions. The old `More.settings` (and 40's
+  Haptics wrapper of it) is no longer drawn; Haptics is in `device`.
+- **Campaign setup.** `Forms.campaignAdmin = SettingsPages.setup`. Module rows are
+  `.st-switch` (role switch) and parts are `.st-part` chips, both calling
+  `App.setFeatureEnabled`. 25 ends that by opening `Forms.campaignFeatures`, so
+  `setFeature` stubs it for the call. Party password shows once
+  `Forms.changePartyPassword` exists (v46.0.1).
+- **Icons.** Nine Lucide icons were added for the Settings rows (`arrow-left-right`,
+  `sliders-horizontal`, `smartphone`, `message-square`, `image`, `download`, `upload`,
+  `eye`, `plus-circle`), each pixel-checked against its original.
+
+`tools/v4600-check.py`.
 
 ## 6 · The design files
 
