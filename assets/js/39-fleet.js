@@ -213,7 +213,7 @@
   };
   Fleet.openCrew = function(id) {
     if (typeof App.openRosterProfile === 'function') App.openRosterProfile(String(id));
-    else App.toast('That profile is no longer in the crew.');
+    else App.toast('That profile is no longer in the party.');
   };
 
   // --- the screen ----------------------------------------------------------
@@ -531,7 +531,7 @@
     if (id && !c) return;
     Modal.open(c ? 'Edit character' : 'Add character', `<div class="form-grid">
       <div><label for="fcLink">Who</label><select id="fcLink">${personOptions(c?.link)}</select>
-        <div class="row-sub">Pick a Codex NPC or a crew member, or leave this on none and type a name below.</div></div>
+        <div class="row-sub">Pick a Codex NPC or a party member, or leave this on none and type a name below.</div></div>
       <div><label for="fcName">Name if not linked</label><input id="fcName" value="${esc(c?.name || '')}" autocomplete="off" maxlength="60"></div>
       <div><label for="fcNotes">Notes</label><textarea id="fcNotes" rows="3" maxlength="400">${esc(c?.notes || '')}</textarea></div>
     </div><div class="form-actions">

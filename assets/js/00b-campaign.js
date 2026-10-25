@@ -153,7 +153,7 @@ const Campaign = {
     // The original campaign is always reachable, even with an empty or
     // unreadable registry, so a bad cache can never lock the table out.
     if (!clean.some(row => row.slug === LEGACY_CAMPAIGN_SLUG)) {
-      clean.unshift({ slug: LEGACY_CAMPAIGN_SLUG, name: 'The Eternal', accessHash: '', createdAt: '' });
+      clean.unshift({ slug: LEGACY_CAMPAIGN_SLUG, name: 'The Shackles', accessHash: '', createdAt: '' });
     }
     return clean;
   },

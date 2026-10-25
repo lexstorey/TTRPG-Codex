@@ -1009,8 +1009,8 @@
   const originalRenderAll = Render.all.bind(Render);
   Render.all = function(...args) {
     if (activeScreen !== 'dmscreen') return originalRenderAll(...args);
-    document.getElementById('shipTitle').textContent = state.ship.name;
-    document.getElementById('campaignSub').textContent = `${state.campaign.name} • ${App.displayName(state.settings.playerName) || 'Unknown crew'}`;
+    document.getElementById('shipTitle').textContent = Campaign.displayName();
+    document.getElementById('campaignSub').textContent = App.displayName(state.settings.playerName) || 'No profile chosen';
     App.renderNav?.();
     Render.topSummary();
     Render.dmScreen();

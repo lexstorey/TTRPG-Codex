@@ -108,7 +108,7 @@
       <header class="captain-favour-person">
         <button type="button" class="captain-favour-name" onclick="App.openPlayerCharacter('${Utils.esc(r.id)}')">
           <strong>${Utils.esc(display)}</strong>
-          <small>${r.character ? `Played by ${Utils.esc(r.name)}` : Utils.esc(r.name || 'Crew profile')}</small>
+          <small>${r.character ? `Played by ${Utils.esc(r.name)}` : Utils.esc(r.name || 'Party profile')}</small>
         </button>
         <span class="favour-current favour-${current.tone}">${current.icon} ${Utils.esc(current.label)}</span>
       </header>

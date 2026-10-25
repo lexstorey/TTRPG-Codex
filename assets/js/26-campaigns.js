@@ -156,6 +156,24 @@
     return result;
   };
 
+  // --- v45.1: renaming this campaign (DM/dev only) -------------------------
+  // The header and the gates show the registry's name. Only the name changes;
+  // the slug (storage folders, keys, the state row) never does.
+  App.renameCampaign = async function() {
+    if (!App.isDM()) return App.toast('Only the DM (or dev mode) can rename the campaign.');
+    const name = (document.getElementById('campaignNewName')?.value || '').trim();
+    if (!name) return App.toast('Give the campaign a name.');
+    await fetchRegistry();
+    const rows = Campaign.registry().map(row => row.slug === Campaign.slug ? { ...row, name } : row);
+    // Local-only (localhost without a cloud) has no registry row to write.
+    const localOnly = CLOUD_ON_LOCALHOST && !DEFAULT_CLOUD_URL;
+    try { if (localOnly) Campaign.cacheRegistry(rows); else await saveRegistry(rows); }
+    catch (e) { return App.toast('Could not save the campaign list. Check the connection and try again.'); }
+    Modal.close();
+    Render.all();
+    App.toast(`The campaign is now called ${name}.`);
+  };
+
   // --- creating a campaign (DM/dev only) ----------------------------------
   App.createCampaign = async function() {
     if (!App.isDM()) return App.toast('Only the DM (or dev mode) can create a campaign.');
@@ -182,8 +200,8 @@
 
     Modal.close();
     Modal.open('Campaign created', `<div class="form-grid">
-      <div class="row-sub"><b>${Utils.esc(name)}</b> is ready. It starts empty: no crew, no records, every feature on. Switching to it reloads the app; you can come back here any time from Settings.</div>
-      <div class="rule-note compact-rule">Add its crew in Settings &rarr; Campaign app settings once you are inside, and share the password with that table.</div>
+      <div class="row-sub"><b>${Utils.esc(name)}</b> is ready. It starts empty: no party, no records, every feature on. Switching to it reloads the app; you can come back here any time from Settings.</div>
+      <div class="rule-note compact-rule">Add its party in Settings &rarr; Campaign app settings once you are inside, and share the password with that table.</div>
     </div><div class="form-actions"><button class="button primary" onclick="App.chooseCampaign(decodeURIComponent(${Utils.jsArg(slug)}))">Switch to it now</button><button class="button secondary" onclick="Modal.close()">Stay here</button></div>`);
   };
 })();

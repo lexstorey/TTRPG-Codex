@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v45.0**.
+Current version: **web-v45.1**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -87,7 +87,7 @@ Miss the third and it works online and 404s offline.
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
 `assets/js/00-config.js`, and all 187 `?v=` strings in `index.html`. A
-`sed -i 's/web-v45\.0/web-v45.1/g' index.html sw.js assets/js/00-config.js`
+`sed -i 's/web-v45\.1/web-v45.2/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -858,6 +858,21 @@ loads state before 104 exists, so the first load is normalised on the next
 merge or commit, not at boot. 25's Codex and Admin toggles still work until
 step 4 removes them; the saved `bastions` id stays (Holdings reads it). A
 v44.29 client keeps both new fields when it saves (checked). `tools/v4500-check.py`.
+
+**v45.1 — identity and wording.** The app is **TTRPG Codex+** (title, the
+manifest, the picker, the version footer); its home-screen name is **Codex+**.
+The header (`#shipTitle`, set in 07 and 13's DM-screen path) is
+`Campaign.displayName()`, the registry name, and the subtitle is who is signed
+in. The ship's name left the header; it returns in Ship's strip (v45.2). The
+DM renames a campaign in Campaign app settings › Campaign name
+(`Forms.renameCampaign` → `App.renameCampaign` in 26): it writes the
+registry row's `name` and never the slug. Local-only mode writes the cache.
+The built-in fallback name is now "The Shackles". "Crew" became "party"
+wherever it means the people at the table (profiles, password, gates,
+toasts, Undo labels). Ship-rule wording (the crew's cut, crew needed to fire,
+officers) and code names (`crewProfiles`, `crewManager`) stay. The easter
+eggs' "The Eternal" text swaps no longer match the header, which is harmless.
+The app icon is unchanged until design pass B. `tools/v4501-check.py`.
 
 ## 6 · The design files
 
