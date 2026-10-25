@@ -51,6 +51,8 @@
   const closeTop = () => {
     if (typeof AppImageViewer !== 'undefined' && AppImageViewer.active) { AppImageViewer.close(); return true; }
     if (modalOpen()) { Modal.dismiss(); return true; }
+    // v45.7: the campaign bar's own sheet (campaigns, pass time, sync).
+    if (typeof CampaignBar !== 'undefined' && CampaignBar.isOpen()) { CampaignBar.close(); return true; }
     if (editorOpen()) {
       if (MapEditor.showList) { MapEditor.toggleList(); return true; }
       MapEditor.close();

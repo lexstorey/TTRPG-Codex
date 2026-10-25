@@ -15,8 +15,8 @@ no visible change).
      the 24px box (measured with getBBox), decorative by default, labelled
      on request (escaped), and an unknown name draws nothing
   5  icons.js and 109-icons.js are loaded in index.html and precached in
-     SHELL_ASSETS, and nothing calls Components.icon yet: no .cx-icon on
-     the Codex, Ship, Calendar, Admin or Settings screens
+     SHELL_ASSETS, and outside the campaign bar (v45.7) nothing draws them
+     yet: no .cx-icon on the Codex, Ship, Calendar, Admin or Settings screens
 
 Run:  python3 -m http.server 8899   (app root)
       python3 tools/v4506-check.py
@@ -121,8 +121,9 @@ def main():
         for screen in ("codex", "ship", "calendar", "admin", "settings"):
             pg.evaluate(f"() => {{ try {{ App.go('{screen}'); }} catch (e) {{}} }}")
             pg.wait_for_timeout(400)
-            found[screen] = pg.evaluate("() => document.querySelectorAll('.cx-icon').length")
-        check("5 nothing draws the new icons yet", not any(found.values()), json.dumps(found))
+            # v45.7: the campaign bar (and its sheets) draws them; the screens don't yet.
+            found[screen] = pg.evaluate("() => [...document.querySelectorAll('.cx-icon')].filter(e => !e.closest('.campaign-bar, #cbSheet')).length")
+        check("5 only the campaign bar draws the new icons so far", not any(found.values()), json.dumps(found))
         check("5 no script errors", not errors, "; ".join(errors[:3]))
         b.close()
 
