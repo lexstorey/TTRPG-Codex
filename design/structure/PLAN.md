@@ -1,4 +1,4 @@
-# TTRPG Codex+ — structure plan
+# Codex+ — structure plan
 
 Drafted 2026-10-25, against web-v44.29. Planning only: nothing here is built.
 It replaces the earlier navigation notes (which were written against v42.56
@@ -67,7 +67,7 @@ Absalom or Pathfinder):
 
 | # | Question | Decision |
 |---|---|---|
-| 1 | Name | **TTRPG Codex+** |
+| 1 | Name | **Codex+** (everywhere, home screen included; was "TTRPG Codex+") |
 | 2 | Where switching campaigns lives | In **Settings**. Tapping the campaign name in the header opens it there. There is no separate Campaign group. |
 | 3 | Admin | Renamed **Table**, and core |
 | 4 | Campaign day | Core and always in the header (Day N, then Pass 1 day or Custom) |
@@ -182,7 +182,7 @@ in between.
 
 1. **Groups in the data.** Groups and channels on `NAV_DEFS`; Council folded
    into Organisations; old keys mapped. No visual change.
-2. **Identity and wording.** TTRPG Codex+ branding, the campaign name in the
+2. **Identity and wording.** Codex+ branding, the campaign name in the
    header, and "party" for "crew".
 3. **The header split.** Campaign bar plus the group strip.
 4. **The fixed bottom bar and Menu** (phone), then the sidebar (desktop).
@@ -210,7 +210,7 @@ release each must come before, is in `IMPLEMENTATION.md` › Design passes.
 
 
 Design the shell of a mobile-first campaign companion for tabletop RPG
-groups, "TTRPG Codex+". Seven-person tables, used at the table on phones and
+groups, "Codex+". Seven-person tables, used at the table on phones and
 on a desktop by the GM. Keep today's look: dark brown header, parchment cards,
 brass accents. The boards in `design/codex-tabs` and `design/map` are the
 current style.

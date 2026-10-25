@@ -744,7 +744,7 @@ const Render = {
         </div>
       </div>
       ${fo(More.settings())}
-      <div class="version-footer">TTRPG Codex+ • ${APP_VERSION}<button type="button" class="skuttles-banana" aria-label="Enable Skuttles Mode" onclick="App.activateSkuttlesMode()">🍌</button></div>`;
+      <div class="version-footer">Codex+ • ${APP_VERSION}<button type="button" class="skuttles-banana" aria-label="Enable Skuttles Mode" onclick="App.activateSkuttlesMode()">🍌</button></div>`;
   }
 };
 

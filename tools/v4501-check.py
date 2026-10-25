@@ -2,7 +2,7 @@
 """
 tools/v4501-check.py — v45.1 (design/structure step 2: identity and wording).
 
-  1  the app is TTRPG Codex+: page title, home-screen name (Codex+), the
+  1  the app is Codex+: page title, home-screen name (Codex+), the
      campaign picker and the manifest
   2  the header names the campaign (the registry's name), not the ship, and
      the subtitle is who is signed in
@@ -41,7 +41,7 @@ def leftovers(text):
 
 def main():
     manifest = json.loads(urllib.request.urlopen(BASE.rsplit("/", 1)[0] + "/site.webmanifest").read())
-    check("1 manifest is TTRPG Codex+ / Codex+", manifest["name"] == "TTRPG Codex+" and manifest["short_name"] == "Codex+", json.dumps([manifest["name"], manifest["short_name"]]))
+    check("1 manifest is Codex+ / Codex+", manifest["name"] == "Codex+" and manifest["short_name"] == "Codex+", json.dumps([manifest["name"], manifest["short_name"]]))
     with sync_playwright() as p:
         b = p.chromium.launch()
         pg = b.new_page(viewport={"width": 390, "height": 844})
@@ -52,7 +52,7 @@ def main():
         pg.wait_for_function("() => typeof state !== 'undefined' && !!state && typeof App.renameCampaign === 'function'", timeout=20000)
         pg.wait_for_timeout(500)
         meta = pg.evaluate("() => [document.title, document.querySelector('meta[name=application-name]').content, document.querySelector('meta[name=apple-mobile-web-app-title]').content]")
-        check("1 page title and home-screen name", meta == ["TTRPG Codex+", "Codex+", "Codex+"], json.dumps(meta))
+        check("1 page title and home-screen name", meta == ["Codex+", "Codex+", "Codex+"], json.dumps(meta))
 
         pg.evaluate("""async () => { document.querySelectorAll('.player-gate').forEach(g => g.classList.remove('active')); document.body.style.overflow = '';
           App.selectPlayer(App.dmRosterEntry().name); Store.saveCloud = async () => true; state.ship.name = 'Wormwood'; await Actions.commit('seed'); }""")
@@ -87,7 +87,7 @@ def main():
         texts["campaign picker"] = pg.inner_text("#campaignGate")
         check("3 password and profile gates show the new name", "ptolus" in texts["password gate"].lower() and "ptolus" in texts["profile gate"].lower(), json.dumps([texts["password gate"][:60], texts["profile gate"][:60]]))
         check("3 the campaign list shows the new name", "Ptolus" in texts["campaign picker"], texts["campaign picker"][:120])
-        check("1 the campaign picker says TTRPG Codex+", "ttrpg codex+" in texts["campaign picker"].lower())
+        check("1 the campaign picker says Codex+", "codex+" in texts["campaign picker"].lower())
         check("4 party profiles and party password", "party profiles" in texts["settings"].lower() and "party password" in texts["password gate"].lower(), "")
         for k, t in texts.items():
             left = leftovers(t)

@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v45.1**.
+Current version: **web-v45.1.1**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -87,7 +87,7 @@ Miss the third and it works online and 404s offline.
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
 `assets/js/00-config.js`, and all 187 `?v=` strings in `index.html`. A
-`sed -i 's/web-v45\.1/web-v45.2/g' index.html sw.js assets/js/00-config.js`
+`sed -i 's/web-v45\.1\.1/web-v45.2/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -839,7 +839,7 @@ Alive / Dead / Retired filter.
 
 ---
 
-### TTRPG Codex+ restructure (v45.0 →)
+### Codex+ restructure (v45.0 →)
 
 Plan and decisions: `design/structure/PLAN.md`. Steps: `design/structure/IMPLEMENTATION.md`
 (one release each; Claude Design passes A–H gate steps 3, 4, 5, 8, 12–16).
@@ -859,8 +859,9 @@ merge or commit, not at boot. 25's Codex and Admin toggles still work until
 step 4 removes them; the saved `bastions` id stays (Holdings reads it). A
 v44.29 client keeps both new fields when it saves (checked). `tools/v4500-check.py`.
 
-**v45.1 — identity and wording.** The app is **TTRPG Codex+** (title, the
-manifest, the picker, the version footer); its home-screen name is **Codex+**.
+**v45.1 — identity and wording.** The app is **Codex+** (title, the
+manifest, the picker, the version footer, the home-screen name; it was briefly
+"TTRPG Codex+", renamed in v45.1.1).
 The header (`#shipTitle`, set in 07 and 13's DM-screen path) is
 `Campaign.displayName()`, the registry name, and the subtitle is who is signed
 in. The ship's name left the header; it returns in Ship's strip (v45.2). The
