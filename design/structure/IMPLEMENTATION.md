@@ -174,7 +174,7 @@ Files: `26-campaigns.js`, `00b-campaign.js`, Settings.
    switching back to Shackles shows Shackles data; new campaign has no
    Shackles strings or records.
 
-## Step 9 — v45.8 · delete, backups, export / import
+## Step 9 — v45.8 · delete, backups, export / import (done as v45.5 — see CLAUDE.md)
 
 1. Delete (DM or dev, D31) with the three-step confirm (D31a): type name →
    type `abcdefghijklmnopqrstuvwxyz` → "Are you sure you want to delete all

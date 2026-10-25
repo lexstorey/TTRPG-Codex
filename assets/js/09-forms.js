@@ -594,6 +594,7 @@ const Forms = {
         ? 'Switching reloads the app and asks for the other campaign&rsquo;s password. Nothing in this campaign changes.'
         : 'There are no other campaigns yet. The DM can create one in Campaign app settings.'}</div>
       ${others.length ? `<div class="row-sub">Also available: ${others.map(row => Utils.esc(row.name)).join(', ')}.</div>` : ''}
+      ${devMode && typeof Forms.deletedCampaigns === 'function' ? '<div class="row"><div><div class="row-title">Deleted campaigns <span class="chip warn">Dev</span></div><div class="row-sub">Kept in the cloud for 30 days; restore one from here.</div></div><button class="button small secondary" onclick="Forms.deletedCampaigns()">Open</button></div>' : ''}
     </div><div class="form-actions"><button class="button primary" onclick="App.switchCampaign()">Choose a campaign</button><button class="button secondary" onclick="Modal.close()">Cancel</button></div>`);
   },
   createCampaign() {
@@ -696,6 +697,8 @@ const Forms = {
       ${row('Captain&rsquo;s Favour owner', owner ? Utils.esc(App.displayName(owner.name) || owner.name) : 'Nobody &mdash; DM only', 'Forms.favourOwner()')}
       ${row('Create a campaign', 'A separate campaign with its own party, password and data', 'Forms.createCampaign()')}
       ${row('Switch campaign', others ? `${others} other campaign${others === 1 ? '' : 's'} available` : 'No other campaigns yet', 'Forms.switchCampaign()')}
+      ${Forms.importCampaign ? row('Import as a new campaign', 'Make a new campaign from a backup file; this one is unchanged', 'Forms.importCampaign()') : ''}
+      ${typeof CampaignVault !== 'undefined' ? (CampaignVault.canDelete() ? row('Delete this campaign', 'Removed for everyone; a cloud copy is kept for 30 days', 'Forms.deleteCampaign()') : `<div class="row"><div><div class="row-title">Delete this campaign</div><div class="row-sub">The first campaign can&rsquo;t be deleted.</div></div></div>`) : ''}
     </div>
     <div class="form-actions"><button class="button secondary" onclick="Modal.close()">Done</button></div>`);
   },

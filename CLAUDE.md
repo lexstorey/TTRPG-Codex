@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v45.4**.
+Current version: **web-v45.5**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -87,7 +87,7 @@ Miss the third and it works online and 404s offline.
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
 `assets/js/00-config.js`, and all 187 `?v=` strings in `index.html`. A
-`sed -i 's/web-v45\.4/web-v45.5/g' index.html sw.js assets/js/00-config.js`
+`sed -i 's/web-v45\.5/web-v45.6/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -978,6 +978,43 @@ tag (08c), connections (16, 76, 86), editor noun (88), add-menu item (14:
 (03) and the roster-removal text (09, 10) come from its outcome (Retired, else
 Dead). The internal mode names (`active`, `fallen`) and `state.pcs` are
 unchanged; no data moved. `tools/v4504-check.py`.
+
+**v45.5 — deleting, backups, import** (`108-campaign-vault.js`; IMPLEMENTATION
+step 9). `CampaignVault`; `CampaignVault.backend` is the only code that talks
+to Supabase for this, and `tools/v4505-check.py` swaps in an in-memory one.
+
+- **Delete** (DM or dev mode; never `LEGACY_CAMPAIGN_SLUG`, because the
+  registry re-adds it as the fallback). `Forms.deleteCampaign` asks three
+  times: the exact name, the alphabet, then the are-you-sure. Next stays
+  disabled until each matches. `deleteCampaign` then does, in order:
+  1. writes `__trash:<slug>` = `{kind:'trash', slug, entry, deletedAt,
+     deletedBy, state}`;
+  2. reads it back and compares, and stops if they differ;
+  3. overwrites the campaign row with `{__deleted:true, …}`;
+  4. drops the registry entry;
+  5. `forgetLocal` removes this device's `::<slug>` keys and its mirror.
+
+  Production's anon role has no row delete policy (`tools/sync/schema.sql`),
+  hence the marker rather than a delete. Pictures stay under `<slug>/` for
+  the 30 days.
+- **The marker** stops other devices: wrappers on `Store.applyCloudRow`,
+  `_mergeAndRetrySave` and `_saveCloudNow` see `data.__deleted` and set
+  `Store._campaignDeleted`. That shows "This campaign was deleted" and never
+  saves again, so an open device can't write the old campaign back.
+- **Deleted campaigns** (dev mode, from Settings › Switch campaign):
+  `listDeleted` lists the backups with days left, and `restore(slug)`
+  writes the state back, re-registers it and marks the trash row
+  `restored` (the copy is dropped). Opening the list purges backups older
+  than 30 days: their Storage folders (`CAMPAIGN_IMAGE_FOLDERS`, recursive),
+  then the row (deleted, or emptied to `{purged:true}`). There's no
+  scheduled job; pg_cron is in REUSE.md if one is wanted.
+- **Import as a new campaign** (Campaign app settings): reuses
+  `App.createCampaign` (26), which now writes the cached registry in
+  local-only mode as rename does. The file waits in IndexedDB
+  `shackles-pending-import` keyed by slug, and a wrapper on `App.startApp`
+  runs `Actions.restoreBackupData` (10, split out of `importBackupFile`) the
+  first time that campaign opens, then drops it. 26 exports
+  `App.saveCampaignRegistry`.
 
 ## 6 · The design files
 

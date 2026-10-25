@@ -1217,6 +1217,10 @@ const Actions = {
       note: 'Consider exporting a backup of the current state first. This cannot be undone.',
       confirmLabel: 'Restore backup'
     })) return;
+    return Actions.restoreBackupData(incoming);
+  },
+  // v45.5: the restore itself, also used to import a backup as a new campaign (108).
+  async restoreBackupData(incoming) {
     const keepSettings = { ...state.settings };
     state = Store.mergeDefaults(incoming);
     state.settings = { ...state.settings, ...keepSettings };
