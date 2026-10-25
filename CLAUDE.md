@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v45.2.1**.
+Current version: **web-v45.3**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -87,7 +87,7 @@ Miss the third and it works online and 404s offline.
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
 `assets/js/00-config.js`, and all 187 `?v=` strings in `index.html`. A
-`sed -i 's/web-v45\.2\.1/web-v45.3/g' index.html sw.js assets/js/00-config.js`
+`sed -i 's/web-v45\.3/web-v45.4/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -940,6 +940,34 @@ period longer than one day (Greyhawk's festival weeks) keeps its day numbers.
 preset whose data didn't load must not overwrite the campaign's choice);
 `preset()` shows it as Golarion. Setting names and festival text are their
 publishers' (fan content, as the Golarion list always was). `tools/v4502-check.py` §6.
+
+**v45.3 — module rules** (`106-module-rules.js`; IMPLEMENTATION step 6).
+- **Parts follow their module** through 25's `requires`: `fleet` and
+  `favour` need `ship`, and `crafting` needs `calendar`. 25's toggles grey
+  out and name the blocker.
+- **Codex categories.** `Utils.codexOverviewRecords` is wrapped to drop rows
+  whose category is off. The category comes from `App.codexCategoryOf`: pc →
+  player, loot/playerItem → treasure, otherwise the type. That reaches the
+  rail counts, All, the filter sheet, discovery and search. Connections are
+  not filtered, so a linked record still opens.
+- **The rail.** A chip whose category is off gets `hidden`. 47 needs
+  `.fchip[hidden] { display: none !important }`, because the chip's own
+  display rule beat the attribute: the Ships chip stayed drawn until that
+  rule was added. Other hides when both Gods and Events are off, and an open
+  category that is switched off falls back to All.
+- **Settings.** Campaign app settings › Codex categories
+  (`Forms.codexCategories` → `App.saveCodexCategories`) offers Organisations,
+  Ships (needs Ship), Treasure, Handouts, Characters, Gods and Events (needs
+  Calendar). People, Quests and Places aren't offered.
+- **Party gold (D6)** was already there (v41.7, 90 and 25's
+  `App.treasury`).
+- **The council (D7)** is a `.codex-council-row` at the top of Organisations
+  (14 now exposes `App.currentCodexType()`). It opens `App.go('council')`,
+  and membership stays on `npc.council`, so no data moved. The Council nav
+  button goes in step 4.
+- `tools/v4503-check.py` switches everything off and on and deep-compares
+  the records. A one-off render comparison with v45.2 differed only in the
+  council row and the version number.
 
 ## 6 · The design files
 

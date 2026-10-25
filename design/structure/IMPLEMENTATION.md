@@ -126,7 +126,7 @@ new `105-app-nav.js` + CSS.
 2. Check `v4504` at 1280×800: sidebar present, no bottom bar, no overlap
    (`layout-check.py`), Codex list width.
 
-## Step 6 — v45.5 · module rules
+## Step 6 — v45.5 · module rules (done as v45.3; Council kept its data on the NPC — see CLAUDE.md)
 
 1. Treasure (D6): with Ship off, "Ship gold" reads "Party gold" and plunder
    cards, filters and fields are hidden (data kept). Ship › Stores gets a
