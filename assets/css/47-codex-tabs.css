@@ -73,3 +73,6 @@
 
 .codex-tab-icon { flex: 0 0 auto; display: inline-flex; }
 .codex-tab-icon svg { display: block; }
+
+/* v45.3: a Codex category the DM (or a switched-off module) has hidden leaves the rail (106). */
+#screen-codex .codex-type-chips .fchip[hidden] { display: none !important; }
