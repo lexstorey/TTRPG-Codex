@@ -68,6 +68,8 @@
   }
 
   App.fetchCampaignRegistry = fetchRegistry;
+  // v45.5: 108 removes and restores registry entries (deleting a campaign).
+  App.saveCampaignRegistry = saveRegistry;
 
   // --- picker -------------------------------------------------------------
   function renderPicker() {
@@ -195,7 +197,8 @@
     const next = rows.concat([{
       slug, name, accessHash: await App.sha256(pw), createdAt: new Date().toISOString()
     }]);
-    try { await saveRegistry(next); }
+    // v45.5: local-only (localhost without a cloud) writes the cached list, as rename does.
+    try { if (CLOUD_ON_LOCALHOST && !DEFAULT_CLOUD_URL) Campaign.cacheRegistry(next); else await saveRegistry(next); }
     catch (e) { return App.toast('Could not save the campaign list. Check the connection and try again.'); }
 
     Modal.close();

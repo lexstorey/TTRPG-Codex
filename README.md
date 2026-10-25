@@ -4,13 +4,15 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v45.4**
+**Current version: web-v45.5**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v45.5 — Deleting and importing campaigns.** Three-step delete with a
+  30-day cloud backup; import a backup file as a new campaign.
 - **v45.4 — One Characters list.** All · Alive · Dead · Retired on Codex ›
   Characters; "Fallen PCs" is gone.
 - **v45.3 — Module rules.** The DM hides Codex categories; Fleet, Favour and

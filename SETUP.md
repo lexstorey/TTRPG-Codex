@@ -1,3 +1,36 @@
+# v45.5 — Deleting and importing campaigns
+
+**Deleting a campaign** (DM or dev mode), in Settings › Campaign app
+settings › Delete this campaign. It asks three times: type the campaign's
+name, type the alphabet, then "Are you sure you want to delete all campaign
+files for [name]?".
+
+After that:
+- the campaign leaves everyone's campaign list;
+- a full copy is kept in the cloud for 30 days, never on a phone;
+- this device's own copies of it are removed;
+- anyone who still has it open sees "This campaign was deleted", and their
+  device stops saving.
+
+The Shackles campaign, the first campaign, can't be deleted.
+
+**Getting one back** (dev mode): Settings › Switch campaign › Deleted
+campaigns lists each one with its days left, with Restore. A backup older
+than 30 days is removed, pictures and all, the next time that list is
+opened. Nothing runs on a timer.
+
+**Import as a new campaign** (DM or dev mode): Campaign app settings ›
+Import as a new campaign. Choose a backup file (from Backup & restore ›
+Export), then give it a name, a short name and a password. The current
+campaign is not touched. The new campaign fills from the file the first
+time it is opened on that device.
+
+`tools/v4505-check.py` runs all of this against a stand-in cloud. It hasn't
+been run against the real Supabase project, because the checks never touch
+production. The first real delete is worth doing on a throwaway campaign.
+
+---
+
 # v45.4 — One Characters list
 
 Codex › Characters now has a row at the top: **All · Alive · Dead ·
