@@ -27,7 +27,7 @@ the anchor tick box. Days left is still on Helm's Supplies tile, and it comes
 back in Ship's own strip in v45.8. The bar still scrolls with the page;
 staying put is part of v45.8's strips.
 
-`tools/v4507-check.py` passes (31 checks).
+`tools/v4507-check.py` passes (34 checks).
 
 ---
 
