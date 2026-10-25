@@ -23,7 +23,7 @@ const MapPreview = {
   visible(record) { return !Utils.canViewSecret || Utils.canViewSecret(record); },
   refs() {
     const list=[];
-    [['npc','NPC'],['player','Character'],['pc','Fallen character'],['org','Organisation'],['location','Place']].forEach(([type,label])=>{
+    [['npc','NPC'],['player','Character'],['pc','Past character'],['org','Organisation'],['location','Place']].forEach(([type,label])=>{
       CodexEntries.records(type).filter(r=>CodexEntries.visible(type,r)).forEach(r=>list.push({value:type+':'+r.id,name:CodexEntries.name(type,r)||'Unnamed',label,type,id:r.id}));
     });
     return list;

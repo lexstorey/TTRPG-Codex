@@ -13,7 +13,7 @@
     ['ship', 'ships', 'Ship', r => r.name || 'Unnamed ship'],
     ['location', 'locations', 'Place', r => r.name || 'Unnamed place'],
     ['map', 'maps', 'Chart', r => r.name || 'Untitled chart'],
-    ['pc', 'pcs', 'Fallen PC', r => r.name || 'Unnamed PC'],
+    ['pc', 'pcs', 'Past character', r => r.name || 'Unnamed PC'],
     ['event', 'timeEvents', 'Event', r => r.name || 'Untitled event']
   ];
   const SECRET_TYPE_MAP = new Map(SECRET_TYPES.map(row => [row[0], row]));
@@ -607,7 +607,7 @@
   wrapSecretMutation('deleteShip', 'Ship', byId('ships'));
   wrapSecretMutation('deleteLocation', 'Place', byId('locations'));
   wrapSecretMutation('deleteMap', 'Chart', byId('maps'));
-  wrapSecretMutation('deletePc', 'Fallen PC', byId('pcs'));
+  wrapSecretMutation('deletePc', 'Past character', byId('pcs'));
   wrapSecretMutation('uploadHDMap', 'Chart', byId('maps'));
   wrapSecretMutation('toggleMapPin', 'Chart', byId('maps'));
   wrapSecretMutation('saveMapPin', 'Chart', mapId => byId('maps')(mapId));

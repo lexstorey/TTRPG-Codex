@@ -4,7 +4,7 @@ tools/v4264-check.py — v42.64.  One editor, one button vocabulary
 (design/codex-entries/Edit-buttons.html)
 
 For every Codex editor (NPC, quest, place, ship, organisation, god, ship item,
-item, handout, event, chart, fallen PC, character):
+item, handout, event, chart, past character (v45.4: "Edit character"), character):
   · the six-section skeleton, with Cancel · title · Save in the header
   · a sentence-case title ("Edit quest", "Edit chart")
   · the footer holds only Save (and Save & add another where it applies)
@@ -45,7 +45,7 @@ EDITORS = [
     ("handout", "Forms.handout('h1')", "Edit handout", True),
     ("event", "Forms.timeEvent('e1')", "Edit event", False),
     ("chart", "Forms.map('m1')", "Edit chart", False),
-    ("fallen PC", "Forms.pc('pc1')", "Edit fallen PC", False),
+    ("past character", "Forms.pc('pc1')", "Edit character", False),  # v45.4: Fallen PCs became Characters
     ("character", "Forms.rosterMember(App.rosterEntries().find(r => r.role !== 'dm').id)", None, False),
 ]
 

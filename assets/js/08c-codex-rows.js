@@ -86,7 +86,7 @@ const CodexRows = (() => {
         badges: counts ? [{ text: counts, html, tone: 'count-chip place-counts' }] : [] };
     },
     player(record) { return { subtitle: record.name ? `Played by ${record.name}` : '' }; },
-    pc(record) { return { className: 'npc-row dead-row', subtitle: join([`Level ${record.level || '?'}`, record.charClass]), badges: [badge(record.outcome || 'Died', record.outcome === 'Died' ? 'danger' : '')] }; },
+    pc(record) { return { className: 'npc-row dead-row', subtitle: join([`Level ${record.level || '?'}`, record.charClass]), badges: [badge(/^retired$/i.test(record.outcome || '') ? 'Retired' : 'Dead', record.outcome === 'Died' ? 'danger' : '')] }; },
     org(record) {
       const leader = (state.npcs || []).find(n => String(n.id) === String(record.leaderNpcId) && visible(n));
       // v42.66: the chip counts members, with the person icon, rather than a

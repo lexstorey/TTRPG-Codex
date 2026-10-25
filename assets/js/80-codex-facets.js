@@ -75,7 +75,7 @@ const CodexFacets = (() => {
       alone(field,value){return entry.engine.search({ids,filters:value?{[field]:[value]}:{},per_page:0}).pagination.total;}};
   }
   const count=(view,field,value)=>view.buckets[field]?.buckets.find(b=>b.key===value)?.doc_count||0;
-  const display=(field,value)=>['rarity','itemType'].includes(field)?value.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase()):field==='entryKind'&&value==='Items'?'Treasure':value;
+  const display=(field,value)=>['rarity','itemType'].includes(field)?value.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase()):field==='entryKind'&&value==='Items'?'Treasure':field==='characterState'?({Active:'Alive',Fallen:'Dead'}[value]||value):value;
   let panelOpen=false;
   const lastView=new Map();
   function syncButton(){

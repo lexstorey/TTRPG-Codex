@@ -9,7 +9,7 @@ const CodexEntries = {
     event:{collection:'timeEvents',label:'Events',singular:'Event',glyph:'◷',screen:'calendar',form:'timeEvent',open:'openTimeEvent'},
     location:{collection:'locations',label:'Places',singular:'Place',glyph:'P',screen:'maps',form:'location',open:'openLocation',media:'locations',text:r=>r.summary||''},
     map:{collection:'maps',label:'Charts',singular:'Chart',glyph:'M',screen:'maps',form:'map',media:'maps'},
-    pc:{collection:'pcs',label:'Fallen PCs',singular:'Fallen PC',glyph:'†',screen:'npcs',form:'pc',open:'openPc',media:'pcs',text:r=>`${r.reason||''}\n${r.notes||''}`},
+    pc:{collection:'pcs',label:'Characters',singular:'Character',glyph:'†',screen:'npcs',form:'pc',open:'openPc',media:'pcs',text:r=>`${r.reason||''}\n${r.notes||''}`},
     player:{collection:'roster',label:'Characters',singular:'Player character',glyph:'PC',screen:'admin',open:'openRosterProfile',name:r=>r.character||r.name},
     handout:{collection:'handouts',label:'Handouts',singular:'Handout',glyph:'H',screen:'codex',form:'handout',open:'openHandout',media:'handouts'},
     org:{collection:'orgs',label:'Organisations',singular:'Organisation',glyph:'⚑',screen:'codex',form:'org',open:'openOrg',media:'orgs'},

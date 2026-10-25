@@ -670,8 +670,8 @@ const Forms = {
     Modal.open(`Remove ${Utils.esc(r.name)}`, `<div class="form-grid">
       <div class="row-sub">They come off the sign-in screen, the party strip and the coin ledger, and their officer post, ship captaincy and Commodore seat are released. <b>Nothing is deleted</b> &mdash; their coins, carried items, portraits and Codex links are kept, and Restore brings all of it back.</div>
       ${character
-        ? `<div class="rule-note compact-rule"><b>${Utils.esc(character)}</b> retires to the Fallen PCs list, so the campaign keeps a record of who they played. Restoring ${Utils.esc(r.name)} undoes that.</div>
-           <div><label>Why are they leaving?</label><textarea id="crewRemoveReason" placeholder="Shown on their Fallen PC entry. Optional."></textarea></div>`
+        ? `<div class="rule-note compact-rule"><b>${Utils.esc(character)}</b> stays in Codex › Characters as Retired, so the campaign keeps a record of who they played. Restoring ${Utils.esc(r.name)} undoes that.</div>
+           <div><label>Why are they leaving?</label><textarea id="crewRemoveReason" placeholder="Shown on their character entry. Optional."></textarea></div>`
         : `<div class="rule-note compact-rule">No character name is set on this profile, so there is nothing to retire.</div>`}
     </div><div class="form-actions"><button class="button danger" onclick="Actions.confirmRemoveCrew(decodeURIComponent(${Utils.jsArg(r.id)}))">Remove ${Utils.esc(r.name)}</button><button class="button secondary" onclick="Forms.crewManager()">Cancel</button></div>`);
   },

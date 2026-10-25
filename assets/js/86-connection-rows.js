@@ -34,7 +34,7 @@
 
   // What the row's own tag calls each type, so a chip repeating it can be found.
   const TYPE_WORD = {
-    npc: 'NPC', player: 'Character', pc: 'Fallen PC', quest: 'Quest', ship: 'Ship',
+    npc: 'NPC', player: 'Character', pc: 'Character', quest: 'Quest', ship: 'Ship',
     location: 'Place', org: 'Organisation', handout: 'Handout', event: 'Event',
     map: 'Chart', item: 'Item', loot: 'Loot', playerItem: 'Item'
   };

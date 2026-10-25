@@ -77,7 +77,7 @@
     if (type === 'location' || type === 'placeName') return [record.kind || 'Place', record.region].filter(Boolean).join(' · ');
     if (type === 'locationView') return ['Location view', record.location?.name].filter(Boolean).join(' · ');
     if (type === 'map') return `${record.chartType === 'world' ? 'World' : 'Place'} chart`;
-    if (type === 'pc') return [record.outcome || 'Fallen PC', record.charClass].filter(Boolean).join(' · ');
+    if (type === 'pc') return [/^retired$/i.test(record.outcome || '') ? 'Retired' : 'Dead', record.charClass].filter(Boolean).join(' · ');
     if (type === 'player') return `Played by ${record.name || 'Unknown player'}`;
     if (type === 'holding') return [record.kind || 'Holding', record.status].filter(Boolean).join(' · ');
     if (type === 'mapPin') {
@@ -394,7 +394,7 @@
   const TYPE_TAGS = {
     npc:'NPC', quest:'Quest', ship:'Ship', event:'Event', location:'Place',
     placeName:'Place', map:'Chart', mapPin:'Marker', locationView:'View',
-    pc:'Fallen', player:'PC', holding:'Holding'
+    pc:'Character', player:'Character', holding:'Holding'
   };
   const GROUPS = {
     direct:{ label:'Recorded ties', hint:'Relationships and recorded fields' },
@@ -442,7 +442,7 @@
     if (item.type === 'location' || item.type === 'placeName') return Utils.tidyLocation(record.region) || 'Place';
     if (item.type === 'locationView') return record.location?.name || 'Location view';
     if (item.type === 'map') return record.chartType === 'world' ? 'World chart' : 'Place chart';
-    if (item.type === 'pc') return [record.charClass, record.level ? `Level ${record.level}` : ''].filter(Boolean).join(' · ') || 'Fallen PC';
+    if (item.type === 'pc') return [record.charClass, record.level ? `Level ${record.level}` : ''].filter(Boolean).join(' · ') || 'Character';
     if (item.type === 'player') return `Played by ${record.name || 'Unknown player'}`;
     if (item.type === 'holding') return record.kind || 'Holding';
     if (item.type === 'mapPin') return record.map?.name || 'Chart marker';
@@ -476,7 +476,7 @@
     } else if (item.type === 'locationView') {
       rows.push({ label:'Location view', cls:'' });
     } else if (item.type === 'pc') {
-      rows.push({ label:record.outcome || 'Fallen PC', cls:'danger' });
+      rows.push({ label:/^retired$/i.test(record.outcome || '') ? 'Retired' : 'Dead', cls:'danger' });
     } else if (item.type === 'player') {
       rows.push({ label:'Player Character', cls:'ok' });
     } else if (item.type === 'holding') {
@@ -586,7 +586,7 @@
       }
       for(const name of ['Family','Personal','Social','Roles']){const rows=buckets.get(name);if(!rows?.length)continue;clusters+=`<details class="cxn-cluster" data-connection-category="recorded-${name.toLowerCase()}" data-connection-group="direct"><summary class="cxn-cluster-head"><span>${name}</span><small>${rows.length}</small></summary><div class="cxn-items cxn-recorded-list">${rows.slice(0,options.full?undefined:8).map(item=>`<div>${Components.codexConnectionItem(item,options)}<details class="cxn-provenance"><summary aria-label="Why connected" title="Why connected">ⓘ</summary><ul>${item.why.map(text=>`<li>${Utils.esc(text)}</li>`).join('')}</ul></details></div>`).join('')}</div>${!options.full&&rows.length>8?'<p class="cxn-evidence-label">Use Search &amp; filter for all connections.</p>':''}</details>`;}
     }else if(group==='past'){
-      const archived=new Map();for(const entry of entries)for(const item of entry.items){const status=String(item.record?.status||item.status||'').toLowerCase();const name=item.type==='npc'?'Dead NPCs':item.type==='quest'?(/failed/.test(status)?'Failed quests':'Completed quests'):item.type==='ship'?(/squib/.test(status)?'Squibbed ships':'Sunk ships'):['player','pc'].includes(item.type)?(/retired/.test(status)?'Retired characters':'Fallen characters'):item.type==='event'?'Completed events':'Other archived records';if(!archived.has(name))archived.set(name,new Map());archived.get(name).set(keyFor(item.type,item.id),item);}
+      const archived=new Map();for(const entry of entries)for(const item of entry.items){const status=String(item.record?.status||item.status||'').toLowerCase();const name=item.type==='npc'?'Dead NPCs':item.type==='quest'?(/failed/.test(status)?'Failed quests':'Completed quests'):item.type==='ship'?(/squib/.test(status)?'Squibbed ships':'Sunk ships'):['player','pc'].includes(item.type)?(/retired/.test(status)?'Retired characters':'Dead characters'):item.type==='event'?'Completed events':'Other archived records';if(!archived.has(name))archived.set(name,new Map());archived.get(name).set(keyFor(item.type,item.id),item);}
       clusters=[...archived].map(([title,items])=>clusterHtml(ref,{key:'archive-'+title.toLowerCase().replace(/ /g,'-'),title,group:'past',items:[...items.values()]},options)).join('');
     }else clusters=entries.map(entry=>clusterHtml(ref,entry,options)).join('');
 
