@@ -60,8 +60,11 @@ def main():
             pg.mouse.wheel(0, 1500)
             pg.wait_for_timeout(500)
             got = pg.evaluate(STICKY)
-            check(f"Maps › {seg.title()}: search and tabs stay at the top after scrolling",
-                  bool(got) and got["position"] == "sticky" and got["top"] == 0 and got["scrolled"] > 200 and got["kids"] == kids, json.dumps(got))
+            # v45.8.1: the campaign bar stays put too, so "the top" is just under
+            # it: --shell-h, the measured height of the sticky header (112).
+            shell = pg.evaluate("() => Math.round(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--shell-h')) || 0)")
+            check(f"Maps › {seg.title()}: search and tabs stay at the top, under the campaign bar, after scrolling",
+                  bool(got) and got["position"] == "sticky" and abs(got["top"] - shell) <= 1 and got["scrolled"] > 200 and got["kids"] == kids, json.dumps({**got, "shell": shell}))
         pg.click("#placeSearchInput")
         pg.keyboard.type("Place B")
         pg.wait_for_timeout(400)

@@ -1,3 +1,28 @@
+# v45.8.1 — Group strips, and a header that stays put
+
+Under the campaign bar, each group now has its own strip, as on the boards:
+
+- **Ship:** the ship's name, the captain, and At sea or Anchored, then Helm,
+  Stores, Loadout, Actions, Fleet and Favour as tabs. These replace the
+  pane chips that used to sit below the ship stats.
+- **Calendar:** the weekday and moon above the date, then Calendar and
+  Crafting. Events gets its own tab when the Calendar redesign lands
+  (v46.2).
+- **Holdings:** the bastion level and when the next turn is.
+- **Table:** when the next game is, and how many are at the table.
+- **DM Screen:** marked DM only.
+
+The Codex and Maps keep their own search and tabs, so they have no strip.
+
+**The header stays put now.** The campaign bar and the strip stay at the
+top when you scroll. Past a short scroll they shrink: the bar goes to 48px
+and the strip folds to its tabs. They open again near the top. The Codex's
+search and tabs, Maps' header and the place headings all sit under them.
+
+`tools/v45081-check.py` passes (21 checks).
+
+---
+
 # v45.8 — The bottom bar and Menu
 
 The bottom of the app is now the bar from the shell boards:
