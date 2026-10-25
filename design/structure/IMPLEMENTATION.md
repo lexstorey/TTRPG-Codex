@@ -33,15 +33,21 @@ Files: `05-app-shell.js`, `25-features.js`, new `104-app-groups.js`.
    crafting, admin, council, quests, npcs, ships, treasure, maps, codex,
    dmscreen, more`) maps to `{ group, channel }`. `council` → Codex ›
    Organisations; `treasure`/`shiploot`/`playeritems` → Codex › Treasure.
-3. `25-features.js` catalogue changes to the PLAN §3 model:
-   - `ship` (parts `fleet`, `favour`), `holdings` (was `bastions`; read the old
-     flag), `calendar` (part `crafting`). `codex` and `admin` stop being
-     switchable (core) — their saved flags are ignored.
-   - New `state.campaign.codexCategories` (id → boolean, absent = on) for D19.
-   - `App.moduleOn(id)` / `App.partOn(module, part)` / `App.categoryOn(id)`;
-     `ships` category is on only if `moduleOn('ship')`.
-4. Migration in `Store.upgradeState`: a campaign with no `featuresVersion`
-   gets its current effective flags written out and `featuresVersion: 2`.
+3. Switch levels on top of `25-features.js` (built in 104; 25 unchanged):
+   - `App.moduleOn` / `partOn` / `categoryOn` / `groupOn` / `groupChannels`.
+     Modules: `ship` (parts `fleet`, `favour`), `holdings` (reads 25's
+     `bastions` flag; the saved id is not renamed), `calendar` (part
+     `crafting`).
+   - `state.campaign.codexCategories` (id → boolean, absent = on) for D19;
+     `ship` needs the Ship module, `event` needs Calendar; People, Quests,
+     Places can't be hidden.
+   - **Deferred to step 4:** Codex and Admin stop being switchable. Their
+     toggles still work in v45.0 because removing them changes the Settings
+     screen; `groupOn('table')` already treats Table as core.
+4. Migration in `Store.upgradeState`: 25 already writes every feature flag
+   out; 104 adds `featuresVersion: 2` and cleans `codexCategories`. (Boot
+   loads state before 104 exists, so the first load is normalised on the
+   next merge/commit; `categoryOn` treats junk as on meanwhile.)
 5. Check `v4500`: every old key maps; Shackles state upgrades with all its
    modules on; a fixture with `features.bastions=false` comes out
    `holdings=false`; no DOM change on Codex, Maps, Helm.
@@ -100,13 +106,15 @@ new `105-app-nav.js` + CSS.
 3. Menu screen (`screen-more` reused): Discord-style list — campaign name,
    then every group collapsible (open state remembered), DM group only for
    DM/dev (D23), Settings last.
-4. Remove the customiser and its saved prefs (D29): delete 31's UI, ignore
+4. Codex and Admin switches removed from Settings (core, deferred from
+   step 1).
+5. Remove the customiser and its saved prefs (D29): delete 31's UI, ignore
    and clear `navPrefs` keys on load; `NAV_TEMPLATES` removed.
-5. Device Back: from a channel → previous channel; from a group's root →
+6. Device Back: from a channel → previous channel; from a group's root →
    Codex.
-6. Retarget checks that drive the old nav (search `tools/` for `NAV_DEFS`,
+7. Retarget checks that drive the old nav (search `tools/` for `NAV_DEFS`,
    `navPrefs`, `.bottom-nav button` — expect 10–20 files).
-7. Check `v4503`: bar for Shackles = Codex·Maps·Ship·Calendar·Menu; core-only
+8. Check `v4503`: bar for Shackles = Codex·Maps·Ship·Calendar·Menu; core-only
    = Codex·Maps·Table·(empty→hidden)·Menu; second tap opens sheet; Menu
    groups collapse; DM group hidden for a player, shown in dev mode.
 

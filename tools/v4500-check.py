@@ -13,6 +13,11 @@ no visible change).
   4  codexCategories: a hidden category reads off, People/Quests/Places
      can't be hidden, junk values are dropped on upgrade; featuresVersion 2
   5  the DM group is DM / dev only
+  6  sync: a three-way merge keeps codexCategories in both directions while
+     the other side (an older client) changes something else; a copy from
+     an older build gets the new fields filled in
+  7  boot: a saved copy with junk categories loads, reads them safely and
+     is cleaned up
 
 Synthetic records only. Run:  python3 -m http.server 8899   (app root)
                               python3 tools/v4500-check.py
@@ -84,6 +89,21 @@ def main():
         d = pg.evaluate("""() => { const dm = App.groupOn('dm'); App.selectPlayer(App.nonDmRoster()[0].name); const player = App.groupOn('dm');
           devMode = true; const dev = App.groupOn('dm'); devMode = false; return [dm, player, dev]; }""")
         check("5 DM group: DM yes, player no, dev mode yes", d == [True, False, True], json.dumps(d))
+        m = pg.evaluate("""() => { const base = Utils.clone(Store.cloudPayload()); delete base.campaign.codexCategories; delete base.campaign.featuresVersion;
+          const mine = Utils.clone(base); mine.campaign.codexCategories = { handout: false }; mine.campaign.featuresVersion = 2;
+          const old = Utils.clone(base); old.campaign.currentDay = (old.campaign.currentDay || 0) + 1;
+          const a = Store.mergeStates(base, mine, old), b2 = Store.mergeStates(base, old, mine), d = Store.mergeDefaults(Utils.clone(base));
+          return [a.campaign.codexCategories, a.campaign.currentDay === old.campaign.currentDay, b2.campaign.codexCategories, b2.campaign.currentDay === old.campaign.currentDay, d.campaign.codexCategories, d.campaign.featuresVersion]; }""")
+        check("6 merges keep hidden categories and the other side's change", m[0] == {"handout": False} and m[1] and m[2] == {"handout": False} and m[3], json.dumps(m))
+        check("6 an older build's copy gets the new fields", m[4] == {} and m[5] == 2, json.dumps(m[4:]))
+
+        pg.evaluate("() => { const s = Utils.clone(Store.cloudPayload()); s.campaign.codexCategories = { handout: false, god: 'x' }; delete s.campaign.featuresVersion; localStorage.setItem(Campaign.localKey(STORAGE_KEY), JSON.stringify(s)); }")
+        pg.reload(wait_until="load")
+        pg.wait_for_function("() => typeof state !== 'undefined' && !!state && typeof App.categoryOn === 'function'", timeout=20000)
+        pg.wait_for_timeout(800)
+        k = pg.evaluate("() => [App.categoryOn('handout'), App.categoryOn('god'), state.campaign.codexCategories, state.campaign.featuresVersion]")
+        check("7 a saved copy with junk loads and reads safely", k[0] is False and k[1] is True, json.dumps(k))
+        check("7 and is cleaned up", k[2] == {"handout": False} and k[3] == 2, json.dumps(k))
         check("no page errors", not errors, "; ".join(errors[:3]))
         b.close()
     print(f"\n{len(failures)} failure(s)")
