@@ -485,6 +485,9 @@
     applyCodexTypeRail();
     requestAnimationFrame(() => requestAnimationFrame(applyCodexTypeRail));
   };
+  // v45.3: which category the Codex shows (106 reads it to place the council row
+  // and to leave a category that has just been switched off).
+  App.currentCodexType = () => codexType;
   App.refreshCodexOverviewBody = function() {
     const body = document.getElementById('codexOverviewBody');
     if (!body) return Render.codex();

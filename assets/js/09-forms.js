@@ -690,6 +690,7 @@ const Forms = {
     <div class="card">
       ${row('Campaign name', Utils.esc(Campaign.displayName()), 'Forms.renameCampaign()')}
       ${row('Calendar', Utils.esc(Calendar.preset ? Calendar.preset().label : 'Golarion (Absalom Reckoning)'), 'Forms.campaignCalendar()')}
+      ${Forms.codexCategories ? row('Codex categories', (() => { const off = Object.entries(state.campaign.codexCategories || {}).filter(([, v]) => v === false).length; return off ? `${off} hidden` : 'Every category is shown'; })(), 'Forms.codexCategories()') : ''}
       ${row('Party profiles', `${App.crewProfiles().length} active${off ? `, ${off} removed` : ''} &mdash; add someone, rename, or remove a player who has left`, 'Forms.crewManager()')}
       ${row('Features', hidden.length ? `${hidden.length} hidden: ${hidden.map(id => Utils.esc(App.featureDef(id).label)).join(', ')}` : 'Every feature is on', 'Forms.campaignFeatures()')}
       ${row('Captain&rsquo;s Favour owner', owner ? Utils.esc(App.displayName(owner.name) || owner.name) : 'Nobody &mdash; DM only', 'Forms.favourOwner()')}

@@ -1,3 +1,24 @@
+# v45.3 — Module rules
+
+Switching things off now works the way the plan says. Nothing is ever
+deleted: switching back on brings everything back.
+
+- **The DM chooses which Codex categories show:** Settings › Campaign app
+  settings › Codex categories. Organisations, Ships, Treasure, Handouts,
+  Characters, Gods and Events can each be hidden; People, Quests and Places
+  always show. A hidden category leaves the tabs, the All page and search.
+- **Ships follows the Ship module, and Events and Crafting follow Calendar.**
+  Fleet and Captain's Favour also need Ship. With Ship off, Treasure shows
+  Party gold and no plunder, as it already did.
+- **The council is in Codex › Organisations,** as a row at the top that opens
+  the council board. Membership is still set on each person. The separate
+  Council button goes when the new bottom bar arrives.
+
+For the Shackles campaign (everything on), the only visible change is the
+council row. `tools/v4503-check.py` passes.
+
+---
+
 # v45.2.1 — Eleven more calendars
 
 Settings › Campaign app settings › Calendar now also offers, under "More
