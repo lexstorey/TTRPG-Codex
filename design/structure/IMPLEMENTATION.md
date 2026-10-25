@@ -244,6 +244,11 @@ be in the repo before the release that builds it.
 Order to commission them: **A, B, then C**, since the structure steps need
 them. D–J can be done one at a time while steps 1–11 are built.
 
+**Drafts so far (2026-10-25), as Claude Design canvases, private to Alex:**
+A (shell, 11 boards), D (Ship, 9), E (Calendar and Crafting, 7), F (Holdings,
+6), and G and H together (Table and DM Screen, 8). Each copies into its
+`design/<folder>/` once Alex approves it. B, C, I and J are still to draw.
+
 ### Every screen has a board
 
 Alex (2026-10-25): "We don't want the old visual format anywhere present."
