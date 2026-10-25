@@ -239,15 +239,16 @@ be in the repo before the release that builds it.
 | **G · Table** | Party profiles, next game, dice ledger (with a person's sessions), coin counts, documents. | Step 15 | `design/table/` |
 | **H · DM Screen** | The DM's tools as a group. | Step 15 | `design/dm/` |
 | **I · Icons** | One icon set for the bottom bar, Menu groups, channel sheets and the desktop rail (Alex, 2026-10-25: "all of these icons need another pass"). The Codex type icons (85) stay as they are and set the style. | Step 4 (the bar ships with pass A's icons and swaps them when I lands) | `design/icons/` |
-| **J · Shared dialogs** | Everything that isn't one group's screen: toasts and Undo, the change log, alerts, sync and conflict notices, the state-recovery offer, image rescue, confirm dialogs, the suggestion box, keyboard help. Also the Codex and Maps dialogs that predate their boards: add menu, Codex health, backlinks and mentions, family and romance links, plot hooks, location gallery and views, the chart form, levels, the marker form and marker order. | Step 16 | `design/shared/` |
+| **J · Shared dialogs** | Everything that isn't one group's screen: toasts and Undo, the change log, alerts, sync and conflict notices, the state-recovery offer, image rescue, confirm dialogs, the suggestion box, and the Skuttles piano (an easter egg on `screen-keyboard`). Also the Codex and Maps dialogs that predate their boards: add menu, Codex health, backlinks and mentions, family and romance links, plot hooks, location gallery and views, the chart form, levels, the marker form and marker order. | Step 16 | `design/shared/` |
 
 Order to commission them: **A, B, then C**, since the structure steps need
 them. D–J can be done one at a time while steps 1–11 are built.
 
 **Drafts so far (2026-10-25), as Claude Design canvases, private to Alex:**
 A (shell, 11 boards), D (Ship, 9), E (Calendar and Crafting, 7), F (Holdings,
-6), and G and H together (Table and DM Screen, 8). Each copies into its
-`design/<folder>/` once Alex approves it. B, C, I and J are still to draw.
+6), G and H together (Table and DM Screen, 8), and J (pop-ups, 9). Each
+copies into its `design/<folder>/` once Alex approves it. B, C and I are still
+to draw.
 
 ### Every screen has a board
 
@@ -270,7 +271,7 @@ it before step 16 closes.
 | `screen-dmscreen`, `openSecretRecord`, `openSecretPlaceReview`, `openMyPrivateThreads` | DM | H |
 | `screen-council` | goes (the council row in Organisations, v45.3) | — |
 | `screen-treasure`, `screen-npcs`, `screen-quests`, `screen-ships` | go (Codex covers them; only old filter handlers still call them) | — |
-| `screen-keyboard`, `openAlerts`, `openLog`, `undoLast`, `openSuggestionBox`, `Forms.imageRescue`, the toast, the recovery offer | shared dialogs | J |
+| `screen-keyboard` (the Skuttles piano), `openAlerts`, `openLog`, `undoLast`, `openSuggestionBox`, `Forms.imageRescue`, the toast, the recovery offer | shared dialogs | J |
 
 Step 16 ends with a sweep: open every row above in the app at 390px and at a
 desktop width, and compare each with its board. Then search `styles.css` for
