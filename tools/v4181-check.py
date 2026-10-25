@@ -150,77 +150,19 @@ def main():
         check("  the page really did scroll", stuck["scrolled"] > 100, str(stuck))
         check("  and the bar stayed at the bottom of the screen",
               abs(stuck["before"] - stuck["after"]) <= 1 and abs(stuck["after"] - stuck["viewport"]) <= 2, str(stuck))
-        on_bar = page.evaluate("""() => { const nav = document.querySelector('.bottom-nav');
-          const el = document.querySelector('.bottom-nav-inner');
+        # v45.8: the bar is five fixed slots (111), so the scrolling rail, its
+        # chevrons, wheel and drag (v41.81) no longer apply. What stays true:
+        # it never overflows, even squeezed, and no chevron shows.
+        print("\nThe bar's fixed slots")
+        fixed = page.evaluate("""() => { const el = document.querySelector('.bottom-nav-inner');
           el.style.maxWidth = '340px'; window.dispatchEvent(new Event('resize'));
-          const a = nav.querySelector('.nav-rail-next').getBoundingClientRect(), n = nav.getBoundingClientRect();
-          el.style.maxWidth = ''; window.dispatchEvent(new Event('resize'));
-          return a.top >= n.top - 1 && a.bottom <= n.bottom + 1 && a.right <= n.right + 1; }""")
-        check("  with the chevrons sitting on the bar", on_bar is True)
-
-        print("\nThe nav rail on a desktop")
-        rail = page.evaluate("""() => {
-          const el = document.querySelector('.bottom-nav-inner');
-          // Force an overflow the way a full bar does.
-          el.style.maxWidth = '340px';
-          window.dispatchEvent(new Event('resize'));
-          const host = el.parentElement;
-          return { bound: el.dataset.railBound, overflowing: host.classList.contains('nav-rail-overflowing'),
-                   arrows: host.querySelectorAll('.nav-rail-arrow').length,
-                   atStart: host.classList.contains('nav-rail-at-start'),
-                   max: el.scrollWidth - el.clientWidth };
-        }""")
-        check("the rail is wired up", rail["bound"] == "1" and rail["arrows"] == 2, str(rail))
-        check("  and knows it is overflowing", rail["overflowing"] and rail["max"] > 2, str(rail))
-        check("  hiding the left chevron at the start", rail["atStart"] is True, str(rail))
-        wheel = page.evaluate("""() => { const el = document.querySelector('.bottom-nav-inner');
-          el.scrollLeft = 0;
-          el.dispatchEvent(new WheelEvent('wheel', { deltaY: 120, bubbles: true, cancelable: true }));
-          return el.scrollLeft; }""")
-        check("a vertical wheel scrolls it sideways", wheel > 0, f"scrollLeft {wheel}")
-        drag = page.evaluate("""() => { const el = document.querySelector('.bottom-nav-inner');
-          el.scrollLeft = 0;
-          const opts = { bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse', clientX: 300, clientY: 800 };
-          el.dispatchEvent(new PointerEvent('pointerdown', opts));
-          el.dispatchEvent(new PointerEvent('pointermove', { ...opts, clientX: 200 }));
-          const after = el.scrollLeft;
-          el.dispatchEvent(new PointerEvent('pointerup', { ...opts, clientX: 200 }));
-          return after; }""")
-        check("press and drag scrolls it", drag > 0, f"scrollLeft {drag}")
-        page.wait_for_timeout(350)   # the post-drag click guard expires
-        tap = page.evaluate("""() => { const el = document.querySelector('.bottom-nav-inner');
-          const opts = { bubbles: true, cancelable: true, pointerId: 2, pointerType: 'mouse', clientX: 120, clientY: 800 };
-          el.dispatchEvent(new PointerEvent('pointerdown', opts));
-          el.dispatchEvent(new PointerEvent('pointerup', opts));
-          let reached = false;
-          const btn = el.querySelector('.navbtn');
-          btn.addEventListener('click', () => { reached = true; }, { once: true });
-          btn.click();
-          return reached; }""")
-        check("  but a plain tap still reaches the button", tap is True)
-        stale = page.evaluate("""() => { const el = document.querySelector('.bottom-nav-inner');
-          const opts = { bubbles: true, cancelable: true, pointerId: 3, pointerType: 'mouse', clientX: 300, clientY: 800 };
-          el.dispatchEvent(new PointerEvent('pointerdown', opts));
-          el.dispatchEvent(new PointerEvent('pointermove', { ...opts, clientX: 220 }));
-          el.dispatchEvent(new PointerEvent('pointerup', { ...opts, clientX: 220 }));
-          return new Promise(r => setTimeout(() => {
-            let reached = false; const btn = el.querySelector('.navbtn');
-            btn.addEventListener('click', () => { reached = true; }, { once: true });
-            btn.click(); r(reached);
-          }, 320)); }""")
-        check("  and a drag with no click after it does not eat the next one", stale is True)
-        arrow = page.evaluate("""() => { const el = document.querySelector('.bottom-nav-inner');
-          el.scrollLeft = 0;
-          el.parentElement.querySelector('.nav-rail-next').click();
-          return new Promise(r => setTimeout(() => r(el.scrollLeft), 400)); }""")
-        check("the chevron scrolls it too", arrow > 0, f"scrollLeft {arrow}")
-        ends = page.evaluate("""() => { const el = document.querySelector('.bottom-nav-inner');
-          el.scrollLeft = el.scrollWidth; el.dispatchEvent(new Event('scroll'));
-          const host = el.parentElement;
-          const atEnd = host.classList.contains('nav-rail-at-end');
-          el.style.maxWidth = ''; window.dispatchEvent(new Event('resize'));
-          return { atEnd, stillOverflowing: host.classList.contains('nav-rail-overflowing') }; }""")
-        check("  and the right chevron goes at the far end", ends["atEnd"] is True, str(ends))
+          const r = { slots: el.querySelectorAll('.nv-slot').length, max: el.scrollWidth - el.clientWidth,
+            arrows: [...document.querySelectorAll('.nav-rail-arrow')].filter(a => getComputedStyle(a).display !== 'none').length };
+          el.style.maxWidth = ''; window.dispatchEvent(new Event('resize')); return r; }""")
+        check("  five slots that fit at 340px, with no chevrons", fixed["slots"] == 5 and fixed["max"] <= 1 and fixed["arrows"] == 0, str(fixed))
+        tap = page.evaluate("""() => { let reached = false; const btn = document.querySelector('.nv-slot');
+          btn.addEventListener('click', () => { reached = true; }, { once: true }); btn.click(); return reached; }""")
+        check("  and a plain tap reaches the button", tap is True)
 
         for scr in ("overview", "codex", "crafting", "calendar", "fleet", "more"):
             page.evaluate(f"() => {{ Modal.close(); App.go('{scr}'); }}")

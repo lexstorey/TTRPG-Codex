@@ -51,7 +51,7 @@ def main():
           document.body.style.overflow = ''; App.selectPlayer(App.dmRosterEntry().name); Store.saveCloud = async () => true; }""")
 
         unmapped = pg.evaluate("""() => { const keys = new Set([...Object.keys(App.NAV_DEFS), ...[...document.querySelectorAll('#main > .screen')].map(s => s.id.replace('screen-', ''))]);
-          return [...keys].filter(k => !App.channelFor(k)); }""")
+          return [...keys].filter(k => k !== 'menu' && !App.channelFor(k)); }""")  # v45.8: Menu lists groups; it isn't a channel
         check("1 every nav key and screen maps to a channel", unmapped == [], str(unmapped))
         m = pg.evaluate("() => ['council','treasure','shiploot','playeritems','stores','overview','holdings','crafting','admin','dmscreen','maps'].map(k => App.channelFor(k))")
         check("1 council → Codex › Organisations", m[0] == {"group": "codex", "channel": "orgs"}, json.dumps(m[0]))

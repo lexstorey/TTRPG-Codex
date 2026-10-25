@@ -28,8 +28,9 @@ body:not(.skuttles-mode) .bottom-nav .bottom-nav-inner.nv-slots {
 .nv-slot:focus-visible { outline: 2px solid #e8c069; outline-offset: 2px; }
 /* 50's scroll arrows belong to the old scrolling rail. */
 .bottom-nav:has(.nv-slots) .nav-rail-arrow { display: none !important; }
-/* While the bar's sheet is open the bottom bar stays live above the backdrop. */
-body.cb-sheet-open .bottom-nav { z-index: 150; }
+/* While a group's channels are open the bottom bar stays live above the backdrop. */
+/* Only for the channel sheet: the Day and Sync sheets reach the bottom edge. */
+body.cb-sheet-open:has(#cbSheet.cb-sheet-channels:not([hidden])) .bottom-nav { z-index: 150; }
 
 /* ---------- a group's channels ---------- */
 .cb-sheet.cb-sheet-channels {

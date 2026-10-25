@@ -121,9 +121,10 @@ def main():
         for screen in ("codex", "ship", "calendar", "admin", "settings"):
             pg.evaluate(f"() => {{ try {{ App.go('{screen}'); }} catch (e) {{}} }}")
             pg.wait_for_timeout(400)
-            # v45.7: the campaign bar (and its sheets) draws them; the screens don't yet.
-            found[screen] = pg.evaluate("() => [...document.querySelectorAll('.cx-icon')].filter(e => !e.closest('.campaign-bar, #cbSheet')).length")
-        check("5 only the campaign bar draws the new icons so far", not any(found.values()), json.dumps(found))
+            # v45.7 the campaign bar and v45.8 the bottom bar, Menu and Codex
+            # tabs draw them; every one drawn must be a vendored icon.
+            found[screen] = pg.evaluate("() => { const names = new Set(Components.iconNames()); return [...document.querySelectorAll('.cx-icon')].filter(e => { const n = [...e.classList].find(c => c.startsWith('cx-icon-')); return !n || !names.has(n.slice(8)) || !e.querySelector('path')?.getAttribute('d'); }).length; }")
+        check("5 every icon drawn is a vendored one with its path", not any(found.values()), json.dumps(found))
         check("5 no script errors", not errors, "; ".join(errors[:3]))
         b.close()
 

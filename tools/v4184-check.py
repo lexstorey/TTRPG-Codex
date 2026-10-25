@@ -120,41 +120,16 @@ def main():
               gone["inCrew"] is True, str(gone))
 
         # ------------------------------------------------------------------
-        print("\nThe nav rail stays put when you tap")
-        nav = page.evaluate("""() => {
-          const el = document.querySelector('.bottom-nav-inner');
-          el.style.maxWidth = '300px';
-          window.dispatchEvent(new Event('resize'));
-          const btns = [...el.querySelectorAll('.navbtn')];
-          return { count: btns.length, max: el.scrollWidth - el.clientWidth };
-        }""")
-        check("the rail overflows for this test", nav["max"] > 20, str(nav))
-        stays = page.evaluate("""async () => {
-          const el = document.querySelector('.bottom-nav-inner');
-          el.scrollLeft = 0;
-          const first = el.querySelector('.navbtn');
-          const screen = (first.getAttribute('onclick') || '').match(/'([a-z]+)'/);
-          App.go(screen ? screen[1] : 'overview');
+        # v45.8: the bar is five fixed slots (111). It never scrolls, so a tap
+        # can't move it; that is what this section now proves.
+        print("\nThe bar stays put when you tap")
+        nav = page.evaluate("""async () => { const el = document.querySelector('.bottom-nav-inner');
+          const before = el.getBoundingClientRect().left;
+          document.querySelectorAll('.nv-slot').forEach(b => { if (b.dataset.group !== 'menu') b.click(); });
           await new Promise(r => setTimeout(r, 400));
-          return el.scrollLeft;
-        }""")
-        check("tapping a button already in view does not move the rail", stays == 0, f"scrollLeft {stays}")
-        nudged = page.evaluate("""async () => {
-          const el = document.querySelector('.bottom-nav-inner');
-          el.scrollLeft = 0;
-          const btns = [...el.querySelectorAll('.navbtn')];
-          const last = btns[btns.length - 1];
-          const target = (last.getAttribute('onclick') || '').match(/'([a-z]+)'/);
-          App.go(target ? target[1] : 'more');
-          await new Promise(r => setTimeout(r, 500));
-          const r = last.getBoundingClientRect(), box = el.getBoundingClientRect();
-          return { scroll: Math.round(el.scrollLeft), max: Math.round(el.scrollWidth - el.clientWidth),
-                   visible: r.left >= box.left - 1 && r.right <= box.right + 1 };
-        }""")
-        check("an off-screen button is brought into view", nudged["visible"] is True, str(nudged))
-        check("  by the smallest move, not a jump to the middle",
-              nudged["scroll"] <= nudged["max"] + 1, str(nudged))
-        page.evaluate("() => { document.querySelector('.bottom-nav-inner').style.maxWidth = ''; window.dispatchEvent(new Event('resize')); }")
+          return { slots: el.querySelectorAll('.nv-slot').length, max: el.scrollWidth - el.clientWidth, scroll: el.scrollLeft, moved: Math.abs(el.getBoundingClientRect().left - before) }; }""")
+        check("the bar's slots never scroll or move when tapped", nav["slots"] >= 4 and nav["max"] <= 1 and nav["scroll"] == 0 and nav["moved"] < 1, str(nav))
+        page.evaluate("() => CampaignBar.close()")
 
         for scr in ("overview", "codex", "crafting", "npcs", "maps", "more"):
             page.evaluate(f"() => {{ Modal.close(); App.go('{scr}'); }}")
