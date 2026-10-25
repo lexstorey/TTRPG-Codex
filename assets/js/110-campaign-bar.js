@@ -112,10 +112,12 @@ const CampaignBar = (() => {
     document.body.classList.add('cb-sheet-open');
     if (kind === 'switch') {
       const bar = document.querySelector('.campaign-bar');
-      const r = bar ? bar.getBoundingClientRect() : null;
+      // v45.9: on a desktop the bar is hidden; drop from the sidebar button.
+      const anchor = bar && bar.offsetHeight ? bar : (opener && opener.getBoundingClientRect ? opener : null);
+      const r = anchor ? anchor.getBoundingClientRect() : null;
       sheet.style.top = `${r ? Math.max(0, r.bottom) + 8 : 64}px`;
       // From 580px it is a 420px card under the name (56's media rule).
-      sheet.style.left = r && window.innerWidth >= 580 ? `${Math.round(r.left) + 12}px` : '';
+      sheet.style.left = r && window.innerWidth >= 580 ? `${Math.round(r.left) + (anchor === bar ? 12 : 0)}px` : '';
     } else if (kind === 'channels') {
       // v45.8: a group's channels rise from the bottom bar, which stays live
       // above the backdrop (56 lifts it while a sheet is open).
