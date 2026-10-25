@@ -57,6 +57,30 @@ in a function and only the call scheduled. Deleting rows from
 pictures need the Storage API, which means a small Edge Function on a
 schedule, or the app cleaning up when a DM opens the backup list.
 
+### Icons: Lucide (ISC), with Tabler (MIT) for the gaps (pass I)
+
+Checked 2026-10-25 against the npm packages: `lucide-static` 1.61.0 (2,171
+icons), `@tabler/icons` 3.49.0 (5,184 outline), `@phosphor-icons/core` 2.1.1
+(1,512) and `iconoir` 7.12.1 (1,383).
+
+- **Lucide is the main set.** It is drawn the way ours already are: 24px
+  grid, stroke 2, round caps and joins, `currentColor`. It also has the
+  most of what this campaign needs: `ship-wheel`, `anchor`, `skull`,
+  `castle`, `barrel`, `swords`, `scroll`, `anvil`, `gem`, `flask-conical`,
+  `lighthouse`, `drama`, `book-open`, `tent`, `compass`, `coins`, `crown`.
+- **Tabler fills the gaps**, in the same 24/2/round style: `treasure-chest`,
+  `bucket` (the bilge berth), `masks-theater`, `campfire`.
+- Phosphor and Iconoir draw to other grids and weights and would look like a
+  second family beside them. Octicons is for developer tools, and Simple
+  Icons is brand logos, so neither fits.
+- Neither set has a cannon or a pirate flag. Those few stay drawn by hand
+  in the same style.
+
+How to take them: vendor only the icons used, as a generated
+`assets/vendor/icons/icons.js` (name → path data), with both licences and a
+`PROVENANCE.json` giving each tarball's sha256. A `tools/` script rebuilds and
+verifies it, as `simple-calendar-build.py` does. Nothing loads from a CDN.
+
 ## Ideas only, not code
 
 - **Kanka** (owlchester/kanka) is the best-known open-source campaign
