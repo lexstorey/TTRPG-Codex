@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v45.8.1**.
+Current version: **web-v45.9**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -87,8 +87,8 @@ Miss the third and it works online and 404s offline.
 (five files had drifted out of `sw.js` before v42.58).
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
-`assets/js/00-config.js`, and all 206 `?v=` strings in `index.html`. A
-`sed -i 's/web-v45\.8\.1/web-v45.9/g' index.html sw.js assets/js/00-config.js`
+`assets/js/00-config.js`, and all 208 `?v=` strings in `index.html`. A
+`sed -i 's/web-v45\.9/web-v46.0/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -1097,6 +1097,23 @@ Codex search and rail. 58 sets it to `--shell-h`, or the rail hides under the
 search. Condensed: `body.shell-condensed` from 120px, back under 40px (89's
 hysteresis); the bar goes to 48px and the strip's title row folds when it has
 tabs. `tools/v45081-check.py`.
+
+**v45.9 — the desktop rail and sidebar** (`113-desktop-shell.js`,
+`assets/css/59-desktop-shell.css`; boards shell/Desktop, icons/Desktop; step 5).
+`DesktopShell.render()` runs after `Render.all`, `App.go`, the pane/type/segment
+switches, `toggleScavengeMode` and `updateSyncPill`. It draws `#deskNav` (fixed
+left, z 120: a 72px `.dk-rail` with badge, `.dk-tile` per `groupOn` group and
+Settings at the foot; a 248px `.dk-side` with campaign, the Day box, the anchor,
+the `.dk-sync` dot, the group's channels and Codex counts by
+`App.codexCategoryOf`, plus Pinned (`Utils.pinState`, fold in
+`shackles-desk-pinned`)). It also draws `#deskHead` (the sticky page header, the
+channel's icon and name). Places route through `AppNav.openGroup`/`pick`; the
+name, Day and sync go through `CampaignBar.toggle` (110's switch popover anchors
+to the opener when the bar is hidden). From 900px 59 hides the bar, strip, bottom
+nav and the Codex's `#codexCategoryRail`, and pins `.app` at `margin-left:
+320px`. 112's `measure` adds `#deskHead`, so `--shell-h` is 64 there. **Trap:**
+the legacy layer sizes every `h1` with `!important` from 700px; the page title
+needs `@layer editor-pilot` with `!important`. `tools/v4509-check.py`.
 
 ## 6 · The design files
 

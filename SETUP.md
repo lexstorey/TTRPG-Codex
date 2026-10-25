@@ -1,3 +1,30 @@
+# v45.9 — The desktop sidebar
+
+From 900px wide, which is a laptop or a tablet held sideways, the app follows
+the desktop board:
+
+- **A rail at the far left.** At the top is the campaign's badge, which opens
+  your campaigns. Below it is one tile per group: Codex, Maps, Ship,
+  Holdings, Calendar, Table, and DM for the DM. Settings sits at the foot.
+  The group you're in is lit, and a red dot means something is due, as in
+  Menu.
+- **A sidebar beside it.** It shows the campaign name and who you are. Below
+  that is a Day box with the date; tap it to pass time. Next to it are the
+  anchor (when the campaign uses Ship) and the sync dot. Then come the open
+  group's channels: the Codex lists every category with its count, and Ship
+  lists Helm to Captain's Favour. On the Codex, **Pinned** folds open to list
+  everything pinned.
+- **A page header** naming where you are, with its icon. It stays put as
+  you scroll.
+
+The phone's top bar, strip and bottom bar don't show at this width. The
+Codex's own category tabs are hidden here too, because the sidebar lists
+the same categories. Below 900px everything is as before.
+
+`tools/v4509-check.py` passes (22 checks).
+
+---
+
 # v45.8.1 — Group strips, and a header that stays put
 
 Under the campaign bar, each group now has its own strip, as on the boards:

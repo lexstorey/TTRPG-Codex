@@ -4,13 +4,15 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v45.8.1**
+**Current version: web-v45.9**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v45.9 — The desktop sidebar.** From 900px a rail of groups and a sidebar
+  of channels (with Codex counts and Pinned) replace the phone bars.
 - **v45.8.1 — Group strips.** Ship, Calendar, Holdings, Table and the DM
   Screen get their strip under the campaign bar; the header stays put and
   shrinks as you scroll.
