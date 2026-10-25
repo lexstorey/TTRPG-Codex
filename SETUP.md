@@ -1,3 +1,36 @@
+# v45.7 — The campaign bar
+
+The top of the app is one row now, as on the shell boards:
+
+- **The campaign's name ▾** opens your campaigns. The one you're in says
+  who you are and which modules it uses. Another campaign opens with its own
+  password, as before. The DM also gets New campaign and Campaign setup.
+  Settings is here for everyone, and dev mode adds Deleted campaigns.
+- **Day N** opens Pass time. It shows the date, Pass 1 day and Several days…,
+  and the Anchored switch. A line says what a day costs, for example "At sea,
+  72 crew eat 7 supplies a day". It also shows how many days were passed in
+  the last 24 hours, and Set the day directly. Pass 1 day no longer asks
+  again: the sheet is the check, and Undo is on the toast. A small amber dot
+  on Day means two or more days were passed in the last 24 hours.
+- **The anchor** (only when the campaign uses Ship) switches Anchored on
+  and off.
+- **The cloud** is the sync state. It is green when live, amber while
+  saving, blue when someone else saved, grey when offline, and red when a
+  save failed. Tap it for what that means and what to do, such as Try again
+  now or Bring it in now. Five quick taps still switch dev mode.
+
+**Without the Ship module, passing time spends no supplies.** Crafting and
+holdings still move on.
+
+The old Pass 1 Day / Custom rail is gone, and so are the days-left pill and
+the anchor tick box. Days left is still on Helm's Supplies tile, and it comes
+back in Ship's own strip in v45.8. The bar still scrolls with the page;
+staying put is part of v45.8's strips.
+
+`tools/v4507-check.py` passes (31 checks).
+
+---
+
 # v45.6 — The approved designs, and the icons
 
 Nothing in the app looks different. This release puts what the next ten

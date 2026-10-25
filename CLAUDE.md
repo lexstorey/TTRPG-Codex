@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v45.6**.
+Current version: **web-v45.7**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -87,8 +87,8 @@ Miss the third and it works online and 404s offline.
 (five files had drifted out of `sw.js` before v42.58).
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
-`assets/js/00-config.js`, and all 200 `?v=` strings in `index.html`. A
-`sed -i 's/web-v45\.6/web-v45.7/g' index.html sw.js assets/js/00-config.js`
+`assets/js/00-config.js`, and all 202 `?v=` strings in `index.html`. A
+`sed -i 's/web-v45\.7/web-v45.8/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -1031,6 +1031,27 @@ one: 24px box, stroke 2, `currentColor`, `.cx-icon .cx-icon-<name>`,
 `aria-hidden` unless `label` is given, `''` for an unknown name. Nothing
 calls it yet; the 85 Codex tab icons are still 85's own until the build
 plan reaches them. `tools/v4506-check.py`.
+
+**v45.7 — the campaign bar** (`110-campaign-bar.js`, `assets/css/56-campaign-bar.css`;
+boards shell Main/Day/Switch, shared Sync; IMPLEMENTATION step 3 items 1 and 4).
+`.topbar.campaign-bar`: `h1.cb-title > button#cbName > span#shipTitle` (07 and 13 still
+write the name there), `#campaignSub` (now `sr-only`), `#cbDay`, `#cbAnchor` (hidden
+unless `App.moduleOn('ship')`), `#syncPill` (keeps `#syncText` with the raw status, which
+`v4211` and `sync-check` read). `Render.topSummary` is replaced: it paints the bar and
+keeps `#topSummary` only for an easter-egg mode card. `CampaignBar` draws its own sheet
+(`#cbSheet` 145 over `#cbBackdrop` 140, under the bar at 150, under Modal at 260) so the
+bar stays live while one is open. A second tap on the same button keeps the sheet, so
+the five-tap eggs still count (Day → `registerGayTap`, cloud → `registerDevTap`).
+`CampaignBar.run('Forms.x')` closes the sheet and then opens the Modal dialog. It
+resolves the first name through the global scope, because `App`, `Forms` and
+`CampaignBar` are consts and not `window` properties. Sync states (`cloudState()`):
+`live · saving · remote · offline · error · local`, read from `App.updateSyncPill`
+(wrapped, re-adding `.cb-sync` after 05 rewrites the class) and `Store._saveCloudNow`
+(wrapped for Saving). Escape and device Back (22's `closeTop`) close the sheet. The bar
+takes back `.app`'s side padding (`bleed()`). **Trap:** 43 pins `.topbar {position:
+static !important}`, so 56 needs `position: relative !important` for the bar's z-index.
+D27: 10's `advanceTime` skips the supply loop when Ship is off. Pass 1 day advances
+without a confirm, because the sheet is the confirm. `tools/v4507-check.py`.
 
 ## 6 · The design files
 

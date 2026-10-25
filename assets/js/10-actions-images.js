@@ -68,7 +68,9 @@ const Actions = {
     let shortageDays = 0;
     const supplies = Utils.getResource('supplies');
     const scavenging = !!state.settings.scavengeMode;
-    if (!scavenging) {
+    // v45.7 (PLAN D27): with the Ship module off there is no ship to feed.
+    const shipOn = typeof App.moduleOn !== 'function' || App.moduleOn('ship');
+    if (!scavenging && shipOn) {
       for (let i = 0; i < daysPassed; i++) {
         const burn = Rules.dailySupplyBurn();
         if (supplies.qty >= burn) supplies.qty -= burn;
@@ -87,7 +89,7 @@ const Actions = {
       const bastion = (state.fleet || []).find(row => String(row.id) === String(entry.bastionId));
       return !!bastion;
     }));
-    await Actions.commit(`Advanced time by ${days} day(s)`, { from:`Day ${oldDay}`, to:`Day ${state.campaign.currentDay}`, supplies: scavenging ? 'unchanged while anchored/scavenging' : `${oldSupply} → ${supplies.qty}`, shortageDays, completedEvents: due.map(eventNameForViewer), missedBastionTurns: visibleMissedBastionTurns.map(turn => `Day ${turn.day}`) });
+    await Actions.commit(`Advanced time by ${days} day(s)`, { from:`Day ${oldDay}`, to:`Day ${state.campaign.currentDay}`, supplies: !shipOn ? 'unchanged (no Ship module)' : scavenging ? 'unchanged while anchored/scavenging' : `${oldSupply} → ${supplies.qty}`, shortageDays, completedEvents: due.map(eventNameForViewer), missedBastionTurns: visibleMissedBastionTurns.map(turn => `Day ${turn.day}`) });
     const bastionNotice = visibleMissedBastionTurns.length
       ? `<div class="rule-note compact-rule"><b>${visibleMissedBastionTurns.length} missed Bastion Turn${visibleMissedBastionTurns.length === 1 ? '' : 's'}</b> ${visibleMissedBastionTurns.length === 1 ? 'was' : 'were'} recorded as automatic Maintain, so a Bastion Event is due for each Bastion. Roll them at the table; Holdings has the d100 table.</div>`
       : '';

@@ -4,13 +4,16 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v45.6**
+**Current version: web-v45.7**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v45.7 — The campaign bar.** Name ▾ for campaigns, Day for passing time,
+  Anchored, and a cloud that explains the sync state; the old Pass 1 Day rail
+  is gone.
 - **v45.6 — The approved designs, and the icons.** Every Codex+ design
   board is in `design/`, and the chosen Lucide/Tabler icons are vendored;
   nothing looks different yet.
