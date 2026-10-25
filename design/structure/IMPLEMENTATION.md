@@ -247,8 +247,9 @@ them. D–J can be done one at a time while steps 1–11 are built.
 **Drafts so far (2026-10-25), as Claude Design canvases, private to Alex:**
 A (shell, 11 boards), D (Ship, 9), E (Calendar and Crafting, 7), F (Holdings,
 6), G and H together (Table and DM Screen, 8), J (pop-ups, 9), and B and C together (sign-in, Settings and the new-campaign
-flow, 17). Each copies into its `design/<folder>/` once Alex approves it. Only
-I (icons) is still to draw.
+flow, 17), and I (icons, 7: about 90 icons from Lucide and Tabler, each checked
+pixel for pixel against its original). Each copies into its `design/<folder>/`
+once Alex approves it. Every pass now has a draft.
 
 ### Every screen has a board
 
