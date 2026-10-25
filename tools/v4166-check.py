@@ -95,9 +95,9 @@ def main():
               not any("ship" in s.lower() for s in hero["stats"]), str(hero["stats"]))
         check("the screen is titled Bastions", hero["title"].strip() == "Bastions", hero["title"])
         check("the subtitle no longer mentions the fleet", "fleet" not in hero["sub"].lower(), hero["sub"])
-        check("the nav tab reads Bastions",
-              any(t == "Bastions" for t in hero["nav"]) and not any(t == "Holdings" for t in hero["nav"]),
-              str(hero["nav"]))
+        # v45.8: the bar's group is Holdings (PLAN D5); its channel is Bastions.
+        holds = page.evaluate("() => [App.group('holdings')?.label, (App.groupChannels('holdings')[0] || {}).label]")
+        check("the Holdings group's channel reads Bastions", holds == ["Holdings", "Bastions"], str(holds))
         check("the orders-per-turn allowance is shown",
               any("order" in s.lower() for s in hero["stats"]), str(hero["stats"]))
 

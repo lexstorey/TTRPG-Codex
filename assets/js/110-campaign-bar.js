@@ -116,7 +116,14 @@ const CampaignBar = (() => {
       sheet.style.top = `${r ? Math.max(0, r.bottom) + 8 : 64}px`;
       // From 580px it is a 420px card under the name (56's media rule).
       sheet.style.left = r && window.innerWidth >= 580 ? `${Math.round(r.left) + 12}px` : '';
+    } else if (kind === 'channels') {
+      // v45.8: a group's channels rise from the bottom bar, which stays live
+      // above the backdrop (56 lifts it while a sheet is open).
+      const nav = document.querySelector('.bottom-nav');
+      sheet.style.top = ''; sheet.style.left = '';
+      sheet.style.bottom = `${nav ? Math.max(0, window.innerHeight - nav.getBoundingClientRect().top) + 8 : 88}px`;
     } else { sheet.style.top = ''; sheet.style.left = ''; }
+    if (kind !== 'channels') sheet.style.bottom = '';
   }
   function setExpanded() {
     [['cbName', 'switch'], ['cbDay', 'day'], ['syncPill', 'sync']].forEach(([id, k]) => {
@@ -237,6 +244,16 @@ const CampaignBar = (() => {
     paint,
     isOpen: () => !!open,
     current: () => open,
+    // v45.8: another part of the shell (111's channel sheet) opens its own
+    // content in the same sheet, with the same Escape, Back and focus rules.
+    openSheet(kind, html, label, btn) {
+      if (document.getElementById('modalBackdrop')?.classList.contains('active')) Modal.close();
+      if (!open) opener = btn || document.activeElement;
+      open = kind;
+      show(kind, html, label);
+      setExpanded();
+      focusFirst();
+    },
     cloudState,
     toggle(kind, btn) {
       // A second tap on the same button keeps its sheet (the five-tap eggs

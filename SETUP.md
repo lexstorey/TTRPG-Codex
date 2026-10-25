@@ -1,3 +1,38 @@
+# v45.8 — The bottom bar and Menu
+
+The bottom of the app is now the bar from the shell boards:
+
+- **Codex · Maps · two slots · Menu.** The two slots go to the campaign's
+  modules in the order Ship, Calendar, Holdings. The Shackles gets Ship and
+  Calendar. A campaign with only one module gets Table in the spare slot, and
+  a campaign with none has four buttons: Codex, Maps, Table, Menu.
+- **Tap a group** to go where you last were in it. Ship remembers Stores,
+  Loadout and so on, per campaign, on this device.
+- **Tap the lit one again** for its channels. For Ship that is Helm, Stores,
+  Loadout, Actions, Fleet and Captain's Favour, each with a line saying what
+  it holds. Fleet and Favour only appear when they're switched on. The
+  Codex's channels are its categories.
+- **Menu** lists every group: Codex, Maps, Ship, Holdings, Calendar, Table,
+  the DM group (only for the DM and in dev mode) and Settings. The group you
+  came from is open with your place lit. Groups fold, and stay as you left
+  them. A red dot means a bastion turn is due, or an event is less than a
+  week away.
+- **The icons** are the approved Lucide set, on the bar, in Menu, on the
+  Codex tabs and on the place and story-thread counts.
+
+**Gone:** Customise Menu, its templates, and the DM's "reset everyone's menu".
+The layout is fixed now. Saved layouts are ignored, not deleted. Codex and
+Admin are no longer switches in Campaign features, because both are always
+part of a campaign.
+
+**Not yet:** each group's own strip under the campaign bar (Ship's name and
+supplies, the Calendar date, and so on), and the strips shrinking as you
+scroll. Those come in v45.8.1. The desktop sidebar is v45.9.
+
+`tools/v4508-check.py` passes (32 checks).
+
+---
+
 # v45.7 — The campaign bar
 
 The top of the app is one row now, as on the shell boards:

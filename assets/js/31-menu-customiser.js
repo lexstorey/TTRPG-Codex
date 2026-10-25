@@ -133,22 +133,8 @@
     </div><div class="form-actions"><button class="button danger" onclick="App.resetAllMenuLayouts()">Reset ${n === 1 ? 'It' : 'Them All'}</button><button class="button secondary" onclick="Modal.close()">Cancel</button></div>`);
   };
 
-  // Appended to Settings rather than edited into 08-components-more.js, so the
-  // row lives with the code it drives.
-  if (typeof More !== 'undefined' && typeof More.settings === 'function') {
-    const settingsInner = More.settings.bind(More);
-    More.settings = function() {
-      const html = settingsInner();
-      if (!App.isDM || !App.isDM()) return html;
-      const prefs = (typeof state !== 'undefined' && state.userPrefs) || {};
-      const n = Object.keys(prefs).filter(k => prefs[k] && prefs[k].nav).length;
-      return html + `<div class="settings-group"><div class="settings-group-title">Menu</div>
-        <div class="row"><div><div class="row-title">Reset everyone\u2019s menu <span class="chip warn">dev</span></div><div class="row-sub">${n
-          ? `${n} profile${n === 1 ? ' has' : 's have'} a custom bottom bar.`
-          : 'No profile has a custom bottom bar right now.'} Clears them all back to the default — useful after a release changes what the buttons mean.</div></div><button class="button small${n ? '' : ' secondary'}" ${n ? '' : 'disabled'} onclick="Forms.resetAllMenus()">Reset</button></div>
-      </div>`;
-    };
-  }
+  // v45.8: the layout is fixed (PLAN D10), so the DM's "Reset everyone's
+  // menu" row is gone from Settings. Saved layouts are ignored (111).
 
   /* ==========================================================
      2. The customiser

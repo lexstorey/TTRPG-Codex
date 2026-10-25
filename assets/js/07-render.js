@@ -27,7 +27,8 @@ const Render = {
       overview: Render.overview, stores: Render.stores, loadout: Render.loadout,
       actions: Render.actions, codex: Render.codex, quests: Render.quests, npcs: Render.npcs, ships: Render.ships,
       holdings: Render.holdings, fleet: Render.fleet, treasure: Render.treasure, maps: Render.maps, council: Render.council, keyboard: Render.keyboard,
-      calendar: Render.calendar, favour: Render.favour, crafting: Render.crafting, admin: Render.admin, more: Render.more
+      calendar: Render.calendar, favour: Render.favour, crafting: Render.crafting, admin: Render.admin, more: Render.more,
+      menu: Render.menu   // v45.8, defined in 111
     };
     (screens[activeScreen] || Render.overview)();
     Board.bind();
@@ -737,7 +738,6 @@ const Render = {
         <div class="more-group-title">Party &amp; records</div>
         <div class="lrow-list">
           ${Components.moreHubRow('Party Roster', 'Players, the DM, character names and portraits', (state.roster || []).filter(r => (r.character || '').trim()).length + '/' + (state.roster || []).length, "App.openPartyRoster()")}
-          ${Components.moreHubRow('Customise Menu', 'Reorder, hide, or pull out your own nav buttons', App.getNavPrefs().shown.length + ' shown', "Forms.menuCustomize()")}
           ${App.featureEnabled('ship') ? Components.moreHubRow('Officer Roster', 'Assign ship roles to the crew', `${officersFilled}/${(state.officers || []).length}`, "App.openOfficers()") : ''}
           ${Components.moreHubRow('Suggestion Box', 'Submit bugs, feature requests and improvements', (App.suggestionOpenCount ? App.suggestionOpenCount() : 0), "App.openSuggestionBox()")}
           ${App.isDM() ? Components.moreHubRow('Campaign app settings', 'Party profiles, features, and campaigns', 'DM', "Forms.campaignAdmin()") : ''}
