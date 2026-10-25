@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pass time sheet</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#845c0f}a:hover{color:#5c3f08}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; background: #33261b; font-family: Inter, system-ui, sans-serif; color: #231a10; overflow: hidden">
+  <header style="display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 12px; background: #1f1712; border-bottom: 1px solid #3a2a1d">
+    <span style="flex: 1 1 auto; font-size: 19px; font-weight: 700; color: #e8c069">The Shackles</span>
+    <span style="display: flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid #c18a2a; background: #c18a2a; color: #1f1712; font-size: 14px; font-weight: 700">Day 136</span>
+  </header>
+  <div style="position: absolute; inset: 56px 0 0; background: rgba(20,14,9,.62)"></div>
+  <section role="dialog" aria-label="Pass time" style="position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 16px 24px; border-radius: 22px 22px 0 0; background: #f4ecd8; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 -10px 30px rgba(0,0,0,.35)">
+    <span style="align-self: center; width: 44px; height: 5px; border-radius: 999px; background: #cdbd95"></span>
+    <div>
+      <div style="font-size: 13px; font-weight: 600; color: #5c4a30">Campaign day 136 · Fireday</div>
+      <h2 style="margin: 2px 0 0; font-size: 24px; font-weight: 700">14 Sarenith, 4712 AR</h2>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+      <button type="button" style="min-height: 52px; border-radius: 14px; border: 0; background: #c18a2a; color: #1f1712; font-size: 16px; font-weight: 700; cursor: pointer">Pass 1 day</button>
+      <button type="button" style="min-height: 52px; border-radius: 14px; border: 1px solid #b9a77f; background: transparent; color: #231a10; font-size: 16px; font-weight: 600; cursor: pointer">Several days…</button>
+    </div>
+    <label style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; border: 1px solid #ddd0ab; background: #efe4c3; cursor: pointer">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink: 0; fill: none; stroke: #845c0f; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round"><circle cx="12" cy="5" r="2"></circle><path d="M12 7v14M5 13a7 7 0 0 0 14 0M8 11h8"></path></svg>
+      <span style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 15px; font-weight: 700">Anchored</span>
+        <span style="font-size: 13px; color: #5c4a30">Time passes without spending supplies</span>
+      </span>
+      <input type="checkbox" aria-label="Anchored" style="width: 22px; height: 22px; accent-color: #845c0f">
+    </label>
+    <div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #5c4a30">
+      <span>At sea, 38 crew eat <b style="color: #231a10">4 supplies a day</b> (1 for every 10 crew).</span>
+      <span>Crafting and holdings move on either way.</span>
+      <span style="font-size: 12px; color: #7a6646">Each line shows only when its module is on: the supplies line with Ship, crafting with Crafting, holdings with Holdings. With none of them it reads “Day 137 begins.”</span>
+    </div>
+    <a href="#" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-size: 14px; font-weight: 600">Set the day directly (to fix a mistake)</a>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

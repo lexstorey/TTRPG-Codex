@@ -1,0 +1,379 @@
+{
+  "sets": {
+    "lucide": {
+      "package": "lucide-static",
+      "version": "1.61.0",
+      "license": "ISC",
+      "repository": "https://github.com/lucide-icons/lucide",
+      "tarball": "https://registry.npmjs.org/lucide-static/-/lucide-static-1.61.0.tgz",
+      "tarball_sha256": "62773cd2ee411ad2e37c1973d1e4c4b49f9a6c57da6b5d5d0abca08756ba75f1"
+    },
+    "tabler": {
+      "package": "@tabler/icons",
+      "version": "3.49.0",
+      "license": "MIT",
+      "repository": "https://github.com/tabler/tabler-icons",
+      "tarball": "https://registry.npmjs.org/@tabler/icons/-/icons-3.49.0.tgz",
+      "tarball_sha256": "aa3042907eb0bdb079fd70733e2d75f785683d4726279128a0ca2343099f7074"
+    }
+  },
+  "icons": {
+    "book-open": {
+      "set": "lucide",
+      "sha256": "369a07ee7ab13c9cc464f70aada0c28462a4778dcbd6676044f3d3753d7dc6b6"
+    },
+    "map": {
+      "set": "lucide",
+      "sha256": "5c5b2f3afe423611c4ee8d3a050d64177e13fef062692f77e65c813553c9ec49"
+    },
+    "ship-wheel": {
+      "set": "lucide",
+      "sha256": "db4d571df0283dfffc14c0adcbedd618d7ed3caa590f0aafeaa4af097dcf26c8"
+    },
+    "castle": {
+      "set": "lucide",
+      "sha256": "b7701f60379249852160cc01761fc77d9860e5136c85ac65cf5c81c8f74ae5f8"
+    },
+    "calendar-days": {
+      "set": "lucide",
+      "sha256": "258c64f36ddd27af41245df5ee97486a3068ac41142f1877065efc541d2b1e37"
+    },
+    "users": {
+      "set": "lucide",
+      "sha256": "8d17ead4eb85514d53a2aa1b6e04198a4270207f2266fef9356967964db91f1e"
+    },
+    "drama": {
+      "set": "lucide",
+      "sha256": "2e2a44b437d754cdefe2a6b430888e727d73979a1c95cb333a74f12ee00c92b2"
+    },
+    "settings": {
+      "set": "lucide",
+      "sha256": "f2235dfd6c69bdad1acd08554ba19557becefa526b21ae4cfabf8fe7bbc48796"
+    },
+    "menu": {
+      "set": "lucide",
+      "sha256": "3e3092b465149d003381a210467fe4e9f9c2b135d5d4c638d84489b6cd848d68"
+    },
+    "package": {
+      "set": "lucide",
+      "sha256": "0824af2143a6f747f9829b92bb25fcdcd6bbbdfdea50d3834d099cad16272d25"
+    },
+    "swords": {
+      "set": "lucide",
+      "sha256": "990cb2394a31acb9ed6fa898746d9e9c05bd199fe6342d6b95cb206f25e43e59"
+    },
+    "flag": {
+      "set": "lucide",
+      "sha256": "e84d0cd56503debfaebf1f6c1c587cae253db067c1ff69a0737e2c4dd5296398"
+    },
+    "sailboat": {
+      "set": "lucide",
+      "sha256": "483f46de9dcbc88f14cafbe35b176c0e98684641befa91e0418be6fa9b84f5f9"
+    },
+    "crown": {
+      "set": "lucide",
+      "sha256": "014072675cdab207225ce20ee9e1c55edcfb8fafabe6c0df910d5b702c27b230"
+    },
+    "calendar-clock": {
+      "set": "lucide",
+      "sha256": "55b505818f85eca379e73d2bb120a5795132a430780defcf8dc993914a534ca7"
+    },
+    "anvil": {
+      "set": "lucide",
+      "sha256": "e0fab2d1e5aa98235e7fb59cb7a81198c327a8634e7a79a9cb7b75f61d03c8b1"
+    },
+    "party-popper": {
+      "set": "lucide",
+      "sha256": "8aebd13b4d70f1bd6797d731d30ab44dc803e76c823ea8e24bed8dbc760210e8"
+    },
+    "hourglass": {
+      "set": "lucide",
+      "sha256": "ed5ef04959d0ec3fbd7c05a730e67265c0e6626746952904fb109a5a598d7475"
+    },
+    "scroll-text": {
+      "set": "lucide",
+      "sha256": "74cad01802246e700ba9c6312a738bc056759079a620455335b0874219bf8d06"
+    },
+    "clock": {
+      "set": "lucide",
+      "sha256": "2a50ff1030ae5591447dd5b278bdbd24e7dda3c24e2133348e7a66231fd6e787"
+    },
+    "dices": {
+      "set": "lucide",
+      "sha256": "e9efb3730b6d46bea5e35d9a870ecd23ece71d110a632c5e7f28fb8f9304e25d"
+    },
+    "coins": {
+      "set": "lucide",
+      "sha256": "2804519cca5ec6271b8e02301a213fbde04841e7608420674183fd4fa4fc7b0c"
+    },
+    "file-text": {
+      "set": "lucide",
+      "sha256": "0f68908abe19543be363a403a4239f288236840ede01eec2af65830c3ba7f22c"
+    },
+    "eye-off": {
+      "set": "lucide",
+      "sha256": "5e65f7fa6771e4190159fb442a108d8e5cf7af73f066d607379777c825ea23c2"
+    },
+    "fishing-hook": {
+      "set": "lucide",
+      "sha256": "d5bdf4dbe6e652e6f596ed9d2a8a661abc2cba0db14e0ff493def7dd4a77d031"
+    },
+    "bed": {
+      "set": "lucide",
+      "sha256": "ec447907a245086dbf8d9e040098d6048c5e3a293177c83903ddcdef8ca3ce7b"
+    },
+    "utensils": {
+      "set": "lucide",
+      "sha256": "8c9ada71b09c84ac6c07a731fd8bc8b3d9db36833cfd28520af3b8c723a44fd0"
+    },
+    "sofa": {
+      "set": "lucide",
+      "sha256": "4c372ae4f4f93e0cb4f619eb243a02aa1f167cebd4175267c8fa6331eb39259a"
+    },
+    "trees": {
+      "set": "lucide",
+      "sha256": "e49d8554a7158a6a95e202da65fac4ffc4c9e6c704a81bf0d96da38626df0260"
+    },
+    "chef-hat": {
+      "set": "lucide",
+      "sha256": "b829fae74c6156a1de152547f25eb8cceff125dad8d5b85dd9027bc5e0e217d9"
+    },
+    "wand-sparkles": {
+      "set": "lucide",
+      "sha256": "beebc10f935b32f5d5e8f76f94c8b3a00601c1920f953fdd86e06d6b8fd4f0f5"
+    },
+    "shield": {
+      "set": "lucide",
+      "sha256": "0b3fd44f2bb21e697e9d866d65933429285488d9d99c39032db4ed7cdc543085"
+    },
+    "tent": {
+      "set": "lucide",
+      "sha256": "98937e3aeeae82490928150b03bf5b89d5e3124c6453d2723c128de713f00128"
+    },
+    "sprout": {
+      "set": "lucide",
+      "sha256": "09d9432c4b38c6bdc39a27c08212bdbee37525f70517dc1122f478345be8c971"
+    },
+    "library": {
+      "set": "lucide",
+      "sha256": "501eae9a3d73b69c0b3ddfe196fc482836915ec77060afa51f73b88cf50fae7f"
+    },
+    "bird": {
+      "set": "lucide",
+      "sha256": "964df45061d843c436f5768704a62101163c5e2296de23497827eece71cc0cb0"
+    },
+    "church": {
+      "set": "lucide",
+      "sha256": "17d6698917cbded8d68b9efe3afcb41af09cc0b57b64f0219615d7e5fe8557e1"
+    },
+    "ghost": {
+      "set": "lucide",
+      "sha256": "61cf1184f2ff0c310a5489c787e8b5739c6097ca1f1ccaea46343896b9d2ea0c"
+    },
+    "warehouse": {
+      "set": "lucide",
+      "sha256": "b7f7c82b4f23b28ffb30d23488621ccd3742d469ed318a6a8ba93bed50b964b2"
+    },
+    "hammer": {
+      "set": "lucide",
+      "sha256": "01a9c60be5b0ff4894baea9d7d6b0cf706a9e5f9252dd0a23e57fd91a743c04d"
+    },
+    "flame": {
+      "set": "lucide",
+      "sha256": "b1d908f3f6caea75450364c6a01417383a0f78a3b53ebde7f844b33e7a50d3de"
+    },
+    "gem": {
+      "set": "lucide",
+      "sha256": "e71202dfcfd0dfe0fcfaadffb88d88212a611247b5e875f14ad038c8e5ec6919"
+    },
+    "flower-2": {
+      "set": "lucide",
+      "sha256": "3b5ecace04100722c8d793e862a28a7ebfb30e3e8f7ba5b960e11943119d0447"
+    },
+    "heart-pulse": {
+      "set": "lucide",
+      "sha256": "1a4bd72f240fc6e3bc45d1ba7c69eb50f4d82183a0fff02082145d1a958f4cfd"
+    },
+    "flask-conical": {
+      "set": "lucide",
+      "sha256": "460da5166395bfb9bd2312d499cc73b766798053a8ee1dfb108eddd0a2e90dbb"
+    },
+    "cross": {
+      "set": "lucide",
+      "sha256": "f0b248e503220f57c86ec56de92a1dce6a60a9114c20dae5bda846e972b155a2"
+    },
+    "feather": {
+      "set": "lucide",
+      "sha256": "797527ec26e117e7b38a4851fda00272a2724d5fcf052203b7fa211ec7f85e59"
+    },
+    "horse": {
+      "set": "tabler",
+      "sha256": "f497bfb5c41f3a2f9f94421a885883bfb3b282bca47279dc66b5dfc9c6d5a22f"
+    },
+    "orbit": {
+      "set": "lucide",
+      "sha256": "e7dd9bb377ccc8ee3a276a8371afda29e7c3355806dbfc9e0cf3ba0bd720e04a"
+    },
+    "trophy": {
+      "set": "lucide",
+      "sha256": "2fd2a17a3d89fc12223a0ac1430fe7dbf6844890c7fe9eefea35b9e3cadb8d63"
+    },
+    "archive": {
+      "set": "lucide",
+      "sha256": "65c0d065da17490a8bed02c76dc794154fd81fa4c56999c6b5d4125e56facec6"
+    },
+    "zap": {
+      "set": "lucide",
+      "sha256": "6965fd14fb358e5fa7004a43b2ddab84cb28160707366e2011e7dec9a185ad7d"
+    },
+    "leaf": {
+      "set": "lucide",
+      "sha256": "f87784e883c383b1d5991ed52c13e624df83834d98435e413d0f3cb26a790593"
+    },
+    "paw-print": {
+      "set": "lucide",
+      "sha256": "ba27bc842f125ea22f221acaabcc9b832b27d1078bde9b614a94e3599f868870"
+    },
+    "telescope": {
+      "set": "lucide",
+      "sha256": "3acf01e1e93ddaed4ae5905a737d2ecd96f78cbbe594ae3dad0aa5cfe8350794"
+    },
+    "beer": {
+      "set": "lucide",
+      "sha256": "33305ef5626e2c4f6f3359851615c0fecd8abe722f12ee1eea466910f1ee7713"
+    },
+    "lock": {
+      "set": "lucide",
+      "sha256": "d5b171fc7578184bf9c70b20202e1398afeea956ca07bc896a8b88c23f1041e6"
+    },
+    "vault": {
+      "set": "lucide",
+      "sha256": "45952b7cb27e42c45b99184243560254b12383d16378d83a36a7c03befbd696f"
+    },
+    "door-open": {
+      "set": "lucide",
+      "sha256": "18089643b3227788de838e62533ae0d21150649bfd24d4d754cc2ddae9fed616"
+    },
+    "landmark": {
+      "set": "lucide",
+      "sha256": "438bc1c7d65f9509419f1f7fa11a7d45fe58888108271c0a9945b13b50922800"
+    },
+    "blend": {
+      "set": "lucide",
+      "sha256": "44ef7992e3a267ae9aaa63f16c31859378daa458b4d39474bc61640eec4a4f1d"
+    },
+    "sparkles": {
+      "set": "lucide",
+      "sha256": "5ff7dc6557dbe5068a18feb080df81e090eb0a495fa1a05e3abd8179ba53c52d"
+    },
+    "skull": {
+      "set": "lucide",
+      "sha256": "544d63f3719abac3189c9fa16977ff6804afee34efd1f643cb147f65ff357d7a"
+    },
+    "bucket": {
+      "set": "tabler",
+      "sha256": "d9e71de8e23b86469a0d620969f65a0844981af069fb0272ee47a334a65b0906"
+    },
+    "scale": {
+      "set": "lucide",
+      "sha256": "3cd7a6615329928ce4853c65f6f4505bb4a4c0dcdaf71aefd5936797a6973bbc"
+    },
+    "anchor": {
+      "set": "lucide",
+      "sha256": "976d3f3f64898307d3bfb4ea0e621d67ca8a5715065168540453bbdabd29b93e"
+    },
+    "heart": {
+      "set": "lucide",
+      "sha256": "3145bcb17f709ccd49dbaa6027d1d18d1393a7b7df5414b29c6082d2232828fd"
+    },
+    "triangle-alert": {
+      "set": "lucide",
+      "sha256": "563e5e851a38ddc378dc98e80ae650ee28180846c7ce14ba51d40bc2107c9362"
+    },
+    "circle-alert": {
+      "set": "lucide",
+      "sha256": "9297d24761982135593d8a24fa90f3b901e36ec3b79a744df61012b4bb74addc"
+    },
+    "info": {
+      "set": "lucide",
+      "sha256": "2dbeb8e85ec1aae8eedea831deb24a31b04917bceae5ce63bd49eaf07fdaf425"
+    },
+    "check": {
+      "set": "lucide",
+      "sha256": "cf5d8f45a017604917c0d74ed9c49c6926b0df780c4c9ad3ad85fb7a392bf746"
+    },
+    "cloud": {
+      "set": "lucide",
+      "sha256": "cd20f58645a810b284355420c61fc4b9fc70ea9be257fe7a7251d508832ef60a"
+    },
+    "cloud-off": {
+      "set": "lucide",
+      "sha256": "1d604c85417975248f5378283560df9668aa9d0a474edcf74d0dc6b69e1c3659"
+    },
+    "sun": {
+      "set": "lucide",
+      "sha256": "19d684776d546b673d45fc54b7dee7b22f18e0b2e673612220727e90f46fb4cf"
+    },
+    "moon": {
+      "set": "lucide",
+      "sha256": "3002badbef72a8f85358b3fe844ccac9c6e9638cc8088fb197426e8aeee6e0a9"
+    },
+    "undo-2": {
+      "set": "lucide",
+      "sha256": "e16d552ee4fca9fae9e23c967d8672532be8869fe308a7fc109ce607450c8f3b"
+    },
+    "plus": {
+      "set": "lucide",
+      "sha256": "dfcf07b39b0f4c0b422595ae488fb08c468ef4782f6ef37d0deceaadfb2a5693"
+    },
+    "search": {
+      "set": "lucide",
+      "sha256": "e0d89f53155655032f5c07fd8da930800b62b69a778d1dd76b388b9b78bf1d3f"
+    },
+    "funnel": {
+      "set": "lucide",
+      "sha256": "b7ca896c000bde4f9cf2900092456af02892803420699e40a031570089d430c6"
+    },
+    "pencil": {
+      "set": "lucide",
+      "sha256": "ad01ac9a96ecb8e35b54a505756072e9d297d6ed51dbebbd74d6605bfcc9c770"
+    },
+    "share-2": {
+      "set": "lucide",
+      "sha256": "fd4dfce27ab9a70a42d40e13059948ee7c8cb601a47190061acc841be5d32e8c"
+    },
+    "chevron-right": {
+      "set": "lucide",
+      "sha256": "2af3089fa09497d5725172b172196d193cbe8205bf70ad6f9078ce4773285001"
+    },
+    "x": {
+      "set": "lucide",
+      "sha256": "a611112e8946480120e5e96f1d849651df76fa502f6190e293defaf6c4f56b07"
+    },
+    "trash-2": {
+      "set": "lucide",
+      "sha256": "0367c1f1ea8be2af6dcd38e79c944dc2667ad725488fb9e2d4d1d8826d7b418f"
+    },
+    "ellipsis": {
+      "set": "lucide",
+      "sha256": "97c6135170637b2ef189bb40a506c897db3e1bdc5b8326a7c03309e5bca97e8d"
+    },
+    "scroll": {
+      "set": "lucide",
+      "sha256": "61b45f7b6f62873f7645a2790792d4772043758838960cc76f5c6b79f9d2fb90"
+    },
+    "user-round": {
+      "set": "lucide",
+      "sha256": "b3f1fe08a81b799a16bcbcf344b48412d2c3a9e609368f1782827ec832bf10e2"
+    },
+    "map-pin": {
+      "set": "lucide",
+      "sha256": "2c2c016ef465ff3a5115ef0c4b92b5ca331fdb7d4c98119e958100acd88fa743"
+    },
+    "treasure-chest": {
+      "set": "tabler",
+      "sha256": "ebb95140f015a84bf550009c7ba13ce50b551fd4ac97e44d30aaf5166885bee7"
+    }
+  },
+  "generated": "icons.js (only the icons listed in tools/icons-build.py)"
+}

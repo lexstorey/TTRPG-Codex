@@ -1,0 +1,125 @@
+{
+  "title": "Codex+ Settings & new campaign — passes B and C",
+  "canvas": "https://claude.ai/artifact/8rGrzqk7bBdbM87ntJM1mN",
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "1 · Choose a campaign"
+    },
+    "Password.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "2 · Party password"
+    },
+    "Who.dc.html": {
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "3 · Who's playing?"
+    },
+    "DMLock.dc.html": {
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "4 · Take the DM seat"
+    },
+    "Settings.dc.html": {
+      "x": 0,
+      "y": 1250,
+      "w": 390,
+      "h": 844,
+      "title": "5 · Settings"
+    },
+    "Setup.dc.html": {
+      "x": 470,
+      "y": 1250,
+      "w": 390,
+      "h": 844,
+      "title": "6 · Campaign setup (DM)"
+    },
+    "You.dc.html": {
+      "x": 940,
+      "y": 1250,
+      "w": 390,
+      "h": 844,
+      "title": "7 · You, on this device"
+    },
+    "Backups.dc.html": {
+      "x": 1410,
+      "y": 1250,
+      "w": 390,
+      "h": 844,
+      "title": "8 · Backups and sync"
+    },
+    "ChangePassword.dc.html": {
+      "x": 1880,
+      "y": 1250,
+      "w": 390,
+      "h": 844,
+      "title": "9 · Change the party password"
+    },
+    "Delete.dc.html": {
+      "x": 2350,
+      "y": 1250,
+      "w": 390,
+      "h": 844,
+      "title": "10 · Delete — step 2 of 3"
+    },
+    "Deleted.dc.html": {
+      "x": 2820,
+      "y": 1250,
+      "w": 390,
+      "h": 844,
+      "title": "11 · Deleted campaigns (dev)"
+    },
+    "NewName.dc.html": {
+      "x": 0,
+      "y": 2500,
+      "w": 390,
+      "h": 844,
+      "title": "12 · New campaign — name"
+    },
+    "NewPassword.dc.html": {
+      "x": 470,
+      "y": 2500,
+      "w": 390,
+      "h": 844,
+      "title": "13 · New campaign — password"
+    },
+    "NewModules.dc.html": {
+      "x": 940,
+      "y": 2500,
+      "w": 390,
+      "h": 844,
+      "title": "14 · New campaign — what it uses"
+    },
+    "NewCalendar.dc.html": {
+      "x": 1410,
+      "y": 2500,
+      "w": 390,
+      "h": 844,
+      "title": "15 · New campaign — calendar"
+    },
+    "FirstRun.dc.html": {
+      "x": 1880,
+      "y": 2500,
+      "w": 390,
+      "h": 844,
+      "title": "16 · The empty campaign — first steps"
+    },
+    "Desktop.dc.html": {
+      "x": 0,
+      "y": 3750,
+      "w": 1280,
+      "h": 800,
+      "title": "17 · Desktop — Settings"
+    }
+  }
+}

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Suggestion box</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#845c0f}a:hover{color:#5c3f08}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; background: #33261b; font-family: Inter, system-ui, sans-serif; color: #231a10; overflow: hidden">
+  <header style="display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 12px; background: #1f1712; border-bottom: 1px solid #3a2a1d">
+    <span style="flex: 1 1 auto; font-size: 19px; font-weight: 700; color: #e8c069">The Shackles</span>
+  </header>
+  <div style="position: absolute; inset: 56px 0 0; background: rgba(20,14,9,.62)"></div>
+  <section role="dialog" aria-label="Suggestion box" style="position: absolute; left: 0; right: 0; bottom: 0; top: 80px; padding: 10px 16px 22px; border-radius: 22px 22px 0 0; background: #f4ecd8; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 -10px 30px rgba(0,0,0,.35)">
+    <span style="align-self: center; width: 44px; height: 5px; border-radius: 999px; background: #cdbd95"></span>
+    <div style="display: flex; align-items: baseline; justify-content: space-between"><h2 style="margin: 0; font-size: 21px; font-weight: 700">Suggestion box</h2><a href="#" style="font-size: 14px; font-weight: 600">3 open ›</a></div>
+    <div role="radiogroup" aria-label="What kind" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 4px; border-radius: 14px; background: #e6dab9">
+      <button type="button" role="radio" aria-checked="true" style="min-height: 44px; border: 0; border-radius: 10px; background: #fbf7ec; font-size: 15px; font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,.12); cursor: pointer">A problem</button>
+      <button type="button" role="radio" aria-checked="false" style="min-height: 44px; border: 0; border-radius: 10px; background: transparent; color: #5c4a30; font-size: 15px; font-weight: 600; cursor: pointer">An idea</button>
+      <button type="button" role="radio" aria-checked="false" style="min-height: 44px; border: 0; border-radius: 10px; background: transparent; color: #5c4a30; font-size: 15px; font-weight: 600; cursor: pointer">Better</button>
+    </div>
+    <label style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 13px; font-weight: 700; color: #5c4a30">What happened</span>
+      <textarea rows="3" style="padding: 10px 12px; border-radius: 12px; border: 1px solid #b9a77f; background: #fbf7ec; font: inherit; font-size: 15px; color: #231a10; resize: none">Adding a location view on my phone does nothing after I take the photo.</textarea>
+    </label>
+    <label style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 13px; font-weight: 700; color: #5c4a30">How to make it happen (optional)</span>
+      <textarea rows="3" style="padding: 10px 12px; border-radius: 12px; border: 1px solid #b9a77f; background: #fbf7ec; font: inherit; font-size: 15px; color: #231a10; resize: none">Codex › a place › Add a view › Camera › take the photo.</textarea>
+    </label>
+    <div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: #efe4c3; font-size: 13px; color: #5c4a30">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink: 0; fill: none; stroke: #845c0f; stroke-width: 1.8; stroke-linecap: round"><path d="M7 3h10v18H7z M11 18h2"></path></svg>
+      <span style="flex: 1 1 auto">Sent with: Android 15 · Chrome 141 · web-v45.5</span>
+    </div>
+    <button type="button" style="margin-top: auto; min-height: 52px; border-radius: 14px; border: 0; background: #c18a2a; color: #1f1712; font-size: 16px; font-weight: 700; cursor: pointer">Send it</button>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

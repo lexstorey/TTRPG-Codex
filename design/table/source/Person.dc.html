@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lucas's dice</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#845c0f}a:hover{color:#5c3f08}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; display: flex; flex-direction: column; background: #f4ecd8; font-family: Inter, system-ui, sans-serif; color: #231a10; overflow: hidden">
+  <header style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 56px; padding: 0 8px; border-bottom: 1px solid #ddd0ab; flex-shrink: 0">
+    <a href="Dice.dc.html" style="justify-self: start; display: flex; align-items: center; min-height: 44px; padding: 0 10px; font-size: 15px; font-weight: 600; text-decoration: none">‹ Dice ledger</a>
+    <h1 style="margin: 0; font-size: 17px; font-weight: 700">Lucas</h1>
+    <span></span>
+  </header>
+  <main style="flex: 1 1 auto; overflow: hidden; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: center; gap: 14px">
+      <span style="display: grid; place-items: center; width: 64px; height: 64px; border-radius: 999px; background: #d1b07a; color: #1f1712; font-size: 24px; font-weight: 800">L</span>
+      <div style="display: flex; gap: 18px">
+        <div><div style="font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums">14</div><div style="font-size: 13px; color: #5c4a30">natural 20s</div></div>
+        <div><div style="font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums">6</div><div style="font-size: 13px; color: #5c4a30">natural 1s</div></div>
+      </div>
+    </div>
+    <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 14px; border: 1px dashed #b9a77f">
+      <span style="display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 700">Before the ledger</span><span style="font-size: 13px; color: #5c4a30">4 twenties · 2 ones, counted in the totals</span></span>
+      <a href="#" style="font-size: 14px; font-weight: 600">Edit</a>
+    </div>
+    <h2 style="margin: 4px 0 0; font-size: 15px; font-weight: 700">Sessions, newest first</h2>
+    <div style="border-radius: 14px; border: 1px solid #ddd0ab; background: #efe4c3; overflow: hidden">
+      <sc-for list="{{sessions}}" as="s" hint-placeholder-count="5">
+        <a href="#" style="display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 4px 12px; border-bottom: 1px solid #ddd0ab; color: #231a10; text-decoration: none">
+          <span style="flex: 1 1 auto; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 600">{{s.when}}</span><span style="font-size: 12px; color: #5c4a30">{{s.sub}}</span></span>
+          <span style="width: 54px; text-align: right; font-size: 14px; font-variant-numeric: tabular-nums"><b>{{s.t}}</b> 20s</span>
+          <span style="width: 46px; text-align: right; font-size: 14px; font-variant-numeric: tabular-nums">{{s.o}} 1s</span>
+        </a>
+      </sc-for>
+    </div>
+    <div style="font-size: 13px; color: #5c4a30">Tap a session to change its counts or delete it.</div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { sessions: [
+      { when: 'Session 24 · 17 October', sub: 'Day 22 in the campaign', t: 2, o: 1 },
+      { when: 'Session 23 · 3 October', sub: 'Day 18', t: 1, o: 0 },
+      { when: 'Session 22 · 19 September', sub: 'Day 15', t: 3, o: 1 },
+      { when: 'Session 21 · 5 September', sub: 'Day 11', t: 2, o: 2 },
+      { when: 'Session 20 · 22 August', sub: 'Day 9', t: 2, o: 0 }
+    ] };
+  }
+}
+</script>
+</body>
+</html>

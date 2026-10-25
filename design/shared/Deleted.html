@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blocking notices</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#845c0f}a:hover{color:#5c3f08}
+button{font-family:inherit}
+</style>
+<style>html,body{background:#16110c}body{display:flex;justify-content:center}</style>
+</head>
+<body>
+<div style="position: relative; width: 390px; height: 844px; background: rgb(31, 23, 18); font-family: Inter, system-ui, sans-serif; color: rgb(35, 26, 16); overflow: hidden;">
+  <div style="position: absolute; inset: 0px; background: rgba(10, 7, 4, 0.55);"></div>
+  <section role="alertdialog" aria-label="This campaign was deleted" style="position: absolute; left: 24px; right: 24px; top: 70px; padding: 20px; border-radius: 20px; background: rgb(244, 236, 216); display: flex; flex-direction: column; gap: 12px; box-shadow: rgba(0, 0, 0, 0.5) 0px 16px 40px;">
+    <span style="display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: rgb(227, 213, 174); color: rgb(92, 74, 48);"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" style="fill: none; stroke: currentcolor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;"><path d="M5 7h14 M9 7V4h6v3 M7 7l1 13h8l1-13"></path></svg></span>
+    <h2 style="margin: 0px; font-size: 20px; font-weight: 700;">This campaign was deleted</h2>
+    <p style="margin: 0px; font-size: 14px; line-height: 1.5;">Dave deleted Ptolus on another device. Nothing from this device will be saved to it. A copy is kept in the cloud for 30 days if it needs to come back.</p>
+    <button type="button" style="min-height: 50px; border-radius: 14px; border: 0px; background: rgb(193, 138, 42); color: rgb(31, 23, 18); font-size: 16px; font-weight: 700; cursor: pointer;">Choose another campaign</button>
+  </section>
+  <section role="alertdialog" aria-label="A newer version is ready" style="position: absolute; left: 24px; right: 24px; top: 400px; padding: 20px; border-radius: 20px; background: rgb(244, 236, 216); display: flex; flex-direction: column; gap: 12px; box-shadow: rgba(0, 0, 0, 0.5) 0px 16px 40px;">
+    <span style="display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: rgb(227, 213, 174); color: rgb(132, 92, 15);"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" style="fill: none; stroke: currentcolor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;"><path d="M20 12a8 8 0 1 1-2.3-5.6 M20 4v4h-4"></path></svg></span>
+    <h2 style="margin: 0px; font-size: 20px; font-weight: 700;">A newer Codex+ is ready</h2>
+    <p style="margin: 0px; font-size: 14px; line-height: 1.5;">Reload to get it. Anything you haven't saved stays in its form.</p>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0px, 1fr)); gap: 8px;">
+      <button type="button" style="min-height: 48px; border-radius: 14px; border: 1px solid rgb(185, 167, 127); background: transparent; font-size: 15px; font-weight: 600; cursor: pointer;">Later</button>
+      <button type="button" style="min-height: 48px; border-radius: 14px; border: 0px; background: rgb(193, 138, 42); color: rgb(31, 23, 18); font-size: 15px; font-weight: 700; cursor: pointer;">Reload</button>
+    </div>
+  </section>
+  <div style="position: absolute; left: 24px; right: 24px; bottom: 32px; color: rgb(230, 215, 181); font-size: 13px; line-height: 1.45;">Shown one at a time; both drawn here to compare. Only a deleted campaign blocks the app: it has no Later and no backdrop tap.</div></div>
+</body>
+</html>

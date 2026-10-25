@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Calendar, its own strip</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#e8c069}a:hover{color:#f1d08a}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; display: flex; flex-direction: column; background: #33261b; font-family: Inter, system-ui, sans-serif; color: #231a10; overflow: hidden">
+  <header style="display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 12px; background: #1f1712; border-bottom: 1px solid #3a2a1d; flex-shrink: 0">
+    <button type="button" aria-label="The Shackles, campaign menu" style="display: flex; align-items: center; gap: 6px; flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 0 4px; background: none; border: 0; color: #e8c069; font-size: 19px; font-weight: 700; text-align: left; cursor: pointer">
+      <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">The Shackles</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round"><path d="M6 9l6 6 6-6"></path></svg>
+    </button>
+    <button type="button" aria-label="Day 136, pass time" style="display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid #6e5b40; background: #2a1e15; color: #f1e4c4; font-size: 14px; font-weight: 600; cursor: pointer">
+      <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" style="fill: none; stroke: #e8c069; stroke-width: 2; stroke-linecap: round"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v4l3 2"></path></svg>Day 136</button>
+    <button type="button" aria-label="Anchored: time passes without spending supplies" aria-pressed="false" style="display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; border: 1px solid #4a3a28; background: #2a1e15; color: #bfae8c; cursor: pointer">
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round"><circle cx="12" cy="5" r="2"></circle><path d="M12 7v14M5 13a7 7 0 0 0 14 0M8 11h8"></path></svg>
+    </button>
+    <button type="button" aria-label="Cloud live" style="display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; border: 1px solid #4a3a28; background: #2a1e15; cursor: pointer">
+      <span style="width: 10px; height: 10px; border-radius: 999px; background: #4fb06b"></span>
+    </button>
+  </header>
+  <section aria-label="Calendar" style="background: #2a1e15; padding: 12px 14px 0; border-bottom: 1px solid #3a2a1d; flex-shrink: 0">
+    <div style="font-size: 13px; font-weight: 600; color: #bfae8c">Fireday · Waning Gibbous</div>
+    <h1 style="margin: 2px 0 0; font-size: 24px; font-weight: 700; color: #f1e4c4">14 Sarenith, 4712 AR</h1>
+    <div style="display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap">
+      <span style="padding: 4px 10px; border-radius: 999px; background: #c18a2a; color: #1f1712; font-size: 13px; font-weight: 700">Today · Burning Blades ends</span>
+      <span style="padding: 4px 10px; border-radius: 999px; border: 1px solid #6e5b40; color: #f1e4c4; font-size: 13px; font-weight: 600">2 events this week</span>
+    </div>
+    <nav aria-label="Calendar channels" style="display: flex; gap: 18px; padding: 12px 2px 0">
+      <a href="#" style="padding: 0 0 12px; font-size: 15px; font-weight: 700; color: #f1e4c4; text-decoration: none; border-bottom: 3px solid #c18a2a">Calendar</a>
+      <a href="#" style="padding: 0 0 12px; font-size: 15px; font-weight: 500; color: #bfae8c; text-decoration: none; border-bottom: 3px solid transparent">Events</a>
+      <a href="#" style="padding: 0 0 12px; font-size: 15px; font-weight: 500; color: #bfae8c; text-decoration: none; border-bottom: 3px solid transparent">Crafting</a>
+    </nav>
+  </section>
+  <main style="flex: 1 1 auto; overflow: hidden; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+      <sc-for list="{{week}}" as="d" hint-placeholder-count="7">
+        <div style="{{d.style}}">
+          <span style="font-size: 11px; font-weight: 600">{{d.wd}}</span>
+          <span style="font-size: 17px; font-weight: 700">{{d.n}}</span>
+        </div>
+      </sc-for>
+    </div>
+    <div style="font-size: 13px; font-weight: 700; color: #e8c069; letter-spacing: .04em; text-transform: uppercase; margin-top: 4px">Upcoming</div>
+    <sc-for list="{{events}}" as="e" hint-placeholder-count="3">
+      <a href="#" style="display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; border: 1px solid #ddd0ab; background: #efe4c3; color: #231a10; text-decoration: none">
+        <span style="min-width: 46px; padding: 6px 0; border-radius: 10px; background: #f4ecd8; border: 1px solid #cdbd95; text-align: center; font-size: 13px; font-weight: 700">{{e.d}}</span>
+        <span style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 15px; font-weight: 700">{{e.name}}</span>
+          <span style="font-size: 13px; color: #5c4a30">{{e.when}}</span>
+        </span>
+      </a>
+    </sc-for>
+  </main>
+  <nav aria-label="Main" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 6px 8px 10px; background: #1f1712; border-top: 1px solid #3a2a1d; flex-shrink: 0">
+    <sc-for list="{{slots}}" as="s" hint-placeholder-count="5">
+      <a href="#" aria-current="{{s.current}}" style="{{s.style}}">
+        <span style="{{s.bar}}"></span>
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"><path d="{{s.icon}}"></path></svg>
+        <span style="font-size: 12px; font-weight: 600">{{s.label}}</span>
+      </a>
+    </sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const wds = ['Mo', 'To', 'We', 'Oa', 'Fi', 'St', 'Su'];
+    const week = wds.map((wd, i) => { const n = 10 + i; const on = n === 14;
+      return { wd, n, style: 'display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0; border-radius: 12px; border: 1px solid ' + (on ? '#c18a2a' : '#4a3a28') + '; background: ' + (on ? '#c18a2a' : '#2a1e15') + '; color: ' + (on ? '#1f1712' : '#f1e4c4') }; });
+    const ICON = { codex: 'M5 4h11l3 3v13H5z M15 4v4h4 M8 12h8 M8 16h6', maps: 'M9 4L3 7v13l6-3 6 3 6-3V4l-6 3-6-3z M9 4v13 M15 7v13', ship: 'M4 14h16l-2.5 5h-11z M7 14V8l5-4 5 4v6 M12 4v10', calendar: 'M4 6h16v14H4z M4 10h16 M9 3v4 M15 3v4', menu: 'M5 7h14 M5 12h14 M5 17h14' };
+    const slot = (id, label) => { const on = id === 'calendar'; return { label, icon: ICON[id], current: on ? 'page' : 'false',
+      style: 'position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 56px; border-radius: 14px; text-decoration: none; color: ' + (on ? '#e8c069' : '#bfae8c') + '; background: ' + (on ? '#33261b' : 'transparent'),
+      bar: 'position: absolute; top: -6px; left: 30%; right: 30%; height: 3px; border-radius: 0 0 3px 3px; background: ' + (on ? '#c18a2a' : 'transparent') }; };
+    return {
+      week,
+      events: [{ d: 'D138', name: 'Pay the crew', when: '16 Sarenith · in 2 days' }, { d: 'D141', name: 'Free Captains’ Regatta', when: '19 Sarenith · in 5 days' }, { d: 'D150', name: 'Meet Tessa in Quent', when: '28 Sarenith · in 14 days' }],
+      slots: [slot('codex', 'Codex'), slot('maps', 'Maps'), slot('ship', 'Ship'), slot('calendar', 'Calendar'), slot('menu', 'Menu')]
+    };
+  }
+}
+</script>
+</body>
+</html>

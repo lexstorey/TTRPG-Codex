@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bastion turn, review</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#845c0f}a:hover{color:#5c3f08}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; display: flex; flex-direction: column; background: #f4ecd8; font-family: Inter, system-ui, sans-serif; color: #231a10; overflow: hidden">
+  <header style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 56px; padding: 0 8px; border-bottom: 1px solid #ddd0ab; flex-shrink: 0">
+    <button type="button" style="justify-self: start; min-height: 44px; padding: 0 10px; background: none; border: 0; color: #845c0f; font-size: 15px; font-weight: 600; cursor: pointer">Cancel</button>
+    <h1 style="margin: 0; font-size: 17px; font-weight: 700">Bastion turn · day 23</h1>
+    <span></span>
+  </header>
+  <ol aria-label="Steps" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 12px 16px 0; list-style: none; flex-shrink: 0">
+    <li style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700"><span style="height: 4px; border-radius: 999px; background: #845c0f"></span>Who takes it</li>
+    <li style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700"><span style="height: 4px; border-radius: 999px; background: #845c0f"></span>Orders</li>
+    <li style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700"><span style="height: 4px; border-radius: 999px; background: #c18a2a"></span>Review</li>
+  </ol>
+  <main style="flex: 1 1 auto; overflow: hidden; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px">
+    <h2 style="margin: 0; font-size: 20px; font-weight: 700">Tidewater Rock</h2>
+    <div style="border-radius: 14px; border: 1px solid #ddd0ab; background: #efe4c3; overflow: hidden">
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="3">
+        <div style="display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 6px 12px; border-bottom: 1px solid #ddd0ab">
+          <span style="width: 80px; font-size: 15px; font-weight: 700">{{r.fac}}</span>
+          <span style="flex: 1 1 auto; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600">{{r.order}}</span><span style="font-size: 12px; color: #5c4a30">{{r.sub}}</span></span>
+        </div>
+      </sc-for>
+    </div>
+    <div style="padding: 12px; border-radius: 14px; border: 1px solid #ddd0ab; background: #efe4c3; display: flex; flex-direction: column; gap: 8px">
+      <div style="font-size: 15px; font-weight: 700">Bastion event</div>
+      <div style="font-size: 13px; color: #5c4a30">The DM rolls on the events table at the table. Pick what came up, or leave it as no event.</div>
+      <span style="display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid #b9a77f; background: #fbf7ec; font-size: 15px">All is well<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="fill: none; stroke: #845c0f; stroke-width: 2.2; stroke-linecap: round"><path d="M6 9l6 6 6-6"></path></svg></span>
+    </div>
+    <div style="font-size: 13px; color: #5c4a30">Finishing writes the orders to the bastion's log, adds what was made to the party's treasure when it is ready, and sets the next turn for day 30.</div>
+  </main>
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 10px 16px 16px; border-top: 1px solid #ddd0ab; flex-shrink: 0">
+    <a href="Turn.dc.html" style="display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 14px; border: 1px solid #b9a77f; color: #231a10; font-size: 15px; font-weight: 600; text-decoration: none">Back</a>
+    <button type="button" style="min-height: 52px; border-radius: 14px; border: 0; background: #c18a2a; color: #1f1712; font-size: 16px; font-weight: 700; cursor: pointer">Finish the turn</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { rows: [
+      { fac: 'Smithy', order: 'Craft · grappling hooks ×4', sub: 'Ready on day 30' },
+      { fac: 'Garden', order: 'Harvest · healing herbs', sub: 'Ready on day 30' }    ] };
+  }
+}
+</script>
+</body>
+</html>

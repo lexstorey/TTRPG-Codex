@@ -1,0 +1,69 @@
+{
+  "title": "Codex+ Ship — pass D",
+  "canvas": "https://claude.ai/artifact/DkZisNSruJQnhQmuRJuyUt",
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "1 · Helm"
+    },
+    "Stores.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "2 · Stores"
+    },
+    "Loadout.dc.html": {
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "3 · Loadout"
+    },
+    "Actions.dc.html": {
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "4 · Actions"
+    },
+    "Fleet.dc.html": {
+      "x": 0,
+      "y": 1250,
+      "w": 390,
+      "h": 844,
+      "title": "5 · Fleet"
+    },
+    "Favour.dc.html": {
+      "x": 470,
+      "y": 1250,
+      "w": 390,
+      "h": 844,
+      "title": "6 · Captain’s Favour"
+    },
+    "Damage.dc.html": {
+      "x": 940,
+      "y": 1250,
+      "w": 390,
+      "h": 844,
+      "title": "7 · Tap a part — damage and repair"
+    },
+    "Adjust.dc.html": {
+      "x": 1410,
+      "y": 1250,
+      "w": 390,
+      "h": 844,
+      "title": "8 · Tap a store — change it"
+    },
+    "Desktop.dc.html": {
+      "x": 0,
+      "y": 2500,
+      "w": 1280,
+      "h": 800,
+      "title": "9 · Desktop — Helm"
+    }
+  }
+}

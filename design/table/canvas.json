@@ -1,0 +1,62 @@
+{
+  "title": "Codex+ Table & DM — passes G and H",
+  "canvas": "https://claude.ai/artifact/Sp4DZwrUG1GFUAoufnwqC1",
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "1 · Table — the party"
+    },
+    "NextGame.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "2 · Next game"
+    },
+    "Dice.dc.html": {
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "3 · Dice ledger"
+    },
+    "Person.dc.html": {
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "4 · Tap a person — their sessions"
+    },
+    "Coins.dc.html": {
+      "x": 1880,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "5 · Coins, and documents"
+    },
+    "DM.dc.html": {
+      "x": 0,
+      "y": 1250,
+      "w": 390,
+      "h": 844,
+      "title": "6 · DM Screen"
+    },
+    "Dossier.dc.html": {
+      "x": 470,
+      "y": 1250,
+      "w": 390,
+      "h": 844,
+      "title": "7 · A player's dossier"
+    },
+    "Desktop.dc.html": {
+      "x": 0,
+      "y": 2500,
+      "w": 1280,
+      "h": 800,
+      "title": "8 · Desktop — Table"
+    }
+  }
+}

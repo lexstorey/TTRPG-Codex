@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A bastion</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#845c0f}a:hover{color:#5c3f08}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; display: flex; flex-direction: column; background: #f4ecd8; font-family: Inter, system-ui, sans-serif; color: #231a10; overflow: hidden">
+  <header style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 56px; padding: 0 8px; border-bottom: 1px solid #ddd0ab; flex-shrink: 0">
+    <a href="Main.dc.html" style="justify-self: start; display: flex; align-items: center; min-height: 44px; padding: 0 10px; font-size: 15px; font-weight: 600; text-decoration: none">‹ Holdings</a>
+    <h1 style="margin: 0; font-size: 17px; font-weight: 700">Bastion</h1>
+    <a href="#" style="justify-self: end; display: flex; align-items: center; min-height: 44px; padding: 0 10px; font-size: 15px; font-weight: 600; text-decoration: none">Edit</a>
+  </header>
+  <main style="flex: 1 1 auto; overflow: hidden; display: flex; flex-direction: column">
+    <div style="position: relative; height: 140px; background: #4f6e5d; flex-shrink: 0">
+      <span style="position: absolute; right: 12px; bottom: 10px; display: flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 999px; background: rgba(20,14,9,.72); color: #f1e4c4; font-size: 13px; font-weight: 600">Open its chart</span>
+    </div>
+    <div style="padding: 12px 16px; display: flex; flex-direction: column; gap: 12px">
+      <div>
+        <h2 style="margin: 0; font-size: 24px; font-weight: 700">Tidewater Rock</h2>
+        <div style="margin-top: 2px; font-size: 14px; color: #5c4a30">Owned island · held by the whole party</div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+        <sc-for list="{{stats}}" as="s" hint-placeholder-count="3"><span style="display: flex; flex-direction: column; padding: 8px 10px; border-radius: 12px; background: #efe4c3; border: 1px solid #ddd0ab"><span style="font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums">{{s.v}}</span><span style="font-size: 12px; color: #5c4a30">{{s.k}}</span></span></sc-for>
+      </div>
+      <div style="display: flex; align-items: baseline; justify-content: space-between"><h3 style="margin: 0; font-size: 15px; font-weight: 700">Special facilities · 2 of 2</h3><span style="font-size: 13px; color: #5c4a30">Level 5</span></div>
+      <div style="border-radius: 14px; border: 1px solid #ddd0ab; background: #efe4c3; overflow: hidden">
+        <sc-for list="{{special}}" as="f" hint-placeholder-count="2">
+          <a href="Facility.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 12px; border-bottom: 1px solid #ddd0ab; color: #231a10; text-decoration: none">
+            <span style="display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #845c0f; color: #f4ecd8"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"><path d="{{f.icon}}"></path></svg></span>
+            <span style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 15px; font-weight: 700">{{f.name}}</span><span style="font-size: 13px; color: #5c4a30">{{f.sub}}</span></span>
+            <span style="{{f.tag}}">{{f.order}}</span>
+          </a>
+        </sc-for>
+      </div>
+      <h3 style="margin: 0; font-size: 15px; font-weight: 700">Basic facilities</h3>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap">
+        <sc-for list="{{basic}}" as="b" hint-placeholder-count="4"><a href="Facility.dc.html" style="display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px 0 6px; border-radius: 999px; border: 1px solid #b9a77f; color: #231a10; font-size: 14px; font-weight: 600; text-decoration: none"><span style="display: grid; place-items: center; width: 28px; height: 28px; border-radius: 999px; background: #e3d5ae; color: #845c0f"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"><path d="{{b.icon}}"></path></svg></span>{{b.name}}</a></sc-for>
+      </div>
+    </div>
+  </main>
+  <div style="padding: 10px 16px 16px; border-top: 1px solid #ddd0ab; flex-shrink: 0">
+    <a href="Turn.dc.html" style="display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 14px; background: #c18a2a; color: #1f1712; font-size: 16px; font-weight: 700; text-decoration: none">Take this bastion's turn</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tag = on => 'flex-shrink: 0; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; ' + (on ? 'background: #845c0f; color: #f4ecd8' : 'border: 1px solid #b9a77f; color: #5c4a30');
+    return {
+      stats: [{ v: '4', k: 'Defenders' }, { v: '6', k: 'Crew here' }, { v: '3', k: 'Hirelings' }],
+      special: [
+        { name: 'Smithy', sub: 'Roomy · 2 hirelings', order: 'Craft', tag: tag(true), icon: 'M4 14h10l2-4h4 M6 14v4h8v-4 M9 18v2h4v-2' },
+        { name: 'Garden', sub: 'Herb garden · 1 hireling', order: 'No order yet', tag: tag(false), icon: 'M12 20V10 M12 10c0-4 3-6 7-6 0 4-3 6-7 6z M12 13c0-3-2-5-6-5 0 3 2 5 6 5z' }
+      ],
+      basic: [
+        { name: 'Bedroom', icon: 'M3 18v-7h18v7 M3 14h18 M6 11V8h5v3 M3 18v2 M21 18v2' },
+        { name: 'Dining room', icon: 'M4 10h16 M6 10v9 M18 10v9 M9 3v4 M12 3v4 M15 3v4' },
+        { name: 'Storage', icon: 'M4 8l8-4 8 4v10l-8 4-8-4z M4 8l8 4 8-4 M12 12v10' },
+        { name: 'Courtyard', icon: 'M12 21v-6 M12 15a5 5 0 1 0 0.01 0 M5 21h14' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

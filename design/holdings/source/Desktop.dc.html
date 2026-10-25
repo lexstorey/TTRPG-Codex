@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Holdings on a desktop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#e8c069}a:hover{color:#f1d08a}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; display: flex; background: #33261b; font-family: Inter, system-ui, sans-serif; color: #f1e4c4; overflow: hidden">
+  <nav aria-label="Groups" style="width: 72px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 0; background: #17110d; border-right: 1px solid #2a1e15">
+    <span aria-hidden="true" style="display: grid; place-items: center; width: 48px; height: 48px; border-radius: 16px; background: #c18a2a; color: #1f1712; font-size: 20px; font-weight: 800">S</span>
+    <span style="width: 32px; height: 2px; margin: 2px 0; border-radius: 2px; background: #3a2a1d"></span>
+    <sc-for list="{{rail}}" as="g" hint-placeholder-count="7">
+      <a href="#" aria-label="{{g.label}}" aria-current="{{g.current}}" style="position: relative; display: grid; place-items: center; width: 48px; height: 48px; text-decoration: none">
+        <span style="{{g.pill}}"></span>
+        <span style="{{g.tile}}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"><path d="{{g.icon}}"></path></svg></span>
+      </a>
+    </sc-for>
+  </nav>
+  <aside aria-label="Channels" style="width: 248px; flex-shrink: 0; display: flex; flex-direction: column; background: #1f1712; border-right: 1px solid #2a1e15">
+    <div style="padding: 14px 16px; border-bottom: 1px solid #3a2a1d">
+      <div style="font-size: 17px; font-weight: 700; color: #e8c069">The Shackles ▾</div>
+      <div style="font-size: 13px; color: #bfae8c">Dave · DM</div>
+    </div>
+    <div style="padding: 12px 8px; display: flex; flex-direction: column; gap: 2px">
+      <div style="padding: 6px 8px; font-size: 12px; font-weight: 700; color: #bfae8c; letter-spacing: .05em; text-transform: uppercase">Holdings</div>
+      <a href="#" style="display: flex; align-items: center; min-height: 38px; padding: 0 12px; margin-left: 8px; border-radius: 10px; text-decoration: none; font-size: 15px; font-weight: 700; color: #1f1712; background: #e8c069">Tidewater Rock</a>
+      <a href="#" style="display: flex; align-items: center; min-height: 38px; padding: 0 12px; margin-left: 8px; border-radius: 10px; text-decoration: none; font-size: 15px; font-weight: 500; color: #d9c9a6">Facility reference</a>
+      <a href="#" style="display: flex; align-items: center; min-height: 38px; padding: 0 12px; margin-left: 8px; border-radius: 10px; text-decoration: none; font-size: 15px; font-weight: 500; color: #d9c9a6">Events table</a>
+    </div>
+  </aside>
+  <main style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column">
+    <header style="display: flex; align-items: center; gap: 16px; height: 64px; padding: 0 24px; border-bottom: 1px solid #3a2a1d; background: #2a1e15; flex-shrink: 0">
+      <h1 style="margin: 0; font-size: 20px; font-weight: 700">Tidewater Rock</h1>
+      <span style="font-size: 14px; color: #bfae8c">Owned island · bastion level 5</span>
+      <span style="flex: 1 1 auto"></span>
+      <span style="font-size: 14px; color: #e6d7b5">Turn due day 23</span>
+      <button type="button" style="min-height: 40px; padding: 0 16px; border-radius: 12px; border: 0; background: #c18a2a; color: #1f1712; font-size: 14px; font-weight: 700; cursor: pointer">Take the turn</button>
+    </header>
+    <div style="flex: 1 1 auto; padding: 20px 24px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-content: start; color: #231a10">
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <div style="height: 200px; border-radius: 16px; background: #4f6e5d"></div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+          <sc-for list="{{stats}}" as="s" hint-placeholder-count="3"><span style="display: flex; flex-direction: column; padding: 10px 12px; border-radius: 12px; background: #efe4c3; border: 1px solid #ddd0ab"><span style="font-size: 20px; font-weight: 700">{{s.v}}</span><span style="font-size: 12px; color: #5c4a30">{{s.k}}</span></span></sc-for>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <div style="font-size: 15px; font-weight: 700; color: #f1e4c4">Special facilities · 2 of 2</div>
+        <sc-for list="{{facs}}" as="f" hint-placeholder-count="2">
+          <a href="#" style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; border: 1px solid #ddd0ab; background: #efe4c3; color: #231a10; text-decoration: none">
+            <span style="flex: 1 1 auto; display: flex; flex-direction: column"><span style="font-size: 16px; font-weight: 700">{{f.name}}</span><span style="font-size: 13px; color: #5c4a30">{{f.sub}}</span></span>
+            <span style="padding: 4px 10px; border-radius: 999px; background: #845c0f; color: #f4ecd8; font-size: 12px; font-weight: 700">{{f.order}}</span>
+          </a>
+        </sc-for>
+        <div style="font-size: 15px; font-weight: 700; color: #f1e4c4; margin-top: 6px">Basic facilities</div>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{basic}}" as="b" hint-placeholder-count="4"><span style="display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 8px; border-radius: 999px; border: 1px solid #6e5b40; color: #f1e4c4; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="fill: none; stroke: #e8c069; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"><path d="{{b.icon}}"></path></svg>{{b.name}}</span></sc-for></div>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const ICON = { codex: 'M5 4h11l3 3v13H5z M15 4v4h4 M8 12h8 M8 16h6', maps: 'M9 4L3 7v13l6-3 6 3 6-3V4l-6 3-6-3z M9 4v13 M15 7v13', ship: 'M4 14h16l-2.5 5h-11z M7 14V8l5-4 5 4v6 M12 4v10', holdings: 'M4 20V9l8-5 8 5v11 M8 20v-6h8v6', calendar: 'M4 6h16v14H4z M4 10h16 M9 3v4 M15 3v4', table: 'M3 10h18 M5 10v9 M19 10v9 M7 6h10l2 4H5z', dm: 'M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z' };
+    const g = (id, label, on) => ({ label, icon: ICON[id], current: on ? 'page' : 'false',
+      pill: 'position: absolute; left: -12px; top: ' + (on ? 8 : 18) + 'px; bottom: ' + (on ? 8 : 18) + 'px; width: 4px; border-radius: 0 4px 4px 0; background: ' + (on ? '#e8c069' : 'transparent'),
+      tile: 'display: grid; place-items: center; width: 48px; height: 48px; border-radius: ' + (on ? 14 : 24) + 'px; background: ' + (on ? '#c18a2a' : '#2a1e15') + '; color: ' + (on ? '#1f1712' : '#bfae8c') });
+    return {
+      rail: [g('codex', 'Codex', false), g('maps', 'Maps', false), g('ship', 'Ship', false), g('holdings', 'Holdings', true), g('calendar', 'Calendar', false), g('table', 'Table', false), g('dm', 'DM', false)],
+      stats: [{ v: '4', k: 'Defenders' }, { v: '6', k: 'Crew here' }, { v: '3', k: 'Hirelings' }],
+      facs: [{ name: 'Smithy', sub: 'Roomy · 2 hirelings', order: 'Craft' }, { name: 'Garden', sub: 'Herb garden · 1 hireling', order: 'Harvest' }],
+      basic: [
+        { name: 'Bedroom', icon: 'M3 18v-7h18v7 M3 14h18 M6 11V8h5v3 M3 18v2 M21 18v2' },
+        { name: 'Dining room', icon: 'M4 10h16 M6 10v9 M18 10v9 M9 3v4 M12 3v4 M15 3v4' },
+        { name: 'Storage', icon: 'M4 8l8-4 8 4v10l-8 4-8-4z M4 8l8 4 8-4 M12 12v10' },
+        { name: 'Courtyard', icon: 'M12 21v-6 M12 15a5 5 0 1 0 0.01 0 M5 21h14' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

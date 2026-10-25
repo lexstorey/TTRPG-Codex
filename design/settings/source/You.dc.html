@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>You, on this device</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#845c0f}a:hover{color:#5c3f08}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; display: flex; flex-direction: column; background: #f4ecd8; font-family: Inter, system-ui, sans-serif; color: #231a10; overflow: hidden">
+  <header style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 56px; padding: 0 8px; border-bottom: 1px solid #ddd0ab; flex-shrink: 0">
+    <a href="Settings.dc.html" style="justify-self: start; display: flex; align-items: center; min-height: 44px; padding: 0 10px; font-size: 15px; font-weight: 600; text-decoration: none">‹ Settings</a>
+    <h1 style="margin: 0; font-size: 17px; font-weight: 700">You</h1>
+    <span></span>
+  </header>
+  <main style="flex: 1 1 auto; overflow: hidden; padding: 16px 14px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: center; gap: 14px">
+      <span style="position: relative; display: grid; place-items: center; width: 72px; height: 72px; border-radius: 999px; background: #8fb3a0; color: #1f1712; font-size: 28px; font-weight: 800">A
+        <span style="position: absolute; right: -2px; bottom: -2px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 999px; background: #845c0f; color: #f4ecd8; border: 2px solid #f4ecd8"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round"><path d="M4 8h3l2-3h6l2 3h3v12H4z M12 10a3 3 0 1 0 0.01 0"></path></svg></span></span>
+      <div style="flex: 1 1 auto"><div style="font-size: 22px; font-weight: 700">Alex</div><div style="font-size: 14px; color: #5c4a30">Playing [Alex’s character] · Bosun</div></div>
+    </div>
+    <div style="border-radius: 14px; border: 1px solid #ddd0ab; background: #efe4c3; overflow: hidden">
+      <sc-for list="{{profile}}" as="r" hint-placeholder-count="3">
+        <a href="#" style="display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 0 12px; border-bottom: 1px solid #ddd0ab; color: #231a10; text-decoration: none"><span style="flex: 1 1 auto; font-size: 15px; font-weight: 600">{{r.k}}</span><span style="font-size: 14px; color: #5c4a30">{{r.v}}</span><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="fill: none; stroke: #6e5b40; stroke-width: 2.2; stroke-linecap: round"><path d="M9 6l6 6-6 6"></path></svg></a>
+      </sc-for>
+    </div>
+    <div style="padding: 4px 6px 0; font-size: 12px; font-weight: 700; color: #5c4a30; letter-spacing: .05em; text-transform: uppercase">This device</div>
+    <div style="border-radius: 14px; border: 1px solid #ddd0ab; background: #efe4c3; overflow: hidden">
+      <sc-for list="{{device}}" as="d" hint-placeholder-count="2">
+        <label style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 4px 12px; border-bottom: 1px solid #ddd0ab; cursor: pointer">
+          <span style="flex: 1 1 auto; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 600">{{d.k}}</span><span style="font-size: 12px; color: #5c4a30">{{d.sub}}</span></span>
+          <span role="switch" aria-checked="{{d.on}}" style="{{d.track}}"><span style="{{d.knob}}"></span></span>
+        </label>
+      </sc-for>
+    </div>
+    <button type="button" style="min-height: 48px; border-radius: 14px; border: 1px solid #b9a77f; background: transparent; font-size: 15px; font-weight: 600; cursor: pointer">Put Codex+ on the home screen</button>
+    <button type="button" style="min-height: 48px; border-radius: 14px; border: 1px solid #b9a77f; background: transparent; color: #8a2f20; font-size: 15px; font-weight: 600; cursor: pointer">Sign out of The Shackles on this device</button>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const sw = (k, sub, on) => ({ k, sub, on: on ? 'true' : 'false',
+      track: 'position: relative; flex-shrink: 0; width: 46px; height: 28px; border-radius: 999px; background: ' + (on ? '#845c0f' : '#cdbd95'),
+      knob: 'position: absolute; top: 3px; left: ' + (on ? 21 : 3) + 'px; width: 22px; height: 22px; border-radius: 999px; background: #fbf7ec' });
+    return {
+      profile: [{ k: 'Who you are', v: 'Alex' }, { k: 'Character', v: '[Alex’s character]' }, { k: 'Portrait', v: 'Change' }],
+      device: [sw('Vibrate on taps', 'Small buzz on saves and markers', true), sw('Keep me signed in', 'For 48 hours on this device', true)]
+    };
+  }
+}
+</script>
+</body>
+</html>

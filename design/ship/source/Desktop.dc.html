@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ship on a desktop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#e8c069}a:hover{color:#f1d08a}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; display: flex; background: #33261b; font-family: Inter, system-ui, sans-serif; color: #f1e4c4; overflow: hidden">
+  <nav aria-label="Groups" style="width: 72px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 0; background: #17110d; border-right: 1px solid #2a1e15">
+    <span aria-hidden="true" style="display: grid; place-items: center; width: 48px; height: 48px; border-radius: 16px; background: #c18a2a; color: #1f1712; font-size: 20px; font-weight: 800">S</span>
+    <span style="width: 32px; height: 2px; margin: 2px 0; border-radius: 2px; background: #3a2a1d"></span>
+    <sc-for list="{{rail}}" as="g" hint-placeholder-count="7">
+      <a href="#" aria-label="{{g.label}}" aria-current="{{g.current}}" style="position: relative; display: grid; place-items: center; width: 48px; height: 48px; text-decoration: none">
+        <span style="{{g.pill}}"></span>
+        <span style="{{g.tile}}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"><path d="{{g.icon}}"></path></svg></span>
+      </a>
+    </sc-for>
+  </nav>
+  <aside aria-label="Channels" style="width: 248px; flex-shrink: 0; display: flex; flex-direction: column; background: #1f1712; border-right: 1px solid #2a1e15">
+    <div style="padding: 14px 16px; border-bottom: 1px solid #3a2a1d">
+      <div style="font-size: 17px; font-weight: 700; color: #e8c069">The Shackles ▾</div>
+      <div style="font-size: 13px; color: #bfae8c">Dave · DM</div>
+    </div>
+    <div style="padding: 12px 8px; display: flex; flex-direction: column; gap: 2px">
+      <div style="padding: 6px 8px; font-size: 12px; font-weight: 700; color: #bfae8c; letter-spacing: .05em; text-transform: uppercase">Ship · The Eternal</div>
+      <sc-for list="{{chans}}" as="c" hint-placeholder-count="6"><a href="#" style="{{c.style}}">{{c.label}}</a></sc-for>
+    </div>
+  </aside>
+  <main style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column">
+    <header style="display: flex; align-items: center; gap: 16px; height: 64px; padding: 0 24px; border-bottom: 1px solid #3a2a1d; background: #2a1e15; flex-shrink: 0">
+      <h1 style="margin: 0; font-size: 20px; font-weight: 700">Helm</h1>
+      <span style="font-size: 14px; color: #bfae8c">Brigantine · Captain Guy</span>
+      <span style="flex: 1 1 auto"></span>
+      <a href="#" style="display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 12px; background: #f3d9a4; color: #3d2a0c; font-size: 14px; font-weight: 600; text-decoration: none">Hull at 74% · 2 to watch</a>
+    </header>
+    <div style="flex: 1 1 auto; padding: 20px 24px; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; align-content: start; color: #231a10">
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-content: start">
+        <sc-for list="{{gauges}}" as="g" hint-placeholder-count="6">
+          <a href="#" style="display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 14px; border: 1px solid #ddd0ab; background: #efe4c3; color: #231a10; text-decoration: none">
+            <span style="font-size: 12px; font-weight: 700; color: #5c4a30">{{g.label}}</span>
+            <span style="display: flex; align-items: baseline; gap: 4px"><span style="font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums">{{g.value}}</span><span style="font-size: 13px; color: #5c4a30">{{g.of}}</span></span>
+            <span style="height: 6px; border-radius: 999px; background: #ddd0ab; overflow: hidden"><span style="{{g.bar}}"></span></span>
+            <span style="font-size: 12px; color: #5c4a30">{{g.sub}}</span>
+          </a>
+        </sc-for>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <div style="border-radius: 14px; border: 1px solid #ddd0ab; background: #efe4c3; overflow: hidden">
+          <div style="padding: 10px 14px; font-size: 15px; font-weight: 700; border-bottom: 1px solid #ddd0ab">Parts</div>
+          <sc-for list="{{parts}}" as="p" hint-placeholder-count="4">
+            <a href="#" style="display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 14px; border-bottom: 1px solid #ddd0ab; color: #231a10; text-decoration: none">
+              <span style="width: 72px; font-size: 15px; font-weight: 700">{{p.name}}</span>
+              <span style="flex: 1 1 auto; height: 6px; border-radius: 999px; background: #ddd0ab; overflow: hidden"><span style="{{p.bar}}"></span></span>
+              <span style="width: 110px; text-align: right; font-size: 13px; color: #5c4a30; font-variant-numeric: tabular-nums">{{p.hp}} · AC {{p.ac}}</span>
+            </a>
+          </sc-for>
+        </div>
+        <div style="padding: 12px 14px; border-radius: 14px; border: 1px solid #ddd0ab; background: #efe4c3">
+          <div style="display: flex; justify-content: space-between; font-size: 15px; font-weight: 700">Stats<a href="#" style="font-size: 13px; color: #845c0f">Edit</a></div>
+          <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 8px; text-align: center">
+            <sc-for list="{{stats}}" as="s" hint-placeholder-count="6"><span style="display: flex; flex-direction: column; padding: 6px 0; border-radius: 10px; background: #f4ecd8"><span style="font-size: 11px; font-weight: 700; color: #5c4a30">{{s.k}}</span><span style="font-size: 17px; font-weight: 700">{{s.v}}</span></span></sc-for>
+          </div>
+          <div style="margin-top: 8px; font-size: 12px; color: #5c4a30">House rule: every ship check uses morale, +5. The scores are for reference.</div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const ICON = { codex: 'M5 4h11l3 3v13H5z M15 4v4h4 M8 12h8 M8 16h6', maps: 'M9 4L3 7v13l6-3 6 3 6-3V4l-6 3-6-3z M9 4v13 M15 7v13', ship: 'M4 14h16l-2.5 5h-11z M7 14V8l5-4 5 4v6 M12 4v10', holdings: 'M4 20V9l8-5 8 5v11 M8 20v-6h8v6', calendar: 'M4 6h16v14H4z M4 10h16 M9 3v4 M15 3v4', table: 'M3 10h18 M5 10v9 M19 10v9 M7 6h10l2 4H5z', dm: 'M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z' };
+    const g = (id, label, on) => ({ label, icon: ICON[id], current: on ? 'page' : 'false',
+      pill: 'position: absolute; left: -12px; top: ' + (on ? 8 : 18) + 'px; bottom: ' + (on ? 8 : 18) + 'px; width: 4px; border-radius: 0 4px 4px 0; background: ' + (on ? '#e8c069' : 'transparent'),
+      tile: 'display: grid; place-items: center; width: 48px; height: 48px; border-radius: ' + (on ? 14 : 24) + 'px; background: ' + (on ? '#c18a2a' : '#2a1e15') + '; color: ' + (on ? '#1f1712' : '#bfae8c') });
+    const c = (label, on) => ({ label, style: 'display: flex; align-items: center; min-height: 38px; padding: 0 12px; margin-left: 8px; border-radius: 10px; text-decoration: none; font-size: 15px; font-weight: ' + (on ? 700 : 500) + '; color: ' + (on ? '#1f1712' : '#d9c9a6') + '; background: ' + (on ? '#e8c069' : 'transparent') });
+    const bar = (pct, tone) => 'display: block; height: 100%; width: ' + pct + '%; border-radius: 999px; background: ' + (tone || '#845c0f');
+    return {
+      rail: [g('codex', 'Codex', false), g('maps', 'Maps', false), g('ship', 'Ship', true), g('holdings', 'Holdings', false), g('calendar', 'Calendar', false), g('table', 'Table', false), g('dm', 'DM', false)],
+      chans: ['Helm', 'Stores', 'Loadout', 'Actions', 'Fleet', 'Captain’s Favour'].map((l, i) => c(l, i === 0)),
+      gauges: [
+        { label: 'Supplies', value: '21', of: 'days', bar: bar(70), sub: '143 left · 7 a day for 72 crew' },
+        { label: 'Crew', value: '72', of: 'of 80', bar: bar(90), sub: 'No one spare' },
+        { label: 'Morale', value: '20', of: 'of 20', bar: bar(100, '#4f7d3f'), sub: '+5 to every ship check' },
+        { label: 'Hull', value: '223', of: 'of 300', bar: bar(74, '#b0632b'), sub: '77 to repair' },
+        { label: 'Cargo', value: '18.8', of: 'of 100 t', bar: bar(19), sub: '81 tons free' },
+        { label: 'Infamy', value: '36', of: '', bar: bar(60), sub: 'An imposition is ready' }
+      ],
+      parts: [
+        { name: 'Hull', hp: '223 / 300', ac: 15, bar: bar(74, '#b0632b') }, { name: 'Helm', hp: '50 / 50', ac: 18, bar: bar(100) },
+        { name: 'Sails', hp: '100 / 100', ac: 12, bar: bar(100) }, { name: 'Weapons', hp: '50 / 50', ac: 15, bar: bar(100) }
+      ],
+      stats: [{ k: 'STR', v: 20 }, { k: 'DEX', v: 7 }, { k: 'CON', v: 20 }, { k: 'INT', v: 0 }, { k: 'WIS', v: 0 }, { k: 'CHA', v: 0 }]
+    };
+  }
+}
+</script>
+</body>
+</html>

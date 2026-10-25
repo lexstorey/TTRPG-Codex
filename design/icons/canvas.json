@@ -1,0 +1,55 @@
+{
+  "title": "Codex+ Icons — pass I",
+  "canvas": "https://claude.ai/artifact/J5eWuky9WUJjYkiNguvCzD",
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "1 · The groups and the bottom bar"
+    },
+    "Channels.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "2 · Every group's channels"
+    },
+    "Rooms.dc.html": {
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 1120,
+      "title": "3 · Every bastion room"
+    },
+    "States.dc.html": {
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "4 · Berths, alerts, sync and the day"
+    },
+    "Actions.dc.html": {
+      "x": 1880,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "5 · Buttons and Codex types"
+    },
+    "Menu.dc.html": {
+      "x": 0,
+      "y": 1370,
+      "w": 390,
+      "h": 844,
+      "title": "6 · In use — Menu"
+    },
+    "Desktop.dc.html": {
+      "x": 0,
+      "y": 2340,
+      "w": 1280,
+      "h": 800,
+      "title": "7 · In use — the desktop rail"
+    }
+  }
+}
