@@ -11,10 +11,10 @@
 
 const Render = {
   all() {
-    // v41.5: a campaign with the Ship feature off has no ship to name.
-    document.getElementById('shipTitle').textContent = App.featureEnabled('ship')
-      ? state.ship.name : (state.campaign.name || 'Campaign');
-    document.getElementById('campaignSub').textContent = `${state.campaign.name} • ${App.displayName(state.settings.playerName) || 'Unknown crew'}`;
+    // v45.1: the header names the campaign (the registry's name, as the gates
+    // do), not the ship; the ship's name returns in Ship's own strip (v45.2).
+    document.getElementById('shipTitle').textContent = Campaign.displayName();
+    document.getElementById('campaignSub').textContent = App.displayName(state.settings.playerName) || 'No profile chosen';
     // v39: nav is player-customisable; rebuild if the layout signature changed
     // (cheap no-op otherwise, so it's safe on every render).
     if (App.renderNav) App.renderNav();
@@ -702,7 +702,7 @@ const Render = {
       <button type="button" class="rail-icon-btn doc-edit" aria-label="Edit ${Utils.esc(d.title || 'document')}" onclick="Forms.document('${d.id}')">✎</button>
     </div>`;
     };
-    const docs = (state.documents || []).map(docRow).join('') || '<div class="empty empty-compact empty-centered">No documents linked yet. Add homebrew rules, sailing rules, or anything else the crew needs.</div>';
+    const docs = (state.documents || []).map(docRow).join('') || '<div class="empty empty-compact empty-centered">No documents linked yet. Add homebrew rules, sailing rules, or anything else the party needs.</div>';
 
     document.getElementById('screen-admin').innerHTML = `
       <div class="screen-title"><h2>Admin</h2></div>
@@ -732,19 +732,19 @@ const Render = {
     document.getElementById('screen-more').innerHTML = `
       <div class="screen-title"><h2>More</h2></div>
       <div class="more-group">
-        <div class="more-group-title">Crew &amp; records</div>
+        <div class="more-group-title">Party &amp; records</div>
         <div class="lrow-list">
           ${Components.moreHubRow('Party Roster', 'Players, the DM, character names and portraits', (state.roster || []).filter(r => (r.character || '').trim()).length + '/' + (state.roster || []).length, "App.openPartyRoster()")}
           ${Components.moreHubRow('Customise Menu', 'Reorder, hide, or pull out your own nav buttons', App.getNavPrefs().shown.length + ' shown', "Forms.menuCustomize()")}
           ${App.featureEnabled('ship') ? Components.moreHubRow('Officer Roster', 'Assign ship roles to the crew', `${officersFilled}/${(state.officers || []).length}`, "App.openOfficers()") : ''}
           ${Components.moreHubRow('Suggestion Box', 'Submit bugs, feature requests and improvements', (App.suggestionOpenCount ? App.suggestionOpenCount() : 0), "App.openSuggestionBox()")}
-          ${App.isDM() ? Components.moreHubRow('Campaign app settings', 'Crew profiles, features, and campaigns', 'DM', "Forms.campaignAdmin()") : ''}
+          ${App.isDM() ? Components.moreHubRow('Campaign app settings', 'Party profiles, features, and campaigns', 'DM', "Forms.campaignAdmin()") : ''}
           ${App.isDM() ? Components.moreHubRow('Past Log', 'Recent campaign activity', state.log.length, "App.openLog()") : ''}
           ${Components.moreHubRow('Skuttles Keyboard', 'Tiny cave piano', '🎹', "App.go('keyboard')", 'skuttles-nav')}
         </div>
       </div>
       ${fo(More.settings())}
-      <div class="version-footer">The Eternal • ${APP_VERSION}<button type="button" class="skuttles-banana" aria-label="Enable Skuttles Mode" onclick="App.activateSkuttlesMode()">🍌</button></div>`;
+      <div class="version-footer">TTRPG Codex+ • ${APP_VERSION}<button type="button" class="skuttles-banana" aria-label="Enable Skuttles Mode" onclick="App.activateSkuttlesMode()">🍌</button></div>`;
   }
 };
 

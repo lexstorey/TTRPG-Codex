@@ -74,7 +74,7 @@
     } catch (e) {
       // Older iOS Safari and any non-secure context land here.
       Modal.open('Share link', `<div class="form-grid">
-        <div class="row-sub">Copy this link to ${Utils.esc(name)}. It needs this campaign's password and a crew profile to open.</div>
+        <div class="row-sub">Copy this link to ${Utils.esc(name)}. It needs this campaign's password and a party profile to open.</div>
         <div><label>Link</label><input id="shareLinkField" value="${Utils.esc(url)}" readonly onclick="this.select()"></div>
       </div><div class="form-actions"><button class="button secondary" onclick="Modal.close()">Done</button></div>`);
       setTimeout(() => document.getElementById('shareLinkField')?.select(), 0);

@@ -489,7 +489,7 @@ const Forms = {
       <div><label>Place type</label><select id="locKind">${kinds}</select><div class="field-help">This describes the Gazetteer record only. Edit the marker from its chart to change the marker colour or filter.</div></div>
       <div><label>Region</label><input id="locRegion" data-free-suggest="regions" autocomplete="off" value="${Utils.esc(loc.region)}" placeholder="e.g. The Shackles"></div>
       ${photoField}
-      <div class="span-2"><label>Summary</label><textarea id="locSummary" placeholder="What the crew knows about this place…">${Utils.esc(loc.summary)}</textarea></div>
+      <div class="span-2"><label>Summary</label><textarea id="locSummary" placeholder="What the party knows about this place…">${Utils.esc(loc.summary)}</textarea></div>
       <div class="span-2 modal-note">NPCs, quests, holdings, and map markers link to this place automatically by name — nothing to wire up.</div>
     </div><div class="form-actions"><button class="button primary" onclick="Actions.saveLocation('${id || ''}')">Save Place</button>${id ? `<button class="button danger" onclick="Actions.deleteLocation('${id}')">Delete</button>` : ''}</div>`);
   },
@@ -599,11 +599,11 @@ const Forms = {
   createCampaign() {
     if (!App.isDM()) return App.toast('Only the DM (or dev mode) can create a campaign.');
     Modal.open('Create a campaign', `<div class="form-grid">
-      <div class="row-sub">A new campaign starts completely empty &mdash; no crew, no records, every feature on. It gets its own Supabase row, its own photo folders and its own password.</div>
+      <div class="row-sub">A new campaign starts completely empty &mdash; no party, no records, every feature on. It gets its own Supabase row, its own photo folders and its own password.</div>
       <div><label>Campaign name</label><input id="newCampaignName" placeholder="e.g. The Black Tide" autocomplete="off" maxlength="60" oninput="Forms.suggestCampaignSlug()"></div>
       <div><label>Short name</label><input id="newCampaignSlug" placeholder="black-tide" autocomplete="off" maxlength="48"></div>
       <div class="row-sub">The short name is used for its data and photo folders. Lowercase letters, numbers and hyphens; it cannot be changed later.</div>
-      <div><label>Crew password</label><input id="newCampaignPw" type="password" autocomplete="new-password" placeholder="At least 4 characters"></div>
+      <div><label>Party password</label><input id="newCampaignPw" type="password" autocomplete="new-password" placeholder="At least 4 characters"></div>
       <div><label>Confirm password</label><input id="newCampaignPw2" type="password" autocomplete="new-password" placeholder="Re-enter to confirm"></div>
       <div class="rule-note compact-rule">Same table-privacy gate as this campaign&rsquo;s password, not real security. Only the hash is stored, but anyone who can read the app can reach the campaign list.</div>
     </div><div class="form-actions"><button class="button primary" onclick="App.createCampaign()">Create</button><button class="button secondary" onclick="Modal.close()">Cancel</button></div>`);
@@ -631,14 +631,14 @@ const Forms = {
       <div class="row-sub">Turn off whatever this campaign does not use. Nothing is deleted &mdash; a hidden feature keeps all of its records and comes back exactly as it was when you switch it on again.</div>
     </div>
     <div class="card">${App.FEATURE_DEFS.map(row).join('')}</div>
-    <div class="rule-note compact-rule">The More hub, Settings, crew profiles, the Past Log and the DM Screen are always available and are not listed here.</div>
+    <div class="rule-note compact-rule">The More hub, Settings, party profiles, the Past Log and the DM Screen are always available and are not listed here.</div>
     <div class="form-actions"><button class="button primary" onclick="Modal.close()">Done</button></div>`);
   },
   // --- v41.4 Campaign app settings: crew management (DM/dev only) --------
   // Removal is deactivation, never deletion: attendance, coin history, officer
   // assignments, log entries and Codex links all reference these profiles.
   crewManager() {
-    if (!App.isDM()) return App.toast('Only the DM (or dev mode) can manage crew profiles.');
+    if (!App.isDM()) return App.toast('Only the DM (or dev mode) can manage party profiles.');
     const row = r => {
       const isDm = r.role === 'dm';
       const off = r.active === false;
@@ -655,17 +655,17 @@ const Forms = {
     const rows = App.rosterEntries().slice()
       .sort((a, b) => (a.active === false ? 1 : 0) - (b.active === false ? 1 : 0) || (b.role === 'dm' ? 1 : 0) - (a.role === 'dm' ? 1 : 0))
       .map(row).join('');
-    Modal.open('Crew profiles', `<div class="form-grid">
+    Modal.open('Party profiles', `<div class="form-grid">
       <div class="row-sub">Everyone who can sign in to this campaign. Removing someone hides them from the sign-in screen and the party strip without deleting anything &mdash; restore them and their coins, items and preferences come back.</div>
-      <div><label>Add a crew member</label><input id="newCrewName" placeholder="Their name" autocomplete="off" maxlength="40"></div>
+      <div><label>Add a party member</label><input id="newCrewName" placeholder="Their name" autocomplete="off" maxlength="40"></div>
     </div>
     <div class="card">${rows}</div>
     <div class="form-actions"><button class="button primary" onclick="Actions.addCrewMember()">Add</button><button class="button secondary" onclick="Modal.close()">Done</button></div>`);
   },
   removeCrewMember(id) {
-    if (!App.isDM()) return App.toast('Only the DM (or dev mode) can manage crew profiles.');
+    if (!App.isDM()) return App.toast('Only the DM (or dev mode) can manage party profiles.');
     const r = App.rosterEntries().find(x => String(x.id) === String(id));
-    if (!r) return App.toast('That crew profile no longer exists.');
+    if (!r) return App.toast('That party profile no longer exists.');
     const character = String(r.character || '').trim();
     Modal.open(`Remove ${Utils.esc(r.name)}`, `<div class="form-grid">
       <div class="row-sub">They come off the sign-in screen, the party strip and the coin ledger, and their officer post, ship captaincy and Commodore seat are released. <b>Nothing is deleted</b> &mdash; their coins, carried items, portraits and Codex links are kept, and Restore brings all of it back.</div>
@@ -688,18 +688,27 @@ const Forms = {
       <div class="row-sub">Everything that configures <b>${Utils.esc(Campaign.displayName())}</b>. Only you and dev mode can see this.</div>
     </div>
     <div class="card">
-      ${row('Crew profiles', `${App.crewProfiles().length} active${off ? `, ${off} removed` : ''} &mdash; add someone, rename, or remove a player who has left`, 'Forms.crewManager()')}
+      ${row('Campaign name', Utils.esc(Campaign.displayName()), 'Forms.renameCampaign()')}
+      ${row('Party profiles', `${App.crewProfiles().length} active${off ? `, ${off} removed` : ''} &mdash; add someone, rename, or remove a player who has left`, 'Forms.crewManager()')}
       ${row('Features', hidden.length ? `${hidden.length} hidden: ${hidden.map(id => Utils.esc(App.featureDef(id).label)).join(', ')}` : 'Every feature is on', 'Forms.campaignFeatures()')}
       ${row('Captain&rsquo;s Favour owner', owner ? Utils.esc(App.displayName(owner.name) || owner.name) : 'Nobody &mdash; DM only', 'Forms.favourOwner()')}
-      ${row('Create a campaign', 'A separate campaign with its own crew, password and data', 'Forms.createCampaign()')}
+      ${row('Create a campaign', 'A separate campaign with its own party, password and data', 'Forms.createCampaign()')}
       ${row('Switch campaign', others ? `${others} other campaign${others === 1 ? '' : 's'} available` : 'No other campaigns yet', 'Forms.switchCampaign()')}
     </div>
     <div class="form-actions"><button class="button secondary" onclick="Modal.close()">Done</button></div>`);
   },
+  // v45.1: the name the header, the gates and the campaign list show.
+  renameCampaign() {
+    if (!App.isDM()) return App.toast('Only the DM (or dev mode) can rename the campaign.');
+    Modal.open('Campaign name', `<div class="form-grid">
+      <div><label>Name</label><input id="campaignNewName" value="${Utils.esc(Campaign.displayName())}" autocomplete="off" maxlength="60"></div>
+      <div class="rule-note compact-rule">Shown in the header, on the sign-in screens and in everyone&rsquo;s campaign list. Records, pictures and the password are unchanged.</div>
+    </div><div class="form-actions"><button class="button primary" onclick="App.renameCampaign()">Save</button><button class="button secondary" onclick="Modal.close()">Cancel</button></div>`);
+  },
   renameCrewMember(id) {
-    if (!App.isDM()) return App.toast('Only the DM (or dev mode) can manage crew profiles.');
+    if (!App.isDM()) return App.toast('Only the DM (or dev mode) can manage party profiles.');
     const r = App.rosterEntries().find(x => String(x.id) === String(id));
-    if (!r) return App.toast('That crew profile no longer exists.');
+    if (!r) return App.toast('That party profile no longer exists.');
     Modal.open(`Rename ${Utils.esc(r.name)}`, `<div class="form-grid">
       <div><label>Name</label><input id="crewNewName" value="${Utils.esc(r.name)}" autocomplete="off" maxlength="40"></div>
       <div class="rule-note compact-rule">Their profile photos, Captain&rsquo;s Favour standing, plot hooks and Codex links are keyed to the profile itself and are unaffected. Coins, carried items, officer posts, menu layout and past log entries are all moved across to the new name, and the old name is kept as an alias so older Codex mentions still resolve.</div>
@@ -720,8 +729,8 @@ const Forms = {
   playerSettings() {
     // v39.2: plain real names only — the character-name suffix overflowed the
     // buttons, and this picker is about who's holding the device anyway.
-    const grid = App.crewProfiles().map(name => `<button type="button" class="button${state.settings.playerName === name ? '' : ' secondary'}" onclick="Actions.savePlayerSettings(decodeURIComponent(${Utils.jsArg(name)}), true)">${Utils.esc(name)}</button>`).join('') || '<div class="row-sub">No crew profiles yet.</div>';
-    Modal.open('Player Name', `<div class="form-grid"><div class="row-sub">Choose which crew member is using this session. This is for attribution in the log only and is not saved after the site is closed.${state.settings.playerName ? ` Currently <b>${Utils.esc(state.settings.playerName)}</b>.` : ''}</div><div class="officer-quick-grid">${grid}</div></div>`);
+    const grid = App.crewProfiles().map(name => `<button type="button" class="button${state.settings.playerName === name ? '' : ' secondary'}" onclick="Actions.savePlayerSettings(decodeURIComponent(${Utils.jsArg(name)}), true)">${Utils.esc(name)}</button>`).join('') || '<div class="row-sub">No party profiles yet.</div>';
+    Modal.open('Player Name', `<div class="form-grid"><div class="row-sub">Choose which party member is using this session. This is for attribution in the log only and is not saved after the site is closed.${state.settings.playerName ? ` Currently <b>${Utils.esc(state.settings.playerName)}</b>.` : ''}</div><div class="officer-quick-grid">${grid}</div></div>`);
   },
   dmPassword() {
     const dm = App.dmRosterEntry ? App.dmRosterEntry() : null;

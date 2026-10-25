@@ -952,7 +952,7 @@ const Actions = {
   },
   // --- v41.4 crew management (DM/dev only) --------------------------------
   async addCrewMember() {
-    if (!App.isDM()) return App.toast('Only the DM (or dev mode) can manage crew profiles.');
+    if (!App.isDM()) return App.toast('Only the DM (or dev mode) can manage party profiles.');
     const name = (document.getElementById('newCrewName')?.value || '').trim();
     if (!name) return App.toast('Enter a name first.');
     if (name.length > 40) return App.toast('That name is too long.');
@@ -967,17 +967,17 @@ const Actions = {
       role: 'player', photos: [], primaryPhotoId: '',
       imageUrl: '', imagePath: '', familyLinks: [], romanceLinks: [], active: true
     });
-    await Actions.commit('Added crew profile', { name });
+    await Actions.commit('Added party profile', { name });
     Forms.crewManager();
     App.toast(`${name} can now sign in.`);
   },
   async setCrewActive(id, active, reason = '') {
-    if (!App.isDM()) return App.toast('Only the DM (or dev mode) can manage crew profiles.');
+    if (!App.isDM()) return App.toast('Only the DM (or dev mode) can manage party profiles.');
     const r = App.rosterEntries().find(x => String(x.id) === String(id));
-    if (!r) return App.toast('That crew profile no longer exists.');
+    if (!r) return App.toast('That party profile no longer exists.');
     if (r.role === 'dm') return App.toast('The DM profile cannot be removed. Hand the DM seat to someone else first.');
     const on = !!active;
-    if (!on && App.activeRoster().length <= 1) return App.toast('At least one crew profile must remain.');
+    if (!on && App.activeRoster().length <= 1) return App.toast('At least one party profile must remain.');
     r.active = on;
     let retired = '';
     if (!on) {
@@ -1027,14 +1027,14 @@ const Actions = {
         state.pcs = (state.pcs || []).filter(pc => pc.fromRosterId !== r.id);
       }
     }
-    await Actions.commit(on ? 'Restored crew profile' : 'Removed crew profile', { name: r.name });
+    await Actions.commit(on ? 'Restored party profile' : 'Removed party profile', { name: r.name });
     Forms.crewManager();
     App.toast(on
       ? `${r.name} is back${unretired ? `, and ${unretired} is off the Fallen PCs list` : ' with their coins and items intact'}.`
       : `${r.name} removed${retired ? `. ${retired} retired to Fallen PCs` : ''}. Nothing was deleted — restore them any time.`);
   },
   confirmRemoveCrew(id) {
-    if (!App.isDM()) return App.toast('Only the DM (or dev mode) can manage crew profiles.');
+    if (!App.isDM()) return App.toast('Only the DM (or dev mode) can manage party profiles.');
     const reason = (document.getElementById('crewRemoveReason')?.value || '').trim();
     return Actions.setCrewActive(id, false, reason);
   },
@@ -1060,15 +1060,15 @@ const Actions = {
     App.toast(on ? `${rec.name || 'Entry'} pinned to the top.` : `${rec.name || 'Entry'} unpinned.`);
   },
   async renameCrewMember(id) {
-    if (!App.isDM()) return App.toast('Only the DM (or dev mode) can manage crew profiles.');
+    if (!App.isDM()) return App.toast('Only the DM (or dev mode) can manage party profiles.');
     const r = App.rosterEntries().find(x => String(x.id) === String(id));
-    if (!r) return App.toast('That crew profile no longer exists.');
+    if (!r) return App.toast('That party profile no longer exists.');
     const next = (document.getElementById('crewNewName')?.value || '').trim();
     if (!next) return App.toast('Enter a name first.');
     if (next.length > 40) return App.toast('That name is too long.');
     if (next === r.name) { Forms.crewManager(); return; }
     if (App.rosterEntries().some(x => x.id !== r.id && String(x.name || '').toLowerCase() === next.toLowerCase())) {
-      return App.toast('Another crew profile already uses that name.');
+      return App.toast('Another party profile already uses that name.');
     }
     const previous = r.name;
     // The roster id is untouched, so photos, Captain's Favour, plot hooks,
@@ -1079,7 +1079,7 @@ const Actions = {
     // Keep the old name as an alias so Codex mentions written under it still
     // resolve to this profile.
     r.aliases = Utils.cleanAliases([...(r.aliases || []), previous], [r.name, r.character]);
-    await Actions.commit('Renamed crew profile', { from: previous, to: next });
+    await Actions.commit('Renamed party profile', { from: previous, to: next });
     Forms.crewManager();
     App.toast(`${previous} is now ${next}${moved ? ` — ${moved} linked record${moved === 1 ? '' : 's'} moved across.` : '.'}`);
   },
@@ -1087,7 +1087,7 @@ const Actions = {
     if (!App.isDM()) return App.toast('Only the DM (or dev mode) can change this.');
     const id = String(document.getElementById('favourOwnerSelect')?.value || '');
     const owner = id ? App.activeRoster().find(r => String(r.id) === id && r.role !== 'dm') : null;
-    if (id && !owner) return App.toast('That crew profile is not available.');
+    if (id && !owner) return App.toast('That party profile is not available.');
     state.campaign.favourOwnerId = owner ? String(owner.id) : '';
     await Actions.commit('Set Captain\u2019s Favour owner', { owner: owner ? owner.name : 'none' });
     Modal.close();
@@ -1104,7 +1104,7 @@ const Actions = {
     Render.all();
     if (daddyTriggered && App.isMutinyModeActive()) App.toast('DADDY PROBLEM MODE QUEUED — MUTINY MODE HAS THE FLOOR');
     else if (daddyTriggered) App.toast('DADDY PROBLEM MODE ENABLED — SCRIBNASH IS FOLLOWING, THE CHEESE IS MISSING, AND THE BLAST HAS MISSED');
-    else App.toast(`Crew profile set to ${name}. Remembered on this device for one week.`);
+    else App.toast(`Party profile set to ${name}. Remembered on this device for one week.`);
   },
   saveCloudSettings() {
     if (CLOUD_CONFIG_LOCKED) {

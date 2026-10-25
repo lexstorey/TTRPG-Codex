@@ -1,3 +1,28 @@
+# v45.1 — TTRPG Codex+
+
+`main` delivers this on top of v45.0.
+
+**The new name.** The app is now TTRPG Codex+. It shows as "Codex+" on a
+phone's home screen. The icon is unchanged for now.
+
+**The header** shows the campaign's name instead of "The Eternal", and the
+line under it shows who is signed in. The ship's name comes back in the
+Ship section's own header strip in v45.2.
+
+**Renaming the campaign (DM).** Your campaign is probably still listed as
+"The Eternal", because that was its name when it was registered. The DM
+changes it in Settings › Campaign app settings › Campaign name. Only the
+name changes; records, pictures and the password stay as they are.
+
+**Wording.** "Party" replaces "crew" wherever it means the people at the
+table: party profiles, the party password, "Who's playing?", "Come in".
+Ship rules such as the crew's cut keep their wording.
+
+**Checks.** `tools/v4501-check.py` passes. v4500, v4258, v4411, v4424, v4412
+and v4429 still pass.
+
+---
+
 # v45.0 — Groups in the data
 
 `main` delivers this on top of v44.29. `tools/v4500-check.py` passes; v4258,

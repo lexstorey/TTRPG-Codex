@@ -685,7 +685,7 @@ const App = {
     const crew = App.crewProfiles();
     grid.innerHTML = crew.length
       ? crew.map(name => `<button type="button" class="player-choice" onclick="App.selectPlayer(decodeURIComponent(${Utils.jsArg(name)}))">${Utils.esc(name)}</button>`).join('')
-      : '<div class="empty empty-centered">No crew profiles yet. The DM adds them in Settings → Campaign app settings.</div>';
+      : '<div class="empty empty-centered">No party profiles yet. The DM adds them in Settings → Campaign app settings.</div>';
     gate.classList.add('active');
     document.body.style.overflow = 'hidden';
     setTimeout(() => grid.querySelector('button')?.focus(), 0);
@@ -700,7 +700,7 @@ const App = {
     // v39: this player's own menu layout and prefs apply the moment they sign in.
     App.renderNav();
     Render.all();
-    App.toast(`Crew profile set to ${name}. Remembered on this device for one week.`);
+    App.toast(`Party profile set to ${name}. Remembered on this device for one week.`);
   },
   go(screen, opts = {}) {
     if (App.effectiveUiOverlay && App.effectiveUiOverlay() === UI_EASTER_EGG_SKUTTLES) App.playSkuttlesTone('white', 1);
