@@ -561,7 +561,7 @@
       item('Event','Calendar deadline, ritual, meeting or campaign milestone','Forms.timeEvent()','◷'),
       item('Place','Settlement, island, region or other location','Forms.location()','P'),
       item('Chart','World or Place chart','Forms.map()','M'),
-      item('Fallen PC','Dead or departed player character','Forms.pc()','†'),
+      item('Past character','A player character who has died or retired','Forms.pc()','†'),
       // v41.59: handouts were added to TYPE_META in v41.57 but not to this
       // chooser, which is the only route to creating one -- so the type
       // existed with no way to make a record.

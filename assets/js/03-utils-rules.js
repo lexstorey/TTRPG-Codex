@@ -357,7 +357,7 @@ const Utils = {
       targets.push({ type, id:String(id), name:display, kind, record });
     };
     (state.npcs || []).forEach(n => add('npc', n.id, n.name, n.status === 'Dead' ? 'Dead NPC' : 'NPC', n));
-    (state.pcs || []).forEach(pc => add('pc', pc.id, pc.name, 'Fallen PC', pc));
+    (state.pcs || []).forEach(pc => add('pc', pc.id, pc.name, /^retired$/i.test(pc.outcome || '') ? 'Retired character' : 'Dead character', pc));
     ((state.roster && Array.isArray(state.roster)) ? state.roster : [])
       .filter(r => r && r.role !== 'dm' && App.rosterIsActive(r))
       .forEach(r => add('player', r.id, String(r.character || '').trim() || r.name, 'Player character', r));

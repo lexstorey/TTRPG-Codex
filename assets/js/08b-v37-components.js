@@ -283,18 +283,18 @@ var holdingsPane = 'all';       // all | ships | islands
     const esc = Utils.esc;
     const src = ImageCache.resolve('pcs', p) || '';
     const aliases = (p.aliases || []).filter(Boolean);
-    App.openSheet(p.name || 'Fallen PC', Components.recordSheet({
+    App.openSheet(p.name || 'Character', Components.recordSheet({
       name: p.name || 'Unnamed',
       showName: false,
       glyph: '\u2020',
       thumb: src ? { src, onclick: `Forms.pcImage('${esc(p.id)}')` } : null,
-      chips: [{ label: 'Fallen', lead: true }, { label: 'Character' }],
+      chips: [{ label: /^retired$/i.test(p.outcome || '') ? 'Retired' : 'Dead', lead: true }, { label: 'Character' }],
       facts: [
         { label: 'Played by', value: p.player || '' },
         { label: 'Fell on', value: p.diedDay ? `Day ${p.diedDay}` : '' },
         { label: 'Also known as', value: aliases.join(', ') }
       ],
-      media: src ? { src, alt: `${p.name || 'Fallen PC'} portrait`, onclick: `Forms.pcImage('${esc(p.id)}')` } : null,
+      media: src ? { src, alt: `${p.name || 'Character'} portrait`, onclick: `Forms.pcImage('${esc(p.id)}')` } : null,
       body: Utils.codexNote(p.notes || '', { type: 'pc', id: p.id }),
       connections: Components.codexConnectionsHub({ type: 'pc', id: p.id }),
       actions: {
@@ -394,7 +394,7 @@ var holdingsPane = 'all';       // all | ships | islands
     const visibleKeys = new Set(targets.map(target => `${target.type}:${target.id}`));
     const selected = new Set((r.romanceLinks || []).map(link => `${link.type}:${link.id}`).filter(key => visibleKeys.has(key)));
     const automatic = new Set(Utils.romanticNpcsForRoster(r).map(n => `npc:${n.id}`));
-    const groups = [['player','Player characters'],['npc','NPCs'],['pc','Fallen PCs']];
+    const groups = [['player','Player characters'],['npc','NPCs'],['pc','Past characters']];
     const groupHtml = groups.map(([type,label]) => {
       const rows = targets.filter(target => target.type === type).map(target => {
         const key = `${target.type}:${target.id}`;

@@ -199,7 +199,7 @@ Files: `26-campaigns.js`, `00b-campaign.js`, Settings.
    accounts, so "DM only" is enforced in the app, not by the database. Worth
    knowing before relying on it.
 
-## Step 10 — v45.9 · Characters and Fallen merged
+## Step 10 — v45.9 · Characters and Fallen merged (done as v45.4: the data was already one category; see CLAUDE.md)
 
 1. One Codex category "Characters" with an Alive / Dead / Retired filter
    (D22); Fallen PCs become Characters with status Dead (data moved in

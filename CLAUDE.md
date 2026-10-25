@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v45.3**.
+Current version: **web-v45.4**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -87,7 +87,7 @@ Miss the third and it works online and 404s offline.
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
 `assets/js/00-config.js`, and all 187 `?v=` strings in `index.html`. A
-`sed -i 's/web-v45\.3/web-v45.4/g' index.html sw.js assets/js/00-config.js`
+`sed -i 's/web-v45\.4/web-v45.5/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -832,10 +832,6 @@ at the end of that file.
 - At 360px a row with a photo leaves names 71–86px beside a whole tag.
   Possible: a smaller tag type size below 380px.
 
-### A long-standing idea, not yet specced
-
-Merge "Fallen PCs" and "Characters" into one category with an
-Alive / Dead / Retired filter.
 
 ---
 
@@ -968,6 +964,20 @@ publishers' (fan content, as the Golarion list always was). `tools/v4502-check.p
 - `tools/v4503-check.py` switches everything off and on and deep-compares
   the records. A one-off render comparison with v45.2 differed only in the
   council row and the version number.
+
+**v45.4 — one Characters category** (`107-characters.js`; IMPLEMENTATION
+step 10). Roster characters and `state.pcs` were already one Codex category,
+with 14's `characterMode` all/active/fallen/retired and 80's `characterState`
+facet, but only Active showed. 107 draws a status row on Characters
+(`.codex-character-status`: All · Alive · Dead · Retired, with counts), and it
+sets the same `characterMode` through `App.setCodexSubcategory`, so the row
+and the filter sheet agree. The words are Alive / Dead / Retired everywhere:
+80's `display` relabels Active/Fallen, and a past character's sheet chip, row
+tag (08c), connections (16, 76, 86), editor noun (88), add-menu item (14:
+"Past character"), DM-screen labels (13), map owner list (94), search meta
+(03) and the roster-removal text (09, 10) come from its outcome (Retired, else
+Dead). The internal mode names (`active`, `fallen`) and `state.pcs` are
+unchanged; no data moved. `tools/v4504-check.py`.
 
 ## 6 · The design files
 

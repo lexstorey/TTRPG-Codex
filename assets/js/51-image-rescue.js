@@ -51,7 +51,7 @@
       if (album.length) album.forEach(photo => push(photo, 'imageUrl', 'npcs', photo.id, n.name || 'NPC', n));
       else push(n, 'imageUrl', 'npcs', n.id, n.name || 'NPC');
     });
-    (state.pcs || []).forEach(p => push(p, 'imageUrl', 'pcs', p.id, p.name || 'Fallen PC'));
+    (state.pcs || []).forEach(p => push(p, 'imageUrl', 'pcs', p.id, p.name || 'Character'));
     (state.ships || []).forEach(s => {
       push(s, 'imageUrl', 'ships', s.id, s.name || 'Ship');
       push(s, 'flagImageUrl', 'flags', `${s.id}-flag`, `${s.name || 'Ship'} flag`);

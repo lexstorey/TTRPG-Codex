@@ -1,3 +1,15 @@
+# v45.4 — One Characters list
+
+Codex › Characters now has a row at the top: **All · Alive · Dead ·
+Retired**, with counts. The party's characters and past characters (who used
+to be "Fallen PCs") are one list, and a tap switches between them. The
+filter sheet uses the same words. A past character's entry says Dead or
+Retired instead of "Fallen", and "Add to Codex" offers "Past character".
+Nothing moved: every character and every link to one is as it was.
+`tools/v4504-check.py` passes.
+
+---
+
 # v45.3 — Module rules
 
 Switching things off now works the way the plan says. Nothing is ever

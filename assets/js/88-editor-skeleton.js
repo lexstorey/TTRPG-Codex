@@ -141,7 +141,7 @@
 
   // v42.64: one title style — sentence case, the type as the Codex names it.
   const NOUN = { npc: 'NPC', quest: 'quest', location: 'place', ship: 'ship', org: 'organisation', god: 'god',
-    loot: 'ship item', playerItem: 'item', handout: 'handout', event: 'event', map: 'chart', pc: 'fallen PC', player: 'character' };
+    loot: 'ship item', playerItem: 'item', handout: 'handout', event: 'event', map: 'chart', pc: 'character', player: 'character' };
   // Types with no record sheet keep their Delete, once, as the form's last row.
   const NO_SHEET = new Set(['event', 'map']);
 

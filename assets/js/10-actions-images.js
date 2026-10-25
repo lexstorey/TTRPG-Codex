@@ -1030,8 +1030,8 @@ const Actions = {
     await Actions.commit(on ? 'Restored party profile' : 'Removed party profile', { name: r.name });
     Forms.crewManager();
     App.toast(on
-      ? `${r.name} is back${unretired ? `, and ${unretired} is off the Fallen PCs list` : ' with their coins and items intact'}.`
-      : `${r.name} removed${retired ? `. ${retired} retired to Fallen PCs` : ''}. Nothing was deleted — restore them any time.`);
+      ? `${r.name} is back${unretired ? `, and ${unretired} is alive again in Characters` : ' with their coins and items intact'}.`
+      : `${r.name} removed${retired ? `. ${retired} is now listed as retired in Characters` : ''}. Nothing was deleted — restore them any time.`);
   },
   confirmRemoveCrew(id) {
     if (!App.isDM()) return App.toast('Only the DM (or dev mode) can manage party profiles.');
