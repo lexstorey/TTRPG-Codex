@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v45.1.1**.
+Current version: **web-v45.1.2**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -87,7 +87,7 @@ Miss the third and it works online and 404s offline.
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
 `assets/js/00-config.js`, and all 187 `?v=` strings in `index.html`. A
-`sed -i 's/web-v45\.1\.1/web-v45.2/g' index.html sw.js assets/js/00-config.js`
+`sed -i 's/web-v45\.1\.2/web-v45.2/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -873,7 +873,13 @@ wherever it means the people at the table (profiles, password, gates,
 toasts, Undo labels). Ship-rule wording (the crew's cut, crew needed to fire,
 officers) and code names (`crewProfiles`, `crewManager`) stay. The easter
 eggs' "The Eternal" text swaps no longer match the header, which is harmless.
-The app icon is unchanged until design pass B. `tools/v4501-check.py`.
+**v45.1.2 — the icon.** Alex's SVG is `design/codex-plus-icon.svg` (the
+source) and `favicon.svg` (served, in `SHELL_ASSETS` and `_headers`). The
+PNGs (`android-chrome-192/512`, `apple-touch-icon` 180, `favicon-16/32`) and
+`favicon.ico` (16/32/48) are rendered from it: Chromium screenshot at 1254px,
+then a Lanczos downscale. To change the icon, replace the SVG and render
+them again. The manifest lists the 192 and 512 icons as `any` and as
+`maskable`; the artwork sits inside the 80% safe circle. `tools/v4501-check.py`.
 
 ## 6 · The design files
 

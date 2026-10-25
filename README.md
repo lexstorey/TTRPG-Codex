@@ -4,13 +4,15 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v45.1.1**
+**Current version: web-v45.1.2**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v45.1.2 — The Codex+ icon.** A new icon on the home screen, browser tab
+  and Apple devices.
 - **v45.1.1 — Codex+.** The name is Codex+ everywhere (was TTRPG Codex+).
 - **v45.1 — Codex+.** The app's new name; the header shows the campaign
   (renamable by the DM), and profiles and passwords say party, not crew.

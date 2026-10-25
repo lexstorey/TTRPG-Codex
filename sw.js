@@ -19,7 +19,7 @@
   ?v= stamps in index.html. The version bump is what evicts the old cache.
 */
 
-const VERSION = 'web-v45.1.1';
+const VERSION = 'web-v45.1.2';
 const SHELL_CACHE = `shackles-shell-${VERSION}`;
 const MEDIA_CACHE = `shackles-media-${VERSION}`;
 
@@ -214,6 +214,7 @@ const SHELL_ASSETS = [
   `assets/js/22-device-back.js?v=${VERSION}`,
   `site.webmanifest?v=${VERSION}`,
   `favicon.ico?v=${VERSION}`,
+  `favicon.svg?v=${VERSION}`,
   `favicon-32x32.png?v=${VERSION}`,
   `favicon-16x16.png?v=${VERSION}`,
   `apple-touch-icon.png?v=${VERSION}`
