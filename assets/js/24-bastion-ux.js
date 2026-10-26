@@ -669,169 +669,129 @@
     if (host) host.innerHTML = html;
   };
 
-  const stepBar = n => `<div class="btw-steps">
-    ${['Who','Orders','Review'].map((label, i) => {
-      const idx = i + 1;
-      return `<div class="btw-step${idx === n ? ' is-on' : idx < n ? ' is-done' : ''}">${idx} · ${label}</div>`;
-    }).join('')}
-  </div>`;
+  // v46.3: the Turn and Review boards (design/holdings). The draft, the cap,
+  // targets and the save are as before; only the markup changed. A facility is
+  // given its order or left to maintain, and a bastion with no orders maintains.
+  const STEPS = ['Who takes it', 'Orders', 'Review'];
+  const stepBar = n => `<div class="bt-head"><button type="button" class="bt-cancel" onclick="Modal.close()">Cancel</button><span class="bt-title">Bastion turn · day ${draft.turnDay}</span><span></span></div>
+    <ol class="bt-steps" aria-label="Step ${n} of 3">${STEPS.map((label, i) => `<li class="${i + 1 < n ? 'is-done' : ''}${i + 1 === n ? ' is-now' : ''}"><span></span>${label}</li>`).join('')}</ol>`;
+  const foot = html => `<div class="bt-foot">${html}</div>`;
 
   const stepOne = () => {
     const roster = App.nonDmRoster();
     const lastBy = id => {
       const turn = (state.bastionTurns || []).filter(t => !t.automatic && String(t.actorRosterId) === String(id))
         .sort((a, b) => Utils.int(b.day) - Utils.int(a.day))[0];
-      return turn ? `Last took a turn on Day ${turn.day}` : 'Has not taken a turn yet';
+      return turn ? `Last took a turn on day ${turn.day}` : 'Has not taken a turn yet';
     };
-    const cards = roster.map(row => `<button type="button" class="btw-who${String(row.id) === String(draft.actorId) ? ' is-on' : ''}"
+    const cards = roster.map(row => `<button type="button" class="btw-who bt-who${String(row.id) === String(draft.actorId) ? ' is-on' : ''}" aria-pressed="${String(row.id) === String(draft.actorId)}"
         onclick="Forms.setBastionTurnActor('${esc(row.id)}')">
         ${Components.secretPersonAvatar ? Components.secretPersonAvatar(row) : `<span class="btw-av">${esc((row.name || '?')[0])}</span>`}
         <span class="btw-who-k"><b>${esc(actorLabel(row))}</b><small>${esc(lastBy(row.id))}</small></span>
       </button>`).join('');
-    return `${stepBar(1)}
-      <div class="rule-note compact-rule">One group turn for the whole party, recorded against one player. Each Bastion still keeps its own orders.</div>
+    return `${stepBar(1)}<div class="bt-body">
+      <p class="bt-help">One turn for the whole party, taken by one player. Each bastion still gets its own orders.</p>
       ${draft.overrideNote}
-      <div class="btw-who-list">${cards || '<div class="empty empty-compact">No player profiles found.</div>'}</div>
-      <div class="form-actions"><button class="button primary" onclick="Forms.bastionTurnStep(2)">Continue</button></div>`;
+      <div class="btw-who-list">${cards || '<div class="empty empty-compact">No player profiles found.</div>'}</div></div>
+      ${foot('<span></span><button type="button" class="bt-next" onclick="Forms.bastionTurnStep(2)">Orders</button>')}`;
   };
 
+  const targetFieldFor = (bastion, facility, chosen) => {
+    if (!chosen?.needsTarget) return '';
+    const d = draftFor(bastion.id);
+    const current = d.orders[facility.id]?.target || '';
+    const choices = App.orderTargetChoices ? App.orderTargetChoices(chosen.needsTarget, bastion) : null;
+    const set = `Forms.setBastionOrderTarget('${esc(bastion.id)}','${esc(facility.id)}',this.value)`;
+    if (!choices || !choices.length) return `<input class="btw-target bt-select" type="text" aria-label="${esc(chosen.needsTarget)}" placeholder="${esc(chosen.needsTarget)}" value="${esc(current)}" oninput="${set}">`;
+    const known = choices.some(c => c === current);
+    return `<select class="btw-target bt-select" aria-label="${esc(chosen.needsTarget)}" onchange="${set}">
+      <option value=""${current ? '' : ' selected'}>${esc(chosen.needsTarget)}…</option>
+      ${choices.map(c => `<option value="${esc(c)}"${c === current ? ' selected' : ''}>${esc(c)}</option>`).join('')}
+      ${current && !known ? `<option value="${esc(current)}" selected>${esc(current)}</option>` : ''}
+    </select>`;
+  };
   const facilityBlock = (bastion, facility) => {
     const d = draftFor(bastion.id);
     const chosenId = d.orders[facility.id]?.optionId || '';
     const list = opts(facility);
     const chosen = optFor(facility, chosenId);
-    const open = d.openFacility === String(facility.id);
-    // v41.29: some options ask for a number or a die roll when the order is
-    // resolved. Nothing used to say which, so "Recruit Bastion Defenders"
-    // looked identical to "Research a topic" while behaving quite differently.
-    const optionRows = list.map(o => {
-      const mech = App.orderMechanicHint ? App.orderMechanicHint(facility.catalogueId, o.id) : '';
-      return `<button type="button" class="btw-opt${o.id === chosenId ? ' is-on' : ''}"
-        onclick="Forms.chooseBastionOption('${esc(bastion.id)}','${esc(facility.id)}','${esc(o.id)}')">
-        <span class="btw-opt-k"><b>${esc(o.label)}${mech ? ` <span class="btw-mech">${esc(mech)}</span>` : ''}</b><small>${esc(o.yields)}</small></span>
-        <span class="btw-opt-cost"><b>${esc(optDaysLabel(o))}</b>${esc(optCostLabel(o))}</span>
-      </button>`;
-    }).join('') || '<div class="empty empty-compact">No order options are catalogued for this facility.</div>';
-    // Several prompts enumerate their own answers, and one ("Which Haunted
-    // facility") is something the app already tracks — those become pickers
-    // rather than a text box you have to spell correctly. Anything genuinely
-    // open-ended stays free text. See App.orderTargetChoices.
-    const targetField = (() => {
-      if (!chosen?.needsTarget) return '';
-      const current = d.orders[facility.id]?.target || '';
-      const choices = App.orderTargetChoices ? App.orderTargetChoices(chosen.needsTarget, bastion) : null;
-      const set = `Forms.setBastionOrderTarget('${esc(bastion.id)}','${esc(facility.id)}',this.value)`;
-      if (!choices || !choices.length) {
-        return `<input class="btw-target" type="text" placeholder="${esc(chosen.needsTarget)}"
-          value="${esc(current)}" oninput="${set}">`;
-      }
-      const known = choices.some(c => c === current);
-      return `<select class="btw-target" onchange="${set}">
-        <option value=""${current ? '' : ' selected'}>${esc(chosen.needsTarget)}…</option>
-        ${choices.map(c => `<option value="${esc(c)}"${c === current ? ' selected' : ''}>${esc(c)}</option>`).join('')}
-        ${current && !known ? `<option value="${esc(current)}" selected>${esc(current)}</option>` : ''}
-      </select>`;
-    })();
-    // Spent up? The remaining facilities stay listed but stop pretending to be
-    // tappable, so the limit is visible before it is hit rather than as a toast
-    // after it.
     const locked = !chosen && capReached(bastion.id);
-    return `<div class="btw-fac${chosen ? ' is-chosen' : ''}${locked ? ' is-locked' : ''}">
-      <button type="button" class="btw-fac-head"${locked ? ' disabled aria-disabled="true"' : ''} onclick="Forms.toggleBastionFacilityOptions('${esc(bastion.id)}','${esc(facility.id)}')">
-        ${badge(facility.order)}
-        <span class="btw-fac-k"><b>${esc(facility.name)}</b>
-          ${chosen ? `<em>✓ ${esc(chosen.label)} · ${esc(optDaysLabel(chosen))}</em>`
-            : locked ? '<small>No orders left this turn</small>' : '<small>Tap to choose what to do</small>'}</span>
-        <span class="lrow-chevron">${locked ? '' : open ? '⌄' : '›'}</span>
-      </button>
-      ${open && !locked ? `<div class="btw-opts">${optionRows}${targetField}
-        ${chosen ? `<button type="button" class="btw-clear" onclick="Forms.chooseBastionOption('${esc(bastion.id)}','${esc(facility.id)}','')">Clear this order</button>` : ''}</div>` : ''}
-    </div>`;
+    const hire = Utils.int(facility.hirelings);
+    const kind = facility.order || 'Order';
+    const options = list.map(o => {
+      const mech = App.orderMechanicHint ? App.orderMechanicHint(facility.catalogueId, o.id) : '';
+      return `<option value="${esc(o.id)}"${o.id === chosenId ? ' selected' : ''}>${esc(o.label)} · ${esc(optDaysLabel(o))}${mech ? ` · ${esc(mech)}` : ''}</option>`;
+    }).join('');
+    return `<section class="btw-fac bt-fac${chosen ? ' is-chosen' : ''}${locked ? ' is-locked' : ''}">
+      <div class="bt-fac-head"><b>${esc(facility.name)}</b><small>${hire ? `${hire} hireling${hire === 1 ? '' : 's'}` : ''}</small></div>
+      <div class="bt-chips" role="group" aria-label="${esc(facility.name)}">
+        <button type="button" class="${chosen ? 'is-on' : ''}" aria-pressed="${!!chosen}" ${locked || !list.length ? 'disabled' : ''} onclick="Forms.chooseBastionOption('${esc(bastion.id)}','${esc(facility.id)}','${esc(chosenId || list[0]?.id || '')}')">${esc(kind)}</button>
+        <button type="button" class="${chosen ? '' : 'is-on'}" aria-pressed="${!chosen}" onclick="Forms.chooseBastionOption('${esc(bastion.id)}','${esc(facility.id)}','')">Maintain</button>
+      </div>
+      ${locked ? `<small class="bt-locked">No orders left this turn (${orderCap(currentLevel())} a bastion at level ${currentLevel()}).</small>` : ''}
+      ${chosen ? `<label class="bt-label">${esc(kind)} what<select class="bt-select" onchange="Forms.chooseBastionOption('${esc(bastion.id)}','${esc(facility.id)}',this.value)">${options}</select></label>
+        ${chosen.yields ? `<small class="bt-yields">${esc(chosen.yields)}${optCostLabel(chosen) ? ` · ${esc(optCostLabel(chosen))}` : ''}</small>` : ''}
+        ${targetFieldFor(bastion, facility, chosen)}` : ''}
+    </section>`;
   };
 
   const stepTwo = () => {
+    const actor = rosterById(draft.actorId);
+    const many = bastions().length > 1;
     const rows = bastions().map(bastion => {
-      const d = draftFor(bastion.id);
       const facilities = turnableFacilities(bastion);
       const cap = orderCap(currentLevel()), used = ordersUsed(bastion.id);
-      return `<section class="btw-bastion">
-        <h3>${esc(bastion.name)}<span class="btw-cap${used >= cap ? ' is-full' : ''}">${used}/${cap} order${cap === 1 ? '' : 's'}</span></h3>
-        <div class="btw-seg">
-          <button type="button" class="${d.maintain ? '' : 'is-on'}" onclick="Forms.setBastionMaintain('${esc(bastion.id)}',false)">Issue Orders</button>
-          <button type="button" class="${d.maintain ? 'is-on is-maintain' : ''}" onclick="Forms.setBastionMaintain('${esc(bastion.id)}',true)">Maintain</button>
-        </div>
-        ${d.maintain
-          ? `<div class="btw-maintain-note">All hirelings maintain the Bastion; no facility orders this turn. A Bastion Event becomes due for this Bastion; the DM rolls it at the table.</div>`
-          : `<div class="btw-facs">${facilities.map(f => facilityBlock(bastion, f)).join('') ||
-              '<div class="empty empty-compact">No active special facilities at this Bastion Level.</div>'}</div>`}
+      const basic = (bastion.basicFacilities || []).map(r => String(r.name || '').toLowerCase()).filter(Boolean);
+      return `<section class="btw-bastion bt-bastion">
+        ${many ? `<h3 class="bt-bastion-name">${esc(bastion.name)}<span class="btw-cap${used >= cap ? ' is-full' : ''}">${used}/${cap} order${cap === 1 ? '' : 's'}</span></h3>` : ''}
+        ${facilities.map(f => facilityBlock(bastion, f)).join('') || '<div class="bt-note">No special facilities can take orders at this level, so this bastion maintains.</div>'}
+        ${basic.length ? `<div class="bt-note">${esc(basic.join(', ').replace(/, ([^,]*)$/, ' and $1').replace(/^./, c => c.toUpperCase()))} ${basic.length === 1 ? 'is a basic facility. It takes' : 'are basic facilities. They take'} no orders.</div>` : ''}
       </section>`;
     }).join('');
-    return `${stepBar(2)}${rows}
-      <div class="form-actions">
-        <button class="button secondary" onclick="Forms.bastionTurnStep(1)">Back</button>
-        <button class="button primary" onclick="Forms.bastionTurnStep(3)">Review</button>
-      </div>`;
-  };
-
-  const draftLines = () => {
-    const lines = [];
-    bastions().forEach(bastion => {
-      const d = draftFor(bastion.id);
-      if (d.maintain) {
-        lines.push({order:'Maintain', bastion:bastion.name, label:'Whole Bastion — event rolls on record', days:0, cost:0});
-        return;
-      }
-      Object.entries(d.orders).forEach(([facilityId, pick]) => {
-        const facility = facilityFor(bastion, facilityId);
-        const option = facility && optFor(facility, pick.optionId);
-        if (!facility || !option) return;
-        lines.push({order:facility.order, bastion:bastion.name,
-          label:`${facility.name} — ${option.label}${pick.target ? ` (${pick.target})` : ''}`,
-          days:optDays(facility, option), cost:Utils.int(option.cost) || 0, variable:option.cost == null});
-      });
-    });
-    return lines;
+    return `${stepBar(2)}<div class="bt-body">
+      <p class="bt-help">${actor ? `${esc(actorLabel(actor))} is taking the turn. ` : ''}Give each special facility an order, or let it maintain.</p>
+      ${rows}</div>
+      ${foot('<button type="button" class="bt-back" onclick="Forms.bastionTurnStep(1)">Back</button><button type="button" class="bt-next" onclick="Forms.bastionTurnStep(3)">Review</button>')}`;
   };
 
   const stepThree = () => {
-    const lines = draftLines();
-    const orderLines = lines.filter(l => l.order !== 'Maintain');
-    const cash = sum(orderLines.map(l => l.cost));
-    const anyVariable = orderLines.some(l => l.variable);
-    const longest = orderLines.length ? Math.max(...orderLines.map(l => l.days)) : 0;
+    const events = (App.bastionCore && App.bastionCore.BASTION_EVENTS) || [];
     const actor = rosterById(draft.actorId);
-    return `${stepBar(3)}
-      <div class="btw-review">
-        <div class="btw-totals">
-          <div><span>Orders</span><b>${orderLines.length}</b></div>
-          <div><span>Known cost</span><b>${cash ? gp(cash) : '0 GP'}${anyVariable ? '+' : ''}</b></div>
-          <div><span>All complete by</span><b>${orderLines.length ? `Day ${draft.turnDay + longest}` : '—'}</b></div>
-        </div>
-        ${lines.map(l => `<div class="btw-rline">${badge(l.order)}
-          <span class="btw-rline-k">${esc(l.bastion)} · ${esc(l.label)}</span>
-          <span class="btw-rline-d">${l.order === 'Maintain' ? 'immediate' : l.days ? `Day ${draft.turnDay + l.days}` : 'immediate'}</span></div>`).join('')
-          || '<div class="empty empty-compact">Nothing chosen yet — go back and issue an order or choose Maintain.</div>'}
-      </div>
-      ${actor ? `<div class="bastion-turn-actor-card">${Components.secretPersonAvatar ? Components.secretPersonAvatar(actor) : ''}
-        <span><b>Recorded by ${esc(actorLabel(actor))}</b><small>Group turn · Campaign Day ${draft.turnDay}</small></span></div>` : ''}
-      <div><label>Turn notes</label><textarea id="bastionTurnNotes" placeholder="What the party decided, or anything the DM should know">${esc(draft.notes || '')}</textarea></div>
-      <div class="form-actions">
-        <button class="button secondary" onclick="Forms.bastionTurnStep(2)">Back</button>
-        <button class="button primary" onclick="Actions.saveBastionTurn()">Record Bastion Turn</button>
-      </div>`;
+    const blocks = bastions().map(bastion => {
+      const d = draftFor(bastion.id);
+      const picks = Object.entries(d.orders).map(([facilityId, pick]) => {
+        const facility = facilityFor(bastion, facilityId);
+        const option = facility && optFor(facility, pick.optionId);
+        return facility && option ? { facility, option, pick } : null;
+      }).filter(Boolean);
+      const maintain = d.maintain || !picks.length;
+      const lines = maintain
+        ? `<div class="bt-rline"><b>Maintain</b><span>Everyone keeps the place in order. A bastion event is due.</span></div>`
+        : picks.map(({ facility, option, pick }) => {
+          const days = optDays(facility, option);
+          return `<div class="bt-rline"><b>${esc(facility.name)}</b><span>${esc(new RegExp(`^${String(facility.order || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(option.label) || !facility.order ? option.label : `${facility.order} · ${lower(option.label)}`)}${pick.target ? ` (${esc(pick.target)})` : ''}<small>${days ? `Ready on day ${draft.turnDay + days}` : 'Done at once'}${Utils.int(option.cost) ? ` · ${gp(option.cost)}` : ''}</small></span></div>`;
+        }).join('');
+      const eventPick = maintain ? `<label class="bt-event"><b>Bastion event</b><small>The DM rolls on the events table at the table. Pick what came up, or leave it as no event.</small>
+          <select class="bt-select" onchange="Forms.setBastionTurnEvent('${esc(bastion.id)}', this.value)"><option value="">No event</option>${events.map(([lo, hi, label]) => `<option value="${esc(label)}"${d.event === label ? ' selected' : ''}>${esc(label)} (${lo === hi ? lo : `${lo}–${hi}`})</option>`).join('')}</select></label>` : '';
+      return `<section class="bt-review"><h3 class="bt-bastion-name">${esc(bastion.name)}</h3><div class="bt-rlines">${lines}</div>${eventPick}</section>`;
+    }).join('');
+    const longest = Math.max(0, ...bastions().flatMap(bastion => Object.entries(draftFor(bastion.id).orders).map(([fid, pick]) => {
+      const f = facilityFor(bastion, fid); const o = f && optFor(f, pick.optionId); return f && o ? optDays(f, o) : 0;
+    })));
+    return `${stepBar(3)}<div class="bt-body">
+      ${blocks}
+      <label class="bt-label">Notes for the log<textarea id="bastionTurnNotes" class="bt-select" placeholder="What the party decided, or anything the DM should know">${esc(draft.notes || '')}</textarea></label>
+      <p class="bt-help">Finishing writes the orders to ${bastions().length === 1 ? 'the bastion’s' : 'each bastion’s'} log${longest ? ', adds each to the calendar for the day it is ready,' : ''} and sets the next turn for day ${draft.turnDay + scheduleInterval(state)}.${actor ? ` Taken by ${esc(actorLabel(actor))}.` : ''}</p></div>
+      ${foot('<button type="button" class="bt-back" onclick="Forms.bastionTurnStep(2)">Back</button><button type="button" class="bt-next" onclick="Actions.saveBastionTurn()">Finish the turn</button>')}`;
   };
+  const lower = text => String(text || '').charAt(0).toLowerCase() + String(text || '').slice(1);
 
   Forms.bastionTurnStep = function(n) {
-    if (n === 3) {
-      const el = document.getElementById('bastionTurnNotes');
-      if (el) draft.notes = el.value;
-    }
-    if (n === 2 && draft.step === 3) {
-      const el = document.getElementById('bastionTurnNotes');
-      if (el) draft.notes = el.value;
-    }
+    const el = document.getElementById('bastionTurnNotes');
+    if (el) draft.notes = el.value;
     draft.step = n;
     stage(n === 1 ? stepOne() : n === 2 ? stepTwo() : stepThree());
+    document.querySelector('#bastionTurnStage .bt-body')?.scrollTo?.(0, 0);
   };
   Forms.setBastionTurnActor = function(id) { draft.actorId = String(id); Forms.bastionTurnStep(1); };
   Forms.setBastionMaintain = function(bastionId, on) {
@@ -840,6 +800,7 @@
     if (d.maintain) { d.orders = {}; d.openFacility = ''; }
     Forms.bastionTurnStep(2);
   };
+  Forms.setBastionTurnEvent = function(bastionId, label) { draftFor(bastionId).event = String(label || ''); };
   Forms.toggleBastionFacilityOptions = function(bastionId, facilityId) {
     const d = draftFor(bastionId);
     d.openFacility = d.openFacility === String(facilityId) ? '' : String(facilityId);
@@ -848,23 +809,10 @@
   Forms.chooseBastionOption = function(bastionId, facilityId, optionId) {
     const d = draftFor(bastionId);
     if (optionId && !d.orders[facilityId] && capReached(bastionId)) {
-      return App.toast(`A Level ${currentLevel()} Bastion can issue ${orderCap(currentLevel())} order${orderCap(currentLevel()) === 1 ? '' : 's'} per turn.`);
+      return App.toast(`A level ${currentLevel()} bastion can give ${orderCap(currentLevel())} order${orderCap(currentLevel()) === 1 ? '' : 's'} a turn.`);
     }
     if (!optionId) delete d.orders[facilityId];
-    else d.orders[facilityId] = {optionId:String(optionId), target:d.orders[facilityId]?.target || ''};
-    // v41.29: choosing an option used to collapse the facility block
-    // unconditionally — including when that option needs a target, so the
-    // field it had just rendered was hidden the instant it appeared. Sixteen
-    // options ask for a target; none of their prompts were reachable without
-    // manually reopening the block. Stay open when there is something to fill in.
-    let needsTarget = false;
-    try {
-      const bastion = bastionFor(bastionId);
-      const facility = bastion && facilityFor(bastion, facilityId);
-      const option = facility && optFor(facility, optionId);
-      needsTarget = !!(option && option.needsTarget);
-    } catch (e) { needsTarget = false; }
-    d.openFacility = (!optionId || needsTarget) ? String(facilityId) : '';
+    else { d.orders[facilityId] = {optionId:String(optionId), target:d.orders[facilityId]?.target || ''}; d.maintain = false; }
     Forms.bastionTurnStep(2);
   };
   Forms.setBastionOrderTarget = function(bastionId, facilityId, value) {
@@ -880,7 +828,8 @@
     if (!App.isDM() && (!current || current.role === 'dm')) return App.toast('Choose a player profile before taking a Bastion Turn.');
     const useOverride = override && App.isDM() && !timing.available;
     draft = {
-      step:1, actorId:String(current?.id || App.nonDmRoster()[0]?.id || ''),
+      // v46.3: the DM can't take the turn as themselves, so they start on the first player.
+      step:1, actorId:String((current && current.role !== 'dm' ? current.id : '') || App.nonDmRoster()[0]?.id || ''),
       override:useOverride, notes:'', bastions:{},
       turnDay: useOverride ? today() : Utils.int(timing.dueDay),
       overrideNote: useOverride
@@ -888,7 +837,7 @@
         : ''
     };
     if (focusBastionId) draftFor(focusBastionId);
-    Modal.open('Take Group Bastion Turn', '<div class="btw" id="bastionTurnStage"></div>');
+    Modal.open(`Bastion turn · day ${draft.turnDay}`, '<div class="btw bt-flow" id="bastionTurnStage"></div>');
     Forms.bastionTurnStep(1);
   };
 
@@ -913,7 +862,8 @@
 
     for (const bastion of bastions()) {
       const d = draftFor(bastion.id);
-      if (d.maintain) { turn.entries.push({...C.maintainEntry(bastion.id), orderIds:[]}); continue; }
+      // v46.3: a bastion given no orders maintains (the Turn board's Maintain chips).
+      if (d.maintain || !Object.keys(d.orders || {}).length) { turn.entries.push({...C.maintainEntry(bastion.id), orderIds:[], ...(d.event ? {event:d.event} : {})}); continue; }
       const orderIds = [];
       // The cap is enforced in the picker; this is the backstop for a draft
       // that somehow arrives over it (an older tab, a level dropped mid-turn).

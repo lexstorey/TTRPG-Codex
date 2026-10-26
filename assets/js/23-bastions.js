@@ -193,7 +193,8 @@
       !best || Utils.int(turn.day) > Utils.int(best.day) ||
       (Utils.int(turn.day) === Utils.int(best.day) && String(turn.at) > String(best.at)) ? turn : best, null);
     const eventsDue = latest ? (latest.entries || []).filter(entry => {
-      if (!entry.maintain) return false;
+      // v46.3: an event picked on the Review step (entry.event) is no longer owed.
+      if (!entry.maintain || entry.event) return false;
       const bastion = bastionFor(entry.bastionId);
       return !!bastion && visible(bastion);
     }).map(entry => bastionFor(entry.bastionId)) : [];
@@ -939,7 +940,7 @@
       const entry = turn.entries.find(row => String(row.bastionId) === String(bastion.id));
       const orderNames = (entry.orderIds || []).map(id => (bastion.orders || []).find(order => String(order.id) === String(id))).filter(Boolean).map(order => `${order.order}${order.facilityName ? ` · ${order.facilityName}` : ''}`);
       const eventText = entry.maintain
-        ? `${turn.automatic ? 'Automatic Maintain' : 'Maintain'} · Bastion Event due`
+        ? `${turn.automatic ? 'Automatic Maintain' : 'Maintain'} · ${entry.event ? `event: ${entry.event}` : 'Bastion Event due'}`
         : '';
       return `<button type="button" class="lrow bastion-turn-row" onclick="App.openBastionTurn('${esc(turn.id)}')"><span class="bastion-turn-avatar">${Components.secretPersonAvatar ? Components.secretPersonAvatar(actor) : esc((actor.name || '?')[0])}</span><span class="lrow-main"><span class="lrow-text"><span class="lrow-title">Day ${turn.day} · ${esc(actorLabel(actor))}${turn.override ? ' · DM override' : ''}</span><span class="lrow-sub">${esc([eventText,...orderNames].filter(Boolean).join(' · ') || 'No orders')}</span></span></span><span class="lrow-chevron">›</span></button>`;
     }).join('');
