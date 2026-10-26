@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v46.6**.
+Current version: **web-v46.7**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -87,8 +87,8 @@ Miss the third and it works online and 404s offline.
 (five files had drifted out of `sw.js` before v42.58).
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
-`assets/js/00-config.js`, and all 225 `?v=` strings in `index.html`. A
-`sed -i 's/web-v46\.6/web-v46.7/g' index.html sw.js assets/js/00-config.js`
+`assets/js/00-config.js`, and all 227 `?v=` strings in `index.html`. A
+`sed -i 's/web-v46\.7/web-v46.8/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -652,7 +652,7 @@ cut, claim, history, labels, storage) is untouched.
   plans out on the Places tab too. **Maps › Places** rows get 87's pass as
   they are drawn (`App.restyleCodexRows`), and 87 densifies `#screen-maps`.
 - Boards for the next pass: the Design canvas "Maps screen redesign"
-  (Charts, Places, Bastions, Desktop) — not yet in `design/`.
+  (Charts, Places, Bastions, Desktop) — in `design/maps-screen/` since v46.7.
 - `tools/v4406-check.py`.
 
 **v44.7 — the Maps header stays put.** 98's `Render.maps` pass wraps the
@@ -1407,6 +1407,27 @@ board 2, the chamber, on 2026-10-26).
 `tools/v4606-check.py`; `v4503` and `v4164` retargeted (v4164 now shows the old chamber
 itself to keep measuring 37's seating and the one-head rule).
 
+**v46.7 — Maps › Places, and the spacing pass** (`123-maps-places.js`,
+`assets/css/69-maps-places.css`; the "Maps screen redesign" canvas, now in
+`design/maps-screen/` as source and `canvas.json`).
+
+- **Places** (a pass after `Render.maps`, as 98's is): pinned places under "Pinned", the
+  rest under "All places · A–Z" (`.mpp-head`); 07's ghost rows (names used in the Codex
+  with no place entry) move into a closed `<details class="mpp-ghosts">` "Named in the
+  Codex, no entry yet · N"; the search input is wrapped in `.mpp-search` with the
+  magnifier. Charts and Bastions were already built from the canvas (v44.4–v44.6).
+- **The whole-app spacing pass** (`tools/spacing-check.py`, every view at 360/390/1280):
+  - a campaign-bar sheet (145) was covered by the group strip (149) on Ship, Calendar,
+    Holdings and Table, hiding the sheet's top; `body.cb-sheet-open .group-strip` drops
+    to 139 (58);
+  - Characters' All · Alive · Dead · Retired row cut "Retired" at 360px; it wraps (69).
+  - The check itself: a scroller with a `mask-image` edge fade (the Codex rail) is not a
+    CUTOFF; a transparent border is not a surface (CRAMPED); it now seeds a council and
+    covers the council page, lord and add sheets, Things to watch, What changed and the
+    suggestion box. The whole app reports nothing cramped or cut off.
+
+`tools/v4607-check.py`.
+
 ## 6 · The design files
 
 `design/` holds the canvases as plain, standalone HTML — open
@@ -1422,7 +1443,7 @@ canvas runtime to render). `shell` (pass A: campaign bar, strips, bottom
 bar, Menu, desktop rail, 11), `settings` (B and C: gates, Settings, new
 campaigns, 17), `ship` (D, 9), `calendar` (E, with Crafting, 7), `holdings`
 (F, 6), `table` (G and H, with the DM Screen, 8), `shared` (J, pop-ups, 9)
-and `icons` (I, 7). `council` (v46.6, 6 boards; board 1 chosen) came after. The snapshots freeze moving parts (the next-game
+and `icons` (I, 7). `council` (v46.6, 6 boards; board 1 chosen) and `maps-screen` (the Maps screen redesign, source only) came after. The snapshots freeze moving parts (the next-game
 countdown). To change a design, change the canvas, then re-render.
 
 **`design/codex-entries/`** — 17 boards. The shared skeleton (`Main`), then one

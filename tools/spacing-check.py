@@ -15,7 +15,8 @@ reach, at 360, 390 and 1280px, and reports five defects:
            by side, or 4px stacked, but not overlapping. Joined segmented
            controls (role=tablist / radiogroup children) are left out.
   CUTOFF   an item a scroller (or a clipping box) cuts off partway at its edge,
-           so it reads as clipped rather than as more to scroll to.
+           so it reads as clipped rather than as more to scroll to. A scroller
+           with an edge fade (mask-image) is left out: the fade says "more".
   WIDE     anything wider than the screen (sideways scroll), except scrollers
            that are meant to scroll (overflow-x auto/scroll).
 
@@ -52,7 +53,7 @@ VIEWS = [
     ("calendar/crafting", "AppNav.pick('calendar','crafting')"),
     ("holdings", "AppNav.openGroup('holdings')"),
     ("holdings/page", "AppNav.openGroup('holdings'); HoldingsScreens.open(App.bastionCore.bastions()[0].id)"),
-    ("holdings/turn", "AppNav.openGroup('holdings'); Forms.bastionTurn('', true); Forms.bastionTurnStep(2)"), ("table", "AppNav.openChannel('table', 'party')"), ("table/nextgame", "AppNav.openChannel('table', 'nextgame')"), ("table/dice", "AppNav.openChannel('table', 'dice')"), ("table/coins", "AppNav.openChannel('table', 'coins')"), ("table/documents", "AppNav.openChannel('table', 'documents')"), ("dm", "AppNav.openGroup('dm')"),
+    ("holdings/turn", "AppNav.openGroup('holdings'); Forms.bastionTurn('', true); Forms.bastionTurnStep(2)"), ("council", "App.go('council')"), ("council/member", "App.go('council'); setTimeout(() => { const n = Council.members()[0]; if (n) CouncilPage.member(n.id); }, 50)"), ("council/add", "App.go('council'); setTimeout(() => CouncilPage.add(), 50)"), ("popups/alerts", "App.openAlerts()"), ("popups/log", "App.openLog()"), ("popups/suggest", "Forms.suggestionTicket()"), ("table", "AppNav.openChannel('table', 'party')"), ("table/nextgame", "AppNav.openChannel('table', 'nextgame')"), ("table/dice", "AppNav.openChannel('table', 'dice')"), ("table/coins", "AppNav.openChannel('table', 'coins')"), ("table/documents", "AppNav.openChannel('table', 'documents')"), ("dm", "AppNav.openGroup('dm')"),
     ("menu", "App.go('menu')"), ("settings", "App.go('more')"),
     ("settings/you", "SettingsPages.open('you')"), ("settings/backups", "SettingsPages.open('backups')"),
     ("settings/setup", "SettingsPages.open('setup')"),
@@ -64,7 +65,9 @@ MEASURE = r"""() => {
   const vis = el => { const s = getComputedStyle(el); if (s.display === 'none' || s.visibility === 'hidden' || +s.opacity === 0) return false; const r = el.getBoundingClientRect(); return r.width > 1 && r.height > 1; };
   const sel = el => { let s = el.tagName.toLowerCase(); if (el.id) return s + '#' + el.id; const c = [...el.classList].filter(x => !/^(is-|has-)/.test(x)).slice(0, 2); if (c.length) s += '.' + c.join('.'); const p = el.parentElement; if (p && (p.id || p.classList.length)) s = (p.id ? '#' + p.id : '.' + [...p.classList][0]) + ' > ' + s; return s; };
   const text = el => (el.innerText || el.value || '').trim().replace(/\s+/g, ' ').slice(0, 40);
-  const surface = el => { const s = getComputedStyle(el); const bg = s.backgroundColor; return (bg && bg !== 'transparent' && !/rgba\(.*, 0\)$/.test(bg)) || parseFloat(s.borderTopWidth) > 0 || parseFloat(s.borderLeftWidth) > 0; };
+  // v46.7: a transparent border is no surface (the bar sheet's plain list rows read as one list).
+  const clear = c => !c || c === 'transparent' || /rgba\(.*, 0\)$/.test(c);
+  const surface = el => { const s = getComputedStyle(el); return !clear(s.backgroundColor) || (parseFloat(s.borderTopWidth) > 0 && !clear(s.borderTopColor)) || (parseFloat(s.borderLeftWidth) > 0 && !clear(s.borderLeftColor)); };
   const roots = [...document.querySelectorAll('.screen.active, #modal, #cbSheet:not([hidden]), .campaign-bar, #groupStrip, #bottomNav, #deskNav, #deskHead')].filter(vis);
   const seen = new Set();
   const vw = document.documentElement.clientWidth;
@@ -91,7 +94,9 @@ MEASURE = r"""() => {
       if (!scroller && s.position !== 'fixed') out.push(['WIDE', sel(el), `${Math.round(r.right - vw)}px past`]);
     }
     // CUTOFF: a scroller or clipping box that cuts one of its items partway at its edge
-    if ((['auto', 'scroll', 'hidden', 'clip'].includes(s.overflowX)) && el.scrollWidth > el.clientWidth + 2 && el.children.length) {
+    // v46.7: a scroller whose edge fades (mask-image, the Codex rail's Option C) shows a part-item on purpose.
+    const fades = /gradient/.test(s.maskImage || s.webkitMaskImage || '');
+    if (!fades && (['auto', 'scroll', 'hidden', 'clip'].includes(s.overflowX)) && el.scrollWidth > el.clientWidth + 2 && el.children.length) {
       for (const c of el.children) {
         if (!vis(c)) continue;
         const cr = c.getBoundingClientRect();
@@ -126,7 +131,10 @@ MEASURE = r"""() => {
 
 SEED = """() => { document.querySelectorAll('.player-gate').forEach(g => g.classList.remove('active')); document.body.style.overflow = '';
   Store.saveCloud = async () => true; Object.keys(state.campaign.features).forEach(k => state.campaign.features[k] = true);
-  App.selectPlayer(App.dmRosterEntry().name); App.markDmUnlocked && App.markDmUnlocked(App.dmRosterEntry()); }"""
+  App.selectPlayer(App.dmRosterEntry().name); App.markDmUnlocked && App.markDmUnlocked(App.dmRosterEntry());
+  // v46.7: a council of five, one of each allegiance, for the council views.
+  ['hostile', 'opposed', 'undecided', 'supportive', 'allied'].forEach((l, i) => { const n = (state.npcs || [])[i]; if (n) { n.council = true; n.pirateLord = true; n.councilAllegiance = l; } });
+  if ((state.npcs || [])[2]) state.councilHeadNpcId = state.npcs[2].id; }"""
 
 
 def main():

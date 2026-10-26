@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Maps — Charts</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:#e8c069}a:hover{color:#f1e4c4}
+button{font:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #2a1f15; color: #231a10; display: flex; flex-direction: column; overflow: hidden">
+  <div style="padding: 14px 16px 0; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; gap: 8px">
+      <label style="flex: 1 1 auto; display: flex; align-items: center; gap: 8px; min-height: 44px; box-sizing: border-box; border-radius: 12px; background: #f4ecd8; padding: 0 12px">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="#6e5b40" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+        <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Search charts</span>
+        <input type="search" placeholder="Search charts and markers" style="flex: 1 1 auto; min-width: 0; border: 0; background: none; font: inherit; font-size: 15px; color: #231a10; outline: none">
+      </label>
+      <button type="button" aria-label="Add a chart" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #6e5b40; background: none; color: #f1e4c4; display: grid; place-items: center"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+    </div>
+    <div role="tablist" aria-label="Maps sections" style="display: flex; gap: 22px; border-bottom: 1px solid #4a3a28; font-size: 15px; color: #c3b189">
+      <button type="button" role="tab" aria-selected="true" style="padding: 10px 0 9px; border: 0; border-bottom: 3px solid #c18a2a; background: none; color: #f1e4c4; font-weight: 700">Charts <span style="font-weight: 400; color: #c3b189">11</span></button>
+      <button type="button" role="tab" aria-selected="false" style="padding: 10px 0 12px; border: 0; background: none; color: #c3b189">Places <span>18</span></button>
+      <button type="button" role="tab" aria-selected="false" style="padding: 10px 0 12px; border: 0; background: none; color: #c3b189">Bastions <span>1</span></button>
+    </div>
+  </div>
+
+  <div style="flex: 1 1 auto; overflow: hidden; padding: 16px 16px 0; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: baseline; justify-content: space-between">
+      <span style="font-size: 18px; font-weight: 700; color: #e8c069">World</span>
+    </div>
+    <div style="position: relative; border-radius: 14px; overflow: hidden; background: #f4ecd8; border: 1px solid #ddd0ab">
+      <a href="#" style="display: flex; flex-direction: column; text-decoration: none; color: inherit">
+        <span style="position: relative; display: block; height: 150px; background: #d6c7a1">
+          <img src="/_blob/71ca237a9b5d8dfb7a772a19e388e21c" alt="" style="width: 100%; height: 100%; object-fit: cover; display: block">        </span>
+        <span style="display: flex; align-items: center; gap: 10px; padding: 10px 12px">
+          <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 16px; font-weight: 700; color: #231a10">Isles of the Shackles</span>
+            <span style="display: flex; gap: 10px; align-items: center; font-size: 13px; color: #5c4a30; font-variant-numeric: tabular-nums">World chart
+              <span style="display: inline-flex; align-items: center; gap: 3px">26<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span>
+              <span style="display: inline-flex; align-items: center; gap: 3px">3<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2z"/><path d="M9 4v14M15 6v14"/></svg></span>
+            </span>
+          </span>
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="#6e5b40" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+        </span>
+      </a>
+      <button type="button" aria-label="Clear shared pin: Isles of the Shackles" style="position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; border-radius: 999px; border: 1px solid #c18a2a; background: #f1dfb1; color: #845c0f; display: grid; place-items: center"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="currentColor"><path d="M9 4h6l-1 5 3 3v2h-4v6l-1 1-1-1v-6H7v-2l3-3z"/></svg></button>
+    </div>
+
+    <div style="display: flex; align-items: baseline; justify-content: space-between; padding-top: 6px">
+      <span style="font-size: 18px; font-weight: 700; color: #e8c069">Towns and places</span>
+      <span style="font-size: 13px; color: #c3b189">pinned first · A–Z</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+      <sc-for list="{{places}}" as="p" hint-placeholder-count="6">
+        <div style="position: relative; border-radius: 14px; overflow: hidden; background: #f4ecd8; border: 1px solid #ddd0ab">
+          <a href="#" style="display: flex; flex-direction: column; text-decoration: none; color: inherit">
+            <span style="display: block; height: 84px; background: #d6c7a1"><img src="/_blob/71ca237a9b5d8dfb7a772a19e388e21c" alt="" style="width: 100%; height: 100%; object-fit: cover; display: block; object-position: {{p.pos}}"></span>
+            <span style="display: flex; flex-direction: column; gap: 2px; padding: 8px 10px 9px">
+              <span style="font-size: 14px; font-weight: 700; color: #231a10; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{p.name}}</span>
+              <span style="display: flex; gap: 8px; align-items: center; font-size: 12px; color: #5c4a30; font-variant-numeric: tabular-nums">Place chart
+                <span style="display: inline-flex; align-items: center; gap: 2px">{{p.markers}}<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span>
+              </span>
+            </span>
+          </a>
+          <button type="button" aria-label="{{p.pinLabel}}" style="position: absolute; top: 2px; right: 2px; width: 44px; height: 44px; border: 0; background: none; display: grid; place-items: center; padding: 0">
+            <span style="width: 30px; height: 30px; border-radius: 999px; display: grid; place-items: center; background: {{p.pinBg}}; border: 1px solid {{p.pinBorder}}; color: {{p.pinInk}}"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="{{p.pinFill}}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M9 4h6l-1 5 3 3v2h-4v6l-1 1-1-1v-6H7v-2l3-3z"/></svg></span>
+          </button>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const pin = (on, name) => on
+      ? { pinLabel: 'Clear shared pin: ' + name, pinBg: '#f1dfb1', pinBorder: '#c18a2a', pinInk: '#845c0f', pinFill: 'currentColor' }
+      : { pinLabel: 'Pin for me: ' + name, pinBg: 'rgba(244,236,216,.9)', pinBorder: '#c9b88e', pinInk: '#6e5b40', pinFill: 'none' };
+    const rows = [
+      ['Port Peril', 19, true, '70% 40%'], ['Island of Empty Eyes', 13, true, '30% 60%'],
+      ['Beachcomber', 1, false, '80% 70%'], ['Hell Harbour', 4, false, '50% 30%'],
+      ['Little Oppara', 8, false, '20% 20%'], ['Quent', 11, false, '60% 80%']
+    ];
+    return { places: rows.map(([name, markers, on, pos]) => ({ name, markers, pos, ...pin(on, name) })) };
+  }
+}
+</script>
+</body>
+</html>
