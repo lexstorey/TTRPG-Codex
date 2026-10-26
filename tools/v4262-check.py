@@ -84,9 +84,10 @@ def main():
 
         print("\nShip › Stores")
         pg.evaluate("() => { Modal.close(); App.go('stores'); }"); pg.wait_for_timeout(500)
-        row = pg.evaluate("() => { const r = [...document.querySelectorAll('.crossref-row')].find(x => /Ship gold/.test(x.textContent)); return r ? r.textContent.replace(/\\s+/g, ' ').trim() : ''; }")
+        # v46.1: the row is the Stores board's dark "Ship gold and plunder" row (117).
+        row = pg.evaluate("() => { const r = [...document.querySelectorAll('.sh-dark-row, .crossref-row')].find(x => /Ship gold/.test(x.textContent)); return r ? r.textContent.replace(/\\s+/g, ' ').trim() : ''; }")
         check("the Stores link row says Treasure", "in Treasure" in row, row)
-        pg.evaluate("() => [...document.querySelectorAll('.crossref-row')].find(x => /Ship gold/.test(x.textContent)).click()"); pg.wait_for_timeout(500)
+        pg.evaluate("() => [...document.querySelectorAll('.sh-dark-row, .crossref-row')].find(x => /Ship gold/.test(x.textContent)).click()"); pg.wait_for_timeout(500)
         check("  and opens it", pg.evaluate("() => activeScreen") == "codex")
 
         print("\nShip feature off")

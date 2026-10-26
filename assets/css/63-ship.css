@@ -291,3 +291,5 @@
 #deskHead .dk-aside { margin-left: auto; }
 #deskHead button.sh-alert-chip { min-height: 40px !important; padding: 0 14px; border-radius: 12px; border: 1px solid #d9b46a; background: #f3d9a4; color: #3d2a0c; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 @media (min-width: 900px) { body.desk-shell .sh-screen > .sh-alert { display: none; } }
+/* Below 380px the three Stores pills fit without the last being cut (spacing-check). */
+@media (max-width: 379px) { .sh-pills { gap: 6px; } .sh-pills button { padding: 0 11px; font-size: 13px; } }

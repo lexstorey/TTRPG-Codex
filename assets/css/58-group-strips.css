@@ -66,3 +66,7 @@ body.shell-condensed .group-strip .gs-tab { min-height: 36px; padding-bottom: 7p
 @media (prefers-reduced-motion: no-preference) {
   .campaign-bar .cb-name, .gs-title { transition: font-size .15s ease; }
 }
+/* v46.1: six Ship tabs fit a phone (the board's 16px gap; tighter below 420px)
+   rather than the last one being cut at the edge (tools/spacing-check.py). */
+.gs-tabs { gap: clamp(10px, 3.2vw, 16px); }
+@media (max-width: 379px) { .gs-tab { font-size: 14px; } }

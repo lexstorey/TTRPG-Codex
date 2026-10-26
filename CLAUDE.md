@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v46.0.1**.
+Current version: **web-v46.1**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -87,8 +87,8 @@ Miss the third and it works online and 404s offline.
 (five files had drifted out of `sw.js` before v42.58).
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
-`assets/js/00-config.js`, and all 213 `?v=` strings in `index.html`. A
-`sed -i 's/web-v46\.0\.1/web-v46.1/g' index.html sw.js assets/js/00-config.js`
+`assets/js/00-config.js`, and all 215 `?v=` strings in `index.html`. A
+`sed -i 's/web-v46\.1/web-v46.2/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -1189,6 +1189,49 @@ boards settings You/Backups/ChangePassword/Delete/Deleted/Desktop/New*/FirstRun)
   the text says a week.
 
 `tools/v46001-check.py`.
+
+**v46.1 — Ship** (`117-ship.js`, `assets/css/63-ship.css`; boards ship Main/Stores/Loadout/
+Actions/Fleet/Favour/Damage/Adjust/Desktop; step 12).
+
+- `ShipScreens` replaces 28's `Render.overview` (and the `stores`/`loadout`/`actions`
+  aliases) with the four panes; 28 still owns which pane is open (`App.shipPane`,
+  `switchShipPane`). 117 keeps the Stores tab and the arc itself and redefines
+  `App.switchStoresPane`, `App.switchArc` and `App.openShipCombatTab` (a chip opens
+  its 12 board as a sheet, `<details>` opened).
+- **Helm**: banner (`Rules.warnings`; hull damage leads), six tiles, Parts (systems with
+  hit points, so no Ram), "Stats and movement" sheet.
+- **Damage sheet** (`ShipScreens.part(id, mode)`): Damage · Repair, presets 5/10/25/All,
+  Use N lumber; Save goes through `Actions.damageSystem` / `repairSystem`, or sets hp
+  directly with lumber unticked. **Adjust sheet** (`ShipScreens.adjust(id)`): Now ·
+  Change · After, Add · Use · Set to, +1/+10/+40/Other, a note that lands in the log
+  entry's details. Both are the Modal with `.sh-sheet`, a bottom sheet on a phone
+  through `@layer editor-pilot` (as 49's filters).
+- **Loadout**: the ship drawing with four arc buttons; Front/Back slots as rows
+  (`Forms.weaponSlot`), deck arcs keep 30's `arcDeckGrid`; rows for weapons in combat,
+  the hold, false flags and modifications open sheets.
+- **Actions**: duties as tick boxes (`Actions.toggleDuty`), the combat card with
+  Initiative (morale) and chips, the reference rows (`ActionsScreen.openRef`).
+- **Fleet**: 39 and 44 still render; 117 wraps `Render.fleet` and rearranges the DOM
+  (three figures, four rows with Choose/Set/Add, party vessel cards opening
+  `App.openHolding`). 39 exports `Fleet.doctrines()`.
+- **Favour**: `Render.favour` redrawn; 22a's drag code is reused, so the berths keep
+  `.favour-stop[data-level]`, `[data-favour-track]` and `[data-favour-token]`. The track
+  must not carry 04's `.favour-track` class (it draws a line and tall tiles).
+  "On an Even Keel" is **Steady** (22a's `LEVELS`).
+- `state.ship.kind` (new, optional; "Kind of ship" in `Forms.shipStats`) is the strip's
+  "Brigantine". The strip (112) is kind · captain, plus Anchored only when anchored.
+- **Desktop**: tiles three across beside Parts and Stats. 113 gained
+  `DesktopShell.headExtra(group, here => ({ title, sub, aside }))`, so the header can
+  carry the kind · captain and the alert chip.
+
+`tools/v4601-check.py`; `v4175`, `v4262` and `v45081` retargeted.
+
+**`tools/spacing-check.py`** (v46.1, Alex: "nothing clipping into itself or the walls"):
+CLIPPED, WALL (< 6px to a card's inner edge), CRAMPED (< 6px side by side, < 4px
+stacked), CUTOFF (an item cut at a scroller's edge) and WIDE, on every group and
+channel at 360/390/1280. Visually hidden boxes (1px, `clip`) and segmented controls
+(`role=tablist/radiogroup/group`) are skipped. Run it on what each release builds; the
+whole-app pass comes after the build plan.
 
 ## 6 · The design files
 
