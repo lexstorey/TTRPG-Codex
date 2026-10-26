@@ -31,7 +31,7 @@ const DesktopShell = (() => {
     'codex.ships': 'sailboat', 'codex.treasure': 'treasure-chest', 'codex.handouts': 'file-text', 'codex.characters': 'users', 'codex.other': 'ellipsis',
     'maps.charts': 'map', 'maps.places': 'map-pin', 'ship.helm': 'ship-wheel', 'ship.stores': 'package', 'ship.loadout': 'swords', 'ship.actions': 'flag',
     'ship.fleet': 'sailboat', 'ship.favour': 'crown', 'holdings.bastions': 'castle', 'calendar.calendar': 'calendar-days', 'calendar.events': 'calendar-clock', 'calendar.crafting': 'anvil',
-    'table.table': 'users', 'dm.dmscreen': 'drama', 'settings.settings': 'settings'
+    'table.party': 'users', 'table.nextgame': 'clock', 'table.dice': 'dices', 'table.coins': 'coins', 'table.documents': 'file-text', 'dm.dmscreen': 'drama', 'settings.settings': 'settings'
   };
   const PIN_KEY = 'shackles-desk-pinned';
   const wide = () => window.matchMedia('(min-width: 900px)').matches;
@@ -126,6 +126,7 @@ const DesktopShell = (() => {
           <nav class="dk-channels" aria-label="${esc(g?.label || '')} channels">${channels}</nav>`}
           ${pinned}
         </div>
+        ${nextBox()}
       </div>`;
 
     const c = App.groupChannels(here.group).find(x => x.id === here.channel);
@@ -157,5 +158,13 @@ const DesktopShell = (() => {
     App[fn] = function(...args) { const out = inner(...args); render(); return out; };
   });
   window.matchMedia('(min-width: 900px)').addEventListener?.('change', render);
+  // v46.4 (table/Desktop): the next game at the foot of the sidebar.
+  function nextBox() {
+    if (typeof TableScreens === 'undefined') return '';
+    const nx = TableScreens.upcoming()[0];
+    if (!nx) return '';
+    const d = TableScreens.daysTo(nx.iso);
+    return `<button type="button" class="dk-next" onclick="AppNav.pick('table', 'nextgame')"><small>Next game</small><b>${esc(TableScreens.longDate(nx.iso))}</b><span>${esc(`${TableScreens.time(nx.iso)} · ${d === 0 ? 'today' : `in ${d} day${d === 1 ? '' : 's'}`}`)}</span></button>`;
+  }
   return { render, togglePinned, wide, headExtra: (group, fn) => { HEAD_EXTRA[group] = fn; }, sideExtra: (group, fn) => { SIDE_EXTRA[group] = fn; } };
 })();

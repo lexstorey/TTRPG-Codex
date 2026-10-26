@@ -32,13 +32,15 @@ const AppNav = (() => {
     'maps.charts': 'map', 'maps.places': 'map-pin',
     'ship.helm': 'ship-wheel', 'ship.stores': 'package', 'ship.loadout': 'swords', 'ship.actions': 'flag', 'ship.fleet': 'sailboat', 'ship.favour': 'crown',
     'holdings.bastions': 'castle', 'calendar.calendar': 'calendar-days', 'calendar.events': 'calendar-clock', 'calendar.crafting': 'anvil',
-    'table.table': 'users', 'dm.dmscreen': 'drama', 'settings.settings': 'settings'
+    'table.party': 'users', 'table.nextgame': 'clock', 'table.dice': 'dices', 'table.coins': 'coins', 'table.documents': 'file-text', 'dm.dmscreen': 'drama', 'settings.settings': 'settings'
   };
   // The Sheet board's lines under each channel.
   const CHANNEL_SUB = {
     'ship.helm': 'Supplies, crew, morale, hull', 'ship.stores': 'Supplies, cargo, ship gold and plunder', 'ship.loadout': 'Weapons and fittings',
     'ship.actions': 'What the ship can do this round', 'ship.fleet': 'Squadrons and the vessels you own', 'ship.favour': 'Where each of the party stands',
     'calendar.calendar': 'The month, festivals and the moon', 'calendar.events': 'Coming up, done, and the festivals', 'calendar.crafting': 'Projects on the go and ready to claim',
+    'table.party': 'Who is at the table', 'table.nextgame': 'The countdown and the dates after', 'table.dice': 'Natural 20s and 1s, by who rolled them',
+    'table.coins': 'Each person\'s gold, silver and inspiration', 'table.documents': 'House rules and other links',
     'maps.charts': 'World charts, towns and bastion plans', 'maps.places': 'Every place, by region'
   };
   const SLOT_ORDER = ['ship', 'calendar', 'holdings'];
@@ -61,6 +63,8 @@ const AppNav = (() => {
     }
     // v46.2: Calendar and Events share the calendar screen (118's view).
     if (s === 'calendar') return { group: 'calendar', channel: App.calendarView && App.calendarView() === 'events' ? 'events' : 'calendar' };
+    // v46.4: Table's five channels share the admin screen (120's view).
+    if (s === 'admin') return { group: 'table', channel: App.tableView ? App.tableView() : 'party' };
     if (s === 'maps') return { group: 'maps', channel: typeof mapsSegment !== 'undefined' && mapsSegment === 'places' ? 'places' : 'charts' };
     if (s === 'keyboard') return { group: 'settings', channel: 'settings' };
     const hit = App.channelFor(s);
@@ -104,6 +108,9 @@ const AppNav = (() => {
     } else if (groupId === 'calendar' && ['calendar', 'events'].includes(c.id) && App.setCalendarView) {
       App.setCalendarView(c.id);
       if (activeScreen === 'calendar') Render.calendar(); else App.go('calendar');
+    } else if (groupId === 'table' && App.setTableView) {
+      App.setTableView(c.view || c.id);
+      if (activeScreen === 'admin') Render.admin(); else App.go('admin');
     } else App.go(c.screen);
     paint();
   }

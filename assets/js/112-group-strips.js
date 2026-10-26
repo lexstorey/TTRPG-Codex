@@ -24,7 +24,8 @@
 const GroupStrip = (() => {
   const esc = s => Utils.esc(s);
   const ON_AT = 120, OFF_AT = 40;
-  const SHORT = { favour: 'Favour' };
+  // v46.4: Table's five tabs fit a 360px phone only with "Dice".
+  const SHORT = { favour: 'Favour', dice: 'Dice' };
   let condensed = false;
 
   function tabs(groupId, current) {
@@ -67,9 +68,15 @@ const GroupStrip = (() => {
       const next = (state.gameDates || []).filter(d => new Date(d.iso).getTime() > now).sort((a, b) => new Date(a.iso) - new Date(b.iso))[0];
       const when = next ? new Date(next.iso).toLocaleDateString(undefined, { weekday: 'long' }) : '';
       const party = typeof App.activeRoster === 'function' ? App.activeRoster().length : 0;
-      return head('Table', esc([when ? `Next game ${when}` : 'No next game set', party ? `${party} at the table` : ''].filter(Boolean).join(' · ')));
+      return head('Table', esc([when ? `Next game ${when}` : 'No next game set', party ? `${party} at the table` : ''].filter(Boolean).join(' · '))) + tabs('table', channel);
     }
-    if (groupId === 'dm') return head('DM Screen', '<span class="gs-chip">DM only</span>');
+    if (groupId === 'dm') {
+      // v46.4 (table/DM): the three counts sit in the strip, under a line.
+      const c = typeof TableScreens !== 'undefined' && App.isDM() ? TableScreens.dmCounts() : null;
+      const tile = (k, label) => `<span class="gs-tile"><b>${k}</b><small>${label}</small></span>`;
+      return head('DM Screen', '<span class="gs-chip">DM only</span>')
+        + (c ? `<p class="gs-sub">What the party doesn't know, and who is in on what</p><div class="gs-tiles">${tile(c.shared, 'Shared secrets')}${tile(c.dmOnly, 'DM only')}${tile(c.hooks, 'Plot hooks')}</div>` : '');
+    }
     return '';
   }
 

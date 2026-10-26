@@ -124,9 +124,9 @@ def main():
         pg.wait_for_timeout(400)
 
         # 2 — dice by player.
-        pg.evaluate("() => App.go('admin')")
+        pg.evaluate("() => AppNav.openChannel('table', 'dice')")
         pg.wait_for_timeout(400)
-        pg.locator(".dice-col").first.click()
+        pg.locator(".tb-col").first.click()
         pg.wait_for_timeout(500)
         form = pg.evaluate("""() => ({ people: [...document.querySelectorAll('.dice-grid-row[data-person]')].map(r => r.dataset.person),
           rest: [document.getElementById('dr1-none')?.value, document.getElementById('dr20-none')?.value],
@@ -144,11 +144,11 @@ def main():
         pg.wait_for_timeout(600)
         sess = pg.evaluate("() => state.sessions.find(s => s.id === 's1')")
         check("the session saves who rolled what", sess["ones"] == 4 and sess["twenties"] == 3 and sess.get("byPlayer") == {a: {"ones": 2, "twenties": 0}, c: {"ones": 0, "twenties": 1}}, json.dumps(sess))
-        board = pg.evaluate("""() => [...document.querySelectorAll('.dice-people .dice-person:not(.dice-people-head)')].map(r => ({
-          name: r.querySelector('.dice-person-name').textContent, n: [...r.querySelectorAll('.dice-person-n')].map(x => x.textContent.replace(' (most)', '') + (x.classList.contains('is-top') ? '*' : '')) }))""")
-        rest = next((r for r in board if r["name"] == "Not split by player"), None)
-        check("Admin lists each person's totals with the leader marked", board[0]["n"] == ["2*", "0"] and board[1]["n"] == ["0", "1*"], json.dumps(board[:3]))
-        check("the old counts show as not split by player", rest and rest["n"] == ["2", "2"], json.dumps(rest))
+        # v46.4 (table/Dice): Who · 20s · 1s, keyed by person.
+        board = pg.evaluate("""() => Object.fromEntries([...document.querySelectorAll('.tb-who .tb-who-row:not(.is-head)')].map(r => [
+          (r.getAttribute('onclick') || '').match(/'([^']+)'/)?.[1] || r.querySelector('.tb-who-name').textContent, [...r.querySelectorAll('.tb-n')].map(x => x.textContent)]))""")
+        check("the ledger lists each person's 20s and 1s", board.get(a) == ["0", "2"] and board.get(c) == ["1", "0"], json.dumps(board))
+        check("the old counts show as not split by player", board.get("Not split by player") == ["2", "2"], json.dumps(board))
         pg.locator(".dice-backlog-btn").click()
         pg.wait_for_timeout(400)
         for _ in range(3):
@@ -156,8 +156,9 @@ def main():
         pg.locator("#modal button", has_text="Save").first.click()
         pg.wait_for_timeout(600)
         back = pg.evaluate("() => state.diceBacklog")
-        board = pg.evaluate("""() => [...document.querySelectorAll('.dice-people .dice-person:not(.dice-people-head)')].map(r => [...r.querySelectorAll('.dice-person-n')].map(x => x.textContent.replace(' (most)', '') + (x.classList.contains('is-top') ? '*' : '')))""")
-        check("earlier totals add to a person's count", back == {c: {"ones": 3, "twenties": 0}} and board[1] == ["3*", "1*"], json.dumps({"back": back, "board": board[:2]}))
+        board = pg.evaluate("""() => Object.fromEntries([...document.querySelectorAll('.tb-who .tb-who-row:not(.is-head)')].map(r => [
+          (r.getAttribute('onclick') || '').match(/'([^']+)'/)?.[1] || r.querySelector('.tb-who-name').textContent, [...r.querySelectorAll('.tb-n')].map(x => x.textContent)]))""")
+        check("earlier totals add to a person's count", back == {c: {"ones": 3, "twenties": 0}} and board.get(c) == ["1", "3"], json.dumps({"back": back, "board": board}))
         undo = pg.evaluate("async () => { await Actions.undoLast(); await new Promise(r => setTimeout(r, 400)); Modal.close?.(); return state.diceBacklog; }")
         check("Undo takes earlier totals back", undo == {}, json.dumps(undo))
         check("no JS errors", not errors, "; ".join(errors[:3]))
