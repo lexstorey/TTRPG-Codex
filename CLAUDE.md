@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v46.8**.
+Current version: **web-v46.9**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -88,7 +88,7 @@ Miss the third and it works online and 404s offline.
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
 `assets/js/00-config.js`, and all 227 `?v=` strings in `index.html`. A
-`sed -i 's/web-v46\.8/web-v46.9/g' index.html sw.js assets/js/00-config.js`
+`sed -i 's/web-v46\.9/web-v46.10/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -1432,6 +1432,16 @@ itself to keep measuring 37's seating and the one-head rule).
 closes it on a second tap. `AppNav.tap` remembers which group the sheet is for
 (`sheetGroup`); a tap on that lit button while `CampaignBar.current() === 'channels'`
 closes it, and a third opens it again. `tools/v4608-check.py`.
+
+**v46.9 — the lit tab follows the page** (111, 112). Alex: a strip tab sometimes opened
+its page but the strip still lit the old tab (Ship showed Loadout under Actions; Calendar
+showed Events under Calendar). Two causes: 43 runs a pane switch inside a view transition,
+so 112's `paint()` right after `switchShipPane` read the old pane; and Calendar ⇄ Events
+redraws only the screen, so nothing repainted the strip. `GroupStrip.soon()` paints now,
+two frames on and at 450ms; the wrapped switches use it, and `AppNav.openChannel` calls it
+(and `DesktopShell.render` at 460ms) for every channel. **Trap:** a check of the strip
+must run with motion on (`reduced_motion="no-preference"`), or it never sees this.
+`tools/v4609-check.py` fails without the fix.
 
 ## 6 · The design files
 

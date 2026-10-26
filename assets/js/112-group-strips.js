@@ -127,10 +127,21 @@ const GroupStrip = (() => {
   Render.all = function(...args) { const out = renderAll.apply(this, args); bleed(); paint(); return out; };
   const go = App.go.bind(App);
   App.go = function(...args) { const out = go(...args); paint(); return out; };
+  // v46.9: a switch can land a frame or two late (43 runs pane and segment
+  // switches inside a view transition), and the strip read the old pane — the
+  // page changed but the lit tab did not. Paint now, next frame, and once the
+  // transition is over.
+  let soonTimer = 0;
+  function soon() {
+    paint();
+    requestAnimationFrame(() => requestAnimationFrame(paint));
+    clearTimeout(soonTimer);
+    soonTimer = setTimeout(paint, 450);
+  }
   ['switchShipPane', 'setCodexOverviewType', 'switchMapsSegment', 'toggleScavengeMode'].forEach(fn => {
     if (typeof App[fn] !== 'function') return;
     const inner = App[fn].bind(App);
-    App[fn] = function(...args) { const out = inner(...args); paint(); return out; };
+    App[fn] = function(...args) { const out = inner(...args); soon(); return out; };
   });
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', () => { bleed(); measure(); }, { passive: true });
@@ -139,5 +150,5 @@ const GroupStrip = (() => {
     const watch = () => { const b = document.querySelector('.campaign-bar'), s = document.getElementById('groupStrip'); if (b) ro.observe(b); if (s) ro.observe(s); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
   }
-  return { paint, measure, isCondensed: () => condensed };
+  return { paint, soon, measure, isCondensed: () => condensed };
 })();

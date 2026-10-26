@@ -1,3 +1,15 @@
+# v46.9 — The lit tab follows the page
+
+- The tabs under the header (Helm · Stores · Loadout…, Calendar · Events ·
+  Crafting, Table's tabs) now always light the page that is showing. On Ship
+  and Calendar the page could change while the old tab stayed lit.
+
+## Gate
+
+- `tools/v4609-check.py` (with animations on, as on a phone): 0 failures; it
+  fails on v46.8, reproducing both screenshots.
+- `v4508`, `v45081`, `v4509`, `v4601`–`v4604`, `v4608`: 0 failures.
+
 # v46.8 — A second tap closes
 
 - Tap a bottom button (Codex, Maps, Ship…) once and its channels open; tap

@@ -4,13 +4,15 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v46.8**
+**Current version: web-v46.9**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v46.9 — The lit tab follows the page.** A tab under the header always
+  lights the page that is showing (Ship and Calendar could lag behind).
 - **v46.8 — A second tap closes.** Tapping a bottom button again closes the
   menu of channels it opened.
 - **v46.7 — Places and the spacing pass.** Maps › Places in Pinned and A–Z
