@@ -113,6 +113,10 @@ const AppNav = (() => {
       if (activeScreen === 'admin') Render.admin(); else App.go('admin');
     } else App.go(c.screen);
     paint();
+    // v46.9: every channel switch repaints the strip's lit tab and the desktop
+    // header once it has landed (Calendar ⇄ Events redrew only the screen).
+    if (typeof GroupStrip !== 'undefined' && GroupStrip.soon) GroupStrip.soon();
+    if (typeof DesktopShell !== 'undefined' && DesktopShell.render) setTimeout(() => DesktopShell.render(), 460);
   }
   function openGroup(groupId) {
     const list = channelsOf(groupId);
