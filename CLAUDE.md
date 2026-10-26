@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v46.5**.
+Current version: **web-v46.6**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -87,8 +87,8 @@ Miss the third and it works online and 404s offline.
 (five files had drifted out of `sw.js` before v42.58).
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
-`assets/js/00-config.js`, and all 223 `?v=` strings in `index.html`. A
-`sed -i 's/web-v46\.5/web-v46.6/g' index.html sw.js assets/js/00-config.js`
+`assets/js/00-config.js`, and all 225 `?v=` strings in `index.html`. A
+`sed -i 's/web-v46\.6/web-v46.7/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -1376,6 +1376,37 @@ Desktop, and board A of the "Codex+ toasts" canvas; step 16, part one).
 
 `tools/v4605-check.py`; `v4600` and `v4302` retargeted.
 
+**v46.6 — the council** (`122-council.js`, `assets/css/68-council.css`; boards council
+Main/Member/Add/Entry/Desktop, `design/council/`; Alex chose board 1, by allegiance, over
+board 2, the chamber, on 2026-10-26).
+
+- **PLAN D7 done:** the council lives in Codex › Organisations. 37 still owns the data
+  (`npc.council`, `councilAllegiance`, `state.councilHeadNpcId`) and its actions
+  (`saveCouncilMember`, `addCouncilNpc`, `removeCouncilNpc`); 122 draws everything a
+  person sees. `App.go('council')` opens Codex › Organisations and the council page;
+  `#screen-council` (37's chamber) is no longer shown, though `Render.council` still runs.
+- **The card** (Entry) replaces 106's `.codex-council-row` (it keeps that class, plus
+  `.cn-card`): name, lords, head, the balance bar and against · undecided · with us. A DM
+  sees it with no lords too, to start one.
+- **The page** (`CouncilPage.open`; the Modal, full height on a phone): ‹ Organisations ·
+  Council · Add, the balance, the Head of Council card, then Allied → Hostile groups; three
+  or more fold into faces and names with Show (`unfold`).
+- **A lord** (`Council.openMember` = `CouncilPage.member`): a sheet with the five
+  allegiances as 37's `councilMemberAllegiance` radios (segmented), Head of Council as 37's
+  `#councilMemberHead` checkbox (a switch), Save (37's action, then the page again), Open in
+  the Codex, Leave the council.
+- **Add** (`Council.add` = `CouncilPage.add`): find, pick (37's `#councilNpcId`), where they
+  start (`#councilAddAllegiance`), Add <name>; "Someone new: add a person first" is 37's
+  `createNpc`.
+- **Desktop** (from 900px): a wide dialog, five columns Hostile → Allied beside the chosen
+  lord (the head by default); a lord dragged to another column changes allegiance
+  (`CouncilPage.drop`, "Changed Council allegiance").
+- Words on parchment use each level's `ink` colour; the bar colours alone fail contrast for
+  Supportive, Undecided and Opposed.
+
+`tools/v4606-check.py`; `v4503` and `v4164` retargeted (v4164 now shows the old chamber
+itself to keep measuring 37's seating and the one-head rule).
+
 ## 6 · The design files
 
 `design/` holds the canvases as plain, standalone HTML — open
@@ -1391,7 +1422,7 @@ canvas runtime to render). `shell` (pass A: campaign bar, strips, bottom
 bar, Menu, desktop rail, 11), `settings` (B and C: gates, Settings, new
 campaigns, 17), `ship` (D, 9), `calendar` (E, with Crafting, 7), `holdings`
 (F, 6), `table` (G and H, with the DM Screen, 8), `shared` (J, pop-ups, 9)
-and `icons` (I, 7). The snapshots freeze moving parts (the next-game
+and `icons` (I, 7). `council` (v46.6, 6 boards; board 1 chosen) came after. The snapshots freeze moving parts (the next-game
 countdown). To change a design, change the canvas, then re-render.
 
 **`design/codex-entries/`** — 17 boards. The shared skeleton (`Main`), then one

@@ -130,10 +130,12 @@ def main():
         # 5 council
         codex(pg, "org")
         row = pg.locator("#codexOverviewBody .codex-council-row")
-        check("5 the council is a row at the top of Organisations", row.count() == 1 and "2 lords" in row.inner_text() and "Kerdak" in row.inner_text(), row.inner_text() if row.count() else "")
+        # v46.6 (design/council Entry): the row is the council card, "2 Pirate Lords · head: …".
+        check("5 the council is a row at the top of Organisations", row.count() == 1 and "2 Pirate Lords" in row.inner_text() and "Kerdak" in row.inner_text(), row.inner_text() if row.count() else "")
         check("5 it comes before the organisations", pg.evaluate("() => { const r = document.querySelector('.codex-council-row'); const o = [...document.querySelectorAll('#codexOverviewBody .lrow, #codexOverviewBody .codex-entry-row')].find(e => e.textContent.includes('Free Captains')); return !!r && !!o && !!(r.compareDocumentPosition(o) & 4); }"))
         row.click(); pg.wait_for_timeout(500)
-        check("5 it opens the council board", pg.evaluate("() => activeScreen") == "council")
+        check("5 it opens the council board", pg.evaluate("() => !!document.querySelector('#modal .cn-page')"))
+        pg.evaluate("() => Modal.close()")
 
         # 6 data untouched
         for k in ["ship", "calendar", "fleet", "favour", "crafting", "bastions"]:

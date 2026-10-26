@@ -1,3 +1,27 @@
+# v46.6 — The council
+
+- **Codex › Organisations** starts with the Pirate Council: how many lords,
+  who is head, and a bar of where they stand (against · undecided · with us).
+- **Tap it** for the council: the balance, the Head of Council, then the
+  lords from Allied to Hostile. A group of three or more folds into faces;
+  Show opens it. Add is at the top right.
+- **Tap a lord** to set where they stand (Hostile to Allied), give them the
+  Head of Council seat (it moves from whoever had it), open them in the
+  Codex, or take them off the council.
+- **Add to the council**: find a person, choose them, choose where they
+  start. Someone new is added as a person first.
+- **On a desktop** the lords sit in five columns beside the chosen one; drag
+  a lord to another column to change where they stand.
+- The old Council screen is gone; nothing about who is on the council moved.
+
+## Gate
+
+- `tools/v4606-check.py`: 0 failures.
+- Contrast: words in the allegiance colours use darker shades where the bar
+  colours alone would fail.
+- `v4503` (the Organisations row) and `v4164` (the old chamber) were
+  retargeted and pass.
+
 # v46.5 — Pop-ups and the toast
 
 - **The toast** is a parchment card: a round disc (the person, or what kind

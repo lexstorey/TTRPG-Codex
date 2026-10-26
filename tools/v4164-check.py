@@ -18,6 +18,11 @@ most likely to be wrong here cannot be read out of the source:
 Also covers the single-head rule end to end: appoint, replace, change the head's
 allegiance, step down, remove them from the Council, delete the NPC.
 
+v46.6: the council is drawn by allegiance (122-council.js, design/council);
+the chamber (37's Render.council) is no longer shown and App.go('council')
+opens the new page. This check now shows #screen-council itself to measure
+37's seating, and still drives the head rule through the member sheet.
+
 Run:  python3 -m http.server 8899   (from the app root)
       python3 tools/v4164-check.py
 """
@@ -58,7 +63,10 @@ FIXTURE = """
   }
   state.councilHeadNpcId = '';
   Store.normaliseCouncil(state);
-  App.go('council');
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-council').classList.add('active');
+  activeScreen = 'council';
+  Render.council();
   return state.npcs.length;
 }
 """
