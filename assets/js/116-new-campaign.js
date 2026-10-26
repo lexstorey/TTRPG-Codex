@@ -29,7 +29,7 @@ const NewCampaign = (() => {
   let d = null;
 
   function fresh() {
-    return { step: 1, name: '', pw: '', dmOn: false, dmPw: '', ship: false, holdings: false, calendar: true, crafting: true, preset: 'golarion', start: null, busy: false };
+    return { step: 1, name: '', pw: '', dmOn: false, dmPw: '', ship: false, holdings: false, calendar: true, crafting: true, preset: 'golarion', start: null, busy: false, error: '' };
   }
   const steps = () => d.calendar ? ['Name', 'Password', 'Modules', 'Calendar'] : ['Name', 'Password', 'Modules'];
   const presetOf = id => (Calendar.PRESETS || {})[id] || null;
@@ -110,7 +110,7 @@ const NewCampaign = (() => {
       <div class="nc-head"><button type="button" class="nc-link" onclick="${i === 1 ? 'NewCampaign.close()' : 'NewCampaign.back()'}">${i === 1 ? 'Cancel' : '‹ Back'}</button><span class="nc-head-title">New campaign</span><span class="nc-count">${i} of ${n}</span></div>
       <div class="nc-steps" aria-hidden="true">${list.map((s, k) => `<span class="nc-step${k < i ? ' is-done' : ''}${k === i - 1 ? ' is-now' : ''}"><span class="nc-bar"></span>${esc(s)}</span>`).join('')}</div>
       <div class="nc-body">${body}</div>
-      <div class="nc-foot"><button type="button" class="nc-next" id="ncNext" ${canNext() && !d.busy ? '' : 'disabled'} onclick="NewCampaign.next()">${last ? `Create ${esc(name)}` : 'Next'}</button></div>
+      <div class="nc-foot">${last && d.error ? `<p class="nc-error" role="alert">${esc(d.error)}</p>` : ''}<button type="button" class="nc-next" id="ncNext" ${canNext() && !d.busy ? '' : 'disabled'} aria-busy="${!!d.busy}" onclick="NewCampaign.next()">${last ? (d.busy ? `Creating ${esc(name)}…` : `Create ${esc(name)}`) : 'Next'}</button></div>
     </div>`;
     setTimeout(() => {
       const f = el.querySelector('.nc-body input, .nc-body button');
@@ -144,25 +144,38 @@ const NewCampaign = (() => {
     d.start = d.start || startOf(d.preset);
     d.start[part] = Math.max(part === 'm' ? 0 : 1, Utils.int(value, part === 'm' ? 0 : 1));
   }
-  function back() { if (d.step > 1) { d.step--; render(); } }
+  function back() { if (d.step > 1 && !d.busy) { d.step--; d.error = ''; render(); } }
   async function next() {
     if (!canNext()) return;
     if (d.step < steps().length) { d.step++; render(); return; }
     await create();
   }
 
+  // v46.10: the cloud calls are timed. On the live site Create did nothing: a refused
+  // or unanswered registry write showed its toast under this full-screen flow, so the
+  // reason now shows here, above the button.
+  const WAIT_MS = 15000;
+  const timed = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(Object.assign(new Error('timeout'), { timeout: true })), ms))]);
+  function reason(e) {
+    if (e && e.timeout) return 'The cloud didn’t answer in 15 seconds, so nothing was created. Check the connection and try again.';
+    const msg = String((e && (e.message || e.details || e.hint || e.code)) || e || '').trim();
+    if (/not connected/i.test(msg)) return 'This device isn’t connected to the cloud, so the campaign couldn’t be added to the list. Nothing was created.';
+    return `The cloud refused the new campaign, so nothing was created. Try again; if it happens again, this is what it said: ${msg || 'no reason given'}.`;
+  }
+
   async function create() {
-    d.busy = true; render();
+    if (d.busy) return;
+    d.busy = true; d.error = ''; render();
     const name = d.name.trim();
     try {
-      if (App.fetchCampaignRegistry) { try { await App.fetchCampaignRegistry(); } catch (e) { /* offline: the cached list */ } }
+      if (App.fetchCampaignRegistry) { try { await timed(App.fetchCampaignRegistry(), WAIT_MS); } catch (e) { /* offline or slow: the cached list */ } }
       const rows = Campaign.registry();
       const base = Campaign.normalizeSlug(name.toLowerCase().replace(/[^a-z0-9]+/g, '-')) || 'campaign';
       let slug = base, k = 2;
       while (rows.some(r => r.slug === slug) || slug === LEGACY_CAMPAIGN_SLUG) slug = `${base}-${k++}`;
       const hash = await App.sha256(d.pw);
       const next = rows.concat([{ slug, name, accessHash: hash, createdAt: new Date().toISOString() }]);
-      if (typeof CLOUD_ON_LOCALHOST !== 'undefined' && CLOUD_ON_LOCALHOST && !DEFAULT_CLOUD_URL) Campaign.cacheRegistry(next); else await App.saveCampaignRegistry(next);
+      if (typeof CLOUD_ON_LOCALHOST !== 'undefined' && CLOUD_ON_LOCALHOST && !DEFAULT_CLOUD_URL) Campaign.cacheRegistry(next); else await timed(App.saveCampaignRegistry(next), WAIT_MS);
       const dmName = String(state?.settings?.playerName || '').trim() || 'DM';
       const pending = readPending();
       pending[slug] = {
@@ -177,8 +190,10 @@ const NewCampaign = (() => {
       close();
       Campaign.select(slug);
     } catch (e) {
-      d.busy = false; render();
-      App.toast('The campaign couldn’t be created. Check the connection and try again.');
+      console.warn('New campaign not created', e);
+      if (!d) return;
+      d.busy = false; d.error = reason(e); render();
+      document.querySelector('#newCampaignFlow .nc-error')?.scrollIntoView?.({ block: 'nearest' });
     }
   }
 

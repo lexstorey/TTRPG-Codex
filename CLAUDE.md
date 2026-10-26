@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v46.9**.
+Current version: **web-v46.10**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -1442,6 +1442,17 @@ two frames on and at 450ms; the wrapped switches use it, and `AppNav.openChannel
 (and `DesktopShell.render` at 460ms) for every channel. **Trap:** a check of the strip
 must run with motion on (`reduced_motion="no-preference"`), or it never sees this.
 `tools/v4609-check.py` fails without the fix.
+
+**v46.10 — Create said nothing** (116, 114). Alex, on the live site: New campaign,
+step 3 of 3, Create did nothing. Live, Create writes the registry row to the cloud, and
+a refused or unanswered write showed its toast under the flow (toast z 90, flow 285).
+Now the button reads "Creating <name>…", both registry calls give up after 15 s, and
+the reason (the cloud's own message) is a `.nc-error` alert above the button; a toast
+while `body.nc-open` sits at z 290. **Not reproduced:** why production refused or
+stalled is unknown until the message is seen. 114's DM-lock decoration ran at boot
+with `state` still null in cloud mode (a TypeError on every cloud load); it is guarded.
+`tools/v4610-check.py` points the app at a made-up test project and answers every
+request in the browser (refuse · hang · accept).
 
 ## 6 · The design files
 

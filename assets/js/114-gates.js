@@ -181,7 +181,8 @@
       if (input && !gate.querySelector('label[for="dmLockPassword"]')) { input.insertAdjacentHTML('beforebegin', '<label class="gate-label" for="dmLockPassword">DM password</label>'); input.setAttribute('placeholder', ''); }
       gate.querySelector('.player-help svg')?.remove();
     }
-    const dm = typeof App.dmRosterEntry === 'function' ? App.dmRosterEntry() : null;
+    // v46.10: before the cloud copy arrives state is null, and this ran at boot.
+    const dm = typeof App.dmRosterEntry === 'function' && typeof state !== 'undefined' && state ? App.dmRosterEntry() : null;
     crest.querySelector('.gate-seat').textContent = dm ? `${App.displayName ? App.displayName(dm.name) || dm.name : dm.name} · DM` : 'DM';
   }
   if (typeof App.openDmLock === 'function') {

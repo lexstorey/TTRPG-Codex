@@ -1,3 +1,21 @@
+# v46.10 — Creating a campaign says why it failed
+
+- **New campaign › Create** now reads "Creating Test…" while it works. If the
+  cloud refuses the new campaign or doesn't answer within 15 seconds, the
+  reason shows in red above the button and Create works again. Before, the
+  message appeared underneath the full-screen flow, so nothing seemed to
+  happen.
+- If it fails again on your phone, the red box quotes what the cloud said;
+  send that and the cause can be fixed for real.
+- A script error on every cloud load (the DM-lock screen reading the party
+  before it had arrived) is gone.
+
+## Gate
+
+- `tools/v4610-check.py`: 0 failures (refused, unanswered and accepted
+  writes, against a made-up project answered inside the browser).
+- Full suite compared with v46.9: see the PR.
+
 # v46.9 — The lit tab follows the page
 
 - The tabs under the header (Helm · Stores · Loadout…, Calendar · Events ·

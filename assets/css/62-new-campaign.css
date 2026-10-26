@@ -94,3 +94,7 @@
 
 /* Choose a campaign: start a new one */
 .gate-new-campaign { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 56px; margin-top: 4px; border-radius: 16px; border: 1px dashed #6e5b40; background: transparent; color: #e8c069; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+
+/* v46.10: why Create failed, shown in the flow; and a toast over the flow is seen. */
+.nc-error { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid #c98a7b; background: #f6e1db; color: #8a2f20; font-size: 14px; line-height: 1.4; }
+body.nc-open #toast { z-index: 290; }
