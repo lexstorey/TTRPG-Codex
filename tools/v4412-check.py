@@ -40,12 +40,13 @@ SEED = """async () => { document.querySelectorAll('.player-gate').forEach(g => g
     { id: 's43', number: 43, date: '2026-10-16', ones: 6, twenties: 5, byPlayer: { [a.id]: { ones: 3, twenties: 1 }, [dm.id]: { ones: 2, twenties: 1 } } }
   ];
   state.diceBacklog = { [a.id]: { ones: 4, twenties: 2 } };
-  await Actions.commit('Test seed'); App.go('admin'); }"""
+  await Actions.commit('Test seed'); AppNav.openChannel('table', 'dice'); }"""
 
-ROW = """id => { const b = document.querySelector(`.dice-people .dice-person-open[onclick*="'${id}'"]`);
-  const row = b?.closest('.dice-person'); return row ? [...row.querySelectorAll('.dice-person-n')].map(x => +x.textContent.replace(/\\D+/g, '')) : null; }"""
+# v46.4 (table/Dice): the row is the button, and 20s come before 1s.
+ROW = """id => { const row = document.querySelector(`.tb-who .dice-person-open[onclick*="'${id}'"]`);
+  return row ? [...row.querySelectorAll('.tb-n')].map(x => +x.textContent.replace(/\\D+/g, '')) : null; }"""
 LIST = """() => [...document.querySelectorAll('#modal .dice-sess-row')].map(r => ({
-  what: r.querySelector('.dice-person-name')?.textContent.trim(), date: r.querySelector('.dice-sess-date')?.textContent.trim(),
+  what: r.querySelector('.dice-person-name')?.textContent.trim(),
   n: [...r.querySelectorAll('.dice-person-n')].map(x => +x.textContent) }))"""
 
 
@@ -62,11 +63,11 @@ def main():
         pg.wait_for_timeout(500)
         ids = pg.evaluate("() => window.__ids")
 
-        btn = pg.locator(f".dice-people .dice-person-open[onclick*=\"'{ids['a']}'\"]")
+        btn = pg.locator(f".tb-who .dice-person-open[onclick*=\"'{ids['a']}'\"]")
         check("1 a person on Who rolled them is a button", btn.count() == 1 and btn.evaluate("e => e.tagName") == "BUTTON")
         box = btn.bounding_box()
         check("1 it is a full-height tap target", bool(box) and box["height"] >= 44, str(box))
-        check("1 their total adds every session and earlier totals", pg.evaluate(ROW, ids["a"]) == [9, 3], str(pg.evaluate(ROW, ids["a"])))
+        check("1 their total adds every session and earlier totals", pg.evaluate(ROW, ids["a"]) == [3, 9], str(pg.evaluate(ROW, ids["a"])))
 
         btn.scroll_into_view_if_needed()
         btn.click()
@@ -74,8 +75,10 @@ def main():
         title = pg.evaluate("() => (document.querySelector('#modalTitle')?.textContent || '').trim()")
         rows = pg.evaluate(LIST)
         check("2 it opens their sessions under their name", title == ids["aName"], title)
-        check("2 newest first, with their counts in each", [(r["what"], r["n"]) for r in rows] == [("Session 43", [3, 1]), ("Session 41", [2, 0]), ("Earlier totals", [4, 2])], str(rows))
-        check("2 each session shows its date", rows[0]["date"] == pg.evaluate("() => new Date(Date.parse('2026-10-16')).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })"), str(rows[0]["date"]))
+        before = pg.evaluate("() => document.querySelector('#modal .tb-before')?.innerText.replace(/\\s+/g, ' ') || ''")
+        check("2 newest first, with their counts in each (20s, 1s)", [(r["what"].split(" · ")[0], r["n"]) for r in rows] == [("Session 43", [1, 3]), ("Session 41", [0, 2])], str(rows))
+        check("2 their earlier totals as Before the ledger", "Before the ledger" in before and "2 twenties · 4 ones" in before, before)
+        check("2 each session shows its date", rows[0]["what"].startswith("Session 43 · 16 October"), str(rows[0]["what"]))
         check("2 sessions with nothing split to them are left out", not any(r["n"] == [0, 0] for r in rows))
         if OUT:
             pg.screenshot(path=os.path.join(OUT, "v4412-person.png"))
@@ -86,10 +89,10 @@ def main():
         check("3 a session row opens that session's form", form == {"title": "Edit Session", "date": "2026-10-16"}, str(form))
         pg.evaluate("async () => { await Actions.deleteSession('s41x'); }")
         pg.wait_for_timeout(400)
-        check("3 deleting it takes its counts off their total", pg.evaluate(ROW, ids["a"]) == [7, 3], str(pg.evaluate(ROW, ids["a"])))
-        check("3 and off the DM's", pg.evaluate(ROW, ids["dm"]) == [2, 1], str(pg.evaluate(ROW, ids["dm"])))
+        check("3 deleting it takes its counts off their total", pg.evaluate(ROW, ids["a"]) == [3, 7], str(pg.evaluate(ROW, ids["a"])))
+        check("3 and off the DM's", pg.evaluate(ROW, ids["dm"]) == [1, 2], str(pg.evaluate(ROW, ids["dm"])))
 
-        pg.locator(f".dice-people .dice-person-open[onclick*=\"'{ids['b']}'\"]").click()
+        pg.locator(f".tb-who .dice-person-open[onclick*=\"'{ids['b']}'\"]").click()
         pg.wait_for_timeout(400)
         check("2 someone with no counts says so", "No nat 1s or nat 20s counted for them yet." in pg.evaluate("() => document.querySelector('#modal')?.innerText || ''"))
 

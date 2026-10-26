@@ -34,7 +34,7 @@
    ch('fleet','Fleet','fleet',{part:'fleet'}),ch('favour','Captain’s Favour','favour',{part:'favour'})]},
   {id:'holdings',label:'Holdings',module:'holdings',channels:[ch('bastions','Bastions','holdings')]},
   {id:'calendar',label:'Calendar',module:'calendar',channels:[ch('calendar','Calendar','calendar'),ch('events','Events','calendar',{view:'events'}),ch('crafting','Crafting','crafting',{part:'crafting'})]},
-  {id:'table',label:'Table',core:true,channels:[ch('table','Table','admin')]},
+  {id:'table',label:'Table',core:true,channels:[ch('party','Party','admin',{view:'party'}),ch('nextgame','Next game','admin',{view:'nextgame'}),ch('dice','Dice ledger','admin',{view:'dice'}),ch('coins','Coins','admin',{view:'coins'}),ch('documents','Documents','admin',{view:'documents'})]},
   {id:'dm',label:'DM',dmOnly:true,channels:[ch('dmscreen','DM screen','dmscreen')]},
   {id:'settings',label:'Settings',core:true,channels:[ch('settings','Settings','more')]}
  ]);
@@ -42,7 +42,7 @@
  // Old keys that are not a channel's own screen.
  const ALIAS={codex:['codex','all'],quests:['codex','quests'],npcs:['codex','npcs'],ships:['codex','ships'],council:['codex','orgs'],
   treasure:['codex','treasure'],shiploot:['codex','treasure'],playeritems:['codex','treasure'],
-  maps:['maps','charts'],overview:['ship','helm'],ship:['ship','stores'],admin:['table','table'],more:['settings','settings'],keyboard:['settings','settings']};
+  maps:['maps','charts'],overview:['ship','helm'],ship:['ship','stores'],admin:['table','party'],more:['settings','settings'],keyboard:['settings','settings']};
 
  const featureOn=id=>typeof App.featureEnabled==='function'?App.featureEnabled(id):true;
  const isDM=()=>!!(App.isDM?.()||(typeof devMode!=='undefined'&&devMode));

@@ -52,7 +52,7 @@ VIEWS = [
     ("calendar/crafting", "AppNav.pick('calendar','crafting')"),
     ("holdings", "AppNav.openGroup('holdings')"),
     ("holdings/page", "AppNav.openGroup('holdings'); HoldingsScreens.open(App.bastionCore.bastions()[0].id)"),
-    ("holdings/turn", "AppNav.openGroup('holdings'); Forms.bastionTurn('', true); Forms.bastionTurnStep(2)"), ("table", "AppNav.openGroup('table')"), ("dm", "AppNav.openGroup('dm')"),
+    ("holdings/turn", "AppNav.openGroup('holdings'); Forms.bastionTurn('', true); Forms.bastionTurnStep(2)"), ("table", "AppNav.openChannel('table', 'party')"), ("table/nextgame", "AppNav.openChannel('table', 'nextgame')"), ("table/dice", "AppNav.openChannel('table', 'dice')"), ("table/coins", "AppNav.openChannel('table', 'coins')"), ("table/documents", "AppNav.openChannel('table', 'documents')"), ("dm", "AppNav.openGroup('dm')"),
     ("menu", "App.go('menu')"), ("settings", "App.go('more')"),
     ("settings/you", "SettingsPages.open('you')"), ("settings/backups", "SettingsPages.open('backups')"),
     ("settings/setup", "SettingsPages.open('setup')"),
