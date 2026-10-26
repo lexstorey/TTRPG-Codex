@@ -70,3 +70,7 @@ body.shell-condensed .group-strip .gs-tab { min-height: 36px; padding-bottom: 7p
    rather than the last one being cut at the edge (tools/spacing-check.py). */
 .gs-tabs { gap: clamp(10px, 3.2vw, 16px); }
 @media (max-width: 379px) { .gs-tab { font-size: 14px; } }
+/* v46.7 (the spacing pass): a campaign-bar sheet (145) rises from the bar over
+   the page; the strip (149) covered its top on Ship, Calendar, Holdings and
+   Table. While one is open the strip goes under the backdrop (140). */
+body.cb-sheet-open .group-strip { z-index: 139; }

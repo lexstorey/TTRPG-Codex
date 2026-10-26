@@ -1,0 +1,61 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-10-15T12:00:00Z"
+  },
+  "title": "Maps screen redesign",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Charts (phone)"
+    },
+    "Places.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Places (phone)"
+    },
+    "Bastions.dc.html": {
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Bastions (phone)"
+    },
+    "Desktop.dc.html": {
+      "x": 0,
+      "y": 964,
+      "w": 1280,
+      "h": 900,
+      "title": "Charts (desktop)",
+      "expand": "fill"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Places.dc.html",
+    "Bastions.dc.html",
+    "Desktop.dc.html"
+  ],
+  "notes": {
+    "t1": {
+      "x": 0,
+      "y": -300,
+      "text": "Maps — Charts, Places, Bastions",
+      "kind": "title1",
+      "maxW": 1330
+    }
+  },
+  "designSystems": [],
+  "canvas": "https://claude.ai/artifact/8JPSq9ZDNnaCnAYmYc2dfk",
+  "note": "Source only: the boards use the canvas runtime and its uploaded chart picture, so they render on the canvas, not as plain HTML. Charts and Bastions were built in v44.4-v44.6; Places in v46.7."
+}

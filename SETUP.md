@@ -1,3 +1,20 @@
+# v46.7 — Places, and the spacing pass
+
+- **Maps › Places**: pinned places under Pinned, the rest under All places
+  A–Z. Names that quests and people use but that have no place entry yet are
+  folded into one row at the end; open it to see them. The search box has
+  its magnifier.
+- **The switch sheet** (tap the campaign name) and the other bar sheets no
+  longer slide under the tab strip on Ship, Calendar, Holdings and Table.
+- **Characters**: All · Alive · Dead · Retired wraps on a small phone
+  instead of cutting off "Retired".
+
+## Gate
+
+- `tools/v4607-check.py`: 0 failures.
+- `tools/spacing-check.py` over the whole app at 360, 390 and 1280px, now
+  including the council and the pop-ups: nothing cramped or cut off.
+
 # v46.6 — The council
 
 - **Codex › Organisations** starts with the Pirate Council: how many lords,
