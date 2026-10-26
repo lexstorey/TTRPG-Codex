@@ -90,7 +90,11 @@ def main():
         check("1 Golarion festivals land on the same days", fest == ref_fest, json.dumps([fest[0], ref_fest[0]]))
         pg.evaluate("() => App.go('calendar')"); pg.wait_for_timeout(400)
         cal = pg.inner_text("#screen-calendar")
-        check("1 the Calendar screen reads as before", "14 Sarenith, 4712 AR" in cal and "Golarion holy days" in cal and "Absalom Reckoning" in cal and pg.locator(".cal-day").count() == 49, cal[:160])
+        # v46.2: the Calendar board's month (118); the festivals are on Events.
+        check("1 the Calendar screen shows Sarenith 4712", "Sarenith 4712" in cal and pg.locator(".cl-day").count() == 30 and pg.inner_text(".cl-day.is-today .cl-num") == "14", cal[:160])
+        pg.evaluate("() => AppNav.pick('calendar', 'events')"); pg.wait_for_timeout(400)
+        check("1 Events lists the Golarion festivals", "Festivals · Golarion" in pg.inner_text("#screen-calendar"))
+        pg.evaluate("() => AppNav.pick('calendar', 'calendar')"); pg.wait_for_timeout(300)
 
         # 4 — switching through the form
         pg.evaluate("() => Forms.campaignAdmin()"); pg.wait_for_timeout(200)
@@ -125,7 +129,8 @@ def main():
         check("2 Harptos festivals; after 1492 the next Shieldmeet is 1496", h["fest"][:3] == ["midwinter", "spring-equinox", "greengrass"] and "shieldmeet" in h["fest"] and h["next"] == "Shieldmeet, 1496 DR", json.dumps([h["fest"], h["next"]]))
         pg.evaluate("() => App.go('calendar')"); pg.wait_for_timeout(400)
         cal = pg.inner_text("#screen-calendar")
-        check("2 the Calendar screen shows DR, tendays and Faerûn festivals", "1492 DR" in cal and "AR" not in cal.replace("ARS", "") .split("Completed")[0][-5:] and pg.locator(".cal-day").count() == 70 and "Festival days of Faerûn" in cal and "Harptos" in cal, cal[:200])
+        # v46.2: the month in tendays (118).
+        check("2 the Calendar screen shows a Harptos month in tendays", " 1492" in cal and pg.locator(".cl-row-label").count() == 3 and pg.locator(".cl-wd").count() == 0, cal[:200])
         pg.evaluate("() => Forms.timeEvent()"); pg.wait_for_timeout(200)
         form = pg.inner_text("#modal")
         check("2 the event form says Harptos date and Year (DR)", "Harptos date" in form and "Pathfinder" not in form and pg.evaluate("() => [...document.querySelectorAll('#modal label')].some(l => l.textContent === 'Year (DR)')"), form[:160])
@@ -187,7 +192,8 @@ def main():
         check("6 a Greyhawk festival week keeps its day numbers and stands outside the week", bool(gh) and gh[0].startswith("3 " + gh[2]) and gh[1] == "\u2726", json.dumps(gh))
         pg.evaluate("async () => { state.campaign.calendar = 'sc-exandrian'; await Actions.commit('exandria'); App.go('calendar'); }"); pg.wait_for_timeout(400)
         cal = pg.inner_text("#screen-calendar")
-        check("6 the Calendar screen draws an Exandrian week and its holidays", "P.D." in cal and "Exandria" in cal and pg.locator(".cal-day").count() == 49, cal[:160])
+        # v46.2: the month with Exandria's own week (118).
+        check("6 the Calendar screen draws an Exandrian week", pg.locator(".cl-wd").count() == pg.evaluate("() => Calendar.weekLength()") and pg.locator(".cl-day").count() > 0, cal[:160])
         pg.evaluate("async () => { state.campaign.calendar = 'golarion'; await Actions.commit('back'); }")
         pg.evaluate("() => { App.selectPlayer(App.nonDmRoster()[0].name); const s = document.createElement('select'); s.id = 'calPreset'; s.innerHTML = '<option value=\"simple\" selected>x</option>'; document.body.append(s); return App.setCampaignCalendar(); }")
         pg.wait_for_timeout(200)

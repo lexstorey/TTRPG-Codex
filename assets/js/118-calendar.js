@@ -169,7 +169,7 @@ const CalendarScreens = (() => {
         <div class="cl-pills" role="tablist" aria-label="Events">${[['coming', 'Coming up', coming.length], ['done', 'Done', past.length]].map(([id, l, n]) => `<button type="button" role="tab" aria-selected="${eventsTab === id}" class="${eventsTab === id ? 'is-on' : ''}" onclick="CalendarScreens.tab('${id}')">${l} ${n}</button>`).join('')}</div>
         <button type="button" class="cl-add" aria-label="Add an event" onclick="CalendarScreens.add()">${icon('plus', 22)}</button></div>
       ${eventRows(eventsTab === 'done' ? past : coming)}
-      ${fests.length ? `<div class="cl-heading-row"><h2 class="cl-heading">Festivals · ${esc(String(label).split(/[ (]/)[0])}</h2><button type="button" class="cl-link" onclick="App.openAllHolidays()">All ${App.allFestivals().length} ›</button></div>
+      ${fests.length ? `<div class="cl-heading-row"><h2 class="cl-heading">Festivals · ${esc(String(label).split(' (')[0])}</h2><button type="button" class="cl-link" onclick="App.openAllHolidays()">All ${App.allFestivals().length} ›</button></div>
         <div class="cl-card">${fests.map(f => `<button type="button" class="cl-fest" onclick="App.openHoliday('${esc(f.h.id)}')"><i aria-hidden="true"></i><span class="cl-row-text"><b>${esc(f.h.name)}</b><small>${esc([Calendar.formatMonthDay(f.h.d, f.h.m), f.h.origin].filter(Boolean).join(' · '))}</small></span><span class="cl-when">${esc(until(f.day))}</span></button>`).join('')}</div>` : ''}`;
   }
   function add(cd) {

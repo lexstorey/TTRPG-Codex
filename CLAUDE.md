@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v46.1**.
+Current version: **web-v46.2**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -87,8 +87,8 @@ Miss the third and it works online and 404s offline.
 (five files had drifted out of `sw.js` before v42.58).
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
-`assets/js/00-config.js`, and all 215 `?v=` strings in `index.html`. A
-`sed -i 's/web-v46\.1/web-v46.2/g' index.html sw.js assets/js/00-config.js`
+`assets/js/00-config.js`, and all 217 `?v=` strings in `index.html`. A
+`sed -i 's/web-v46\.2/web-v46.3/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -1232,6 +1232,39 @@ stacked), CUTOFF (an item cut at a scroller's edge) and WIDE, on every group and
 channel at 360/390/1280. Visually hidden boxes (1px, `clip`) and segmented controls
 (`role=tablist/radiogroup/group`) are skipped. Run it on what each release builds; the
 whole-app pass comes after the build plan.
+
+**v46.2 — Calendar, Events, Crafting** (`118-calendar.js`, `assets/css/64-calendar.css`;
+boards calendar Main/Harptos/Events/Event/Crafting/Project/Desktop; step 13).
+
+- `CalendarScreens` replaces `Render.calendar` (07, and 49's craft-board wrapper, so the
+  phone calendar no longer lists projected finishes; the project page says "ready on day
+  N at this pace") and `Render.crafting`.
+- **Events is a channel** (104: `ch('events','Events','calendar',{view:'events'})`). Calendar
+  and Events share `#screen-calendar`: 118 keeps `view` (`App.calendarView` /
+  `App.setCalendarView`); 111's `here()` reads it and `openChannel` sets it. 111 and 113 have
+  icons and hints for `calendar.events`.
+- **The month** follows the preset: `Calendar.MONTHS`, `monthDays`, `arToCampaignDay`,
+  `weekdayIndex`. A week of 8+ days (Harptos) is drawn as labelled rows ("First tenday"),
+  others under a weekday header; a festival month after the shown one (Midsummer,
+  Shieldmeet in a leap year) is its own card; simple days have no grid. ‹ › skip festival
+  months. The shown month resets when the preset or the day changes (`shownFor`) — a stale
+  month index from another preset is how Harptos once showed "in 1176027 days".
+- **This month** shows what is still to come (and anything not done); another month shows all.
+- **Event sheet** (`CalendarScreens.event(id)`, now `App.openTimeEvent`): `.sh-sheet` bottom
+  sheet; day and date, Everyone can see it / DM only, notes through `Utils.codexNote`,
+  Connected via `Utils.codexConnectionData({type:'event'})` and `codexConnectionItem`,
+  Mark done (`toggleDone`) · Edit (`Forms.timeEvent`) · Delete (`Actions.deleteTimeEvent`).
+  The board's "Reminds everyone the day before" chip is not drawn: no such field exists.
+- **Crafting**: on the go · ready · finished (a sheet), cards with a day bar (one cell a day
+  up to 40), ready first with Claim (`Forms.claimCraft`). The **project page** is the Modal,
+  full height on a phone (`@layer editor-pilot`): Worked a day / Undo a day (`work`, ±1
+  `daysWorked`, then the page redraws with `replace`), the auto switch, facts, Edit
+  (`Forms.craftProject`, which keeps Abandon), and To ship loot when ready.
+- **Desktop**: `headExtra('calendar')` gives the date as the title, weekday · day · moon,
+  Add an event (New project on Crafting); the month with labels in its days beside Coming
+  up and the ready projects.
+
+`tools/v4602-check.py`; `v4180`, `v4187`, `v4502` and `v45081` retargeted.
 
 ## 6 · The design files
 

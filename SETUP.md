@@ -1,3 +1,32 @@
+# v46.2 — Calendar, Events and Crafting
+
+- **Calendar** shows the month in the campaign's own calendar: a weekday grid
+  for Golarion and the other presets, rows per tenday for the Forgotten
+  Realms, and a festival day outside the tenday as its own card. Simple days
+  have no grid. Today is outlined; dots mark events and festivals; ‹ › step
+  through the months. Under it, what is still to come this month.
+- **Events** is a new tab: Coming up and Done, + to add one, and the next
+  festivals. Tap an event for its sheet: when, who can see it, its notes and
+  what it connects to, then Mark done, Edit or Delete.
+- **Crafting** shows what is on the go, ready and finished, with a bar of
+  days for each project. A ready one has "Ready · give it to someone". Tap a
+  project for its page: Worked a day, Undo a day, work on it every day, who
+  is making it, helpers, cost and tier, and when it will be ready.
+- On a desktop the date is the page title, with Add an event beside it, and
+  the month sits beside what is coming up.
+- The phone calendar no longer lists crafting finish dates; each project's
+  page says when it will be ready.
+
+## Gate
+
+- `tools/v4602-check.py`: 0 failures.
+- `tools/spacing-check.py calendar`: nothing cramped or cut off (the day
+  cells were 2px apart; now 6px).
+- The whole suite against `main` (v46.1): the only differences were checks
+  that drove the old calendar and crafting screens (`v4180`, `v4187`,
+  `v4502`) and the strip's tabs, which now include Events (`v45081`). Each
+  was retargeted and passes.
+
 # v46.1 — Ship
 
 Ship follows its boards.
