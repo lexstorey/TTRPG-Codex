@@ -92,7 +92,7 @@ wins.
 | v46.2 | **Calendar and Crafting:** month grid per preset, events, event sheet, crafting list and project. **Done.** | E 1–7 | 13 |
 | v46.3 | **Holdings:** turn banner, bastion card and page, room icons, facility sheet, the turn's steps. **Done.** | F 1–6; I 3 | 14 |
 | v46.4 | **Table and DM Screen:** party, next game with its countdown, dice ledger (green 20s, red 1s), a person's sessions, coins and documents, DM Screen and dossiers. **Done.** | G/H 1–8 | 15 |
-| v46.5 | **Pop-ups and the sweep:** toasts, sync sheet, recovery, confirm, alerts, log, suggestion box, notices; then every row of "Every screen has a board" checked at 390px and 1280px. **Done** for the pop-ups and the dialog look; the whole-app spacing pass, the council screen and the Maps canvas follow. | J 1–9 | 16 |
+| v46.5 | **Pop-ups and the sweep:** toasts, sync sheet, recovery, confirm, alerts, log, suggestion box, notices; then every row of "Every screen has a board" checked at 390px and 1280px. **Done** for the pop-ups and the dialog look; the council followed in v46.6; the whole-app spacing pass and the Maps canvas follow. | J 1–9 | 16 |
 
 Step 11 (across campaigns) follows when Alex asks for it.
 
@@ -295,7 +295,7 @@ it before step 16 closes.
 | `screen-holdings`, `bastion*`, `openHolding`, `openBastionTurn`, `openBastionFacility`, `openFacilityReference`, `openHoldingWorldMap` | Holdings | F |
 | `screen-admin` (dice ledger, sessions), `session`, `openPartyRoster`, `rosterMember`, `rosterImage`, `playerCoins`, `document`, `openArcSlots`, `openBoardSheet` | Table | G |
 | `screen-dmscreen`, `openSecretRecord`, `openSecretPlaceReview`, `openMyPrivateThreads` | DM | H |
-| `screen-council` | goes (the council row in Organisations, v45.3) | — |
+| `screen-council` | goes (the council row in Organisations, v45.3); its page and sheets are the council boards (v46.6) | council |
 | `screen-treasure`, `screen-npcs`, `screen-quests`, `screen-ships` | go (Codex covers them; only old filter handlers still call them) | — |
 | `screen-keyboard` (the Skuttles piano), `openAlerts`, `openLog`, `undoLast`, `openSuggestionBox`, `Forms.imageRescue`, the toast, the recovery offer | shared dialogs | J |
 

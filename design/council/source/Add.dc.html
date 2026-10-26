@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Add to the council</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#845c0f}a:hover{color:#5c3f08}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; background: #33261b; font-family: Inter, system-ui, sans-serif; color: #231a10; overflow: hidden">
+  <div style="position: absolute; inset: 0; background: rgba(15,10,6,.55)"></div>
+  <section aria-label="Add to the council" style="position: absolute; left: 0; right: 0; bottom: 0; top: 110px; display: flex; flex-direction: column; gap: 12px; padding: 22px 16px 24px; border-radius: 20px 20px 0 0; background: #f4ecd8">
+    <span aria-hidden="true" style="position: absolute; top: 8px; left: calc(50% - 20px); width: 40px; height: 4px; border-radius: 999px; background: #c9b78f"></span>
+    <h2 style="margin: 0; font-size: 22px; font-weight: 700">Add to the council</h2>
+    <label style="display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1px solid #b9a77f; background: #fbf7ec; color: #5c4a30">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+      <input type="search" placeholder="Find a person" aria-label="Find a person" style="flex: 1; border: 0; background: none; font: inherit; font-size: 16px; color: #231a10; outline: none">
+    </label>
+    <span style="font-size: 13px; font-weight: 700; color: #5c4a30">People not on the council</span>
+    <div style="overflow: hidden; border-radius: 14px; border: 1px solid #ddd0ab; background: #efe4c3">
+      <button type="button" style="display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 6px 12px; border: 0; background: #fbf7ec; font: inherit; text-align: left; color: #231a10"><span style="display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; border-radius: 999px; background: #c99a8b; font-weight: 800">C</span><span style="flex: 1; display: flex; flex-direction: column"><b style="font-size: 15px">Captain Harrigan</b><small style="font-size: 13px; color: #5c4a30">Captain of the Wormwood</small></span><svg width="20" height="20" viewBox="0 0 24 24" aria-label="Chosen" role="img" style="fill: none; stroke: #2f6b3f; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round"><path d="M5 12l5 5 9-11"></path></svg></button>
+      <button type="button" style="display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 6px 12px; border: 0; border-top: 1px solid #ddd0ab; background: none; font: inherit; text-align: left; color: #231a10"><span style="display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; border-radius: 999px; background: #9fb5cc; font-weight: 800">S</span><span style="flex: 1; display: flex; flex-direction: column"><b style="font-size: 15px">Sandara Quinn</b><small style="font-size: 13px; color: #5c4a30">Cleric of Besmara</small></span></button>
+      <button type="button" style="display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 6px 12px; border: 0; border-top: 1px solid #ddd0ab; background: none; font: inherit; text-align: left; color: #231a10"><span style="display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; border-radius: 999px; background: #d4b07a; font-weight: 800">M</span><span style="flex: 1; display: flex; flex-direction: column"><b style="font-size: 15px">Mr Plugg</b><small style="font-size: 13px; color: #5c4a30">Master of the Wormwood</small></span></button>
+    </div>
+    <span style="font-size: 13px; font-weight: 700; color: #5c4a30">Where they start</span>
+    <div role="radiogroup" aria-label="Starting allegiance" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 14px; background: #e8dbb6">
+      <button type="button" role="radio" aria-checked="false" style="min-height: 44px; border: 0; border-radius: 10px; background: none; font: inherit; font-size: 12px; font-weight: 600; color: #5c4a30">Hostile</button>
+      <button type="button" role="radio" aria-checked="false" style="min-height: 44px; border: 0; border-radius: 10px; background: none; font: inherit; font-size: 12px; font-weight: 600; color: #5c4a30">Opposed</button>
+      <button type="button" role="radio" aria-checked="true" style="min-height: 44px; border: 0; border-radius: 10px; background: #fbf7ec; box-shadow: 0 1px 2px rgba(0,0,0,.12); font: inherit; font-size: 12px; font-weight: 700; color: #231a10">Undecided</button>
+      <button type="button" role="radio" aria-checked="false" style="min-height: 44px; border: 0; border-radius: 10px; background: none; font: inherit; font-size: 12px; font-weight: 600; color: #5c4a30">Supportive</button>
+      <button type="button" role="radio" aria-checked="false" style="min-height: 44px; border: 0; border-radius: 10px; background: none; font: inherit; font-size: 12px; font-weight: 600; color: #5c4a30">Allied</button>
+    </div>
+    <span style="font-size: 13px; color: #5c4a30">Everyone on the council is a Pirate Lord.</span>
+    <span style="flex: 1"></span>
+    <button type="button" style="min-height: 52px; border: 0; border-radius: 16px; background: #c18a2a; font: inherit; font-size: 17px; font-weight: 700; color: #1f1712">Add Captain Harrigan</button>
+    <button type="button" style="min-height: 48px; border-radius: 14px; border: 1px solid #b9a77f; background: #fbf7ec; font: inherit; font-size: 15px; font-weight: 700; color: #231a10">Someone new: add a person first</button>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

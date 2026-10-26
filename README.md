@@ -4,13 +4,16 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v46.5**
+**Current version: web-v46.6**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v46.6 — The council.** The Pirate Council lives in Codex ›
+  Organisations: a card with the balance, a page of lords by allegiance,
+  a sheet per lord, and five columns to drag between on a desktop.
 - **v46.5 — Pop-ups and the toast.** A parchment toast with who or what it
   is about and a bar for the time left; the are-you-sure card, things to
   watch, what changed, the suggestion box and the notices from the boards;

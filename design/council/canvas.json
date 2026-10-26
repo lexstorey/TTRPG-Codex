@@ -1,0 +1,83 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-10-26T10:00:00Z"
+  },
+  "title": "Codex+ council",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "1 · The council, by allegiance (recommended)"
+    },
+    "Chamber.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "2 · The council as a chamber (the seating kept)"
+    },
+    "Member.dc.html": {
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "3 · A lord: allegiance and head of council"
+    },
+    "Add.dc.html": {
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "4 · Add to the council"
+    },
+    "Entry.dc.html": {
+      "x": 0,
+      "y": 964,
+      "w": 390,
+      "h": 844,
+      "title": "5 · Where it lives: Codex › Organisations"
+    },
+    "Desktop.dc.html": {
+      "x": 470,
+      "y": 964,
+      "w": 1280,
+      "h": 800,
+      "title": "6 · Desktop: the council beside the lord"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Chamber.dc.html",
+    "Member.dc.html",
+    "Add.dc.html",
+    "Entry.dc.html",
+    "Desktop.dc.html"
+  ],
+  "notes": {
+    "today": {
+      "x": 1880,
+      "y": 0,
+      "w": 320,
+      "fill": "orange",
+      "text": "Today the council is its own screen in the old style: Pirate Lords seated on arcs around 'THE PARTY', against on the left and with the party on the right, five allegiances (Hostile, Opposed, Undecided, Supportive, Allied), one Head of Council, a summary line (against · undecided · with us · Pirate Lords · head). Tapping a seat opens a sheet with the allegiance picker, Head of Council, View NPC and Remove. Add takes an existing NPC with a starting allegiance, or creates one. Membership lives on the NPC (council, councilAllegiance); nothing here moves data."
+    },
+    "plan": {
+      "x": 1880,
+      "y": 520,
+      "w": 320,
+      "fill": "teal",
+      "text": "PLAN D7: the council folds into Codex › Organisations — a council is an organisation with a board view, not a separate button. Boards 1 and 2 are two ways to draw that board; pick one. Boards 3–6 work with either."
+    }
+  },
+  "designSystems": [],
+  "canvas": "https://claude.ai/artifact/UV5RxUGEhcoxhhg7ttbe2e",
+  "approved": "2026-10-26: board 1 (by allegiance) with 3–6; board 2 (chamber) not chosen"
+}

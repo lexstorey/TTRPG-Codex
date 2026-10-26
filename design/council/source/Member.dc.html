@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A lord of the council</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#845c0f}a:hover{color:#5c3f08}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; background: #33261b; font-family: Inter, system-ui, sans-serif; color: #231a10; overflow: hidden">
+  <div style="position: absolute; inset: 0; background: rgba(15,10,6,.55)"></div>
+  <section aria-label="Kerdak Bonefist" style="position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 14px; padding: 22px 16px 24px; border-radius: 20px 20px 0 0; background: #f4ecd8">
+    <span aria-hidden="true" style="position: absolute; top: 8px; left: calc(50% - 20px); width: 40px; height: 4px; border-radius: 999px; background: #c9b78f"></span>
+    <div style="display: flex; align-items: center; gap: 14px">
+      <span style="display: grid; place-items: center; flex-shrink: 0; width: 64px; height: 64px; border-radius: 999px; background: #a99bc9; font-size: 24px; font-weight: 800">K</span>
+      <span style="display: flex; flex-direction: column; gap: 4px; min-width: 0"><b style="font-size: 22px">Kerdak Bonefist</b><span style="font-size: 14px; color: #5c4a30">The Hurricane King · Port Peril</span>
+        <span style="display: flex; gap: 6px"><span style="padding: 2px 10px; border-radius: 999px; border: 1px solid #b9a77f; font-size: 12px; font-weight: 700; color: #3d2f1d">Pirate Lord</span><span style="padding: 2px 10px; border-radius: 999px; background: #c18a2a; font-size: 12px; font-weight: 700; color: #1f1712">Head of Council</span></span></span>
+    </div>
+
+    <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px">
+      <legend style="padding: 0; margin-bottom: 8px; font-size: 14px; font-weight: 700">Where they stand with the party</legend>
+      <div role="radiogroup" aria-label="Allegiance" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 14px; background: #e8dbb6">
+        <button type="button" role="radio" aria-checked="false" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 56px; padding: 6px 2px; border: 0; border-radius: 10px; background: none; font: inherit; font-size: 12px; font-weight: 600; color: #5c4a30"><i style="width: 12px; height: 12px; border-radius: 999px; background: #8a2f20"></i>Hostile</button>
+        <button type="button" role="radio" aria-checked="true" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 56px; padding: 6px 2px; border: 0; border-radius: 10px; background: #fbf7ec; box-shadow: 0 1px 2px rgba(0,0,0,.12); font: inherit; font-size: 12px; font-weight: 700; color: #231a10"><i style="width: 12px; height: 12px; border-radius: 999px; background: #c9734a"></i>Opposed</button>
+        <button type="button" role="radio" aria-checked="false" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 56px; padding: 6px 2px; border: 0; border-radius: 10px; background: none; font: inherit; font-size: 12px; font-weight: 600; color: #5c4a30"><i style="width: 12px; height: 12px; border-radius: 999px; background: #b9a77f"></i>Undecided</button>
+        <button type="button" role="radio" aria-checked="false" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 56px; padding: 6px 2px; border: 0; border-radius: 10px; background: none; font: inherit; font-size: 12px; font-weight: 600; color: #5c4a30"><i style="width: 12px; height: 12px; border-radius: 999px; background: #7fa486"></i>Supportive</button>
+        <button type="button" role="radio" aria-checked="false" style="display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 56px; padding: 6px 2px; border: 0; border-radius: 10px; background: none; font: inherit; font-size: 12px; font-weight: 600; color: #5c4a30"><i style="width: 12px; height: 12px; border-radius: 999px; background: #2f6b3f"></i>Allied</button>
+      </div>
+      <span style="font-size: 13px; color: #5c4a30">Opposed: leans against the party.</span>
+    </fieldset>
+
+    <label style="display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; background: #efe4c3">
+      <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><b style="font-size: 15px">Head of Council</b><small style="font-size: 13px; color: #5c4a30">Only one lord holds it. Turning this off leaves the seat empty.</small></span>
+      <span role="switch" aria-checked="true" style="position: relative; flex-shrink: 0; width: 52px; height: 32px; border-radius: 999px; background: #845c0f"><span style="position: absolute; right: 3px; top: 3px; width: 26px; height: 26px; border-radius: 999px; background: #fbf7ec"></span></span>
+    </label>
+
+    <button type="button" style="min-height: 52px; border: 0; border-radius: 16px; background: #c18a2a; font: inherit; font-size: 17px; font-weight: 700; color: #1f1712">Save</button>
+    <div style="display: flex; gap: 10px">
+      <button type="button" style="flex: 1; min-height: 48px; border-radius: 14px; border: 1px solid #b9a77f; background: #fbf7ec; font: inherit; font-size: 15px; font-weight: 700; color: #231a10">Open in the Codex</button>
+      <button type="button" style="flex: 1; min-height: 48px; border-radius: 14px; border: 1px solid #d9a296; background: #fbf7ec; font: inherit; font-size: 15px; font-weight: 700; color: #a33a2a">Leave the council</button>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
