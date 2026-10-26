@@ -47,6 +47,9 @@
 .st-btn { min-height: 48px; padding: 0 12px; border-radius: 14px; border: 1px solid #b9a77f; background: transparent; color: #231a10; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
 .st-btn.st-danger { border-color: #d9a495; color: #8a2f20; }
 
+/* A note under the actions */
+.st-note { margin: 10px 4px 0; font-size: 13px; color: #5c4a30; }
+
 /* About */
 .st-about { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 0 4px; text-align: center; color: #231a10; }
 .st-about img { border-radius: 16px; }

@@ -175,7 +175,8 @@ const SettingsPages = (() => {
       `<div class="st-actions">
         ${typeof Forms.importCampaign === 'function' ? '<button type="button" class="st-btn" onclick="Modal.close(); Forms.importCampaign()">Import as a new campaign</button>' : ''}
         ${typeof CampaignVault !== 'undefined' && CampaignVault.canDelete() ? '<button type="button" class="st-btn st-danger" onclick="Modal.close(); Forms.deleteCampaign()">Delete this campaign</button>' : ''}
-      </div>`
+      </div>
+      ${typeof CampaignVault !== 'undefined' && !CampaignVault.canDelete() ? '<p class="st-note">The first campaign can’t be deleted.</p>' : ''}`
     ].join(''), { replace: Modal._current && Modal._current.title === 'Campaign setup' });
   }
   // 25's setFeatureEnabled ends by reopening its own features dialog; this
