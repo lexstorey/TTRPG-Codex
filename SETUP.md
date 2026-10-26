@@ -1,3 +1,33 @@
+# v46.5 — Pop-ups and the toast
+
+- **The toast** is a parchment card: a round disc (the person, or what kind
+  of message it is), a bold first line and a quiet second one, Undo or Retry
+  when there is one, ✕ to close it, and a brass line that shrinks as its
+  time runs out. Warnings are amber and errors red. On a desktop it sits at
+  the bottom left. Choosing who you are now says "You're playing as Dave —
+  this device remembers you for a week."
+- **Are you sure** is a card with Keep it first and the delete in red.
+- **Things to watch** lists ship warnings, a due bastion turn and ready
+  crafting, each with its button.
+- **Entries only this device has**, **What changed** (Everyone · Mine, your
+  last change with Undo; players see their own) and the **suggestion box**
+  (A problem · An idea · Better) follow their boards.
+- **A deleted campaign** shows a card you can only leave by choosing another
+  campaign. **A newer Codex+** offers Later or Reload.
+- **Every older dialog** has the same look: a flat parchment top, a plain ✕,
+  brass for the main button, outlined cream for the rest, red outline for a
+  delete, and no teal.
+
+## Gate
+
+- `tools/v4605-check.py`: 0 failures.
+- The older dialogs were opened at 390px and 1280px (31 of them) and compared
+  with the boards' look.
+- The whole suite against `main` (v46.4): the only differences were `v4302`
+  (it read the toast's text with the closing full stop the new bold line
+  drops) and `v4600` (the About page's keyboard row now shows only in
+  Skuttles mode). Both were retargeted and pass.
+
 # v46.4 — Table and the DM Screen
 
 - **Table** has five tabs: Party, Next game, Dice, Coins and Documents.

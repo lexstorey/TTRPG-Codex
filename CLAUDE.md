@@ -1374,7 +1374,7 @@ Desktop, and board A of the "Codex+ toasts" canvas; step 16, part one).
 - The Skuttles keyboard row in Settings › About shows only in Skuttles mode; outside it
   05-overlays hides the screen, so the row led to a blank page.
 
-`tools/v4605-check.py`; `v4600` retargeted.
+`tools/v4605-check.py`; `v4600` and `v4302` retargeted.
 
 ## 6 · The design files
 

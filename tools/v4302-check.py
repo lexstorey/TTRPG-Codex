@@ -91,7 +91,8 @@ def main():
         check("  so the place keeps every link", links == {"npcs": 1, "quests": 1, "holdings": 1, "ships": 1, "charts": 1, "pins": 1}, str(links))
         check("  whole-word mentions change, a longer word does not", r["npcNotes"] == "Lives on Gallowspire. Not Tidewater Rocks." and r["qNotes"] == "Sail to Gallowspire and see Mama Dung. [[codex:npc:n1]]", str([r["npcNotes"], r["qNotes"]]))
         t = toast(pg)
-        check("  the toast says so", t.startswith("Renamed everywhere: 7 other entries now say “Gallowspire”."), t)
+        # v46.5: the parchment toast's bold line drops a sentence's closing full stop.
+        check("  the toast says so", t.startswith("Renamed everywhere: 7 other entries now say “Gallowspire”"), t)
         pg.evaluate("() => App.quickUndo()"); pg.wait_for_timeout(800)
         r = pg.evaluate(READ)
         check("one Undo reverts the rename and every reference", r["place"] == "Tidewater Rock" and r["npc"] == "Tidewater Rock" and r["pin"] == "Tidewater Rock" and r["npcNotes"].startswith("Lives on Tidewater Rock."), str(r))
