@@ -32,6 +32,14 @@ The rest of the Settings and new-campaign boards.
 
 ## Gate
 
+- `tools/v46001-check.py`: 0 failures (Settings pages, password change, the
+  create flow and a blank first open, first steps, delete and deleted).
+- The whole suite against `main` (v46.0): the only differences were checks
+  that read Settings pages from the dialog (`v4189`, `v4501`, `v4502`,
+  `v4503`, `v4505`, `v4600`) or expected players not to see New campaign
+  (`v4507`). Each was retargeted to the Settings screen and the new wording,
+  and each passes.
+
 # v46.0 — The way in, Settings and Campaign setup
 
 **Getting in** looks like the boards now: each step is a full dark page.
