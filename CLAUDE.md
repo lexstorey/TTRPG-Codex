@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v46.4**.
+Current version: **web-v46.5**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -87,8 +87,8 @@ Miss the third and it works online and 404s offline.
 (five files had drifted out of `sw.js` before v42.58).
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
-`assets/js/00-config.js`, and all 221 `?v=` strings in `index.html`. A
-`sed -i 's/web-v46\.4/web-v46.5/g' index.html sw.js assets/js/00-config.js`
+`assets/js/00-config.js`, and all 223 `?v=` strings in `index.html`. A
+`sed -i 's/web-v46\.5/web-v46.6/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -1328,6 +1328,53 @@ table Main/NextGame/Dice/Person/Coins/DM/Dossier/Desktop; step 15).
   sidebar for every group.
 
 `tools/v4604-check.py`; `v4405`, `v4412` and `v4508` retargeted.
+
+**v46.5 — the pop-ups, the toast, the dialog sweep** (`121-popups.js`,
+`assets/css/67-popups.css`; boards shared Recovery/Confirm/Alerts/Log/Suggest/Deleted/
+Desktop, and board A of the "Codex+ toasts" canvas; step 16, part one).
+
+- **The toast** is the parchment card Alex chose (2026-10-26, over shared/Main's dark
+  strip): `App.toast` (05) is replaced, keeping `_commitUndoPending`, `actionLabel` /
+  `onAction` and `App.toastTimer`. A disc (`opts.person` → their initial or portrait;
+  otherwise the kind's icon), the first sentence bold and the rest quiet
+  (`Popups.splitToast`), the action, ✕, and a brass hairline (`.tst-bar`) for the time
+  left: 6 s with an action or an error, 4.5 s with a second line, 3 s otherwise. Kinds
+  `saved · info · warn · error` come from `opts.kind` or the words (`guessKind`). Phone:
+  above the bottom bar; from 900px bottom-left beside the sidebar. 54's chart rule still
+  moves it to the top over a chart. The profile toast reads "You're playing as X. This
+  device remembers you for a week." (05, 10). **Trap:** the toast's `textContent` is now
+  the two lines joined without the full stop between them.
+- **Are you sure** (42's `App.confirmSheet`): 121 hands 42's `Modal.open` the board's card
+  for that one call (reopening the Modal would close it, and 42's close wrapper would
+  answer no). Keep it first and focused, the action outlined red; new optional
+  `cancelLabel` and `icon`. A centred card on a phone (`@layer editor-pilot`).
+- **Things to watch** (`App.openAlerts`, `App.watchList`): `Rules.warnings` while Ship is
+  on (first clause bold, an action per category), the bastion turn when due, ready
+  crafting (`App.craftActive`/`craftDone`) with Claim.
+- **Entries only this device has**: 101's `offer` is wrapped and its sheet redrawn from
+  its own rows; `#recoverRestore` stays.
+- **What changed** (`App.openLog`): everyone for the DM (Everyone · Mine), a player sees
+  only their own entries; the last change you can undo, with Undo; Clear the log (DM).
+  Settings › What changed lists it for everyone.
+- **Suggestion box**: a new ticket (`Forms.suggestionTicket()` with no id) is the board's
+  form — A problem · An idea · Better (Bug, Feature request, Improvement), what
+  happened, how to make it happen, the device line — with 15's field ids, so
+  `Actions.saveSuggestionTicket` saves it; the title is the first line. Editing a ticket
+  is 15's form.
+- **Notices**: "This campaign was deleted" (108) is the board's card and blocks — 121
+  wraps `Modal.dismiss` so Escape and the backdrop leave it up. "A newer Codex+ is
+  ready" (Later · Reload) shows when a new service worker takes control
+  (`controllerchange`) of a page that already had one. `refresh-cw` was added to the
+  icons for it.
+- **The dialog sweep**: every Modal that predates its board (not `.codex-editor`) gets a
+  flat parchment head, a plain ✕, brass for the main action, outlined cream for the
+  rest and outlined red for a delete, `nowrap` buttons (Officer roster's "Assign" was
+  breaking in two) and a brass focus ring; the editors' footer Cancel lost its teal.
+  Checked at 390px and 1280px across 31 openers.
+- The Skuttles keyboard row in Settings › About shows only in Skuttles mode; outside it
+  05-overlays hides the screen, so the row led to a blank page.
+
+`tools/v4605-check.py`; `v4600` retargeted.
 
 ## 6 · The design files
 

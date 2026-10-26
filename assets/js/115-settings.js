@@ -251,7 +251,7 @@ const SettingsPages = (() => {
         <div class="st-about-version">${esc(APP_VERSION)}</div>
         <p>A companion for your table: the Codex, the maps, and whatever your campaign uses.</p>
       </div>
-      ${section('Odds and ends', row('', 'Skuttles keyboard', 'A tiny cave piano', "App.go('keyboard')"))}
+      ${document.body.classList.contains('skuttles-mode') ? section('Odds and ends', row('', 'Skuttles keyboard', 'A tiny cave piano', "App.go('keyboard')")) : ''}
       <button type="button" class="skuttles-banana st-banana" aria-label="Enable Skuttles Mode" onclick="App.activateSkuttlesMode()">🍌</button>`;
   }
 
