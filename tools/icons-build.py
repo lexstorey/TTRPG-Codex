@@ -57,6 +57,8 @@ ICONS = [
     "undo-2", "plus", "search", "funnel", "pencil", "share-2", "chevron-right", "x", "trash-2", "ellipsis",
     # Codex types
     "scroll", "user-round", "map-pin", "tabler:treasure-chest",
+    # v46.0: Settings rows (design/settings/Settings)
+    "arrow-left-right", "sliders-horizontal", "smartphone", "message-square", "image", "download", "upload", "eye", "plus-circle",
 ]
 NUM = r"-?(?:\d+\.?\d*|\.\d+)"
 

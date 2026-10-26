@@ -76,7 +76,8 @@ def main():
         check("2 subtitle is who is signed in", head[1] == dm, json.dumps([head[1], dm]))
 
         pg.evaluate("() => Forms.campaignAdmin()"); pg.wait_for_timeout(300)
-        check("3 Campaign app settings has Campaign name", pg.locator("#modal .row-title", has_text="Campaign name").count() == 1)
+        # v46.0: Campaign setup (115) calls the row "Name", as the Setup board does.
+        check("3 Campaign setup has the campaign's Name", pg.locator("#modal .st-row .st-row-title", has_text=re.compile(r"^Name$")).count() == 1)
         pg.evaluate("() => Forms.renameCampaign()"); pg.wait_for_timeout(200)
         pg.fill("#campaignNewName", "Ptolus"); pg.click("#modal button.primary"); pg.wait_for_timeout(400)
         check("3 header shows the new name", pg.text_content("#shipTitle") == "Ptolus", pg.text_content("#shipTitle"))

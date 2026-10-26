@@ -132,13 +132,16 @@ def main():
               failed["stillEmbedded"] is True and failed["out"]["failed"] == 1 and not failed["path"], str(failed))
 
         print("\nThe More screen")
-        page.evaluate("() => { Modal.close(); App.go('more'); }")
+        # v46.0: the developer tools live on Settings › This device (115), in
+        # its Developer section.
+        page.evaluate("() => { Modal.close(); App.go('more'); SettingsPages.device(); }")
         page.wait_for_timeout(500)
         more = page.evaluate("""() => {
-          const dev = document.querySelector('.settings-group-dev');
+          const label = [...document.querySelectorAll('#modal .st-label')].find(l => l.textContent === 'Developer');
+          const dev = label ? label.nextElementSibling : null;
           const text = dev ? dev.textContent : '';
           return { has: !!dev, text,
-                   rows: dev ? dev.querySelectorAll('.row').length : 0,
+                   rows: dev ? dev.querySelectorAll('.st-row').length : 0,
                    gone: ['Manual sync', 'Reset local data', 'DM password'].filter(k => text.includes(k)) };
         }""")
         check("the developer group is down to two rows", more["has"] and more["rows"] == 2, str(more["rows"]))

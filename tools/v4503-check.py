@@ -19,6 +19,7 @@ Synthetic state only. Run:  python3 -m http.server 8899   (app root)
                             python3 tools/v4503-check.py
 """
 import json
+import re
 import os
 import sys
 
@@ -107,7 +108,8 @@ def main():
         # 4 categories
         codex(pg, "handout")
         pg.evaluate("() => Forms.campaignAdmin()"); pg.wait_for_timeout(200)
-        check("4 Campaign app settings has Codex categories", pg.locator("#modal .row-title", has_text="Codex categories").count() == 1)
+        # v46.0: Campaign setup (115).
+        check("4 Campaign setup has Codex categories", pg.locator("#modal .st-row .st-row-title", has_text="Codex categories").count() == 1)
         pg.evaluate("() => Forms.codexCategories()"); pg.wait_for_timeout(200)
         boxes = pg.evaluate("() => [...document.querySelectorAll('#modal [data-codex-cat]')].map(b => b.dataset.codexCat)")
         check("4 People, Quests and Places aren't offered", not {"npc", "quest", "location"} & set(boxes) and "handout" in boxes, json.dumps(boxes))

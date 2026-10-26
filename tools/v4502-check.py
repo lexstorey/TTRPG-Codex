@@ -25,6 +25,7 @@ Synthetic state only (local-only). Run:  python3 -m http.server 8899
                                          python3 tools/v4502-check.py
 """
 import json
+import re
 import os
 import sys
 
@@ -93,7 +94,8 @@ def main():
 
         # 4 — switching through the form
         pg.evaluate("() => Forms.campaignAdmin()"); pg.wait_for_timeout(200)
-        check("4 Campaign app settings has Calendar", pg.locator("#modal .row-title", has_text="Calendar").count() == 1)
+        # v46.0: Campaign setup (115); module switches are not .st-row, so this is the Calendar row.
+        check("4 Campaign setup has Calendar", pg.locator("#modal .st-row .st-row-title", has_text=re.compile(r"^Calendar$")).count() == 1)
         pg.evaluate("() => Forms.campaignCalendar()"); pg.wait_for_timeout(200)
         pg.select_option("#calPreset", "harptos"); pg.wait_for_timeout(100)
         check("4 the start fields follow the chosen calendar", pg.evaluate("() => [...document.querySelectorAll('#calStartMonth option')].sort((a, b) => a.value - b.value).map(o => o.textContent).slice(0, 3)") == ["Hammer", "Midwinter", "Alturiak"])
