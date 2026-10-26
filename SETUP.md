@@ -1,3 +1,32 @@
+# v46.3 — Holdings
+
+- **Holdings** opens on a banner for the bastion turn: when it is due, Take
+  it; otherwise the day it is due (and Take it now for the DM). Under it, a
+  card per bastion with its picture, its special facilities, defenders and
+  crew. The strip says the bastion level and how many orders a turn it gives.
+- **A bastion's page**: its picture with Open its chart and Show on the map,
+  its figures and notes, its special facilities (each with its room icon and
+  what it is doing this turn), its basic facilities, the old boards folded
+  below, and Take this bastion's turn.
+- **A facility's sheet**: hirelings, this turn, the last order, what it can
+  do and Maintain, and the full rules. A basic facility now opens a sheet of
+  its own.
+- **The turn** is three steps: who takes it, the orders (a choice per
+  facility, locked once the bastion's allowance is used), and a review with
+  the day each order is ready. A bastion that is only maintained records the
+  event that happened to it; a bastion given no orders maintains.
+- On a desktop the sidebar lists the bastions and the chosen one's page sits
+  beside them, with the turn in the header.
+
+## Gate
+
+- `tools/v4603-check.py`: 0 failures.
+- `tools/spacing-check.py holdings`: nothing cramped or cut off.
+- The whole suite against `main` (v46.2): the only difference was `v4166`,
+  which read the old screen's title and stat tiles. The strip now says
+  "Bastion level N · N orders a turn" as the board does, and the check reads
+  it; it passes.
+
 # v46.2 — Calendar, Events and Crafting
 
 - **Calendar** shows the month in the campaign's own calendar: a weekday grid

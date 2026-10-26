@@ -1292,8 +1292,9 @@ Main/Bastion/Facility/Turn/Review/Desktop; step 14).
   `HoldingsScreens.choose`); 113 gained `DesktopShell.sideExtra(group, here => [{label,
   rows}])`, which lists the bastions there; `headExtra('holdings')` is the bastion's name,
   status · level, Turn due day N and Take the turn.
+- The strip (112) is "Bastion level N · N orders a turn"; the banner has the turn.
 
-`tools/v4603-check.py`.
+`tools/v4603-check.py`; `v4166` retargeted.
 
 ## 6 · The design files
 

@@ -85,15 +85,17 @@ def main():
         hero = page.evaluate("""() => {
           const host = document.getElementById('screen-holdings');
           return {
-            title: host.querySelector('.hold-hero-k h2')?.textContent || '',
-            sub: host.querySelector('.hold-hero-sub')?.textContent || '',
-            stats: [...host.querySelectorAll('.hold-stats > div')].map(d => d.textContent.trim()),
+            // v46.3 (holdings/Main): the strip is the title, with the level and
+            // its order allowance; the cards carry the figures.
+            title: document.querySelector('#groupStrip .gs-title')?.textContent || '',
+            sub: document.querySelector('#groupStrip .gs-aside')?.textContent || '',
+            stats: [document.querySelector('#groupStrip .gs-aside')?.textContent || '', ...[...host.querySelectorAll('.hd-figs small')].map(d => d.textContent.trim())],
             nav: [...document.querySelectorAll('.navbtn')].map(b => b.textContent.trim())
           };
         }""")
         check("no Ships stat on the Bastions screen",
               not any("ship" in s.lower() for s in hero["stats"]), str(hero["stats"]))
-        check("the screen is titled Bastions", hero["title"].strip() == "Bastions", hero["title"])
+        check("the screen is titled Holdings (its channel is Bastions)", hero["title"].strip() == "Holdings", hero["title"])
         check("the subtitle no longer mentions the fleet", "fleet" not in hero["sub"].lower(), hero["sub"])
         # v45.8: the bar's group is Holdings (PLAN D5); its channel is Bastions.
         holds = page.evaluate("() => [App.group('holdings')?.label, (App.groupChannels('holdings')[0] || {}).label]")
