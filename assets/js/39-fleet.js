@@ -150,6 +150,8 @@
     }
   };
   window.Fleet = Fleet;
+  // v46.1: 117 names the chosen doctrine on the Fleet board.
+  Fleet.doctrines = () => DOCTRINES.slice();
 
   // --- who can do what -----------------------------------------------------
   // The fleet belongs to the party, so players run it. Deleting a squadron or

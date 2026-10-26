@@ -63,7 +63,8 @@ def main():
 
         # 1
         s = pg.evaluate(STRIP)
-        check("1 Ship: the ship's name, its captain, At sea", s["title"] == "The Eternal" and "Captain Guy" in s["aside"] and "At sea · 7 a day" in s["aside"], json.dumps(s))
+        # v46.1 (ship/Main): the strip names the kind of ship and its captain; Anchored shows only when it is.
+        check("1 Ship: the ship's name and its captain", s["title"] == "The Eternal" and "Captain Guy" in s["aside"] and "At sea" not in s["aside"], json.dumps(s))
         check("1 its channels as tabs, Helm lit", s["tabs"] == ["Helm", "Stores", "Loadout", "Actions", "Fleet", "Favour"] and s["on"] == "Helm", json.dumps(s))
         check("1 Ship's own pane chips are hidden", pg.evaluate("() => { const c = document.querySelector('#screen-overview .ship-pane-chips'); return !c || getComputedStyle(c).display === 'none'; }"))
         pg.locator("#groupStrip .gs-tab", has_text="Loadout").click(); pg.wait_for_timeout(300)
@@ -105,7 +106,8 @@ def main():
         check("4 the bar stays at the top", r["bar"] == 0, json.dumps(r))
         check("4 the Codex search and rail sit under it", r["search"] >= r["barH"] and r["rail"] > r["search"] + 30, json.dumps(r))
         check("4 --sticky-offset is the header's height", r["offset"] == r["shell"] == f"{r['barH']}px", json.dumps(r))
-        pg.evaluate("() => { window.scrollTo(0, 0); App.setShipPane('helm'); App.go('overview'); }"); pg.wait_for_timeout(300)
+        # v46.1: the Helm board is short enough not to scroll 120px; Actions is taller.
+        pg.evaluate("() => { window.scrollTo(0, 0); App.setShipPane('actions'); App.go('overview'); }"); pg.wait_for_timeout(300)
         pg.evaluate("() => window.scrollTo(0, 700)"); pg.wait_for_timeout(400)
         r = pg.evaluate("""() => { const bar = document.querySelector('.campaign-bar').getBoundingClientRect(), s = document.getElementById('groupStrip').getBoundingClientRect();
           return { bar: Math.round(bar.top), barH: Math.round(bar.height), strip: Math.round(s.top), cond: document.body.classList.contains('shell-condensed'),

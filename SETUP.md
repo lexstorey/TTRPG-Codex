@@ -1,3 +1,38 @@
+# v46.1 — Ship
+
+Ship follows its boards.
+
+- **Helm**: a line for what needs watching, six tiles (supplies, crew,
+  morale, hull, cargo, infamy; each opens where it is changed) and the parts.
+  Tap a part to damage or repair it: pick an amount (5, 10, 25 or all),
+  choose whether repairs use lumber, Save.
+- **Stores**: the hold by weight, ship gold and plunder (in Treasure), and
+  each store with − and +. Tap a number to add, use or set it exactly, with
+  a note for the log if you like.
+- **Loadout**: the ship drawn with its four sides; tap a side for its slots.
+- **Actions**: today's duties are tick boxes; the combat card opens each
+  part of the combat rules; the references are below.
+- **Fleet** and **Captain's Favour** look like their boards. "Steady"
+  replaces "On an even keel".
+- **Kind of ship** (Ship Stats › Edit) names the ship's class under its name.
+- On a desktop the Helm is two columns, and the kind, captain and anything to
+  watch sit in the page header.
+
+## Gate
+
+- `tools/v4601-check.py`: 0 failures (every Ship board, both sheets, the
+  strip, the desktop).
+- The whole suite against `main` (v46.0.1): the only differences were
+  `v4175` (the board says Party vessels), `v4262` (the Stores row is the
+  board's) and `v45081` (the new Helm is too short to scroll 120px; it now
+  scrolls Actions). Each was retargeted and passes.
+- **New: `tools/spacing-check.py`.** Every group and channel at 360, 390 and
+  1280px, measured for text cut off, content touching a card's edge, cards
+  or buttons crammed together, items cut at a scroller's edge, and anything
+  wider than the screen. Ship comes back clean (the strip's tabs and the
+  Stores pills were cut at 360–390px and now fit). The rest of the app is the
+  clean-up pass at the end of the build plan.
+
 # v46.0.1 — Settings pages, new campaigns, deleting
 
 The rest of the Settings and new-campaign boards.

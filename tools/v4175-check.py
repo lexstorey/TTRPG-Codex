@@ -143,9 +143,10 @@ def main():
               moved == ["Squadron B", "Squadron C", "Squadron A", "Squadron D"], str(moved))
 
         # ------------------------------------------------------------------
-        print("\nPlayer Vessels")
+        print("\nParty vessels")
         text = page.evaluate("() => document.getElementById('screen-fleet').textContent")
-        check("the section is called Player Vessels", "Player Vessels" in text)
+        # v46.1: the Fleet board calls them Party vessels.
+        check("the section is called Party vessels", "Party vessels" in text)
         check("  and nothing still says Our vessels", "Our vessels" not in text)
 
         for scr in ("overview", "treasure", "holdings", "codex", "maps", "fleet", "calendar", "more"):
