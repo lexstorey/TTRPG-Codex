@@ -139,7 +139,8 @@
  // --- a campaign deleted on another device: stop, never save over it ------
  const deletedHere=()=>{
   if(Store._campaignDeleted)return;Store._campaignDeleted=true;
-  try{Modal.open('This campaign was deleted',`<div class="form-grid"><div class="row-sub">The DM has deleted <b>${Utils.esc(Campaign.displayName())}</b>. Nothing more is saved from this device. Choose another campaign to carry on.</div></div><div class="form-actions"><button class="button primary" onclick="Campaign.forget()">Choose a campaign</button></div>`);}catch(e){}
+  // v46.5 (shared/Deleted): the board's card; it blocks the app (no ✕, no backdrop).
+  try{Modal.open('This campaign was deleted',`<div class="pp-card pp-notice pp-blocking" data-notice="deleted"><span class="pp-disc">${Components.icon?Components.icon('trash-2',{size:22}):''}</span><h3 class="pp-title">This campaign was deleted</h3><p class="pp-body">${Utils.esc(Campaign.displayName())} was deleted on another device. Nothing from this device will be saved to it. A copy is kept in the cloud for 30 days if it needs to come back.</p><div class="pp-actions"><button type="button" class="pp-btn is-primary is-wide" onclick="Campaign.forget()">Choose another campaign</button></div></div>`);}catch(e){}
  };
  Store.isCampaignDeleted=()=>!!Store._campaignDeleted;
  const apply=Store.applyCloudRow.bind(Store);

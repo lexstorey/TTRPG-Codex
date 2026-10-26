@@ -240,7 +240,7 @@ const SettingsPages = (() => {
   function changes() {
     const label = UndoHistory.canUndo() ? UndoHistory.peekLabel() : '';
     return `${section('Undo', label ? row('undo-2', 'Undo the last change', `Rolls back: ${esc(label)}`, 'Forms.undoLast()') : info('Undo', 'Nothing to undo yet.'))}
-      ${isDM() ? section('The log', row('scroll-text', 'Past log', `${(state.log || []).length} recent change${(state.log || []).length === 1 ? '' : 's'}`, 'App.openLog()', tag('DM'))) : ''}`;
+      ${section('The log', row('scroll-text', 'What changed', isDM() ? `${(state.log || []).length} recent change${(state.log || []).length === 1 ? '' : 's'}` : 'Your recent changes', 'App.openLog()'))}`;
   }
 
   // --- About ---------------------------------------------------------------------------------

@@ -409,6 +409,10 @@
     "plus-circle": {
       "set": "lucide",
       "sha256": "1bbfaeaa7b4e75056a074d9acdce44c85a08dba943a7fa71e0887adda731ac0b"
+    },
+    "refresh-cw": {
+      "set": "lucide",
+      "sha256": "801cc03b84a654de114a2707c9b1c6aa9a3b732c4ffc9e5df0f63f02e1ba0105"
     }
   },
   "generated": "icons.js (only the icons listed in tools/icons-build.py)"
