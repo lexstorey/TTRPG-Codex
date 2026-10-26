@@ -77,7 +77,8 @@ def main():
 
         pg.evaluate("() => Forms.campaignAdmin()"); pg.wait_for_timeout(300)
         # v46.0: Campaign setup (115) calls the row "Name", as the Setup board does.
-        check("3 Campaign setup has the campaign's Name", pg.locator("#modal .st-row .st-row-title", has_text=re.compile(r"^Name$")).count() == 1)
+        # v46.0.1: Settings pages are drawn in the Settings screen, not the dialog.
+        check("3 Campaign setup has the campaign's Name", pg.locator("#screen-more .st-row .st-row-title", has_text=re.compile(r"^Name$")).count() == 1)
         pg.evaluate("() => Forms.renameCampaign()"); pg.wait_for_timeout(200)
         pg.fill("#campaignNewName", "Ptolus"); pg.click("#modal button.primary"); pg.wait_for_timeout(400)
         check("3 header shows the new name", pg.text_content("#shipTitle") == "Ptolus", pg.text_content("#shipTitle"))
@@ -89,7 +90,7 @@ def main():
         pg.evaluate("() => App.go('more')"); pg.wait_for_timeout(400)
         texts["more"] = pg.inner_text("#screen-more")
         pg.evaluate("() => Forms.campaignAdmin()"); pg.wait_for_timeout(300)
-        texts["settings"] = pg.inner_text("#modal")
+        texts["settings"] = pg.inner_text("#screen-more")
         pg.evaluate("() => Forms.crewManager()"); pg.wait_for_timeout(300)
         texts["profiles"] = pg.inner_text("#modal")
         pg.evaluate("() => Modal.close()")

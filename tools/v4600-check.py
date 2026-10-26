@@ -99,12 +99,13 @@ def main():
         pages = {}
         for fn in ("you", "device", "backups", "changes", "about"):
             pg.evaluate(f"() => SettingsPages.{fn}()"); pg.wait_for_timeout(200)
-            pages[fn] = pg.inner_text("#modal")
+            # v46.0.1: pages are drawn in the Settings screen, with the You/Backups boards' words.
+            pages[fn] = pg.inner_text("#screen-more")
             pg.evaluate("() => Modal.close()")
         check("5 Your profile: name, the party, the DM seat, marker importance",
-              all(x in pages["you"] for x in ("Player name", "The party", "DM password", "Map marker importance")), pages["you"][:300])
-        check("5 This device: vibration and special mode", "Vibration" in pages["device"] and "Special mode" in pages["device"], pages["device"][:200])
-        check("5 Backups and sync: export and the cloud", "Export a backup" in pages["backups"] and "Cloud" in pages["backups"], pages["backups"][:200])
+              all(x in pages["you"] for x in ("Who you are", "The party", "DM password", "Map marker importance")), pages["you"][:300])
+        check("5 This device: vibration and special mode", "Vibrate on taps" in pages["device"] and "Special mode" in pages["device"], pages["device"][:200])
+        check("5 Backups and sync: export and the cloud", "Download a backup" in pages["backups"] and "Bring in other people" in pages["backups"], pages["backups"][:200])
         check("5 What changed: Undo and the past log", "Undo" in pages["changes"] and "Past log" in pages["changes"], pages["changes"][:200])
         check("5 About: the version and the keyboard", pg.evaluate("() => APP_VERSION") in pages["about"] and "Skuttles keyboard" in pages["about"], pages["about"][:200])
         pg.evaluate("() => { App.selectPlayer(App.nonDmRoster()[0].name); App.go('more'); }"); pg.wait_for_timeout(300)

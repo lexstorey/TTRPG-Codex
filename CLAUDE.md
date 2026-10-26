@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v46.0**.
+Current version: **web-v46.0.1**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -87,8 +87,8 @@ Miss the third and it works online and 404s offline.
 (five files had drifted out of `sw.js` before v42.58).
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
-`assets/js/00-config.js`, and all 212 `?v=` strings in `index.html`. A
-`sed -i 's/web-v46\.0/web-v46.0.1/g' index.html sw.js assets/js/00-config.js`
+`assets/js/00-config.js`, and all 213 `?v=` strings in `index.html`. A
+`sed -i 's/web-v46\.0\.1/web-v46.1/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync

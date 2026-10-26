@@ -109,11 +109,13 @@ def main():
         codex(pg, "handout")
         pg.evaluate("() => Forms.campaignAdmin()"); pg.wait_for_timeout(200)
         # v46.0: Campaign setup (115).
-        check("4 Campaign setup has Codex categories", pg.locator("#modal .st-row .st-row-title", has_text="Codex categories").count() == 1)
+        check("4 Campaign setup has Codex categories", pg.locator("#screen-more .st-row .st-row-title", has_text="Codex categories").count() == 1)
         pg.evaluate("() => Forms.codexCategories()"); pg.wait_for_timeout(200)
         boxes = pg.evaluate("() => [...document.querySelectorAll('#modal [data-codex-cat]')].map(b => b.dataset.codexCat)")
         check("4 People, Quests and Places aren't offered", not {"npc", "quest", "location"} & set(boxes) and "handout" in boxes, json.dumps(boxes))
         pg.uncheck("#modal [data-codex-cat='handout']"); pg.click("#modal button.primary"); pg.wait_for_timeout(500)
+        # v46.0.1: Campaign setup is a page of the Settings screen, so go back to the Codex to read the rail.
+        pg.evaluate("() => App.go('codex')"); pg.wait_for_timeout(500)
         rail = pg.evaluate(RAIL)
         check("4 Handouts hidden: off the rail, open view falls back to All", "handout" not in rail and pg.evaluate("() => App.currentCodexType()") == "all", json.dumps(rail))
         check("4 the All count drops", pg.evaluate(ALL) != all0, pg.evaluate(ALL))

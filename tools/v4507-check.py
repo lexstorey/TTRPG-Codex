@@ -145,7 +145,8 @@ def main():
         pg.evaluate("() => App.selectPlayer(App.nonDmRoster()[0].name)"); pg.wait_for_timeout(200)
         pg.click("#cbName"); pg.wait_for_timeout(200)
         t = sheet(pg)
-        check("5 a player sees no Campaign setup or New campaign", "Campaign setup" not in t and "New campaign" not in t and "Settings" in t, t)
+        # v46.0.1: anyone can start a campaign (D15), so a player sees New campaign too.
+        check("5 a player sees no Campaign setup, but New campaign", "Campaign setup" not in t and "New campaign" in t and "Settings" in t, t)
         pg.locator("#cbSheet .cb-row", has_text="Settings").click(); pg.wait_for_timeout(300)
         check("5 Settings goes to Settings", pg.evaluate("() => activeScreen") == "more" and not pg.evaluate("() => CampaignBar.isOpen()"))
         pg.evaluate("() => { App.selectPlayer(App.dmRosterEntry().name); App.go('codex'); }"); pg.wait_for_timeout(200)
