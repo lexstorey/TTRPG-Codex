@@ -58,9 +58,9 @@ const GroupStrip = (() => {
     }
     if (groupId === 'holdings') {
       const level = Number(state.bastionLevel) || 5;
-      const turn = App.bastionTurnDueToday ? App.bastionTurnDueToday() : null;
-      const next = turn ? (turn.alreadyDue ? 'the turn is due' : `next turn Day ${turn.due}`) : '';
-      return head('Holdings', esc([`Bastion level ${level}`, next].filter(Boolean).join(' · ')));
+      // v46.3 (holdings/Main): the level and its order allowance; the banner has the turn.
+      const orders = App.bastionOrderCap ? App.bastionOrderCap(level) : 1;
+      return head('Holdings', esc(`Bastion level ${level} · ${orders} order${orders === 1 ? '' : 's'} a turn`));
     }
     if (groupId === 'table') {
       const now = Date.now();

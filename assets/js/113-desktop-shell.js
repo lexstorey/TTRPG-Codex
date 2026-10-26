@@ -23,6 +23,8 @@ const DesktopShell = (() => {
   const icon = (name, size = 22) => Components.icon(name, { size });
   // group id → (here) => { sub, aside } (HTML), set through DesktopShell.headExtra.
   const HEAD_EXTRA = {};
+  // v46.3: group id → () => [{ label, rows: [{ title, call, on, icon }] }], in place of its channels.
+  const SIDE_EXTRA = {};
   const GROUP_ICON = { codex: 'book-open', maps: 'map', ship: 'ship-wheel', holdings: 'castle', calendar: 'calendar-days', table: 'users', dm: 'drama', settings: 'settings', menu: 'menu' };
   const CHANNEL_ICON = {
     'codex.all': 'menu', 'codex.npcs': 'user-round', 'codex.quests': 'scroll', 'codex.places': 'map-pin', 'codex.orgs': 'flag',
@@ -86,6 +88,12 @@ const DesktopShell = (() => {
       ? SettingsPages.sidebar().map(sec => `<div class="dk-heading">${esc(sec.label)}</div><nav class="dk-channels" aria-label="${esc(sec.label)}">${sec.rows.map(r =>
           `<button type="button" class="dk-channel${r.on ? ' is-on' : ''}" ${r.on ? 'aria-current="page"' : ''} onclick="${esc(r.call)}"><span class="dk-channel-name">${esc(r.title)}</span>${r.tag ? `<span class="st-tag dk-tag">${esc(r.tag)}</span>` : ''}</button>`).join('')}</nav>`).join('')
       : '';
+    let sideList = '';
+    try {
+      const secs = SIDE_EXTRA[here.group] ? SIDE_EXTRA[here.group](here) : null;
+      if (secs && secs.length) sideList = secs.map(sec => `<div class="dk-heading">${esc(sec.label)}</div><nav class="dk-channels" aria-label="${esc(sec.label)}">${sec.rows.map(r =>
+        `<button type="button" class="dk-channel${r.on ? ' is-on' : ''}" ${r.on ? 'aria-current="page"' : ''} onclick="${esc(r.call)}">${r.icon ? icon(r.icon, 18) : ''}<span class="dk-channel-name">${esc(r.title)}</span></button>`).join('')}</nav>`).join('');
+    } catch (e) { sideList = ''; }
     const channels = App.groupChannels(here.group).map(c => {
       const on = c.id === here.channel;
       const n = here.group === 'codex' ? (counts[c.id] || 0) : null;
@@ -114,7 +122,7 @@ const DesktopShell = (() => {
           <button type="button" class="dk-sync" data-state="${sync}" aria-label="Sync status: ${esc(sync)}" onclick="App.registerDevTap(); CampaignBar.toggle('sync', this)"><span class="dk-sync-dot" aria-hidden="true"></span></button>
         </div>
         <div class="dk-scroll">
-          ${settingsList || `<div class="dk-heading">${esc(heading)}</div>
+          ${settingsList || sideList || `<div class="dk-heading">${esc(heading)}</div>
           <nav class="dk-channels" aria-label="${esc(g?.label || '')} channels">${channels}</nav>`}
           ${pinned}
         </div>
@@ -149,5 +157,5 @@ const DesktopShell = (() => {
     App[fn] = function(...args) { const out = inner(...args); render(); return out; };
   });
   window.matchMedia('(min-width: 900px)').addEventListener?.('change', render);
-  return { render, togglePinned, wide, headExtra: (group, fn) => { HEAD_EXTRA[group] = fn; } };
+  return { render, togglePinned, wide, headExtra: (group, fn) => { HEAD_EXTRA[group] = fn; }, sideExtra: (group, fn) => { SIDE_EXTRA[group] = fn; } };
 })();
