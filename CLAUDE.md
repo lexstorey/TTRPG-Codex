@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v46.2**.
+Current version: **web-v46.3**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -87,8 +87,8 @@ Miss the third and it works online and 404s offline.
 (five files had drifted out of `sw.js` before v42.58).
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
-`assets/js/00-config.js`, and all 217 `?v=` strings in `index.html`. A
-`sed -i 's/web-v46\.2/web-v46.3/g' index.html sw.js assets/js/00-config.js`
+`assets/js/00-config.js`, and all 219 `?v=` strings in `index.html`. A
+`sed -i 's/web-v46\.3/web-v46.4/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -1265,6 +1265,35 @@ boards calendar Main/Harptos/Events/Event/Crafting/Project/Desktop; step 13).
   up and the ready projects.
 
 `tools/v4602-check.py`; `v4180`, `v4187`, `v4502` and `v45081` retargeted.
+
+**v46.3 — Holdings** (`119-holdings.js`, `assets/css/65-holdings.css`; boards holdings
+Main/Bastion/Facility/Turn/Review/Desktop; step 14).
+
+- `HoldingsScreens` replaces `Render.holdings`: the turn banner (due → Take it; otherwise the
+  day it is due, and a DM "Take it now"), an event-due button, one card per bastion
+  (picture with status tag; Special N/cap · Defenders · Crew here), Facility reference,
+  Events table, and Add a bastion (DM).
+- **Bastion page** (`HoldingsScreens.open(id)`; `App.openHolding` is wrapped so a bastion
+  opens it): the Modal, full height on a phone (`.hd-page`, `@layer editor-pilot`). Hero
+  with Open/Add its chart and Show on the map, figures, notes, special facilities (room
+  icon, tag: the order kind, No order yet, Locked or Planned), basic facilities as chips,
+  23's orders/projects/army/armaments/history boards folded and restyled, connections, and
+  a sticky "Take this bastion's turn".
+- **Facility sheet** (`HoldingsScreens.facility(b, f)`, now `App.openBastionFacility`):
+  `.sh-sheet`; Hirelings · This turn · Last order, the options plus Maintain, the rules
+  link. A basic facility has its own sheet with Edit (it used to open nothing).
+- **The turn** (24's wizard, markup rebuilt, logic kept): Who takes it · Orders · Review.
+  Order chips per facility, a cap-locked note, a review line per order with its ready
+  day. **A maintained bastion records its event** (`entry.event`, from `BASTION_EVENTS`
+  via `Forms.setBastionTurnEvent`) — the board wins over v41.14's "records neither roll
+  nor result"; 23's `eventsDue` skips an entry with one. A bastion given no orders
+  maintains. The DM's default actor is the first player (the DM alone was refused).
+- **Desktop**: the chosen bastion's page is drawn inline (`.hd-page.is-inline`,
+  `HoldingsScreens.choose`); 113 gained `DesktopShell.sideExtra(group, here => [{label,
+  rows}])`, which lists the bastions there; `headExtra('holdings')` is the bastion's name,
+  status · level, Turn due day N and Take the turn.
+
+`tools/v4603-check.py`.
 
 ## 6 · The design files
 

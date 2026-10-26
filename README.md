@@ -4,13 +4,16 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v46.2**
+**Current version: web-v46.3**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v46.3 — Holdings.** A turn banner and a card per bastion, a page per
+  bastion with its rooms, a sheet per facility, and the turn in three steps
+  that records a maintained bastion's event.
 - **v46.2 — Calendar, Events, Crafting.** A month in the campaign's own
   calendar (tendays for Harptos), an Events tab with a sheet per event, and
   crafting cards with a page per project.
