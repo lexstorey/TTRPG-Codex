@@ -1,3 +1,45 @@
+# v46.0.1 — Settings pages, new campaigns, deleting
+
+The rest of the Settings and new-campaign boards.
+
+- **Settings pages open inside Settings.** Your profile, This device,
+  Backups and sync, What changed, About and Campaign setup each open in
+  place with "‹ Settings" at the top. Back (and the phone's Back) returns to
+  the list. On a desktop the sidebar lists the pages and marks the open one.
+- **Your profile**: your face, who you are, your character and portrait,
+  Keep me signed in (off: you're asked again when the tab closes), Put
+  Codex+ on the home screen, and Sign out.
+- **Backups and sync**: how the sync is doing, Pull the latest, and a switch
+  for bringing in other people's changes.
+- **Change the party password** (Campaign setup › Party password): type it
+  twice, and Save waits until they match. Devices already in stay in until
+  their sign-in runs out.
+- **Start a new campaign**, from Choose a campaign or the campaign menu, for
+  anyone: its name, a party password (and a DM password if you want one),
+  the modules, and the calendar with the date of day 1. It opens **empty**,
+  with only you as its DM. Until v46.0 a new campaign opened as a copy of
+  the Shackles sample, its records and its crew.
+- **First steps**: the DM of a new campaign sees "Set up your campaign"
+  above the Codex (add a chart, add the party, name the ship if Ship is on)
+  until it's done or hidden, and an empty Codex says so, with Add a person
+  and Add a place.
+- **Deleting a campaign** has step bars, shows the text to type, counts the
+  alphabet as you type it, and has Cancel at the top. **Deleted campaigns**
+  (dev mode) are cards with who deleted it, when, the days left and
+  Restore.
+- The boards say the password is remembered for 48 hours. The app keeps it
+  for a week, so the words say a week.
+
+## Gate
+
+- `tools/v46001-check.py`: 0 failures (Settings pages, password change, the
+  create flow and a blank first open, first steps, delete and deleted).
+- The whole suite against `main` (v46.0): the only differences were checks
+  that read Settings pages from the dialog (`v4189`, `v4501`, `v4502`,
+  `v4503`, `v4505`, `v4600`) or expected players not to see New campaign
+  (`v4507`). Each was retargeted to the Settings screen and the new wording,
+  and each passes.
+
 # v46.0 — The way in, Settings and Campaign setup
 
 **Getting in** looks like the boards now: each step is a full dark page.

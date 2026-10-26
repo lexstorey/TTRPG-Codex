@@ -133,11 +133,11 @@ def main():
 
         print("\nThe More screen")
         # v46.0: the developer tools live on Settings › This device (115), in
-        # its Developer section.
+        # its Developer section (v46.0.1: drawn in the Settings screen).
         page.evaluate("() => { Modal.close(); App.go('more'); SettingsPages.device(); }")
         page.wait_for_timeout(500)
         more = page.evaluate("""() => {
-          const label = [...document.querySelectorAll('#modal .st-label')].find(l => l.textContent === 'Developer');
+          const label = [...document.querySelectorAll('#screen-more .st-label')].find(l => l.textContent === 'Developer');
           const dev = label ? label.nextElementSibling : null;
           const text = dev ? dev.textContent : '';
           return { has: !!dev, text,

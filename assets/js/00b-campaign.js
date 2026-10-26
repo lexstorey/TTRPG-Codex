@@ -148,7 +148,9 @@ const Campaign = {
         slug: this.normalizeSlug(row.slug),
         name: String(row.name || row.slug),
         accessHash: /^[a-f0-9]{64}$/i.test(String(row.accessHash || '')) ? String(row.accessHash).toLowerCase() : '',
-        createdAt: String(row.createdAt || '')
+        createdAt: String(row.createdAt || ''),
+        // v46.0.1: kept after a password change, so devices already in stay in.
+        ...(/^[a-f0-9]{64}$/i.test(String(row.previousAccessHash || '')) ? { previousAccessHash: String(row.previousAccessHash).toLowerCase() } : {})
       }));
     // The original campaign is always reachable, even with an empty or
     // unreadable registry, so a bad cache can never lock the table out.

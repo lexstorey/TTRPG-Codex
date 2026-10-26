@@ -81,7 +81,7 @@ def main():
         # 1
         check("1 the first campaign can't be deleted", pg.evaluate("() => CampaignVault.canDelete()") is False)
         pg.evaluate("() => Forms.campaignAdmin()"); pg.wait_for_timeout(200)
-        check("1 settings say so", "The first campaign can" in pg.inner_text("#modal"))
+        check("1 settings say so", "The first campaign can" in pg.inner_text("#screen-more"))
         pg.evaluate("() => Modal.close()")
         pg.evaluate("() => { Campaign.slug = 'ptolus'; }")
         pg.evaluate("() => { App.selectPlayer(App.nonDmRoster()[0].name); Forms.deleteCampaign(); }"); pg.wait_for_timeout(200)

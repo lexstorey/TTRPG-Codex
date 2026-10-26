@@ -99,30 +99,31 @@ def main():
         pages = {}
         for fn in ("you", "device", "backups", "changes", "about"):
             pg.evaluate(f"() => SettingsPages.{fn}()"); pg.wait_for_timeout(200)
-            pages[fn] = pg.inner_text("#modal")
+            # v46.0.1: pages are drawn in the Settings screen, with the You/Backups boards' words.
+            pages[fn] = pg.inner_text("#screen-more")
             pg.evaluate("() => Modal.close()")
         check("5 Your profile: name, the party, the DM seat, marker importance",
-              all(x in pages["you"] for x in ("Player name", "The party", "DM password", "Map marker importance")), pages["you"][:300])
-        check("5 This device: vibration and special mode", "Vibration" in pages["device"] and "Special mode" in pages["device"], pages["device"][:200])
-        check("5 Backups and sync: export and the cloud", "Export a backup" in pages["backups"] and "Cloud" in pages["backups"], pages["backups"][:200])
+              all(x in pages["you"] for x in ("Who you are", "The party", "DM password", "Map marker importance")), pages["you"][:300])
+        check("5 This device: vibration and special mode", "Vibrate on taps" in pages["device"] and "Special mode" in pages["device"], pages["device"][:200])
+        check("5 Backups and sync: export and the cloud", "Download a backup" in pages["backups"] and "Bring in other people" in pages["backups"], pages["backups"][:200])
         check("5 What changed: Undo and the past log", "Undo" in pages["changes"] and "Past log" in pages["changes"], pages["changes"][:200])
         check("5 About: the version and the keyboard", pg.evaluate("() => APP_VERSION") in pages["about"] and "Skuttles keyboard" in pages["about"], pages["about"][:200])
         pg.evaluate("() => { App.selectPlayer(App.nonDmRoster()[0].name); App.go('more'); }"); pg.wait_for_timeout(300)
         check("5 a player has no Campaign setup", "Campaign setup" not in pg.inner_text("#screen-more"))
         pg.evaluate("() => { App.selectPlayer(App.dmRosterEntry().name); App.markDmUnlocked && App.markDmUnlocked(App.dmRosterEntry()); }")
 
-        # 6
+        # 6 (v46.0.1: Campaign setup is a page of the Settings screen)
         pg.evaluate("() => Forms.campaignAdmin()"); pg.wait_for_timeout(300)
-        t = pg.inner_text("#modal")
-        sw = pg.evaluate("() => Object.fromEntries([...document.querySelectorAll('#modal .st-module')].map(m => [m.querySelector('.st-row-title').textContent, [m.querySelector('.st-switch').getAttribute('aria-checked'), [...m.querySelectorAll('.st-part')].map(c => c.textContent.replace('✓', ''))]]))")
-        check("6 Forms.campaignAdmin opens Campaign setup", pg.inner_text("#modalTitle") == "Campaign setup" and "Name" in t and "The Shackles" in t)
+        t = pg.inner_text("#screen-more")
+        sw = pg.evaluate("() => Object.fromEntries([...document.querySelectorAll('#screen-more .st-module')].map(m => [m.querySelector('.st-row-title').textContent, [m.querySelector('.st-switch').getAttribute('aria-checked'), [...m.querySelectorAll('.st-part')].map(c => c.textContent.replace('✓', ''))]]))")
+        check("6 Forms.campaignAdmin opens Campaign setup", pg.inner_text("#screen-more .st-pagetitle") == "Campaign setup" and "Name" in t and "The Shackles" in t)
         check("6 the three modules with their parts", sw == {"Ship": ["true", ["Fleet", "Captain’s Favour"]], "Holdings": ["true", []], "Calendar": ["true", ["Crafting"]]}, json.dumps(sw))
         check("6 Codex categories, calendar, the party", all(x in t for x in ("Codex categories", "Calendar", "Party profiles", "Captain’s Favour owner")), t[:400])
-        pg.click('#modal .st-module:nth-child(2) .st-switch'); pg.wait_for_timeout(500)
-        r = pg.evaluate("() => [App.featureEnabled('bastions'), document.getElementById('modalTitle')?.textContent, document.querySelector('#modal .st-module:nth-child(2) .st-switch')?.getAttribute('aria-checked')]")
+        pg.click('#screen-more .st-module:nth-child(2) .st-switch'); pg.wait_for_timeout(500)
+        r = pg.evaluate("() => [App.featureEnabled('bastions'), document.querySelector('#screen-more .st-pagetitle')?.textContent, document.querySelector('#screen-more .st-module:nth-child(2) .st-switch')?.getAttribute('aria-checked')]")
         check("6 switching Holdings off changes it and the page stays", r == [False, "Campaign setup", "false"], json.dumps(r))
-        pg.locator("#modal .st-part", has_text="Fleet").click(); pg.wait_for_timeout(500)
-        check("6 a part turns off from its chip", pg.evaluate("() => App.featureEnabled('fleet')") is False and pg.inner_text("#modalTitle") == "Campaign setup")
+        pg.locator("#screen-more .st-part", has_text="Fleet").click(); pg.wait_for_timeout(500)
+        check("6 a part turns off from its chip", pg.evaluate("() => App.featureEnabled('fleet')") is False and pg.inner_text("#screen-more .st-pagetitle") == "Campaign setup")
         pg.evaluate("async () => { await App.setFeatureEnabled('bastions', true); await App.setFeatureEnabled('fleet', true); Modal.close(); }")
 
         # 2 (last: starting the app opens its own gates)

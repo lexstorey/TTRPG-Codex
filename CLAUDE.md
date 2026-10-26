@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v46.0**.
+Current version: **web-v46.0.1**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -87,8 +87,8 @@ Miss the third and it works online and 404s offline.
 (five files had drifted out of `sw.js` before v42.58).
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
-`assets/js/00-config.js`, and all 212 `?v=` strings in `index.html`. A
-`sed -i 's/web-v46\.0/web-v46.0.1/g' index.html sw.js assets/js/00-config.js`
+`assets/js/00-config.js`, and all 213 `?v=` strings in `index.html`. A
+`sed -i 's/web-v46\.0\.1/web-v46.1/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -1145,6 +1145,50 @@ Settings/Setup; step 8, part one).
   `eye`, `plus-circle`), each pixel-checked against its original.
 
 `tools/v4600-check.py`.
+
+**v46.0.1 — the rest of Settings, and new campaigns** (`115-settings.js` rewritten,
+`116-new-campaign.js`, `assets/css/62-new-campaign.css`, 61 extended, 108 restyled;
+boards settings You/Backups/ChangePassword/Delete/Deleted/Desktop/New*/FirstRun).
+
+- **Settings pages are drawn inside `#screen-more`**, not the Modal: `SettingsPages.open(id)`
+  sets `current` and repaints, with a `.st-pagehead` "‹ Settings" (hidden from 900px,
+  where 113's sidebar lists `SettingsPages.sidebar()` and marks the open page).
+  `back()` peels it: 22's `closeTop` and Escape call it; leaving Settings resets it.
+- **You**: face, Who you are / Character / Portrait (all `Forms.rosterMember` or
+  `Forms.playerSettings`), Keep me signed in (`shackles-keep-signed-in`; off, 115's
+  `App.setCookie` wrapper writes session cookies), install, Sign out (`App.confirmSheet`).
+- **Backups and sync**: the `.st-sync` card (`data-state` from the bar's `cloudState`),
+  "Bring in other people's changes" = `state.settings.autoPull`.
+- **Party password** (`Forms.changePartyPassword`, a `CampaignBar.openSheet`): the
+  registry row gets the new `accessHash` and keeps `previousAccessHash`; 115 wraps
+  `App.checkAccess` to accept a cookie holding the previous one, so devices already in
+  stay in until their cookie runs out. **Trap:** `Campaign.registry()` (00b) rebuilds
+  each row from a field list; `previousAccessHash` had to be added there or it is
+  dropped on read.
+- **New campaign** (`NewCampaign.open`; `Forms.createCampaign` and
+  `App.startNewCampaign` point at it; anyone can start one, D15): a full-screen
+  `#newCampaignFlow` (z 285) of Name · Password (+ optional DM password) · Modules ·
+  Calendar (only with Calendar on). `create()` writes the registry (the cache in
+  local-only mode), stores `shackles-pending-setup[slug]`, sets the access and player
+  cookies, then `Campaign.select`. On that campaign's first `startApp`, 116 **blanks**
+  the state (a new campaign used to open as a copy of the Shackles sample and its
+  crew): `EMPTY_LISTS` / `EMPTY_MAPS`, a roster of only the DM, day 1, the chosen
+  features and calendar, `campaign.setupCard`; then commits "Set up the campaign".
+  26's `App.createCampaign` stays (108's import uses it).
+- **First steps** (FirstRun): a cream `.nc-card` atop the Codex for the DM while
+  `setupCard` and not `setupHidden`; Hide this sets `setupHidden`. An empty Codex shows
+  `.nc-empty` with Add a person / Add a place. Drawn after
+  `refreshCodexOverviewBody`, `setCodexOverviewType` and `Render.all`.
+- **Delete** (108): title "Delete <name>", `.vault-steps`, the text to copy, the
+  alphabet's `N of 26` progress, an info box, Cancel moved into `.modal-head` (the ✕
+  hidden) and `opts.replace` so steps 2–3 have no Back. Ids `vaultName`,
+  `vaultAlphabet`, `vaultNext` unchanged. **Deleted** is cards with who, when, a
+  days-left bar (red at 7 or fewer) and Restore <name>.
+- 78 leaves selects inside `.nc-flow` native. The boards say the password is
+  remembered for 48 hours; the app keeps it for a week (`ACCESS_TTL_HOURS` 168), so
+  the text says a week.
+
+`tools/v46001-check.py`.
 
 ## 6 · The design files
 

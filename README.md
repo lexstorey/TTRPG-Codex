@@ -4,13 +4,17 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v46.0**
+**Current version: web-v46.0.1**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v46.0.1 — Settings pages, and new campaigns.** You, Backups and the
+  other pages open inside Settings; the party password can be changed;
+  a four-step flow makes a new, empty campaign with a first-steps card;
+  deleting and the deleted list follow the boards.
 - **v46.0 — The way in, and Settings.** Full-screen gates (campaigns,
   password, who, DM seat); Settings in four parts; Campaign setup with the
   module switches.
