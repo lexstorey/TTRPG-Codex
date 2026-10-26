@@ -43,8 +43,9 @@ const GroupStrip = (() => {
     if (groupId === 'ship') {
       const captain = (state.officers || []).find(o => o.role === 'Captain' && String(o.name || '').trim());
       const anchored = !!state.settings.scavengeMode;
-      const aside = [captain ? `Captain ${esc(App.displayName ? App.displayName(captain.name) || captain.name : captain.name)}` : '',
-        anchored ? '<b class="gs-flag">Anchored · no supplies spent</b>' : `At sea · ${esc(Rules.dailySupplyBurn())} a day`].filter(Boolean).join(' · ');
+      // v46.1 (ship/Main): the kind of ship and its captain; Anchored only when it is.
+      const aside = [esc(String(state.ship?.kind || '').trim()), captain ? `Captain ${esc(App.displayName ? App.displayName(captain.name) || captain.name : captain.name)}` : '',
+        anchored ? '<b class="gs-flag">Anchored · no supplies spent</b>' : ''].filter(Boolean).join(' · ');
       return head(state.ship?.name || 'The ship', aside) + tabs('ship', channel);
     }
     if (groupId === 'calendar') {

@@ -12,7 +12,7 @@
   const LEVELS = Object.freeze([
     { key:'plank', label:'Walk the Plank', short:'Plank', tone:'danger', icon:'☠', help:'Open hostility. One bad order from going overboard.' },
     { key:'bilge', label:'Bilge Duty', short:'Bilge', tone:'warn', icon:'🪣', help:'On the captain’s bad side and earning the worst jobs.' },
-    { key:'even', label:'On an Even Keel', short:'Even keel', tone:'neutral', icon:'⚖', help:'Neither favoured nor disliked. Doing the job.' },
+    { key:'even', label:'Steady', short:'Steady', tone:'neutral', icon:'⚖', help:'Neither favoured nor disliked. Doing the job.' },
     { key:'trusted', label:'Trusted Officer', short:'Trusted', tone:'ok', icon:'⚓', help:'A dependable hand Guy is glad to have aboard.' },
     { key:'favourite', label:"Captain’s Favourite", short:'Favourite', tone:'love', icon:'♥', help:'Held closest in the captain’s confidence and affection.' }
   ]);

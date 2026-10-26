@@ -21,6 +21,8 @@
 const DesktopShell = (() => {
   const esc = s => Utils.esc(s);
   const icon = (name, size = 22) => Components.icon(name, { size });
+  // group id → (here) => { sub, aside } (HTML), set through DesktopShell.headExtra.
+  const HEAD_EXTRA = {};
   const GROUP_ICON = { codex: 'book-open', maps: 'map', ship: 'ship-wheel', holdings: 'castle', calendar: 'calendar-days', table: 'users', dm: 'drama', settings: 'settings', menu: 'menu' };
   const CHANNEL_ICON = {
     'codex.all': 'menu', 'codex.npcs': 'user-round', 'codex.quests': 'scroll', 'codex.places': 'map-pin', 'codex.orgs': 'flag',
@@ -122,7 +124,10 @@ const DesktopShell = (() => {
     const title = AppNav.here().group === 'menu' ? 'Menu'
       : here.group === 'settings' && typeof SettingsPages !== 'undefined' ? SettingsPages.title() : (c ? c.label : (g?.label || ''));
     const ic = CHANNEL_ICON[`${here.group}.${here.channel}`] || GROUP_ICON[here.group] || 'menu';
-    head.innerHTML = `${icon(ic, 22)}<h1 class="dk-title">${esc(title)}</h1>`;
+    // v46.1: a group can add a line beside the title and something at the right (ship/Desktop).
+    let x = {};
+    try { x = (HEAD_EXTRA[here.group] && HEAD_EXTRA[here.group](here)) || {}; } catch (e) { x = {}; }
+    head.innerHTML = `${icon(ic, 22)}<h1 class="dk-title">${esc(title)}</h1>${x.sub ? `<span class="dk-sub">${x.sub}</span>` : ''}${x.aside ? `<span class="dk-aside">${x.aside}</span>` : ''}`;
     document.body.classList.toggle('desk-shell', wide());
     if (typeof GroupStrip !== 'undefined') GroupStrip.measure();
   }
@@ -144,5 +149,5 @@ const DesktopShell = (() => {
     App[fn] = function(...args) { const out = inner(...args); render(); return out; };
   });
   window.matchMedia('(min-width: 900px)').addEventListener?.('change', render);
-  return { render, togglePinned, wide };
+  return { render, togglePinned, wide, headExtra: (group, fn) => { HEAD_EXTRA[group] = fn; } };
 })();
