@@ -56,6 +56,8 @@
         <span class="gate-camp-text"><span class="gate-camp-name">${esc(name)}</span><span class="gate-camp-sub">${sub}</span></span>
         <span class="chev" aria-hidden="true">&rsaquo;</span>`;
     });
+    // Anyone can start a campaign (D15; design/settings/Main).
+    if (!gate.querySelector('.gate-new-campaign') && typeof NewCampaign !== 'undefined') grid.insertAdjacentHTML('afterend', `<button type="button" class="gate-new-campaign" onclick="NewCampaign.open()">${typeof Components !== 'undefined' && Components.icon ? Components.icon('plus', { size: 18 }) : '+'} Start a new campaign</button>`);
     if (panel && !panel.querySelector('.gate-version')) panel.insertAdjacentHTML('beforeend', `<p class="gate-version">${esc(typeof APP_VERSION !== 'undefined' ? APP_VERSION : '')}</p>`);
   }
   const openPicker = App.openCampaignPicker;
@@ -156,7 +158,7 @@
     const dmForm = document.getElementById('playerGateDmForm');
     if (dmForm) dmForm.hidden = true;
     const help = document.querySelector('#playerGate .player-help');
-    if (help) help.textContent = 'Remembered for 48 hours. Change it any time in Settings › You.';
+    if (help) help.textContent = 'Remembered for a week. Change it any time in Settings › You.';
   }
   const openPlayers = App.openPlayerGate;
   App.openPlayerGate = function(...args) {

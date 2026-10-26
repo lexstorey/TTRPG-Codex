@@ -150,21 +150,37 @@
  Store._saveCloudNow=function(...a){if(Store._campaignDeleted)return Promise.resolve(false);return now(...a);};
 
  // --- the three confirmations --------------------------------------------
- const step=(n,body,next,nextLabel='Next',danger=false)=>Modal.open(`Delete this campaign · ${n} of 3`,`<div class="form-grid">${body}</div><div class="form-actions"><button class="button ${danger?'danger':'primary'}" id="vaultNext" onclick="${next}"${n<3?' disabled':''}>${nextLabel}</button><button class="button secondary" onclick="Modal.close()">Cancel</button></div>`);
+ // design/settings/Delete: step bars, the text to copy, a progress bar for the
+ // alphabet, what comes next, and Cancel at the top left (the ✕ is hidden).
+ const STEPS=['Its name','The alphabet','Are you sure'];
+ const step=(n,body,next,nextLabel='Next',danger=false,info='')=>{
+  Modal.open(`Delete ${Campaign.displayName()}`,`<div class="vault-flow"><ol class="vault-steps" aria-label="Step ${n} of 3">${STEPS.map((t,i)=>`<li class="${i<n-1?'is-done':''}${i===n-1?' is-now':''}"><span></span>${t}</li>`).join('')}</ol>${body}${info?`<div class="vault-info">${info}</div>`:''}</div><div class="form-actions vault-actions"><button class="button ${danger?'danger':'primary'}" id="vaultNext" onclick="${next}"${n<3?' disabled':''}>${nextLabel}</button><button class="button secondary vault-cancel" onclick="Modal.close()">Cancel</button></div>`,'',{replace:n>1});
+  const head=document.querySelector('#modal .modal-head'),cancel=document.querySelector('#modal .vault-cancel'),spacer=head&&head.querySelector('.modal-back-spacer');
+  if(head&&cancel){if(spacer)spacer.replaceWith(cancel);else head.prepend(cancel);}
+ };
+ Forms.vaultAlphabet=function(input){
+  const v=input.value;let k=0;while(k<v.length&&k<ALPHABET.length&&v[k]===ALPHABET[k])k++;
+  const bar=document.getElementById('vaultProgress'),count=document.getElementById('vaultCount');
+  if(bar)bar.style.width=`${Math.round(k/ALPHABET.length*100)}%`;
+  if(count)count.textContent=`${k} of ${ALPHABET.length}`;
+  document.getElementById('vaultNext').disabled=v!==ALPHABET;
+ };
  Forms.deleteCampaign=function(){
   if(!App.isDM())return App.toast('Only the DM (or dev mode) can delete a campaign.');
   if(!V.canDelete())return App.toast('The first campaign can’t be deleted.');
   const name=Campaign.displayName();
-  step(1,`<div class="rule-note compact-rule">Deleting removes <b>${Utils.esc(name)}</b> for everyone. A copy is kept in the cloud for ${KEEP_DAYS} days, then removed for good.</div>
-   <div><label for="vaultName">Type the campaign's name: <b>${Utils.esc(name)}</b></label><input id="vaultName" autocomplete="off" oninput="document.getElementById('vaultNext').disabled=this.value!==${Utils.esc(JSON.stringify(name))}"></div>`,'Forms.deleteCampaignStep2()');
+  step(1,`<h3 class="vault-title">Type its name</h3><p class="vault-help">Deleting removes <b>${Utils.esc(name)}</b> for everyone. Type the name exactly as it’s written.</p><div class="vault-copy">${Utils.esc(name)}</div>
+   <div><label for="vaultName">Type the campaign's name</label><input id="vaultName" autocomplete="off" oninput="document.getElementById('vaultNext').disabled=this.value!==${Utils.esc(JSON.stringify(name))}"></div>`,'Forms.deleteCampaignStep2()','Next',false,`Next, you type the alphabet. A cloud copy is kept for ${KEEP_DAYS} days, never on anyone’s phone.`);
  };
  Forms.deleteCampaignStep2=function(){
   if(document.getElementById('vaultName')?.value!==Campaign.displayName())return;
-  step(2,`<div><label for="vaultAlphabet">Type the alphabet: <b>${ALPHABET}</b></label><input id="vaultAlphabet" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="document.getElementById('vaultNext').disabled=this.value!=='${ALPHABET}'"></div>`,'Forms.deleteCampaignStep3()');
+  step(2,`<h3 class="vault-title">Type the alphabet</h3><p class="vault-help">Slow down for a moment. Type every letter, a to z, with no spaces.</p><div class="vault-copy vault-alpha">${ALPHABET}</div>
+   <div><label for="vaultAlphabet">The alphabet</label><input id="vaultAlphabet" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="Forms.vaultAlphabet(this)"></div>
+   <div class="vault-progress" aria-hidden="true"><span id="vaultProgress" style="width:0%"></span></div><div class="vault-count" id="vaultCount" aria-live="polite">0 of ${ALPHABET.length}</div>`,'Forms.deleteCampaignStep3()','Next',false,`Next, the last step asks: are you sure you want to delete all campaign files for ${Utils.esc(Campaign.displayName())}? A cloud copy is kept for ${KEEP_DAYS} days, never on anyone’s phone.`);
  };
  Forms.deleteCampaignStep3=function(){
   if(document.getElementById('vaultAlphabet')?.value!==ALPHABET)return;
-  step(3,`<div class="row-sub"><b>Are you sure you want to delete all campaign files for ${Utils.esc(Campaign.displayName())}?</b></div><div class="rule-note compact-rule">It disappears from everyone's campaign list now. Dev mode can restore it for ${KEEP_DAYS} days.</div>`,'App.confirmDeleteCampaign()','Delete',true);
+  step(3,`<h3 class="vault-title">Are you sure?</h3><p class="vault-help vault-sure"><b>Are you sure you want to delete all campaign files for ${Utils.esc(Campaign.displayName())}?</b></p>`,'App.confirmDeleteCampaign()','Delete',true,`It disappears from everyone’s campaign list now. Dev mode can restore it for ${KEEP_DAYS} days.`);
  };
  App.confirmDeleteCampaign=async function(){
   const btn=document.getElementById('vaultNext');if(btn)btn.disabled=true;
@@ -178,12 +194,19 @@
  };
 
  // --- the deleted list (dev mode) -----------------------------------------
+ // design/settings/Deleted: a card each, with who deleted it, when, and the days left.
+ const TINTS=['#8fb3a0','#c79a8a','#a8a094','#9fb0c8','#c9b27a','#b39fc2'];
+ const tintOf=slug=>TINTS[[...String(slug)].reduce((a,c)=>a+c.charCodeAt(0),0)%TINTS.length];
+ const dayMonth=iso=>{const d=new Date(iso);return isNaN(d)?String(iso||'').slice(0,10):d.toLocaleDateString('en-GB',{day:'numeric',month:'long'});};
  Forms.deletedCampaigns=async function(){
   if(!devMode)return App.toast('Deleted campaigns are in dev mode.');
-  Modal.open('Deleted campaigns','<div class="form-grid"><div class="row-sub">Looking…</div></div>');
+  Modal.open('Deleted','<div class="form-grid"><div class="row-sub">Looking…</div></div>');
   let list=[];try{list=await V.listDeleted();}catch(e){Modal.close();return App.toast('The deleted campaigns couldn’t be read. Check the connection and try again.');}
-  const rows=list.map(t=>`<div class="row vault-row"><div><div class="row-title">${Utils.esc(t.entry?.name||t.slug)}</div><div class="row-sub">Deleted ${Utils.esc(String(t.deletedAt).slice(0,10))}${t.deletedBy?` by ${Utils.esc(t.deletedBy)}`:''} · ${V.daysLeft(t)} day${V.daysLeft(t)===1?'':'s'} left</div></div><button class="button small secondary" onclick="App.restoreDeletedCampaign(decodeURIComponent(${Utils.jsArg(t.slug)}))">Restore</button></div>`).join('');
-  Modal.open('Deleted campaigns',`<div class="form-grid">${rows||'<div class="empty empty-compact">No deleted campaigns.</div>'}<div class="rule-note compact-rule">A deleted campaign is kept in the cloud for ${KEEP_DAYS} days, never on a device, then removed with its pictures.</div></div><div class="form-actions"><button class="button secondary" onclick="Modal.close()">Done</button></div>`);
+  const rows=list.map(t=>{const name=t.entry?.name||t.slug,left=V.daysLeft(t),low=left<=7;
+   return `<div class="vault-row vault-card${low?' is-low':''}"><div class="vault-card-head"><span class="vault-badge" style="background:${tintOf(t.slug)}" aria-hidden="true">${Utils.esc(name.replace(/^the\s+/i,'').charAt(0).toUpperCase()||'?')}</span><span class="vault-card-text"><span class="vault-card-name">${Utils.esc(name)}</span><span class="vault-card-sub">Deleted${t.deletedBy?` by ${Utils.esc(t.deletedBy)}`:''} on ${Utils.esc(dayMonth(t.deletedAt))}</span></span></div>
+    <div class="vault-left"><span class="vault-progress" aria-hidden="true"><span style="width:${Math.max(3,Math.round(left/KEEP_DAYS*100))}%"></span></span><span class="vault-left-text">${left} day${left===1?'':'s'} left</span></div>
+    <button class="button secondary vault-restore" onclick="App.restoreDeletedCampaign(decodeURIComponent(${Utils.jsArg(t.slug)}))">Restore ${Utils.esc(name)}</button></div>`;}).join('');
+  Modal.open('Deleted',`<div class="vault-flow"><p class="vault-help">Each deleted campaign is kept in the cloud for ${KEEP_DAYS} days, then removed with its pictures. Nothing is kept on a phone.</p>${rows||'<div class="empty empty-compact">No deleted campaigns.</div>'}</div><div class="form-actions"><button class="button secondary" onclick="Modal.close()">Done</button></div>`,'',{replace:true});
  };
  App.restoreDeletedCampaign=async function(slug){
   try{const e=await V.restore(slug);Modal.close();App.toast(`${e.name||slug} is back in the campaign list.`);}

@@ -79,6 +79,11 @@ const DesktopShell = (() => {
     const g = App.group(here.group);
     const heading = here.group === 'ship' && state.ship?.name ? `${g.label} · ${state.ship.name}` : (g?.label || '');
     const { rows, counts } = here.group === 'codex' ? codexCounts() : { rows: [], counts: {} };
+    // v46.0.1: Settings lists its own rows, by section (design/settings/Desktop).
+    const settingsList = here.group === 'settings' && typeof SettingsPages !== 'undefined'
+      ? SettingsPages.sidebar().map(sec => `<div class="dk-heading">${esc(sec.label)}</div><nav class="dk-channels" aria-label="${esc(sec.label)}">${sec.rows.map(r =>
+          `<button type="button" class="dk-channel${r.on ? ' is-on' : ''}" ${r.on ? 'aria-current="page"' : ''} onclick="${esc(r.call)}"><span class="dk-channel-name">${esc(r.title)}</span>${r.tag ? `<span class="st-tag dk-tag">${esc(r.tag)}</span>` : ''}</button>`).join('')}</nav>`).join('')
+      : '';
     const channels = App.groupChannels(here.group).map(c => {
       const on = c.id === here.channel;
       const n = here.group === 'codex' ? (counts[c.id] || 0) : null;
@@ -107,14 +112,15 @@ const DesktopShell = (() => {
           <button type="button" class="dk-sync" data-state="${sync}" aria-label="Sync status: ${esc(sync)}" onclick="App.registerDevTap(); CampaignBar.toggle('sync', this)"><span class="dk-sync-dot" aria-hidden="true"></span></button>
         </div>
         <div class="dk-scroll">
-          <div class="dk-heading">${esc(heading)}</div>
-          <nav class="dk-channels" aria-label="${esc(g?.label || '')} channels">${channels}</nav>
+          ${settingsList || `<div class="dk-heading">${esc(heading)}</div>
+          <nav class="dk-channels" aria-label="${esc(g?.label || '')} channels">${channels}</nav>`}
           ${pinned}
         </div>
       </div>`;
 
     const c = App.groupChannels(here.group).find(x => x.id === here.channel);
-    const title = AppNav.here().group === 'menu' ? 'Menu' : (c ? c.label : (g?.label || ''));
+    const title = AppNav.here().group === 'menu' ? 'Menu'
+      : here.group === 'settings' && typeof SettingsPages !== 'undefined' ? SettingsPages.title() : (c ? c.label : (g?.label || ''));
     const ic = CHANNEL_ICON[`${here.group}.${here.channel}`] || GROUP_ICON[here.group] || 'menu';
     head.innerHTML = `${icon(ic, 22)}<h1 class="dk-title">${esc(title)}</h1>`;
     document.body.classList.toggle('desk-shell', wide());

@@ -193,7 +193,7 @@ const CampaignBar = (() => {
     const row = (ic, label, sub, call, tag) => `<button type="button" class="cb-row" onclick="CampaignBar.run('${call}')">${icon(ic, 22)}<span class="cb-row-text"><span class="cb-row-name">${label}</span><span class="cb-row-sub">${sub}</span></span>${tag ? `<span class="cb-tag">${tag}</span>` : ''}</button>`;
     show('switch', `<div class="cb-heading">Your campaigns</div>
       <div class="cb-camps">${rows}</div>
-      ${dm || dev ? `<button type="button" class="cb-camp cb-new" onclick="CampaignBar.run('Forms.createCampaign')"><span class="cb-camp-badge cb-plus" aria-hidden="true">${icon('plus', 18)}</span><span class="cb-camp-name">New campaign</span></button>` : ''}
+      <button type="button" class="cb-camp cb-new" onclick="CampaignBar.run('Forms.createCampaign')"><span class="cb-camp-badge cb-plus" aria-hidden="true">${icon('plus', 18)}</span><span class="cb-camp-name">New campaign</span></button>
       <div class="cb-rule" aria-hidden="true"></div>
       ${dm ? row('settings', 'Campaign setup', 'Modules, Codex categories, calendar', 'Forms.campaignAdmin', 'DM') : ''}
       ${row('users', 'Settings', 'Your profile, this device, sign out', 'CampaignBar.settings', '')}

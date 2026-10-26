@@ -87,7 +87,7 @@ wins.
 | v45.8.1 | **Each group's strip** under the campaign bar (Ship name and stats, Calendar date, Holdings turn, Table next game), condensing on scroll (D13). Split from v45.8 so each half could be checked on its own. **Done.** | A 2–4 | 3 |
 | v45.9 | **Desktop rail and sidebar** from 900px. **Done.** | A 11; I 7 | 5 |
 | v46.0 | **Getting in, Settings and Campaign setup.** The three gates and the DM seat; Settings in four parts with its pages; Campaign setup. **Done.** | B 1–6 | 8 |
-| v46.0.1 | **The rest of B and C.** You; Backups and sync; password change; the delete steps restyled; deleted campaigns; the four-step create flow; the first-steps card; Settings on a desktop. | B 7–11, C 12–17 | 8 |
+| v46.0.1 | **The rest of B and C.** You; Backups and sync; password change; the delete steps restyled; deleted campaigns; the four-step create flow; the first-steps card; Settings on a desktop. **Done.** | B 7–11, C 12–17 | 8 |
 | v46.1 | **Ship:** Helm, Stores, Loadout, Actions, Fleet, Favour, the damage and store sheets. | D 1–9 | 12 |
 | v46.2 | **Calendar and Crafting:** month grid per preset, events, event sheet, crafting list and project. | E 1–7 | 13 |
 | v46.3 | **Holdings:** turn banner, bastion card and page, room icons, facility sheet, the turn's steps. | F 1–6; I 3 | 14 |

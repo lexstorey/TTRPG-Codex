@@ -53,6 +53,8 @@
     if (modalOpen()) { Modal.dismiss(); return true; }
     // v45.7: the campaign bar's own sheet (campaigns, pass time, sync).
     if (typeof CampaignBar !== 'undefined' && CampaignBar.isOpen()) { CampaignBar.close(); return true; }
+    // v46.0.1: a Settings page goes back to the Settings list.
+    if (typeof SettingsPages !== 'undefined' && SettingsPages.back()) return true;
     if (editorOpen()) {
       if (MapEditor.showList) { MapEditor.toggleList(); return true; }
       MapEditor.close();

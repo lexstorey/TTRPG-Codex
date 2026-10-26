@@ -11,6 +11,10 @@ The version lives in three places that always agree: `assets/js/00-config.js`,
 
 ## Recent releases
 
+- **v46.0.1 — Settings pages, and new campaigns.** You, Backups and the
+  other pages open inside Settings; the party password can be changed;
+  a four-step flow makes a new, empty campaign with a first-steps card;
+  deleting and the deleted list follow the boards.
 - **v46.0 — The way in, and Settings.** Full-screen gates (campaigns,
   password, who, DM seat); Settings in four parts; Campaign setup with the
   module switches.
