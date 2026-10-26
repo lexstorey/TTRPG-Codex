@@ -141,8 +141,9 @@ def main():
         pg.click('.nv-slot[data-group="menu"]'); pg.wait_for_timeout(300)
         f2 = pg.evaluate("() => [...document.querySelectorAll('.mn-group[aria-expanded=\"true\"]')].map(e => e.closest('.mn-item').dataset.group)")
         check("4 and stay as you left them (Maps open, Ship folded; Codex opens as where you came from)", "maps" in f2 and "ship" not in f2 and "codex" in f2, json.dumps(f2))
-        pg.click('.mn-item[data-group="table"] .mn-group'); pg.wait_for_timeout(400)
-        check("4 a one-channel group opens directly (Table → its screen)", pg.evaluate("() => activeScreen") == "admin" and lit(pg) == "menu")
+        # v46.4: Table has five channels now; DM is the one-channel group.
+        pg.click('.mn-item[data-group="dm"] .mn-group'); pg.wait_for_timeout(400)
+        check("4 a one-channel group opens directly (DM → its screen)", pg.evaluate("() => activeScreen") == "dmscreen" and lit(pg) == "menu")
         pg.evaluate("() => { state.bastionNextTurnDay = 50; state.timeEvents.push({ id: 'ev-v4508', name: 'Pay the crew', day: 53, completed: false }); App.go('menu'); }"); pg.wait_for_timeout(300)
         dots = pg.evaluate("() => [...document.querySelectorAll('.mn-dot')].map(d => d.closest('.mn-item').dataset.group)")
         check("4 dots: a bastion turn due, an event this week", sorted(dots) == ["calendar", "holdings"], json.dumps(dots))

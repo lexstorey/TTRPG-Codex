@@ -4,13 +4,16 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v46.3**
+**Current version: web-v46.4**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v46.4 — Table and the DM Screen.** Party, Next game, Dice ledger,
+  Coins and Documents as tabs; a page per person's dice; a dossier per
+  player on the DM Screen.
 - **v46.3 — Holdings.** A turn banner and a card per bastion, a page per
   bastion with its rooms, a sheet per facility, and the turn in three steps
   that records a maintained bastion's event.

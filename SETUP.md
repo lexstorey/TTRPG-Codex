@@ -1,3 +1,30 @@
+# v46.4 — Table and the DM Screen
+
+- **Table** has five tabs: Party, Next game, Dice, Coins and Documents.
+- **Party**: a card per player with their character and ship role, and the
+  DM's row. Tap one to edit their profile.
+- **Next game**: the countdown, the dates after it, and Set the dates for
+  the DM.
+- **Dice ledger**: the natural 20s and 1s, Log a session, the last eight
+  sessions as bars, and who rolled what. Tap a person for their page: their
+  totals, what they had before the ledger, and their sessions, newest first.
+- **Coins** says which session each count was last updated after, in red
+  when it is behind. **Documents** says what each link is.
+- **DM Screen**: the counts at the top, a row per player saying what they
+  know, and a dossier for each (the secrets they share and with whom, their
+  plot hooks). DM-only secrets and all plot hooks are still below.
+- On a desktop the header follows the tab, the chart shows twelve sessions,
+  and the next game sits at the foot of the sidebar.
+
+## Gate
+
+- `tools/v4604-check.py`: 0 failures.
+- `tools/spacing-check.py table dm`: nothing cramped or cut off ("Dice ledger"
+  is "Dice" on the phone tabs, or Documents was cut at 360px).
+- The whole suite against `main` (v46.3): the differences were `v4405` and
+  `v4412` (the old Admin dice board) and `v4508` (Table was its one-channel
+  example; now DM is). Each was retargeted and passes.
+
 # v46.3 — Holdings
 
 - **Holdings** opens on a banner for the bastion turn: when it is due, Take

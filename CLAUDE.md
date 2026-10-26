@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v46.3**.
+Current version: **web-v46.4**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -87,8 +87,8 @@ Miss the third and it works online and 404s offline.
 (five files had drifted out of `sw.js` before v42.58).
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
-`assets/js/00-config.js`, and all 219 `?v=` strings in `index.html`. A
-`sed -i 's/web-v46\.3/web-v46.4/g' index.html sw.js assets/js/00-config.js`
+`assets/js/00-config.js`, and all 221 `?v=` strings in `index.html`. A
+`sed -i 's/web-v46\.4/web-v46.5/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -1295,6 +1295,39 @@ Main/Bastion/Facility/Turn/Review/Desktop; step 14).
 - The strip (112) is "Bastion level N · N orders a turn"; the banner has the turn.
 
 `tools/v4603-check.py`; `v4166` retargeted.
+
+**v46.4 — Table and the DM Screen** (`120-table.js`, `assets/css/66-table.css`; boards
+table Main/NextGame/Dice/Person/Coins/DM/Dossier/Desktop; step 15).
+
+- **Table is five channels on the admin screen** (104: `party`, `nextgame`, `dice`,
+  `coins`, `documents`, each `{view}`); 120 keeps `view` (`App.tableView` /
+  `App.setTableView`), 111's `here()` reads it and `openChannel` sets it, and the strip
+  (112) shows the tabs (`SHORT`: "Dice", so five fit at 360px). `App.channelFor('admin')`
+  is Party. `TableScreens.render` replaces 07's `Render.admin` and repaints the strip
+  and `DesktopShell` itself, since a channel switch draws only this screen.
+- **Party**: a card per player (face, character, name · ship role from
+  `state.officers`) and the DM's row; each opens `Forms.rosterMember`.
+- **Next game**: the countdown card keeps 07's `cdDays/cdHours/cdMins/cdSecs`, so
+  `App.startAdminCountdown` ticks it; the dates after it; Set the dates (DM).
+- **Dice ledger**: the two totals and Log a session, the last 8 sessions as bars (12 on a
+  desktop; each opens `Forms.session`), Who · 20s · 1s from `DiceRolls.tally()`, 20s first.
+  `DiceRolls.openPerson` is 120's Person page (Modal, `.tb-page`): totals, Before the
+  ledger (the backlog, Edit), sessions newest first.
+- **Coins**: "Updated after session N", red ("Not updated since session N") when an older
+  session than the latest (`TableScreens.updatedAfter`: the latest session dated on or
+  before `updatedAt`). **Documents**: kind (desc, PDF, Google Docs, or the host), a pencil
+  to edit (the board has none; links could not be changed otherwise).
+- **DM Screen** (DM only; a player's Plot Hooks view is 14's): the strip carries the
+  line and three counts (`TableScreens.dmCounts`); Dossiers is a row per player
+  (Knows N secrets · N hooks, two count chips) opening `TableScreens.dossier(id)`:
+  secrets with who shares them (`App.openSecretRecord`), plot hooks, Open their full
+  profile. DM-only secrets and All plot hooks stay folded below. No search (the board
+  has none).
+- **Desktop**: `headExtra('table')` per channel (Dice ledger: totals · sessions and Log a
+  session), `headExtra('dm')`; 113 draws the next game (`.dk-next`) at the foot of the
+  sidebar for every group.
+
+`tools/v4604-check.py`; `v4405`, `v4412` and `v4508` retargeted.
 
 ## 6 · The design files
 
