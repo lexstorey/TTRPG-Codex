@@ -33,7 +33,7 @@
    ch('helm','Helm','overview'),ch('stores','Stores','stores'),ch('loadout','Loadout','loadout'),ch('actions','Actions','actions'),
    ch('fleet','Fleet','fleet',{part:'fleet'}),ch('favour','Captain’s Favour','favour',{part:'favour'})]},
   {id:'holdings',label:'Holdings',module:'holdings',channels:[ch('bastions','Bastions','holdings')]},
-  {id:'calendar',label:'Calendar',module:'calendar',channels:[ch('calendar','Calendar','calendar'),ch('crafting','Crafting','crafting',{part:'crafting'})]},
+  {id:'calendar',label:'Calendar',module:'calendar',channels:[ch('calendar','Calendar','calendar'),ch('events','Events','calendar',{view:'events'}),ch('crafting','Crafting','crafting',{part:'crafting'})]},
   {id:'table',label:'Table',core:true,channels:[ch('table','Table','admin')]},
   {id:'dm',label:'DM',dmOnly:true,channels:[ch('dmscreen','DM screen','dmscreen')]},
   {id:'settings',label:'Settings',core:true,channels:[ch('settings','Settings','more')]}

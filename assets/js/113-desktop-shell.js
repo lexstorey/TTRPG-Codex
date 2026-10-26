@@ -28,7 +28,7 @@ const DesktopShell = (() => {
     'codex.all': 'menu', 'codex.npcs': 'user-round', 'codex.quests': 'scroll', 'codex.places': 'map-pin', 'codex.orgs': 'flag',
     'codex.ships': 'sailboat', 'codex.treasure': 'treasure-chest', 'codex.handouts': 'file-text', 'codex.characters': 'users', 'codex.other': 'ellipsis',
     'maps.charts': 'map', 'maps.places': 'map-pin', 'ship.helm': 'ship-wheel', 'ship.stores': 'package', 'ship.loadout': 'swords', 'ship.actions': 'flag',
-    'ship.fleet': 'sailboat', 'ship.favour': 'crown', 'holdings.bastions': 'castle', 'calendar.calendar': 'calendar-days', 'calendar.crafting': 'anvil',
+    'ship.fleet': 'sailboat', 'ship.favour': 'crown', 'holdings.bastions': 'castle', 'calendar.calendar': 'calendar-days', 'calendar.events': 'calendar-clock', 'calendar.crafting': 'anvil',
     'table.table': 'users', 'dm.dmscreen': 'drama', 'settings.settings': 'settings'
   };
   const PIN_KEY = 'shackles-desk-pinned';
@@ -127,7 +127,7 @@ const DesktopShell = (() => {
     // v46.1: a group can add a line beside the title and something at the right (ship/Desktop).
     let x = {};
     try { x = (HEAD_EXTRA[here.group] && HEAD_EXTRA[here.group](here)) || {}; } catch (e) { x = {}; }
-    head.innerHTML = `${icon(ic, 22)}<h1 class="dk-title">${esc(title)}</h1>${x.sub ? `<span class="dk-sub">${x.sub}</span>` : ''}${x.aside ? `<span class="dk-aside">${x.aside}</span>` : ''}`;
+    head.innerHTML = `${icon(ic, 22)}<h1 class="dk-title">${esc(x.title || title)}</h1>${x.sub ? `<span class="dk-sub">${x.sub}</span>` : ''}${x.aside ? `<span class="dk-aside">${x.aside}</span>` : ''}`;
     document.body.classList.toggle('desk-shell', wide());
     if (typeof GroupStrip !== 'undefined') GroupStrip.measure();
   }
