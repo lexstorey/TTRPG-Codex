@@ -1448,8 +1448,11 @@ step 3 of 3, Create did nothing. Live, Create writes the registry row to the clo
 a refused or unanswered write showed its toast under the flow (toast z 90, flow 285).
 Now the button reads "Creating <name>…", both registry calls give up after 15 s, and
 the reason (the cloud's own message) is a `.nc-error` alert above the button; a toast
-while `body.nc-open` sits at z 290. **Not reproduced:** why production refused or
-stalled is unknown until the message is seen. 114's DM-lock decoration ran at boot
+while `body.nc-open` sits at z 290. **Cause (Alex's screenshot):** "new row violates
+row-level security policy". Production's three policies on `shackles_campaign_state`
+(read, insert, update; anon) all say `id = 'the-eternal'`, so no other row can be
+read or written: no registry, no second campaign, no `__trash:` backup. The fix is in
+the Supabase project (policies for any id), not the app. 114's DM-lock decoration ran at boot
 with `state` still null in cloud mode (a TypeError on every cloud load); it is guarded.
 `tools/v4610-check.py` points the app at a made-up test project and answers every
 request in the browser (refuse · hang · accept).
