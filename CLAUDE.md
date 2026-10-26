@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v46.7**.
+Current version: **web-v46.8**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -88,7 +88,7 @@ Miss the third and it works online and 404s offline.
 
 **Version bump** touches three files: `sw.js` (`const VERSION`),
 `assets/js/00-config.js`, and all 227 `?v=` strings in `index.html`. A
-`sed -i 's/web-v46\.7/web-v46.8/g' index.html sw.js assets/js/00-config.js`
+`sed -i 's/web-v46\.8/web-v46.9/g' index.html sw.js assets/js/00-config.js`
 does it.
 
 ### Data and sync
@@ -1427,6 +1427,11 @@ itself to keep measuring 37's seating and the one-head rule).
     suggestion box. The whole app reports nothing cramped or cut off.
 
 `tools/v4607-check.py`.
+
+**v46.8 — a second tap closes** (111). Alex: a bottom button whose channel sheet is open
+closes it on a second tap. `AppNav.tap` remembers which group the sheet is for
+(`sheetGroup`); a tap on that lit button while `CampaignBar.current() === 'channels'`
+closes it, and a third opens it again. `tools/v4608-check.py`.
 
 ## 6 · The design files
 
