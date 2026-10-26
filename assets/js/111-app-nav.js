@@ -159,6 +159,8 @@ const AppNav = (() => {
       return;
     }
     if (litSlot() === groupId) {
+      // v46.8: a second tap on the button whose channel sheet is open closes it.
+      if (CampaignBar.current() === 'channels' && sheetGroup === groupId) { CampaignBar.close(); return; }
       if (channelsOf(groupId).length > 1) sheet(groupId, btn);
       return;
     }
@@ -167,7 +169,9 @@ const AppNav = (() => {
   }
 
   // --- a group's channels (the Sheet board) --------------------------------------------
+  let sheetGroup = '';
   function sheet(groupId, btn) {
+    sheetGroup = groupId;
     const g = App.group(groupId);
     const now = here();
     remember();

@@ -1,3 +1,14 @@
+# v46.8 — A second tap closes
+
+- Tap a bottom button (Codex, Maps, Ship…) once and its channels open; tap
+  the same button again and they close.
+
+## Gate
+
+- `tools/v4608-check.py`: 0 failures.
+- The bottom-bar checks (`v4507`, `v4508`, `v45081`, `v4184`, `v4509`,
+  `v46001`) pass. `v4181` fails the same way on v46.7 (a pin toast wording).
+
 # v46.7 — Places, and the spacing pass
 
 - **Maps › Places**: pinned places under Pinned, the rest under All places
