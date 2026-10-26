@@ -86,13 +86,17 @@ def main():
         page.evaluate("() => App.go('crafting')")
         page.wait_for_timeout(300)
         pid = proj["id"]
-        page.fill(f"#craftDays_{pid}", "8")
-        page.click(f".craft-card button:has-text('+ Days')")
-        page.wait_for_timeout(400)
+        # v46.2: days are logged on the project page (118), a day at a time.
+        page.evaluate(f"() => CalendarScreens.project('{pid}')")
+        page.wait_for_timeout(300)
+        for _ in range(8):
+            page.click("#modal button:has-text('Worked a day')")
+            page.wait_for_timeout(150)
         after = page.evaluate("() => state.crafting[0]")
         check("+ Days adds what you typed", after["daysWorked"] == 8, str(after["daysWorked"]))
-        shown = page.evaluate("() => document.querySelector('#screen-crafting .craft-progress')?.textContent || ''")
-        check("  and the card shows the progress", "8 / 35 days worked" in shown, shown)
+        shown = page.evaluate("() => document.querySelector('#modal .cl-progress-head b')?.textContent || ''")
+        check("  and the page shows the progress", "8 of 35 days" in shown, shown)
+        page.evaluate("() => Modal.close()")
         finish = page.evaluate("() => ({ left: App.craftDaysLeft(state.crafting[0]), day: App.craftFinishDay(state.crafting[0]), today: state.campaign.currentDay })")
         check("  with a projected finish from the days left",
               finish["left"] == 27 and finish["day"] == finish["today"] + 27, str(finish))
@@ -112,13 +116,18 @@ def main():
         # Passing days can leave a summary modal up; close it before tapping cards.
         page.evaluate("() => { Modal.close(); state.crafting[0].daysWorked = 35; App.go('crafting'); }")
         page.wait_for_timeout(400)
-        ready = page.evaluate("""() => { const card = document.querySelector('#screen-crafting .craft-card');
-          return { gold: card.classList.contains('is-ready'),
-                   buttons: [...card.querySelectorAll('button')].map(b => b.textContent.trim()) }; }""")
+        # v46.2: the Crafting board (118): a ready card is gold with its Claim button;
+        # To ship loot is on the project's page.
+        ready = page.evaluate("""() => { const card = document.querySelector('#screen-crafting .cl-project.is-ready');
+          if (!card) return { gold: false, buttons: [] };
+          CalendarScreens.project(card.querySelector('.cl-claim').getAttribute('onclick').match(/'([^']+)'/)[1]);
+          const page = [...document.querySelectorAll('#modal .cl-progress button')].map(b => b.textContent.trim());
+          Modal.close();
+          return { gold: true, buttons: [...card.querySelectorAll('button')].map(b => b.textContent.trim()).concat(page) }; }""")
         check("a finished project turns gold", ready["gold"] is True, str(ready))
         check("  and offers Claim and To ship loot",
-              any("Claim" in b for b in ready["buttons"]) and any("ship loot" in b for b in ready["buttons"]), str(ready["buttons"]))
-        page.click("#screen-crafting .craft-card button:has-text('Claim')")
+              any("give it to someone" in b for b in ready["buttons"]) and any("ship loot" in b for b in ready["buttons"]), str(ready["buttons"]))
+        page.click("#screen-crafting .cl-project.is-ready .cl-claim")
         page.wait_for_timeout(300)
         page.evaluate("(id) => Actions.claimCraft(id)", pid)
         page.wait_for_timeout(400)
@@ -136,13 +145,14 @@ def main():
         page.wait_for_timeout(300)
         check("sending to ship loot works the same way",
               loot["loot"] and loot["loot"]["rarity"] == "rare" and loot["status"] == "finished" and loot["active"] == 0, str(loot))
-        board = page.evaluate("() => { App.go('crafting'); return document.querySelectorAll('#screen-crafting .craft-finished-board .craft-card').length; }")
-        check("  and both sit in the Finished board", board == 2, str(board))
+        board = page.evaluate("() => { Modal.close(); App.go('crafting'); CalendarScreens.finished(); return document.querySelectorAll('#modal .cl-row').length; }")
+        check("  and both sit in Finished", board == 2, str(board))
 
         print("\nThe screen reads cleanly (v41.86)")
         tidy = page.evaluate("""() => { App.go('crafting');
           const q = s => document.querySelector('#screen-crafting ' + s);
-          const btn = q('.button-row .button'), card = q('.craft-card');
+          // v46.2: New project (118) above the first card, or the empty card.
+          const btn = q('.cl-new'), card = q('.cl-project, .cl-card');
           const text = document.getElementById('screen-crafting').textContent;
           return { gap: Math.round(card.getBoundingClientRect().top - btn.getBoundingClientRect().bottom),
                    ruleNote: text.includes('D&D Beyond keeps the rules'),
@@ -160,13 +170,17 @@ def main():
         perms = page.evaluate("""() => {
           const other = App.playerNames().find(n => n !== state.settings.playerName);
           state.crafting.push({ id:'c_theirs', name:'Their project', rarity:'common', days:4, daysWorked:0, assistants:0, auto:false, cost:0, crafter: other, status:'active', createdDay:1 });
-          App.go('crafting');
-          const card = [...document.querySelectorAll('#screen-crafting .craft-card')].find(c => c.textContent.includes('Their project'));
-          return { isDm: App.isDM(), crafter: other, buttons: [...card.querySelectorAll('button')].map(b => b.textContent.trim()) };
+          // v46.2: a project's page has Edit (whose form has Abandon) and Worked a day.
+          CalendarScreens.project('c_theirs');
+          const page = [...document.querySelectorAll('#modal .cl-project-page button')].map(b => b.textContent.trim());
+          Forms.craftProject('c_theirs');
+          const form = [...document.querySelectorAll('#modal button')].map(b => b.textContent.trim());
+          Modal.close();
+          return { isDm: App.isDM(), crafter: other, buttons: page.concat(form) };
         }""")
         check("a player gets Edit and Abandon on someone else's project",
               perms["isDm"] is False and "Edit" in perms["buttons"] and "Abandon" in perms["buttons"], str(perms))
-        check("  and can still log days on it", any("+ Days" in b for b in perms["buttons"]), str(perms["buttons"]))
+        check("  and can still log days on it", any("Worked a day" in b for b in perms["buttons"]), str(perms["buttons"]))
         gone = page.evaluate("""async () => {
           const real = App.confirmSheet;
           App.confirmSheet = async () => true;
@@ -184,12 +198,9 @@ def main():
         print("\nOn the calendar")
         page.evaluate("() => { Modal.close(); App.go('calendar'); }")
         page.wait_for_timeout(500)
-        cal = page.evaluate("""() => { const board = document.querySelector('#screen-calendar .craft-calendar-board');
-          return board ? { rows: [...board.querySelectorAll('.craft-cal-row')].map(r => r.textContent.replace(/\\s+/g, ' ').trim()) } : null; }""")
-        check("the calendar shows projected finishes", cal and len(cal["rows"]) == 1, str(cal))
-        check("  naming the project and the day", cal and "Their project" in cal["rows"][0] and "Day" in cal["rows"][0], str(cal))
-        once = page.evaluate("() => { Render.calendar(); Render.calendar(); return document.querySelectorAll('#screen-calendar .craft-calendar-board').length; }")
-        check("  and re-rendering does not stack copies", once == 1, str(once))
+        # v46.2: the Calendar boards put a project's projected finish on its page.
+        cal = page.evaluate("""() => { CalendarScreens.project('c_cal'); const t = document.querySelector('#modal .cl-project-sub')?.textContent || ''; Modal.close(); return { text: t, day: App.craftFinishDay(state.crafting.find(p => p.id === 'c_cal')) }; }""")
+        check("the project shows its projected finish", f"ready on day {cal['day']} at this pace" in cal["text"], str(cal))
 
         for scr in ("overview", "crafting", "calendar", "codex", "treasure", "fleet", "more"):
             page.evaluate(f"() => {{ Modal.close(); App.go('{scr}'); }}")

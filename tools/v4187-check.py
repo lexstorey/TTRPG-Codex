@@ -141,11 +141,12 @@ def main():
         page.evaluate("() => { Modal.close(); App.go('crafting'); Render.crafting(); }")
         page.wait_for_timeout(400)
         card = page.evaluate("""() => {
-          const c = [...document.querySelectorAll('#screen-crafting .craft-card')].find(x => x.textContent.includes('Iron Skull'));
-          if (!c) return { chips: [], sub: '', missing: true };
-          return { chips: [...c.querySelectorAll('.chip')].map(x => x.textContent.trim()), sub: c.querySelector('.craft-sub')?.textContent || '' }; }""")
-        check("the card shows how many are on it", "2 crafters" in card["chips"], str(card["chips"]))
-        check("  and how the days were split", "50 days split between 2" in card["sub"], card["sub"])
+          // v46.2: the Crafting board's card (118): "<crafter> with 1 helper", and the split day count.
+          const c = [...document.querySelectorAll('#screen-crafting .cl-project')].find(x => x.textContent.includes('Iron Skull'));
+          if (!c) return { text: '', missing: true };
+          return { text: c.innerText.replace(/\s+/g, ' ') }; }""")
+        check("the card shows how many are on it", "with 1 helper" in card["text"], card["text"])
+        check("  and how the days were split", "of 25 days" in card["text"], card["text"])
 
         for scr in ("overview", "crafting", "calendar", "more"):
             page.evaluate(f"() => {{ Modal.close(); App.go('{scr}'); }}")

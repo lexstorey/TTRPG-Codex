@@ -80,7 +80,8 @@ def main():
         s = pg.evaluate(STRIP)
         want = pg.evaluate("() => [Calendar.formatAR(state.campaign.currentDay), Calendar.weekday(state.campaign.currentDay).name]")
         check("2 Calendar: weekday · moon over the date", s["title"] == want[0] and s["kicker"].startswith(want[1] + " · ") and "full" in s["kicker"], json.dumps(s))
-        check("2 Calendar · Crafting tabs, Calendar lit", s["tabs"] == ["Calendar", "Crafting"] and s["on"] == "Calendar", json.dumps(s))
+        # v46.2: Events is a channel of Calendar.
+        check("2 Calendar · Events · Crafting tabs, Calendar lit", s["tabs"] == ["Calendar", "Events", "Crafting"] and s["on"] == "Calendar", json.dumps(s))
         pg.locator("#groupStrip .gs-tab", has_text="Crafting").click(); pg.wait_for_timeout(400)
         check("2 the Crafting tab opens Crafting", pg.evaluate("() => activeScreen") == "crafting" and pg.evaluate(STRIP)["on"] == "Crafting")
         pg.evaluate("async () => { state.campaign.calendar = 'simple'; await Actions.commit('t'); App.go('calendar'); }"); pg.wait_for_timeout(300)

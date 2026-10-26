@@ -31,14 +31,14 @@ const AppNav = (() => {
     'codex.ships': 'sailboat', 'codex.treasure': 'treasure-chest', 'codex.handouts': 'file-text', 'codex.characters': 'users', 'codex.other': 'ellipsis',
     'maps.charts': 'map', 'maps.places': 'map-pin',
     'ship.helm': 'ship-wheel', 'ship.stores': 'package', 'ship.loadout': 'swords', 'ship.actions': 'flag', 'ship.fleet': 'sailboat', 'ship.favour': 'crown',
-    'holdings.bastions': 'castle', 'calendar.calendar': 'calendar-days', 'calendar.crafting': 'anvil',
+    'holdings.bastions': 'castle', 'calendar.calendar': 'calendar-days', 'calendar.events': 'calendar-clock', 'calendar.crafting': 'anvil',
     'table.table': 'users', 'dm.dmscreen': 'drama', 'settings.settings': 'settings'
   };
   // The Sheet board's lines under each channel.
   const CHANNEL_SUB = {
     'ship.helm': 'Supplies, crew, morale, hull', 'ship.stores': 'Supplies, cargo, ship gold and plunder', 'ship.loadout': 'Weapons and fittings',
     'ship.actions': 'What the ship can do this round', 'ship.fleet': 'Squadrons and the vessels you own', 'ship.favour': 'Where each of the party stands',
-    'calendar.calendar': 'The month, festivals and the moon', 'calendar.crafting': 'Projects on the go and ready to claim',
+    'calendar.calendar': 'The month, festivals and the moon', 'calendar.events': 'Coming up, done, and the festivals', 'calendar.crafting': 'Projects on the go and ready to claim',
     'maps.charts': 'World charts, towns and bastion plans', 'maps.places': 'Every place, by region'
   };
   const SLOT_ORDER = ['ship', 'calendar', 'holdings'];
@@ -59,6 +59,8 @@ const AppNav = (() => {
       const c = (App.group('codex')?.channels || []).find(ch => ch.codexType === t || (t === 'pc' && ch.codexType === 'player'));
       return { group: 'codex', channel: c ? c.id : 'all' };
     }
+    // v46.2: Calendar and Events share the calendar screen (118's view).
+    if (s === 'calendar') return { group: 'calendar', channel: App.calendarView && App.calendarView() === 'events' ? 'events' : 'calendar' };
     if (s === 'maps') return { group: 'maps', channel: typeof mapsSegment !== 'undefined' && mapsSegment === 'places' ? 'places' : 'charts' };
     if (s === 'keyboard') return { group: 'settings', channel: 'settings' };
     const hit = App.channelFor(s);
@@ -99,6 +101,9 @@ const AppNav = (() => {
     } else if (groupId === 'ship' && ['helm', 'stores', 'loadout', 'actions'].includes(c.id)) {
       if (activeScreen === 'overview') App.switchShipPane(c.id);
       else { App.setShipPane(c.id); App.go('overview'); }
+    } else if (groupId === 'calendar' && ['calendar', 'events'].includes(c.id) && App.setCalendarView) {
+      App.setCalendarView(c.id);
+      if (activeScreen === 'calendar') Render.calendar(); else App.go('calendar');
     } else App.go(c.screen);
     paint();
   }
