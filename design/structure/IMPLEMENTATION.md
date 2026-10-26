@@ -92,7 +92,7 @@ wins.
 | v46.2 | **Calendar and Crafting:** month grid per preset, events, event sheet, crafting list and project. **Done.** | E 1–7 | 13 |
 | v46.3 | **Holdings:** turn banner, bastion card and page, room icons, facility sheet, the turn's steps. **Done.** | F 1–6; I 3 | 14 |
 | v46.4 | **Table and DM Screen:** party, next game with its countdown, dice ledger (green 20s, red 1s), a person's sessions, coins and documents, DM Screen and dossiers. **Done.** | G/H 1–8 | 15 |
-| v46.5 | **Pop-ups and the sweep:** toasts, sync sheet, recovery, confirm, alerts, log, suggestion box, notices; then every row of "Every screen has a board" checked at 390px and 1280px. | J 1–9 | 16 |
+| v46.5 | **Pop-ups and the sweep:** toasts, sync sheet, recovery, confirm, alerts, log, suggestion box, notices; then every row of "Every screen has a board" checked at 390px and 1280px. **Done** for the pop-ups and the dialog look; the whole-app spacing pass, the council screen and the Maps canvas follow. | J 1–9 | 16 |
 
 Step 11 (across campaigns) follows when Alex asks for it.
 

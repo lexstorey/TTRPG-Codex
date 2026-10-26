@@ -700,7 +700,7 @@ const App = {
     // v39: this player's own menu layout and prefs apply the moment they sign in.
     App.renderNav();
     Render.all();
-    App.toast(`Party profile set to ${name}. Remembered on this device for one week.`);
+    App.toast(`You're playing as ${name}. This device remembers you for a week.`, { person: name, kind: 'info' });
   },
   go(screen, opts = {}) {
     if (App.effectiveUiOverlay && App.effectiveUiOverlay() === UI_EASTER_EGG_SKUTTLES) App.playSkuttlesTone('white', 1);

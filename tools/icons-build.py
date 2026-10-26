@@ -59,6 +59,8 @@ ICONS = [
     "scroll", "user-round", "map-pin", "tabler:treasure-chest",
     # v46.0: Settings rows (design/settings/Settings)
     "arrow-left-right", "sliders-horizontal", "smartphone", "message-square", "image", "download", "upload", "eye", "plus-circle",
+    # v46.5: the update notice (design/shared/Deleted)
+    "refresh-cw",
 ]
 NUM = r"-?(?:\d+\.?\d*|\.\d+)"
 

@@ -240,7 +240,7 @@ const SettingsPages = (() => {
   function changes() {
     const label = UndoHistory.canUndo() ? UndoHistory.peekLabel() : '';
     return `${section('Undo', label ? row('undo-2', 'Undo the last change', `Rolls back: ${esc(label)}`, 'Forms.undoLast()') : info('Undo', 'Nothing to undo yet.'))}
-      ${isDM() ? section('The log', row('scroll-text', 'Past log', `${(state.log || []).length} recent change${(state.log || []).length === 1 ? '' : 's'}`, 'App.openLog()', tag('DM'))) : ''}`;
+      ${section('The log', row('scroll-text', 'What changed', isDM() ? `${(state.log || []).length} recent change${(state.log || []).length === 1 ? '' : 's'}` : 'Your recent changes', 'App.openLog()'))}`;
   }
 
   // --- About ---------------------------------------------------------------------------------
@@ -251,7 +251,7 @@ const SettingsPages = (() => {
         <div class="st-about-version">${esc(APP_VERSION)}</div>
         <p>A companion for your table: the Codex, the maps, and whatever your campaign uses.</p>
       </div>
-      ${section('Odds and ends', row('', 'Skuttles keyboard', 'A tiny cave piano', "App.go('keyboard')"))}
+      ${document.body.classList.contains('skuttles-mode') ? section('Odds and ends', row('', 'Skuttles keyboard', 'A tiny cave piano', "App.go('keyboard')")) : ''}
       <button type="button" class="skuttles-banana st-banana" aria-label="Enable Skuttles Mode" onclick="App.activateSkuttlesMode()">🍌</button>`;
   }
 

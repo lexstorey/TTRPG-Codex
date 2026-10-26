@@ -106,8 +106,10 @@ def main():
               all(x in pages["you"] for x in ("Who you are", "The party", "DM password", "Map marker importance")), pages["you"][:300])
         check("5 This device: vibration and special mode", "Vibrate on taps" in pages["device"] and "Special mode" in pages["device"], pages["device"][:200])
         check("5 Backups and sync: export and the cloud", "Download a backup" in pages["backups"] and "Bring in other people" in pages["backups"], pages["backups"][:200])
-        check("5 What changed: Undo and the past log", "Undo" in pages["changes"] and "Past log" in pages["changes"], pages["changes"][:200])
-        check("5 About: the version and the keyboard", pg.evaluate("() => APP_VERSION") in pages["about"] and "Skuttles keyboard" in pages["about"], pages["about"][:200])
+        # v46.5 (shared/Log): the log row is "What changed", for everyone.
+        check("5 What changed: Undo and the log", "Undo" in pages["changes"] and "What changed" in pages["changes"], pages["changes"][:200])
+        # v46.5: the keyboard row shows only in Skuttles mode, as its screen does (05-overlays hides it otherwise).
+        check("5 About: the version, and no keyboard row outside Skuttles mode", pg.evaluate("() => APP_VERSION") in pages["about"] and "Skuttles keyboard" not in pages["about"], pages["about"][:200])
         pg.evaluate("() => { App.selectPlayer(App.nonDmRoster()[0].name); App.go('more'); }"); pg.wait_for_timeout(300)
         check("5 a player has no Campaign setup", "Campaign setup" not in pg.inner_text("#screen-more"))
         pg.evaluate("() => { App.selectPlayer(App.dmRosterEntry().name); App.markDmUnlocked && App.markDmUnlocked(App.dmRosterEntry()); }")
