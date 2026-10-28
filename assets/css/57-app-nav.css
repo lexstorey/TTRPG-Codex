@@ -76,3 +76,21 @@ body.cb-sheet-open:has(#cbSheet.cb-sheet-channels:not([hidden])) .bottom-nav { z
 .mn-group:hover, .mn-channel:not(.is-on):hover { background: #2a1e15; }
 .mn-group:focus-visible, .mn-channel:focus-visible, .mn-name:focus-visible { outline: 2px solid #e8c069; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .mn-chev { transition: none; } }
+
+/* v46.12: the tap. A press that gives a little (scale .94, instant), then the icon pops
+   (1 → 1.18 → 1) and the lit pill grows out from the middle, all inside 240ms. Navigation
+   does not wait for it. Off with reduced motion. */
+.nv-slot { transition: transform 90ms ease-out, color 160ms ease; -webkit-tap-highlight-color: transparent; }
+.nv-slot:active { transform: scale(.94); }
+.nv-slot .cx-icon { transition: transform 160ms ease; }
+.nv-slot.nv-pop .cx-icon { animation: nv-icon-pop 240ms cubic-bezier(.3, 1.6, .5, 1); }
+.nv-slot.nv-pop.is-on { animation: nv-pill-in 220ms cubic-bezier(.2, .9, .3, 1.2); }
+.nv-slot.nv-pop.is-on .nv-bar { animation: nv-bar-in 220ms ease-out; }
+@keyframes nv-icon-pop { 0% { transform: scale(.86); } 55% { transform: scale(1.18) translateY(-1px); } 100% { transform: none; } }
+@keyframes nv-pill-in { 0% { background-color: transparent; transform: scale(.9); } 100% { background-color: #33261b; transform: none; } }
+@keyframes nv-bar-in { 0% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .nv-slot, .nv-slot .cx-icon { transition: none; }
+  .nv-slot:active { transform: none; }
+  .nv-slot.nv-pop .cx-icon, .nv-slot.nv-pop.is-on, .nv-slot.nv-pop.is-on .nv-bar { animation: none; }
+}

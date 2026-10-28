@@ -156,7 +156,20 @@ const AppNav = (() => {
     remember();
   }
 
+  // v46.12: a quick pop on the tapped button (Alex: "looks like it's popping out"). It only
+  // decorates; the page opens at once, as before. The button may be redrawn by the tap,
+  // so the class goes on whichever button for that group is there a frame later.
+  function pop(groupId) {
+    requestAnimationFrame(() => {
+      const b = document.querySelector(`.nv-slot[data-group="${groupId}"]`);
+      if (!b) return;
+      b.classList.remove('nv-pop'); void b.offsetWidth; b.classList.add('nv-pop');
+      clearTimeout(b._popTimer); b._popTimer = setTimeout(() => b.classList.remove('nv-pop'), 400);
+    });
+  }
+
   function tap(groupId, btn) {
+    pop(groupId);
     if (groupId === 'menu') {
       if (CampaignBar.isOpen()) CampaignBar.close({ restoreFocus: false });
       if (activeScreen !== 'menu') App.go('menu');
@@ -264,5 +277,5 @@ const AppNav = (() => {
     const inner = App[fn].bind(App);
     App[fn] = function(...args) { const out = inner(...args); paint(); return out; };
   });
-  return { slots, here, litSlot, tap, pick, fold, openChannel, openGroup, sheet, paint, renderBar };
+  return { slots, here, litSlot, tap, pop, pick, fold, openChannel, openGroup, sheet, paint, renderBar };
 })();

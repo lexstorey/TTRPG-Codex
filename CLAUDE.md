@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v46.11**.
+Current version: **web-v46.12**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -1481,6 +1481,15 @@ request in the browser (refuse · hang · accept).
   when an album photo shares it. Cause not proven; the guard covers every path.
 `tools/v4611-check.py`; `v4259`, `v4263`, `v4266`, `v4405`, `v4411`, `v4426` and `v4503`
 retargeted from Other to Gods/Events.
+
+**v46.12 — the bottom buttons pop** (111, 57). `AppNav.pop(groupId)` (called first in
+`tap`) adds `.nv-pop` a frame later to whichever `.nv-slot` has that group (the tap
+may redraw the bar) and clears it at 400ms. 57: `:active` scales to .94; `.nv-pop`
+runs `nv-icon-pop` on the `.cx-icon` (240ms, overshoot) and, when lit, `nv-pill-in`
+and `nv-bar-in` (220ms). Purely decorative: the page opens as before (43's view
+transition, about a frame). Off under `prefers-reduced-motion`. `tools/v4612-check.py`.
+**Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still
+built, but Alex no longer needs its link.
 
 ## 6 · The design files
 

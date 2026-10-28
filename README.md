@@ -4,13 +4,16 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v46.11**
+**Current version: web-v46.12**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v46.12 — The bottom buttons pop.** A tap gives a little, the icon pops and
+  the lit pill grows in, all inside a quarter of a second; pages open as fast
+  as before.
 - **v46.11 — The DM's desktop list.** Codex lists go to three columns on a
   wide screen; Gods and Events are their own categories; Treasure's coins sit
   beside Who holds what; a plan's levels open on Fit the chart; the border
