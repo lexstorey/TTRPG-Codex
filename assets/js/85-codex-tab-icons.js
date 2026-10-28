@@ -26,6 +26,7 @@
     map:      '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
     treasure: '<path d="M4 10h16v9H4z"/><path d="M4 10c0-3 3.6-5 8-5s8 2 8 5"/><path d="M10.5 13h3v3h-3z"/>',
     item:     '<path d="M12 3l7 4v10l-7 4-7-4V7z"/><path d="M12 3v18M5 7l7 4 7-4"/>',
+    god:      '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
     other:    '<circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/>'
   };
 
@@ -33,7 +34,7 @@
   // types) draws every type it covers; All keeps its own three lines, since
   // Lucide's menu is the bottom bar's Menu.
   const LUCIDE = { quest: 'scroll', npc: 'user-round', player: 'users', pc: 'users', ship: 'sailboat', location: 'map-pin', org: 'flag',
-    handout: 'file-text', event: 'calendar-days', map: 'map', treasure: 'treasure-chest', item: 'gem', other: 'ellipsis' };
+    handout: 'file-text', event: 'calendar-clock', god: 'sun', map: 'map', treasure: 'treasure-chest', item: 'gem', other: 'ellipsis' };
   const svg = key => {
     const lucide = LUCIDE[key] && typeof Components.icon === 'function' ? Components.icon(LUCIDE[key], { size: 16 }) : '';
     return `<span class="codex-tab-icon" aria-hidden="true">${lucide || `<svg viewBox="0 0 24 24" width="16" height="16"

@@ -77,7 +77,7 @@ def main():
         before = pg.evaluate(RECORDS)
         codex(pg)
         rail0, all0 = pg.evaluate(RAIL), pg.evaluate(ALL)
-        check("everything on: the full rail", all(t in rail0 for t in ["quest", "npc", "ship", "location", "org", "treasure", "handout", "other"]), json.dumps(rail0))
+        check("everything on: the full rail", all(t in rail0 for t in ["quest", "npc", "ship", "location", "org", "treasure", "handout", "god", "event"]), json.dumps(rail0))
 
         # 1
         r = pg.evaluate("() => { const f = state.campaign.features, o = {}; f.ship = false; o.ship = [App.featureEnabled('fleet'), App.featureEnabled('favour'), App.featureBlockers('fleet')]; f.ship = true;"
@@ -98,11 +98,12 @@ def main():
         check("2 Ship back on: Ships returns", pg.evaluate(RAIL) == rail0 and pg.evaluate(ALL) == all0)
 
         # 3 Calendar off
-        feature(pg, "calendar", False); codex(pg, "other")
+        feature(pg, "calendar", False); codex(pg, "god")
         oth = pg.inner_text("#codexOverviewBody")
-        check("3 Calendar off: Other keeps Gods, loses Events", "Besmara" in oth and "Storm" not in oth, oth[:200])
+        # v46.11: Gods and Events are their own categories (they were Other's).
+        check("3 Calendar off: Gods stays, the Events chip goes", "Besmara" in oth and "event" not in pg.evaluate(RAIL), json.dumps(pg.evaluate(RAIL)))
         check("3 Calendar off: Crafting goes", pg.evaluate("() => App.featureEnabled('crafting') === false && App.screenEnabled('crafting') === false"))
-        feature(pg, "calendar", True); codex(pg, "other")
+        feature(pg, "calendar", True); codex(pg, "event")
         check("3 Calendar back on: Events return", "Storm" in pg.inner_text("#codexOverviewBody"))
 
         # 4 categories

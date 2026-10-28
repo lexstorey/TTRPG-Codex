@@ -112,6 +112,7 @@ def main():
         check("2 unanswered: the timeout reason shows", "didn’t answer in 15 seconds" in err, err)
         check("2 unanswered: Create works again", pg.locator("#ncNext").is_enabled())
         check("5 no script errors (unanswered)", not errs, "; ".join(errs[:3]))
+        pg.context.unroute_all(behavior="ignoreErrors")
         b.close()
 
         # 3 accepted

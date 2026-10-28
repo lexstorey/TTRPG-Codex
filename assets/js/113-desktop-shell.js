@@ -28,7 +28,7 @@ const DesktopShell = (() => {
   const GROUP_ICON = { codex: 'book-open', maps: 'map', ship: 'ship-wheel', holdings: 'castle', calendar: 'calendar-days', table: 'users', dm: 'drama', settings: 'settings', menu: 'menu' };
   const CHANNEL_ICON = {
     'codex.all': 'menu', 'codex.npcs': 'user-round', 'codex.quests': 'scroll', 'codex.places': 'map-pin', 'codex.orgs': 'flag',
-    'codex.ships': 'sailboat', 'codex.treasure': 'treasure-chest', 'codex.handouts': 'file-text', 'codex.characters': 'users', 'codex.other': 'ellipsis',
+    'codex.ships': 'sailboat', 'codex.treasure': 'treasure-chest', 'codex.handouts': 'file-text', 'codex.characters': 'users', 'codex.gods': 'sun', 'codex.events': 'calendar-clock',
     'maps.charts': 'map', 'maps.places': 'map-pin', 'ship.helm': 'ship-wheel', 'ship.stores': 'package', 'ship.loadout': 'swords', 'ship.actions': 'flag',
     'ship.fleet': 'sailboat', 'ship.favour': 'crown', 'holdings.bastions': 'castle', 'calendar.calendar': 'calendar-days', 'calendar.events': 'calendar-clock', 'calendar.crafting': 'anvil',
     'table.party': 'users', 'table.nextgame': 'clock', 'table.dice': 'dices', 'table.coins': 'coins', 'table.documents': 'file-text', 'dm.dmscreen': 'drama', 'settings.settings': 'settings'
@@ -37,7 +37,7 @@ const DesktopShell = (() => {
   const wide = () => window.matchMedia('(min-width: 900px)').matches;
 
   // Codex counts by channel, from the same records the rail counts.
-  const CHANNEL_OF = { npc: 'npcs', quest: 'quests', location: 'places', org: 'orgs', ship: 'ships', treasure: 'treasure', handout: 'handouts', player: 'characters', god: 'other', event: 'other' };
+  const CHANNEL_OF = { npc: 'npcs', quest: 'quests', location: 'places', org: 'orgs', ship: 'ships', treasure: 'treasure', handout: 'handouts', player: 'characters', god: 'gods', event: 'events' };
   function codexCounts() {
     const out = { all: 0 };
     let rows = [];

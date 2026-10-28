@@ -28,7 +28,7 @@ const AppNav = (() => {
   const GROUP_ICON = { codex: 'book-open', maps: 'map', ship: 'ship-wheel', holdings: 'castle', calendar: 'calendar-days', table: 'users', dm: 'drama', settings: 'settings', menu: 'menu' };
   const CHANNEL_ICON = {
     'codex.all': 'menu', 'codex.npcs': 'user-round', 'codex.quests': 'scroll', 'codex.places': 'map-pin', 'codex.orgs': 'flag',
-    'codex.ships': 'sailboat', 'codex.treasure': 'treasure-chest', 'codex.handouts': 'file-text', 'codex.characters': 'users', 'codex.other': 'ellipsis',
+    'codex.ships': 'sailboat', 'codex.treasure': 'treasure-chest', 'codex.handouts': 'file-text', 'codex.characters': 'users', 'codex.gods': 'sun', 'codex.events': 'calendar-clock',
     'maps.charts': 'map', 'maps.places': 'map-pin',
     'ship.helm': 'ship-wheel', 'ship.stores': 'package', 'ship.loadout': 'swords', 'ship.actions': 'flag', 'ship.fleet': 'sailboat', 'ship.favour': 'crown',
     'holdings.bastions': 'castle', 'calendar.calendar': 'calendar-days', 'calendar.events': 'calendar-clock', 'calendar.crafting': 'anvil',

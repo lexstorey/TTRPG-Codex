@@ -71,9 +71,9 @@ def main():
         labels = [r["label"].rsplit(" ", 1)[0] for r in rail]
         check("Treasure sits between Organisations and Handouts", labels[labels.index("Organisations") + 1:labels.index("Organisations") + 3] == ["Treasure", "Handouts"], json.dumps(labels))
         t = next(r for r in rail if r["label"].startswith("Treasure"))
-        o = next(r for r in rail if r["label"].startswith("Other"))
+        o = [r for r in rail if r["label"].startswith(("Gods", "Events"))]
         check("Treasure has an icon and counts only items", t["icon"] and t["label"] == "Treasure 2", json.dumps(t))
-        check("Other counts gods and events only", o["label"] == "Other 2", json.dumps(o))
+        check("Gods and Events count their own (their own categories since v46.11)", [r["label"] for r in o] == ["Gods 1", "Events 1"], json.dumps(o))
         pg.locator("#screen-codex .codex-type-chips .fchip", has_text="Treasure").click()
         pg.wait_for_timeout(400)
         tre = pg.evaluate("() => ({ coins: !!document.querySelector('#screen-codex .treasure-coins'), who: !!document.querySelector('#screen-codex .codex-inventory-table'), rail: !!document.querySelector('#screen-codex .codex-entry-kind-rail') })")
@@ -85,12 +85,10 @@ def main():
         check("Treasure's filter sheet is about items", sheet["title"] == "Filter items" and "2 items" in sheet["show"], json.dumps(sheet))
         pg.evaluate("() => Modal.close()")
         pg.wait_for_timeout(200)
-        pg.locator("#screen-codex .codex-type-chips .fchip", has_text="Other").click()
+        pg.locator("#screen-codex .codex-type-chips .fchip", has_text="Gods").click()
         pg.wait_for_timeout(400)
-        kinds = pg.evaluate("() => [...document.querySelectorAll('#screen-codex .codex-entry-kind-rail .fchip')].map(c => c.textContent.trim().replace(/\\s+/g, ' '))")
-        check("Other's rail is All · Gods · Events", kinds == ["All 2", "Gods 1", "Events 1"], json.dumps(kinds))
         titles = pg.evaluate(TITLES)
-        check("Other no longer lists items", "Cutlass" not in titles and "Besmara" in titles, json.dumps(titles))
+        check("Gods lists gods, not items", "Cutlass" not in titles and "Besmara" in titles, json.dumps(titles))
         routes = pg.evaluate("""async () => { const out = {}; const active = () => document.querySelector('#screen-codex .codex-type-chips .fchip.active')?.textContent.trim().replace(/\\s+/g, ' ');
           App.openCodexTreasure(); await new Promise(r => setTimeout(r, 300)); out.opener = active();
           App.setCodexOverviewType('other'); App.setCodexSubcategory('items'); await new Promise(r => setTimeout(r, 300)); out.subcategory = active();

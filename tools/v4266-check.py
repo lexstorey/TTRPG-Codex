@@ -47,21 +47,20 @@ def main():
           state.gods = [{ id: 'g1', name: 'Besmara', favour: 'Favoured', domains: ['Luck'] }, { id: 'g2', name: 'Asmodeus', favour: 'Wrathful' }, { id: 'g3', name: 'Gozreh' }];
           state.locations = [{ id: 'p1', name: 'Port Peril' }];
           state.quests = [{ id: 'q1', title: 'Job', status: 'Active', location: 'Port Peril', giverRef: { type: 'npc', id: 'n1' } }];
-          Utils.invalidateDerivedCaches?.(); App.go('codex'); App.setCodexOverviewType('other'); }""")
+          Utils.invalidateDerivedCaches?.(); App.go('codex'); App.setCodexOverviewType('god'); }""")
         pg.wait_for_timeout(400)
         ver = pg.evaluate("APP_VERSION")
         check("version is v42.66 or later", tuple(int(x) for x in ver.replace("web-v", "").split(".")) >= (42, 66), ver)
 
-        print("\nOther's counts")
-        read = "() => [...document.querySelectorAll('.codex-entry-kind .fchip')].map(c => c.textContent.trim())"
+        print("\nGods' and Events' counts (their own categories since v46.11)")
+        read = "() => [...document.querySelectorAll('#screen-codex .codex-type-chips .fchip')].map(c => c.textContent.trim().replace(/\\s+/g, ' ')).filter(t => /^(Gods|Events) /.test(t))"
         before = pg.evaluate(read)
-        pg.evaluate("() => App.setCodexFacet('other', 'entryKind', 'Events')"); pg.wait_for_timeout(300)
+        pg.evaluate("() => App.setCodexOverviewType('event')"); pg.wait_for_timeout(300)
         events = pg.evaluate(read)
-        pg.evaluate("() => App.setCodexFacet('other', 'entryKind', 'Gods')"); pg.wait_for_timeout(300)
+        pg.evaluate("() => App.setCodexOverviewType('god')"); pg.wait_for_timeout(300)
         gods = pg.evaluate(read)
-        check("the counts are the same whichever sub-category is open", before == events == gods, str([before, events]))
-        # v44.5: Treasure left Other for its own category.
-        check("  Gods 3 · Events 2", before[1:] == ["Gods 3", "Events 2"], str(before))
+        check("the counts are the same whichever category is open", before == events == gods, str([before, events]))
+        check("  Gods 3 · Events 2", before == ["Gods 3", "Events 2"], str(before))
 
         print("\nGod favour")
         rows = pg.evaluate("() => Object.fromEntries([...document.querySelectorAll('#screen-codex .lrow')].map(r => [r.querySelector('.lrow-title').textContent, [...r.querySelector('.chip').classList].filter(c => ['ok','warn','danger'].includes(c)).join('') + ':' + r.querySelector('.chip').textContent]))")
@@ -76,7 +75,7 @@ def main():
         pg.evaluate("() => { Modal.close(); App.openGod('g3'); }"); pg.wait_for_timeout(400)
         sheet = pg.evaluate("() => ({ chips: [...document.querySelectorAll('#modal .rs-chip')].map(c => c.className.replace('rs-chip ', '') + ':' + c.textContent), bg: getComputedStyle(document.querySelector('#modal .rs-chip-ok')).backgroundColor, fact: [...document.querySelectorAll('#modal .rs-fact')].map(f => f.innerText.replace(/\\s+/g, ' ').trim())[0] })")
         check("the sheet shows the favour as a green chip and a fact", "rs-chip-ok:Patron" in sheet["chips"] and sheet["bg"] == "rgb(207, 231, 189)" and sheet["fact"] == "Favour Patron — actively favours the party", str(sheet))
-        pg.evaluate("() => { Modal.close(); App.setCodexFacet('other', 'favour', 'Wrathful'); }"); pg.wait_for_timeout(400)
+        pg.evaluate("() => { Modal.close(); App.setCodexFacet('god', 'favour', 'Wrathful'); }"); pg.wait_for_timeout(400)
         check("Favour is a filter", pg.evaluate("() => [...document.querySelectorAll('#screen-codex .lrow-title')].map(t => t.textContent)") == ["Asmodeus"])
 
         print("\nTags and counts")

@@ -232,7 +232,14 @@ const NewCampaign = (() => {
         delete pending[Campaign.slug];
         writePending(pending);
         Store.saveLocal();
-        setTimeout(() => { Actions.commit('Set up the campaign').then(() => App.toast(`${Campaign.displayName()} is ready. You’re its DM.`)); }, 0);
+        setTimeout(() => {
+          const done = Actions.commit('Set up the campaign');
+          // v46.11: no Undo for this one. Undoing it would bring back the sample
+          // campaign the blank one was made from.
+          App._commitUndoPending = null;
+          if (UndoHistory.peekLabel() === 'Set up the campaign') { UndoHistory.stack.shift(); UndoHistory.persist(); }
+          done.then(() => App.toast(`${Campaign.displayName()} is ready. You’re its DM.`));
+        }, 0);
       } catch (e) { console.warn('New campaign setup failed', e); }
     }
     return startApp.apply(this, args);

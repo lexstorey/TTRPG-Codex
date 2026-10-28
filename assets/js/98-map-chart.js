@@ -240,6 +240,8 @@
   if(this.draft)return this.status('Save or cancel the border first.');
   this.levelId=String(levelId);this.mirror();this.hideCallout();this.selectedId=null;this.activePin=null;
   App.haptic?.('tick');
+  // v46.11: another level opens on Fit the chart, as a chart does (it used the engine's fill, which zooms in).
+  this.restore=null;this.fitOnOpen=true;
   this.view={kind:'tab'};this.renderBar();this.renderTabs();this.renderPanel();this.mount();
  };
 

@@ -14,8 +14,9 @@
   let codexResultLimit = 60;
   let codexType = 'all';
   let characterMode = 'active', otherMode = 'all';
-  // v44.5: Treasure is its own category (it was Other › Treasure); Other keeps Gods and Events.
-  const BROWSE = ['quest','npc','player','ship','location','org','treasure','handout','other'];
+  // v44.5: Treasure is its own category (it was Other › Treasure). v46.11: so are Gods and
+  // Events (the DM: their own place in the side menu); 'other' stays only as an old name.
+  const BROWSE = ['quest','npc','player','ship','location','org','treasure','handout','god','event'];
   const TREASURE = ['loot','playerItem'];
   const browseLabel = type => type==='other'?'Other':type==='treasure'?'Treasure':TYPE_META[type].label;
   const characterStatus = row => row.type==='player' ? (App.rosterIsActive(row.record)?'active':'retired') : (/^retired$/i.test(row.record.outcome||'')?'retired':'fallen');
@@ -38,7 +39,8 @@
     otherMode = ['all','loot','playerItem','items','event','god'].includes(saved.otherMode)?(['loot','playerItem'].includes(saved.otherMode)?'items':saved.otherMode):'all';
     if(saved.codexType==='pc'){codexType='player';characterMode='fallen';}
     if(['loot','playerItem','event'].includes(saved.codexType)){codexType='other';otherMode=saved.codexType==='event'?'event':'items';}
-    if(codexType==='other'&&otherMode==='items'){codexType='treasure';otherMode='all';}
+    if((codexType==='other'||saved.codexType==='other')&&otherMode==='items'){codexType='treasure';otherMode='all';}
+    if(codexType!=='treasure'&&(saved.codexType==='other'||saved.codexType==='event'||saved.codexType==='god'))codexType=saved.codexType==='other'?(otherMode==='god'?'god':'event'):saved.codexType;
     codexChartKind = ['all','world','place'].includes(saved.codexChartKind) ? saved.codexChartKind : 'all';
     codexEventMode = ['upcoming','completed','all'].includes(saved.codexEventMode) ? saved.codexEventMode : 'upcoming';
     dmSearch = typeof saved.dmSearch === 'string' ? saved.dmSearch : '';
@@ -435,6 +437,8 @@
     if(codexType==='player')return characterMode==='fallen'?Forms.pc():Forms.rosterMember();
     if(codexType==='treasure')return App.addInventoryItem();
     if(codexType==='other'){if(otherMode==='items')return App.addInventoryItem();if(otherMode==='event')return Forms.timeEvent();if(otherMode==='god')return Forms.god();}
+    if(codexType==='event')return Forms.timeEvent();
+    if(codexType==='god')return Forms.god();
     const form=TYPE_META[codexType]?.form;
     return form&&typeof Forms[form]==='function'?Forms[form]():App.openCodexAddMenu();
   };
@@ -521,8 +525,8 @@
     if (input) { try { input.focus({ preventScroll:true }); } catch (e) { input.focus(); } }
   };
   App.loadMoreCodexResults = function() { codexResultLimit += 60; App.refreshCodexOverviewBody(); document.querySelector('.codex-load-more')?.focus({preventScroll:true}); };
-  App.setCodexOverviewType = function(type) { codexResultLimit = 60; if(TREASURE.includes(type)||type==='items')type='treasure'; codexType = BROWSE.includes(type) ? type : 'all'; CodexFacets.resetForVisit(codexType); App.resetCodexPrimary(codexType); if(codexType==='npc')npcSegment='living'; if(codexType==='ship')shipStatusFilter='Active'; if(codexType==='quest')questStatusFilter='Active'; if(codexType==='player')characterMode='active'; if(type==='pc'){codexType='player';characterMode='fallen';} if(['event','god'].includes(type)){codexType='other';otherMode=type;} App.refreshCodexOverviewBody(); };
-  App.setCodexSubcategory = mode => { if(['loot','playerItem','items'].includes(mode))return App.setCodexOverviewType('treasure'); if(codexType==='player'&&['all','active','retired','fallen'].includes(mode)) characterMode=mode; if(codexType==='other'&&['all','loot','playerItem','items','event','god'].includes(mode)){otherMode=['loot','playerItem'].includes(mode)?'items':mode;CodexFacets.resetForVisit('other');if(otherMode==='event')codexEventMode='upcoming';}codexResultLimit=60;App.refreshCodexOverviewBody(); };
+  App.setCodexOverviewType = function(type) { codexResultLimit = 60; if(TREASURE.includes(type)||type==='items')type='treasure'; if(type==='other')type=otherMode==='god'?'god':'event'; codexType = BROWSE.includes(type) ? type : 'all'; CodexFacets.resetForVisit(codexType); App.resetCodexPrimary(codexType); if(codexType==='npc')npcSegment='living'; if(codexType==='ship')shipStatusFilter='Active'; if(codexType==='quest')questStatusFilter='Active'; if(codexType==='player')characterMode='active'; if(type==='pc'){codexType='player';characterMode='fallen';} if(codexType==='event')codexEventMode='upcoming'; App.refreshCodexOverviewBody(); };
+  App.setCodexSubcategory = mode => { if(['loot','playerItem','items'].includes(mode))return App.setCodexOverviewType('treasure'); if(['event','god'].includes(mode)&&codexType!==mode)return App.setCodexOverviewType(mode); if(codexType==='player'&&['all','active','retired','fallen'].includes(mode)) characterMode=mode; if(codexType==='other'&&['all','loot','playerItem','items','event','god'].includes(mode)){otherMode=['loot','playerItem'].includes(mode)?'items':mode;CodexFacets.resetForVisit('other');if(otherMode==='event')codexEventMode='upcoming';}codexResultLimit=60;App.refreshCodexOverviewBody(); };
   App.setCodexChartKind = function(kind) { codexChartKind = ['world','place'].includes(kind) ? kind : 'all'; App.refreshCodexOverviewBody(); };
   App.setCodexEventMode = function(mode) { codexEventMode = ['upcoming','completed','all'].includes(mode) ? mode : 'upcoming'; App.refreshCodexOverviewBody(); };
 
@@ -803,7 +807,7 @@
     const resultMode = !!q || codexType !== 'all' || CodexFacets.active('all');
     // The type chips double as a "browse by type" entry point, so they now
     // also appear on the Overview home rather than only after a search.
-    const typeFilters = `<div class="status-chips codex-type-chips" role="tablist" aria-label="Codex record type"><button type="button" class="fchip${codexType === 'all' ? ' active' : ''}" onclick="App.setCodexOverviewType('all')">All <span class="fcount">${records.length}</span></button>${BROWSE.map(type => typeChip(type, type==='player'?(counts.player||0)+(counts.pc||0):type==='treasure'?(counts.loot||0)+(counts.playerItem||0):type==='other'?(counts.event||0)+(counts.god||0):counts[type]||0)).join('')}</div>`;
+    const typeFilters = `<div class="status-chips codex-type-chips" role="tablist" aria-label="Codex record type"><button type="button" class="fchip${codexType === 'all' ? ' active' : ''}" onclick="App.setCodexOverviewType('all')">All <span class="fcount">${records.length}</span></button>${BROWSE.map(type => typeChip(type, type==='player'?(counts.player||0)+(counts.pc||0):type==='treasure'?(counts.loot||0)+(counts.playerItem||0):counts[type]||0)).join('')}</div>`;
 
     // v39.53: a selected type shows that type's own filters + rich cards (with
     // images), reusing the components the old dedicated screens used. The global
@@ -815,9 +819,9 @@
       return `${typeFilters}${CodexFacets.controls(facetView)}<div class="section-title"><h2>Search results</h2><span class="hint" role="status">${shown.length} of ${filtered.length}</span></div><p class="codex-search-progress">Searching all ${codexType === 'all' ? 'visible entries' : Utils.esc(browseLabel(codexType).toLowerCase())}, including completed records.</p><div class="lrow-list codex-overview-results">${rows || '<div class="empty empty-centered">No Codex records match. Try fewer words or choose All types.</div>'}</div>${filtered.length > shown.length ? '<button type="button" class="button secondary codex-load-more" onclick="App.loadMoreCodexResults()">Load 60 more</button>' : ''}`;
     }
     if (codexType==='treasure') return typeFilters+CodexFacets.controls(facetView)+Components.codexInventoryMatrix(filtered)+'<div class="lrow-list">'+(filtered.map(Components.codexOverviewRow).join('')||'<div class="empty empty-compact">No treasure yet.</div>')+'</div>';
-    if (codexType==='player' || codexType==='other') {
+    if (codexType==='player' || codexType==='other' || codexType==='god' || codexType==='event') {
       const isOther=codexType==='other';
-      return typeFilters+CodexFacets.controls(facetView)+(isOther&&otherMode==='items'?Components.codexInventoryMatrix(filtered):'')+'<div class="lrow-list '+(isOther&&otherMode==='event'?'codex-event-list':'')+'">'+(filtered.map(Components.codexOverviewRow).join('')||'<div class="empty empty-compact">No entries in this category.</div>')+'</div>';
+      return typeFilters+CodexFacets.controls(facetView)+(isOther&&otherMode==='items'?Components.codexInventoryMatrix(filtered):'')+'<div class="lrow-list '+((isOther&&otherMode==='event')||codexType==='event'?'codex-event-list':'')+'">'+(filtered.map(Components.codexOverviewRow).join('')||'<div class="empty empty-compact">No entries in this category.</div>')+'</div>';
     }
     if (codexType !== 'all') {
       const panel = Components.codexTypePanel(codexType, codexSearch);
