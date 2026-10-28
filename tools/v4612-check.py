@@ -8,6 +8,10 @@ pop out when tapped, near instant, "just smoother").
   2  the page changes within 100ms (43's view transition), not after the pop
   3  the pop class clears itself
   4  with reduced motion there is no animation and the press does not scale
+  6  (Alex: "same for when I click the button again and send it back") a
+     group's channels rise out of the bar, drop back into it on the second
+     tap (150ms, then hidden), and a third tap mid-drop reopens it cleanly;
+     with reduced motion it simply goes
   5  no script errors
 
 Run:  python3 -m http.server 8899   (app root)
@@ -75,6 +79,34 @@ def main():
                 t = pg.evaluate(f"() => getComputedStyle(document.querySelector('.nv-slot[data-group=\"{target}\"]')).transform")
                 pg.mouse.up()
                 check("4 reduced motion: the press does not scale", t in ("none", ""), t)
+            # 6 the channels sheet
+            pg.evaluate("() => { CampaignBar.close(); App.go('codex'); }")
+            pg.wait_for_timeout(400)
+            SH = "() => { const s = document.getElementById('cbSheet'); return { hidden: s.hidden, leaving: s.classList.contains('cb-leaving'), inert: !!s.inert, anim: getComputedStyle(s).animationName, open: CampaignBar.current() }; }"
+            pg.click('.nv-slot[data-group="codex"]')
+            pg.wait_for_timeout(40)
+            a = pg.evaluate(SH)
+            if motion == "no-preference":
+                check("6 the channels rise out of the bar", not a["hidden"] and a["open"] == "channels" and a["anim"] == "nv-sheet-in", str(a))
+                pg.wait_for_timeout(300)
+                pg.click('.nv-slot[data-group="codex"]')
+                pg.wait_for_timeout(40)
+                a = pg.evaluate(SH)
+                check("6 a second tap drops them back (still drawn, leaving)", not a["hidden"] and a["leaving"] and a["anim"] == "nv-sheet-out" and a["open"] == "", str(a))
+                pg.wait_for_timeout(250)
+                a = pg.evaluate(SH)
+                check("6 then they are gone", a["hidden"] and not a["leaving"] and not a["inert"], str(a))
+                pg.click('.nv-slot[data-group="codex"]'); pg.wait_for_timeout(300)
+                pg.click('.nv-slot[data-group="codex"]'); pg.wait_for_timeout(50)
+                pg.click('.nv-slot[data-group="codex"]'); pg.wait_for_timeout(300)
+                a = pg.evaluate(SH)
+                check("6 a third tap mid-drop reopens them cleanly", not a["hidden"] and not a["leaving"] and not a["inert"] and a["open"] == "channels", str(a))
+                pg.evaluate("() => CampaignBar.close()")
+            else:
+                pg.click('.nv-slot[data-group="codex"]')
+                pg.wait_for_timeout(20)
+                a = pg.evaluate(SH)
+                check("6 reduced motion: a second tap just closes them", a["hidden"] and not a["leaving"], str(a))
             ctx.close()
         check("5 no script errors", not errs, "; ".join(errs[:3]))
         b.close()

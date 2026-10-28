@@ -1,3 +1,17 @@
+# v46.13 — The channels rise and fall
+
+- Tap a lit bottom button and its list of channels rises out of the bar;
+  tap the button again and the list drops back into it, with the dark
+  background fading. Opening takes under a fifth of a second, closing
+  under a sixth. Tapping a third time while it drops brings it straight
+  back. Phones set to reduce motion get no animation.
+
+## Gate
+
+- `tools/v4612-check.py` (extended): 0 failures.
+- `v4507`, `v4508`, `v45081`, `v4509`, `v46001`, `v4605`, `v4607`, `v4608`,
+  `v4609`, `v4611`: 0 failures.
+
 # v46.12 — The bottom buttons pop
 
 - Tapping Codex, Maps, Calendar or any bottom button gives a little as your
