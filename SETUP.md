@@ -1,3 +1,17 @@
+# v46.12 — The bottom buttons pop
+
+- Tapping Codex, Maps, Calendar or any bottom button gives a little as your
+  finger goes down, then the icon pops and the lit background grows in.
+  It all takes under a quarter of a second, and the page opens just as fast
+  as before. Phones set to reduce motion get no animation.
+
+## Gate
+
+- `tools/v4612-check.py`: 0 failures (the pop, its length, the page opening
+  within 100ms, reduced motion).
+- The bottom-bar and strip checks (`v4507`, `v4508`, `v45081`, `v4509`,
+  `v4608`, `v4609`) and `v4611`: 0 failures.
+
 # v46.11 — The DM's desktop list
 
 - **Three columns.** On a wide screen every Codex list (people, quests,
