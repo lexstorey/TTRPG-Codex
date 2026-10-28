@@ -310,7 +310,7 @@ def rail(pg):
         pg.evaluate("() => { const r = document.querySelector('#screen-codex .codex-type-chips'); r.scrollLeft = r.scrollWidth; }"); pg.wait_for_timeout(100)
         if mode == "search": pg.evaluate("() => App.setCodexOverviewSearch('a')"); pg.wait_for_timeout(500)
         bad = []
-        for t in ["other", "handout", "org", "other", "other", "handout"]:
+        for t in ["event", "handout", "org", "event", "event", "handout"]:
             pg.evaluate(f"() => document.querySelector(\"#screen-codex .codex-type-chips .fchip[onclick*=\\\"'{t}'\\\"]\").click()")
             pg.wait_for_timeout(350)
             if mode == "filters" and t == "org":

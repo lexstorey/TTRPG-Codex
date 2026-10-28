@@ -99,7 +99,8 @@
   // ---- on top of Who holds what ---------------------------------------------
   const matrix = Components.codexInventoryMatrix;
   Components.codexInventoryMatrix = function(...args) {
-    return Components.treasureCoins() + matrix.apply(this, args);
+    // v46.11: one block, so a wide screen can put the coins beside the table (51).
+    return '<div class="treasure-top">' + Components.treasureCoins() + matrix.apply(this, args) + '</div>';
   };
 
   App.openCodexTreasure = function() {

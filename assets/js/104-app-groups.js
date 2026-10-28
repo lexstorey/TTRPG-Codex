@@ -27,7 +27,7 @@
    ch('all','All','codex',{codexType:'all'}),ch('npcs','People','codex',{codexType:'npc'}),ch('quests','Quests','codex',{codexType:'quest'}),
    ch('places','Places','codex',{codexType:'location'}),ch('orgs','Organisations','codex',{codexType:'org'}),ch('ships','Ships','codex',{codexType:'ship',category:'ship'}),
    ch('treasure','Treasure','codex',{codexType:'treasure'}),ch('handouts','Handouts','codex',{codexType:'handout'}),ch('characters','Characters','codex',{codexType:'player'}),
-   ch('other','Other','codex',{codexType:'other'})]},
+   ch('gods','Gods','codex',{codexType:'god',category:'god'}),ch('events','Events','codex',{codexType:'event',category:'event'})]},
   {id:'maps',label:'Maps',core:true,channels:[ch('charts','Charts','maps',{segment:'charts'}),ch('places','Places','maps',{segment:'places'})]},
   {id:'ship',label:'Ship',module:'ship',channels:[
    ch('helm','Helm','overview'),ch('stores','Stores','stores'),ch('loadout','Loadout','loadout'),ch('actions','Actions','actions'),

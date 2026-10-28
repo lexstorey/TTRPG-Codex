@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v46.10**.
+Current version: **web-v46.11**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -1456,6 +1456,31 @@ the Supabase project (policies for any id), not the app. 114's DM-lock decoratio
 with `state` still null in cloud mode (a TypeError on every cloud load); it is guarded.
 `tools/v4610-check.py` points the app at a made-up test project and answers every
 request in the browser (refuse · hang · accept).
+
+**v46.11 — the DM's desktop list** (14, 104, 85, 111, 113, 43, 51, 90, 97, 98, 116, 04).
+- **Three columns:** a `@container (min-width: 1080px)` rule in 43 gives
+  `#codexOverviewBody`'s lists (and All's `.codex-story-list`) three columns.
+- **Gods and Events are categories** (`codexType` `god`, `event`; channels `codex.gods`,
+  `codex.events` with `category`). `BROWSE` has no `other`; `setCodexOverviewType('other')`
+  and a saved Other session land on Gods or Events by `otherMode`, and
+  `setCodexSubcategory('god'|'event')` switches type. Events open on upcoming
+  (`codexEventMode`). The `other` facet code in 80 is left, unreachable.
+- **Treasure:** 90 wraps coins + table in `.treasure-top`; from a 1000px container
+  51 puts the coins in a second column.
+- **Levels fit** (98 `setLevel` sets `fitOnOpen`); without it the engine's fill zoomed in.
+- **No Undo on setup** (116 drops the "Set up the campaign" entry and the pending toast).
+- **Border history without shapes** (97): `previous`/`next` keep no `geometry`/`vertices`;
+  production's `territoryEvents` were 2.3 of the campaign's 2.7 MB. Existing events slim
+  on the next border commit.
+- **The poll is a stamp** (04 `Store.fetchCloudStamp`): `checkCloudUpdate` (30 s poll,
+  resume, a realtime payload over 1 MB) reads `updated_at` alone and fetches `data`
+  only when it is new; it used to fetch the whole row every 30 s on every open device.
+- **Storage removal checks references** (04 `Cloud.stillUsed`, in `deleteImage` and
+  `flushPendingImageDeletes`). Production had one dangling picture of 270 (Nick's first
+  roster photo, July); a roster upload queues the old top-level path for deletion even
+  when an album photo shares it. Cause not proven; the guard covers every path.
+`tools/v4611-check.py`; `v4259`, `v4263`, `v4266`, `v4405`, `v4411`, `v4426` and `v4503`
+retargeted from Other to Gods/Events.
 
 ## 6 · The design files
 

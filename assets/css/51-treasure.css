@@ -64,6 +64,14 @@
   .codex-inventory-table .pitem-matrix .pm-row { grid-template-columns: minmax(0, 1fr) repeat(6, 48px); }
 }
 
+/* v46.11 (the DM): on a wide Codex the coins sit beside Who holds what
+   instead of above it, so the space to the table's right is used. */
+@container (min-width: 1000px) {
+  #codexOverviewBody .treasure-top { display: grid; grid-template-columns: minmax(0, 640px) minmax(0, 1fr); column-gap: 20px; align-items: start; }
+  #codexOverviewBody .treasure-top > .treasure-coins { grid-column: 2; grid-row: 1; max-width: 640px; margin-top: 44px; }
+  #codexOverviewBody .treasure-top > .codex-inventory-table { grid-column: 1; grid-row: 1; }
+}
+
 /* The exact-amount sheet (App.editCoin). */
 #modal .coin-edit { display: flex; flex-direction: column; gap: 8px; }
 #modal .coin-edit-now {

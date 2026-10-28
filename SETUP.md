@@ -1,3 +1,38 @@
+# v46.11 — The DM's desktop list
+
+- **Three columns.** On a wide screen every Codex list (people, quests,
+  treasure, gods, the All page's threads…) shows three across; it drops to
+  two, then one, as the window narrows.
+- **Gods and Events** are their own categories in the Codex and the side
+  menu. Other is gone.
+- **Treasure on a wide screen:** Ship gold and Plunder sit to the right of
+  Who holds what instead of above it.
+- **Bastion plans:** moving to another level shows the whole plan (Fit the
+  chart) instead of zooming in.
+- **New campaigns:** "<name> is ready" no longer offers Undo (undoing it
+  would bring back the sample campaign).
+- **Smaller saves.** The border history kept a full copy of every border's
+  shape before and after each change: 2.3 MB of the campaign's 2.7 MB, sent
+  with every save. It now keeps names, owners and secrecy only (all it ever
+  showed). Existing history slims down the next time anyone changes a border.
+- **Lighter cloud checks.** Every open device checked the cloud every 30
+  seconds by downloading the whole campaign. It now asks only for the time
+  of the last save (a few bytes) and downloads the campaign only when it
+  has changed.
+- **Pictures.** Alfie Coyne's first photo is missing from storage; the app
+  had been deleting a replaced picture's file without checking whether an
+  album photo still used it. Files still named anywhere in the campaign are
+  now kept. The missing photo can't be brought back: remove it from Alfie's
+  album and upload it again.
+
+## Gate
+
+- `tools/v4611-check.py`: 0 failures; its level check fails on v46.10.
+- Full suite compared with v46.10: the same apart from seven checks that
+  drove Codex › Other (`v4259`, `v4263`, `v4266`, `v4405`, `v4411`, `v4426`,
+  `v4503`), retargeted to Gods and Events; `v4610` now releases its hung
+  request before closing.
+
 # v46.10 — Creating a campaign says why it failed
 
 - **New campaign › Create** now reads "Creating Test…" while it works. If the

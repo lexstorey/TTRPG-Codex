@@ -74,7 +74,7 @@ def modal(pg):
 
 
 def gods_shown(pg):
-    pg.evaluate("() => { App.go('codex'); App.setCodexOverviewType('other'); App.setCodexSubcategory?.('gods'); }")
+    pg.evaluate("() => { App.go('codex'); App.setCodexOverviewType('god'); }")
     pg.wait_for_timeout(400)
     return pg.evaluate("() => [...document.querySelectorAll('#screen-codex .lrow-list .lrow .lrow-title')].map(x => x.textContent.trim())")
 

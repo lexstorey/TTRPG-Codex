@@ -65,7 +65,7 @@ def main():
             pg.locator("#modal .profile-photo-slide").first.scroll_into_view_if_needed()
             pg.screenshot(path=os.path.join(OUT, "v4426-god.png"))
         pg.evaluate("() => Modal.close()")
-        pg.evaluate("() => { App.go('codex'); App.setCodexOverviewType('other'); App.setCodexSubcategory?.('gods'); }")
+        pg.evaluate("() => { App.go('codex'); App.setCodexOverviewType('god'); }")
         pg.wait_for_timeout(800)
         rows = pg.evaluate(BG, "#screen-codex .lrow img")
         check("3 and in the Codex list row", any(r["png"] and r["alpha"] for r in rows), str(rows))

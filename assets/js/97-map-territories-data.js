@@ -31,7 +31,10 @@
   keys.forEach(k=>{if((this.ownerColours||{})[k]===(colours||{})[k])return;if(colours&&k in colours)nextColours[k]=colours[k];else delete nextColours[k];});
   state.territories=[...current.values()];
   state.factionColours=nextColours;
-  state.territoryEvents=(state.territoryEvents||[]).concat(events).slice(-EVENT_CAP);
+  // v46.11: the history shows names, owners and secrecy, never shapes; the shapes it
+  // kept were 85% of the whole campaign (2.3 of 2.7 MB), sent on every save.
+  const slim=t=>{if(!t||typeof t!=='object')return t;const {geometry,vertices,...rest}=t;return rest;};
+  state.territoryEvents=(state.territoryEvents||[]).concat(events).slice(-EVENT_CAP).map(e=>e&&(e.previous?.geometry||e.previous?.vertices||e.next?.geometry||e.next?.vertices)?{...e,previous:slim(e.previous),next:slim(e.next)}:e);
   this.read();
   Actions.commit(PREFIX+message.replace(/\.$/,''),{chart:this.chart?.name||''});
   App.toast(message);

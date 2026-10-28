@@ -1269,9 +1269,23 @@ const Store = {
     }
   },
 
+  // v46.11: ask for the row's stamp first (a few bytes) and download the campaign only
+  // when it has changed. The 30-second check used to download all of it (2.7 MB) each time.
+  async fetchCloudStamp() {
+    if (!cloudReady) return '';
+    const { data, error } = await supabaseClient
+      .from('shackles_campaign_state')
+      .select('updated_at')
+      .eq('id', Campaign.rowId())
+      .maybeSingle();
+    if (error) throw error;
+    return data?.updated_at || '';
+  },
+
   async checkCloudUpdate({ source='poll' } = {}) {
     if (!cloudReady || !state.settings.autoPull) return false;
     try {
+      if (!Store.isNewRemote({ updated_at: await Store.fetchCloudStamp() })) return false;
       const row = await Store.fetchCloudRow();
       if (!Store.isNewRemote(row)) return false;
       if (Store.shouldDeferRemoteApply()) {
@@ -1459,9 +1473,21 @@ const Cloud = {
     if (path) this._pendingImageDeletes.add(path);
   },
 
+  // v46.11: a file is removed only when nothing in the campaign still names it. An album
+  // photo and its record's portrait can share one file, and replacing the portrait
+  // deleted the photo's picture (Alfie Coyne's first photo, found missing).
+  stillUsed(path) {
+    try { return !!path && typeof state !== 'undefined' && !!state && JSON.stringify(state).includes(path); }
+    catch (e) { return true; }
+  },
+
   async flushPendingImageDeletes() {
     if (!cloudReady || !supabaseClient?.storage || !this._pendingImageDeletes.size) return;
+    let used = '';
+    try { used = JSON.stringify(state); } catch (e) { return; }
+    [...this._pendingImageDeletes].forEach(p => { if (used.includes(p)) this._pendingImageDeletes.delete(p); });
     const paths = [...this._pendingImageDeletes];
+    if (!paths.length) return;
     const bucket = supabaseClient.storage.from(CLOUD_IMAGE_BUCKET);
     for (let i = 0; i < paths.length; i += 100) {
       const chunk = paths.slice(i, i + 100);
@@ -1571,6 +1597,7 @@ const Cloud = {
   // or after a replacement has safely saved its new Storage URL.
   async deleteImage(path) {
     if (!cloudReady || !supabaseClient?.storage || !path) return false;
+    if (this.stillUsed(path)) return false;
     try {
       const { error } = await supabaseClient.storage.from(CLOUD_IMAGE_BUCKET).remove([path]);
       if (error) throw error;

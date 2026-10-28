@@ -51,10 +51,10 @@ def main():
         ver = pg.evaluate("APP_VERSION")
         check("version is v42.63 or later", tuple(int(x) for x in ver.replace("web-v", "").split(".")) >= (42, 63), ver)
 
-        print("\nOther › Gods")
-        chips = pg.evaluate("() => [...document.querySelectorAll('.codex-entry-kind .fchip')].map(c => c.textContent.trim().replace(/\\s+\\d+$/, ''))")
-        check("Other reads All · Gods · Events (Treasure is its own category since v44.5)", chips == ["All", "Gods", "Events"], str(chips))
-        check("  Gods is selected and lists Gozreh", pg.evaluate("() => document.querySelector('.codex-entry-kind .fchip.active')?.textContent.trim().startsWith('Gods') && [...document.querySelectorAll('#screen-codex .lrow-title')].map(t => t.textContent).includes('Gozreh')"))
+        print("\nGods (its own category since v46.11; it was Other › Gods)")
+        chips = pg.evaluate("() => [...document.querySelectorAll('#screen-codex .codex-type-chips .fchip')].filter(c => !c.hidden).map(c => c.textContent.trim().replace(/\\s+\\d+$/, ''))")
+        check("the rail has Gods and Events and no Other", "Gods" in chips and "Events" in chips and "Other" not in chips, str(chips))
+        check("  Gods is selected and lists Gozreh", pg.evaluate("() => document.querySelector('#screen-codex .codex-type-chips .fchip.active')?.textContent.trim().startsWith('Gods') && [...document.querySelectorAll('#screen-codex .lrow-title')].map(t => t.textContent).includes('Gozreh')"))
 
         print("\nThe editor")
         pg.evaluate("() => App.addCurrentCodexEntry()"); pg.wait_for_timeout(500)
@@ -113,7 +113,7 @@ def main():
         check("Besmara's Connections lists both followers", "Mama Dung" in text and "Kerdak Bonefist" in text)
 
         print("\nDomain filter")
-        pg.evaluate("() => { Modal.close(); App.setCodexOverviewType('god'); App.setCodexFacet('other', 'domain', 'Air'); }"); pg.wait_for_timeout(500)
+        pg.evaluate("() => { Modal.close(); App.setCodexOverviewType('god'); App.setCodexFacet('god', 'domain', 'Air'); }"); pg.wait_for_timeout(500)
         rows = pg.evaluate("() => [...document.querySelectorAll('#screen-codex .lrow-title')].map(t => t.textContent)")
         check("Domain: Air leaves only Gozreh", rows == ["Gozreh"], str(rows))
 
