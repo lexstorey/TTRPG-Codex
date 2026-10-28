@@ -1,3 +1,19 @@
+# v46.14 — Slower, visible animations
+
+- The bottom buttons press in further, and the icon pops bigger and for
+  longer (about 0.4 s). The channel list rises from further down (about
+  0.3 s) and drops back the same way. Pages still open straight away; only
+  the decoration is slower.
+- If you still see nothing, check your phone's "Remove animations" (Android,
+  Accessibility) or "Reduce motion" (iPhone) setting: the app turns its
+  animations off when that is on.
+
+## Gate
+
+- `tools/v4612-check.py` (timings 300–450 ms): 0 failures; the page opens
+  in 75 ms.
+- `v4507`, `v4508`, `v45081`, `v4605`, `v4607`, `v4608`, `v4609`: 0 failures.
+
 # v46.13 — The channels rise and fall
 
 - Tap a lit bottom button and its list of channels rises out of the bar;
