@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v46.12**.
+Current version: **web-v46.13**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -1488,6 +1488,13 @@ may redraw the bar) and clears it at 400ms. 57: `:active` scales to .94; `.nv-po
 runs `nv-icon-pop` on the `.cx-icon` (240ms, overshoot) and, when lit, `nv-pill-in`
 and `nv-bar-in` (220ms). Purely decorative: the page opens as before (43's view
 transition, about a frame). Off under `prefers-reduced-motion`. `tools/v4612-check.py`.
+**v46.13 — the channels rise and fall** (110, 57). The channels sheet runs `nv-sheet-in`
+(180ms) and its backdrop `nv-fade-in`; `CampaignBar.close` on a channels sheet adds
+`.cb-leaving` (sheet and backdrop, `inert`) and hides them after 150ms (`leaveTimer`);
+`show()` cancels a pending hide. `open` clears at once, so `current()` is `''` during the
+drop. The bar stays lifted (z 150) while it leaves. Keyframes use `translate`/`scale`, not
+`transform`, so the desktop card's `translateX(-50%)` holds. Reduced motion: no animation,
+hidden at once. `tools/v4612-check.py` §6.
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still
 built, but Alex no longer needs its link.
 

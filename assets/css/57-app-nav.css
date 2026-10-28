@@ -94,3 +94,20 @@ body.cb-sheet-open:has(#cbSheet.cb-sheet-channels:not([hidden])) .bottom-nav { z
   .nv-slot:active { transform: none; }
   .nv-slot.nv-pop .cx-icon, .nv-slot.nv-pop.is-on, .nv-slot.nv-pop.is-on .nv-bar { animation: none; }
 }
+
+/* v46.12: the channels sheet rises out of the bottom bar (180ms) and drops back into it
+   when its button is tapped again (150ms); the backdrop fades with it. `translate`
+   leaves the desktop card's centring transform alone. */
+.cb-sheet.cb-sheet-channels:not([hidden]) { animation: nv-sheet-in 180ms cubic-bezier(.2, .9, .3, 1.1); transform-origin: 50% 100%; }
+.cb-sheet.cb-sheet-channels.cb-leaving { animation: nv-sheet-out 150ms ease-in forwards; pointer-events: none; }
+body:has(#cbSheet.cb-sheet-channels) .cb-backdrop:not([hidden]) { animation: nv-fade-in 180ms ease-out; }
+.cb-backdrop.cb-leaving { animation: nv-fade-out 150ms ease-in forwards; pointer-events: none; }
+body:has(#cbSheet.cb-sheet-channels.cb-leaving) .bottom-nav { z-index: 150; }
+@keyframes nv-sheet-in { 0% { translate: 0 24px; scale: .97; opacity: 0; } 100% { translate: 0 0; scale: 1; opacity: 1; } }
+@keyframes nv-sheet-out { 0% { translate: 0 0; scale: 1; opacity: 1; } 100% { translate: 0 28px; scale: .96; opacity: 0; } }
+@keyframes nv-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes nv-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .cb-sheet.cb-sheet-channels:not([hidden]), .cb-sheet.cb-sheet-channels.cb-leaving,
+  body:has(#cbSheet.cb-sheet-channels) .cb-backdrop:not([hidden]), .cb-backdrop.cb-leaving { animation: none; }
+}
