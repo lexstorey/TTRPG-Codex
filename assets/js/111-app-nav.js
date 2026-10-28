@@ -164,7 +164,7 @@ const AppNav = (() => {
       const b = document.querySelector(`.nv-slot[data-group="${groupId}"]`);
       if (!b) return;
       b.classList.remove('nv-pop'); void b.offsetWidth; b.classList.add('nv-pop');
-      clearTimeout(b._popTimer); b._popTimer = setTimeout(() => b.classList.remove('nv-pop'), 400);
+      clearTimeout(b._popTimer); b._popTimer = setTimeout(() => b.classList.remove('nv-pop'), 600);
     });
   }
 

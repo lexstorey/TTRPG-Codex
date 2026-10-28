@@ -4,7 +4,7 @@ tools/v4612-check.py — v46.12 (Alex: the bottom buttons should look like they
 pop out when tapped, near instant, "just smoother").
 
   1  tapping a bottom button gives it the pop: the icon's animation and the
-     lit pill's, each 240ms or less
+     lit pill's, each 300–450ms (slowed in v46.14)
   2  the page changes within 100ms (43's view transition), not after the pop
   3  the pop class clears itself
   4  with reduced motion there is no animation and the press does not scale
@@ -61,17 +61,17 @@ def main():
             pg.wait_for_timeout(20)
             a = pg.evaluate(ANIM, target)
             if motion == "no-preference":
-                check(f"1 tapping {target}: the icon pops", a["pop"] and a["icon"] == "nv-icon-pop" and a["iconMs"] <= 240, str(a))
-                check("1 and the lit pill grows in", a["on"] and a["pill"] == "nv-pill-in" and a["pillMs"] <= 240, str(a))
+                check(f"1 tapping {target}: the icon pops", a["pop"] and a["icon"] == "nv-icon-pop" and 300 <= a["iconMs"] <= 450, str(a))
+                check("1 and the lit pill grows in", a["on"] and a["pill"] == "nv-pill-in" and 300 <= a["pillMs"] <= 450, str(a))
                 check("2 the page changes within 100ms, not after the pop", same_tick <= 100, f"{same_tick}ms")
-                pg.wait_for_timeout(500)
+                pg.wait_for_timeout(700)
                 check("3 the pop clears itself", not pg.evaluate(ANIM, target)["pop"])
                 # the press
                 pg.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
                 pg.mouse.down(); pg.wait_for_timeout(150)
                 t = pg.evaluate(f"() => getComputedStyle(document.querySelector('.nv-slot[data-group=\"{target}\"]')).transform")
                 pg.mouse.up()
-                check("1 a press gives a little", t not in ("none", "") and "0.94" in t, t)
+                check("1 a press gives a little", t not in ("none", "") and "0.88" in t, t)
             else:
                 check("4 reduced motion: no animation", a["icon"] == "none" and a["pill"] == "none", str(a))
                 pg.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
@@ -93,11 +93,11 @@ def main():
                 pg.wait_for_timeout(40)
                 a = pg.evaluate(SH)
                 check("6 a second tap drops them back (still drawn, leaving)", not a["hidden"] and a["leaving"] and a["anim"] == "nv-sheet-out" and a["open"] == "", str(a))
-                pg.wait_for_timeout(250)
+                pg.wait_for_timeout(400)
                 a = pg.evaluate(SH)
                 check("6 then they are gone", a["hidden"] and not a["leaving"] and not a["inert"], str(a))
-                pg.click('.nv-slot[data-group="codex"]'); pg.wait_for_timeout(300)
-                pg.click('.nv-slot[data-group="codex"]'); pg.wait_for_timeout(50)
+                pg.click('.nv-slot[data-group="codex"]'); pg.wait_for_timeout(450)
+                pg.click('.nv-slot[data-group="codex"]'); pg.wait_for_timeout(80)
                 pg.click('.nv-slot[data-group="codex"]'); pg.wait_for_timeout(300)
                 a = pg.evaluate(SH)
                 check("6 a third tap mid-drop reopens them cleanly", not a["hidden"] and not a["leaving"] and not a["inert"] and a["open"] == "channels", str(a))

@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v46.13**.
+Current version: **web-v46.14**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -1495,6 +1495,10 @@ transition, about a frame). Off under `prefers-reduced-motion`. `tools/v4612-che
 drop. The bar stays lifted (z 150) while it leaves. Keyframes use `translate`/`scale`, not
 `transform`, so the desktop card's `translateX(-50%)` holds. Reduced motion: no animation,
 hidden at once. `tools/v4612-check.py` §6.
+**v46.14 — slower** (Alex: "way too fast, I can't see it"): press .88, icon pop 420ms to
+1.32, pill and bar 380ms, sheet in 320ms (from 60px), out 260ms (`leaveTimer` 260), pop
+class cleared at 600ms. The v46.13 Pages deployment failed (cause unseen); v46.14
+carries its changes.
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still
 built, but Alex no longer needs its link.
 

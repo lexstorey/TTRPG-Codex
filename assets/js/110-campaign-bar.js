@@ -102,7 +102,7 @@ const CampaignBar = (() => {
   }
 
   // --- sheets ---------------------------------------------------------------
-  // v46.12: a group's channels drop back into the bar when closed (150ms); a sheet
+  // v46.12: a group's channels drop back into the bar when closed (260ms since v46.14); a sheet
   // opened meanwhile cancels the drop.
   let leaveTimer = 0;
   const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -285,7 +285,7 @@ const CampaignBar = (() => {
       if (sheet.classList.contains('cb-sheet-channels') && !sheet.hidden && !calm()) {
         sheet.classList.add('cb-leaving'); backdrop.classList.add('cb-leaving');
         sheet.inert = true;
-        leaveTimer = setTimeout(() => { sheet.inert = false; hide(); }, 150);
+        leaveTimer = setTimeout(() => { sheet.inert = false; hide(); }, 260);
       } else hide();
       document.body.classList.remove('cb-sheet-open');
       setExpanded();
