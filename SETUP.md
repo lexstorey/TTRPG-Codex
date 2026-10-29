@@ -28,7 +28,8 @@
 ## Gate
 
 - `tools/v4615-check.py`: 0 failures.
-- Full suite compared with v46.14: see the PR.
+- Full suite compared with v46.14: the same, apart from `v4301` and `v4601`,
+  which tested the old gold dialog and the +40 / log note; both retargeted.
 
 # v46.14 — Slower, visible animations
 

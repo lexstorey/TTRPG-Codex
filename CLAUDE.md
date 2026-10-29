@@ -1512,7 +1512,7 @@ sheet's 12px gap (they wrap their rows, so `.sh-sheet`'s gap never reached them)
 tappable); 10's supply shortage and the crew form clamp at 5. Council pills use `ink`.
 `body.cb-sheet-open #toast.tst` is z 160. A leaving channels sheet takes
 `transform-origin` at the lit `.nv-slot` and `nv-sheet-out` scales it to .04 (260ms).
-Icons: `any` at 82%, separate `android-chrome-maskable-*` at 68%. `tools/v4615-check.py`.
+Icons: `any` at 82%, separate `android-chrome-maskable-*` at 68%. `tools/v4615-check.py`; `v4301` and `v4601` retargeted.
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still
 built, but Alex no longer needs its link.
 
