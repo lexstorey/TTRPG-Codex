@@ -280,9 +280,15 @@ const CampaignBar = (() => {
       open = '';
       const sheet = document.getElementById('cbSheet');
       const backdrop = document.getElementById('cbBackdrop');
-      const hide = () => { sheet.hidden = true; sheet.innerHTML = ''; sheet.classList.remove('cb-leaving'); backdrop.hidden = true; backdrop.classList.remove('cb-leaving'); };
+      const hide = () => { sheet.hidden = true; sheet.innerHTML = ''; sheet.style.transformOrigin = ''; sheet.classList.remove('cb-leaving'); backdrop.hidden = true; backdrop.classList.remove('cb-leaving'); };
       clearTimeout(leaveTimer);
       if (sheet.classList.contains('cb-sheet-channels') && !sheet.hidden && !calm()) {
+        // v46.15 (Alex): sucked back into the button it came from, not just dropped.
+        const btn = document.querySelector('.nv-slot.is-on') || document.querySelector('.nv-slot[aria-expanded="true"]');
+        if (btn) {
+          const b = btn.getBoundingClientRect(), r = sheet.getBoundingClientRect();
+          sheet.style.transformOrigin = `${Math.round(b.left + b.width / 2 - r.left)}px ${Math.round(b.top + b.height / 2 - r.top)}px`;
+        }
         sheet.classList.add('cb-leaving'); backdrop.classList.add('cb-leaving');
         sheet.inert = true;
         leaveTimer = setTimeout(() => { sheet.inert = false; hide(); }, 260);

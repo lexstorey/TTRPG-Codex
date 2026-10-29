@@ -125,7 +125,7 @@ const Forms = {
       <div><label>Max crew</label><input id="crewMax" type="number" value="${s.maxCrew}"></div>
       <div><label>Crew to sail</label><input id="crewOperating" type="number" value="${s.operatingCrewRequired}"></div>
       <div><label>Morale</label><input id="crewMorale" type="number" min="0" max="20" value="${s.morale}"></div>
-      <div><label>Exhaustion</label><input id="crewExhaustion" type="number" value="${s.exhaustion}"></div>
+      <div><label>Exhaustion</label><input id="crewExhaustion" type="number" min="0" max="5" value="${s.exhaustion}"></div>
       <div style="grid-column:1/-1" class="row-sub">Morale is the 0–20 crew score. Its modifier (every 2 above/below 10) applies to ship stats and crew checks — currently ${Utils.signed(Rules.moraleMod())}.</div>
     </div><div class="form-actions"><button class="button primary" onclick="Actions.saveCrew()">Save Crew</button></div>`);
   },
@@ -799,12 +799,16 @@ const Forms = {
     if (!it) return;
     const maxQty = Math.max(1, Utils.n(it.qty) || 1);
     const current = state.settings.playerName || '';
+    // v46.15: the players only (the DM is no longer added for being signed in).
     const owners = App.playerNames();
-    if (current && !owners.includes(current)) owners.push(current);
-    const ownerOpts = owners.map(o => `<option value="${Utils.esc(o)}" ${o === current ? 'selected' : ''}>${Utils.esc(App.displayName(o))}</option>`).join('');
+    if (!owners.length && current) owners.push(current);
+    // v46.15 (Alex): who takes it is a plain list of the party, not a search box.
+    // #takeOwner stays (hidden) because Actions.confirmTakeLoot reads it.
+    const pick = owners.includes(current) ? current : (owners[0] || '');
+    const ownerOpts = `<input type="hidden" id="takeOwner" value="${Utils.esc(pick)}"><div class="take-owner-list" role="radiogroup" aria-label="Who takes it">${owners.map(o => `<button type="button" role="radio" class="take-owner${o === pick ? ' is-on' : ''}" aria-checked="${o === pick}" data-owner="${Utils.esc(o)}" onclick="document.getElementById('takeOwner').value=this.dataset.owner;this.parentNode.querySelectorAll('.take-owner').forEach(b=>{const on=b===this;b.classList.toggle('is-on',on);b.setAttribute('aria-checked',on);})">${Utils.esc(App.displayName(o))}</button>`).join('')}</div>`;
     Modal.open('Take Loot', `<div class="form-grid">
       <div class="row-sub">Taking <b>${Utils.esc(it.name)}</b> out of the ship's loot and into a player's own items (Codex › Treasure). This does <b>not</b> add any gold.</div>
-      <div><label>Who takes it</label><select id="takeOwner">${ownerOpts}</select></div>
+      <div><label>Who takes it</label>${ownerOpts}</div>
       ${maxQty > 1 ? `<div><label>Quantity taken</label><input id="takeQty" type="number" min="1" max="${maxQty}" value="1"></div>` : ''}
     </div><div class="form-actions"><button class="button primary" onclick="Actions.confirmTakeLoot('${id}')">Take Item</button><button class="button secondary" onclick="Modal.close()">Cancel</button></div>`);
   },

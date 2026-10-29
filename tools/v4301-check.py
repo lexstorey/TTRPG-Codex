@@ -56,23 +56,20 @@ def main():
         check("label 600, not uppercase", c["label"] == ["600", "none"], str(c["label"]))
         check("steps are 500-weight outlines", c["step"] == ["500", "rgba(0, 0, 0, 0)"], str(c["step"]))
 
-        print("\nThe exact-amount sheet")
+        print("\nThe adjust sheet (v46.15: gold and plunder use the Stores sheet; steps add up)")
         pg.click(".treasure-coins .coin-card:nth-child(1) .coin-value"); pg.wait_for_timeout(500)
-        s = pg.evaluate("""() => ({ title: document.getElementById('modalTitle').textContent, now: document.querySelector('.coin-edit-now b')?.textContent,
-          steps: [...document.querySelectorAll('.coin-edit-step')].map(x => x.textContent), buttons: [...document.querySelectorAll('#modal .form-actions button')].map(x => x.textContent.trim()),
-          old: !!document.querySelector('#modal .delta-mode-toggle, #modal #resourceDelta') })""")
-        check("Ship gold opens the new sheet: Now 9,970 gp", s["title"] == "Ship gold" and s["now"] == "9,970 gp" and not s["old"], str(s))
-        check("  steps −1,000 −100 +100 +1,000 and one Save", s["steps"] == ["−1,000", "−100", "+100", "+1,000"] and s["buttons"] == ["Save"], str(s))
-        pg.click(".coin-edit-step:nth-child(4)"); pg.click(".coin-edit-step:nth-child(2)"); pg.wait_for_timeout(200)
-        d = pg.evaluate("() => [document.getElementById('coinSet').value, document.getElementById('coinDiff').textContent, Utils.getResource('shipGold').qty]")
-        check("steps change the field, not the record", d == ["10870", "+900 gp from now", 9970], str(d))
-        pg.fill("#coinSet", "lots"); pg.click(".coin-edit-actions .primary"); pg.wait_for_timeout(400)
-        bad = pg.evaluate("() => [document.getElementById('coinDiff')?.textContent, Utils.getResource('shipGold').qty]")
-        check("a bad entry is refused with a message", bad == ["Enter a whole number.", 9970], str(bad))
-        pg.fill("#coinSet", "10,870"); pg.click(".coin-edit-actions .primary"); pg.wait_for_timeout(800)
-        check("Save stores 10,870 and updates the card", pg.evaluate("() => [Utils.getResource('shipGold').qty, document.querySelector('.treasure-coins .coin-value').textContent.trim()]") == [10870, "10,870gp"])
+        s = pg.evaluate("""() => ({ title: document.querySelector('#shAdjustSheet h3')?.textContent, now: document.querySelector('#shAdjustSheet .sh-trio b')?.textContent,
+          steps: [...document.querySelectorAll('#shAdjustSheet .sh-presets button')].map(x => x.textContent.trim()),
+          old: !!document.querySelector('#modal .delta-mode-toggle, #modal #resourceDelta, #modal #coinSet') })""")
+        check("Ship gold opens the adjust sheet: Now 9,970", s["now"] == "9,970" and not s["old"], str(s))
+        check("  steps +10 +100 +1,000 Other", s["steps"][:4] == ["+10", "+100", "+1,000", "Other"], str(s))
+        pg.click("#shAdjustSheet .sh-presets button:has-text('+1,000')"); pg.click("#shAdjustSheet .sh-presets button:has-text('+100') >> nth=0"); pg.wait_for_timeout(200)
+        d = pg.evaluate("() => [[...document.querySelectorAll('#shAdjustSheet .sh-trio b')].map(b => b.textContent), Utils.getResource('shipGold').qty]")
+        check("steps add up and change nothing until Save", d == [["9,970", "+1,100", "11,070"], 9970], str(d))
+        pg.click("#shAdjustSheet .sh-seg button:has-text('Set to')"); pg.fill("#shAdjustAmount", "10870"); pg.click("#shAdjustSave"); pg.wait_for_timeout(800)
+        check("Set to 10,870 stores it and updates the card", pg.evaluate("() => [Utils.getResource('shipGold').qty, document.querySelector('.treasure-coins .coin-value').textContent.trim()]") == [10870, "10,870gp"])
         pg.click(".treasure-coins .coin-card:nth-child(2) .coin-value"); pg.wait_for_timeout(400)
-        pg.click(".coin-edit-step:nth-child(1)"); pg.click(".coin-edit-step:nth-child(1)"); pg.click(".coin-edit-actions .primary"); pg.wait_for_timeout(800)
+        pg.click("#shAdjustSheet .sh-seg button:has-text('Use')"); pg.click("#shAdjustSheet .sh-presets button:has-text('5')"); pg.click("#shAdjustSheet .sh-presets button:has-text('5')"); pg.click("#shAdjustSave"); pg.wait_for_timeout(800)
         check("Plunder can go into debt from the steps (no minus key needed)", pg.evaluate("() => Utils.getResource('plunder').qty") == -5)
         pg.close()
 

@@ -11,7 +11,8 @@
 .treasure-coins .coin-card .coin-label {
   display: flex; align-items: center; justify-content: space-between; min-height: 24px;
 }
-.treasure-coins .coin-value { text-align: left; }
+/* v46.15 (Alex): the figure and its unit sit centred in the card. */
+.treasure-coins .coin-value { display: block; width: 100%; text-align: center; }
 .treasure-coins .coin-value .coin-unit { display: inline; margin: 0 0 0 4px; }
 /* 41-codex-refinement forces font-size: inherit !important inside the Codex
    body; only the earlier editor-pilot layer with !important gets past it. */
@@ -93,3 +94,9 @@
 #modal .coin-edit-actions .button.primary {
   min-height: 48px; margin: 0; background: rgb(192, 138, 46); border-color: rgb(192, 138, 46); color: #1b1105; text-shadow: none;
 }
+
+/* v46.15: Take's "who takes it" is a list of the party (no search box). */
+#modal .take-owner-list { display: grid; gap: 6px; margin-top: 4px; }
+#modal .take-owner { display: flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid #ddd0ab; border-radius: 12px; background: #fbf7ec; color: #231a10; font: inherit; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; }
+#modal .take-owner.is-on { border-color: #c18a2a; background: #f1dfb2; box-shadow: inset 0 0 0 1px #c18a2a; }
+#modal .take-owner.is-on::after { content: '✓'; margin-left: auto; color: #845c0f; }
