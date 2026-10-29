@@ -17,7 +17,8 @@ tools/v4615-check.py — v46.15 (Alex's list of twelve, 2026-10-29).
      the Crew tile shows it; nothing goes past 5
   10 the maskable icons are their own files with room round the book
   11 a toast shows above the sync sheet (developer mode's five taps)
-  12 a channels sheet pours through a funnel into its button when closed (v46.16)
+  12 a channels sheet pours through a funnel into its button when closed (v46.16);
+     the funnel is rounded, curved sides and corners (v46.17)
   13 no script errors
 
 Synthetic records only. Run:  python3 -m http.server 8899   (app root)
@@ -201,13 +202,13 @@ def main():
         pg.wait_for_timeout(40)
         r = pg.evaluate("""() => { const s = document.getElementById('cbSheet'), b = document.querySelector('.nv-slot[data-group="codex"]').getBoundingClientRect(), sr = s.getBoundingClientRect();
           const gx = parseFloat(s.style.getPropertyValue('--gx')), gy = parseFloat(s.style.getPropertyValue('--gy'));
-          return { anim: getComputedStyle(s).animationName, leaving: s.classList.contains('cb-leaving'), dx: Math.round(Math.abs(b.left + b.width / 2 - (sr.left + gx))), dy: Math.round(Math.abs(b.top + 4 - (sr.top + gy))) }; }""")
-        check("12 closing pours the sheet through a funnel into its button (v46.16)", r["leaving"] and r["anim"] == "nv-sheet-out" and r["dx"] <= 2 and r["dy"] <= 6, str(r))
+          return { anim: s.getAnimations().some(a => !a.animationName && a.effect && a.effect.getKeyframes().some(k => k.clipPath)), leaving: s.classList.contains('cb-leaving'), dx: Math.round(Math.abs(b.left + b.width / 2 - (sr.left + gx))), dy: Math.round(Math.abs(b.top + 4 - (sr.top + gy))) }; }""")
+        check("12 closing pours the sheet through a funnel into its button (v46.16)", r["leaving"] and r["anim"] and r["dx"] <= 2 and r["dy"] <= 6, str(r))
         # half way through, the bottom of the shape is pinched to the button's width
-        pg.evaluate("() => document.getAnimations().forEach(a => { if (a.animationName === 'nv-sheet-out') { a.pause(); a.currentTime = 130; } })")
+        pg.evaluate("() => document.getAnimations().forEach(a => { if (!a.animationName && a.effect && a.effect.target && a.effect.target.id === 'cbSheet') { a.pause(); a.currentTime = 130; } })")
         clip = pg.evaluate("() => getComputedStyle(document.getElementById('cbSheet')).clipPath")
-        check("12 half way, the sheet is cut into a funnel (a clip-path polygon)", clip.startswith("polygon("), clip[:80])
-        pg.evaluate("() => document.getAnimations().forEach(a => { if (a.animationName === 'nv-sheet-out') a.play(); })")
+        check("12 half way, the sheet is cut into a rounded funnel (a clip-path path of curves, v46.17)", clip.startswith("path(") and " C " in clip and " Q " in clip, clip[:120])
+        pg.evaluate("() => document.getAnimations().forEach(a => { if (!a.animationName && a.effect && a.effect.target && a.effect.target.id === 'cbSheet') a.play(); })")
         pg.wait_for_timeout(400)
         check("12 then it is gone", pg.evaluate("() => document.getElementById('cbSheet').hidden"))
         ctx.close()

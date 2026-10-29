@@ -104,11 +104,29 @@ const CampaignBar = (() => {
   // --- sheets ---------------------------------------------------------------
   // v46.12: a group's channels drop back into the bar when closed (260ms since v46.14); a sheet
   // opened meanwhile cancels the drop.
-  let leaveTimer = 0;
+  let leaveTimer = 0, leaveAnim = null;
+  // The genie's outline at four moments (v46.17), every frame the same commands so they
+  // interpolate: rounded top corners, sides that bend into the neck (nl..nr at ny).
+  const genieFrames = (w, h, gx, gy, gw) => {
+    const mix = (a, z, k) => a + (z - a) * k, f = n => n.toFixed(1);
+    const shape = (k, top, rad, bend) => {
+      const nl = mix(0, gx - gw, k), nr = mix(w, gx + gw, k), ny = mix(h, gy, k);
+      const l = mix(0, nl, bend), rt = mix(w, nr, bend), t = top;
+      const rr = Math.min(rad, (rt - l) / 2, Math.max(1, (ny - t) / 2));
+      const c1 = t + rr + (ny - t - rr) * .5, c2 = ny - (ny - t) * .3;
+      return `path('M ${f(l + rr)} ${f(t)} L ${f(rt - rr)} ${f(t)} Q ${f(rt)} ${f(t)} ${f(rt)} ${f(t + rr)} C ${f(rt)} ${f(c1)} ${f(nr)} ${f(c2)} ${f(nr)} ${f(ny)} L ${f(nl)} ${f(ny)} C ${f(nl)} ${f(c2)} ${f(l)} ${f(c1)} ${f(l)} ${f(t + rr)} Q ${f(l)} ${f(t)} ${f(l + rr)} ${f(t)} Z')`;
+    };
+    return [
+      { offset: 0, clipPath: shape(0, 0, 22, 0), opacity: 1 },
+      { offset: .4, clipPath: shape(1, gy * .06, 22, .1), opacity: 1 },
+      { offset: .75, clipPath: shape(1, gy * .55, 14, .6), opacity: 1 },
+      { offset: 1, clipPath: shape(1, gy - 4, 3, 1), opacity: .6 },
+    ];
+  };
   const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   function show(kind, html, label) {
     const sheet = document.getElementById('cbSheet');
-    clearTimeout(leaveTimer); sheet.inert = false; document.getElementById('cbBackdrop').classList.remove('cb-leaving');
+    clearTimeout(leaveTimer); if (leaveAnim) { leaveAnim.cancel(); leaveAnim = null; } sheet.inert = false; document.getElementById('cbBackdrop').classList.remove('cb-leaving');
     sheet.className = `cb-sheet cb-sheet-${kind}`;
     sheet.setAttribute('aria-label', label);
     sheet.innerHTML = html;
@@ -280,20 +298,23 @@ const CampaignBar = (() => {
       open = '';
       const sheet = document.getElementById('cbSheet');
       const backdrop = document.getElementById('cbBackdrop');
-      const hide = () => { sheet.hidden = true; sheet.innerHTML = ''; ['--gx', '--gy', '--gw'].forEach(k => sheet.style.removeProperty(k)); sheet.classList.remove('cb-leaving'); backdrop.hidden = true; backdrop.classList.remove('cb-leaving'); };
+      const hide = () => { if (leaveAnim) { leaveAnim.cancel(); leaveAnim = null; } sheet.hidden = true; sheet.innerHTML = ''; ['--gx', '--gy', '--gw'].forEach(k => sheet.style.removeProperty(k)); sheet.classList.remove('cb-leaving'); backdrop.hidden = true; backdrop.classList.remove('cb-leaving'); };
       clearTimeout(leaveTimer);
       if (sheet.classList.contains('cb-sheet-channels') && !sheet.hidden && !calm()) {
-        // v46.16 (Alex: "shrinking, not sucked"): a genie. 57's keyframes cut the sheet into a
-        // funnel whose neck is the button, then pull it down through it. --gx is the
-        // button's centre, --gy its top and --gw its half width, in the sheet's own pixels.
+        // v46.16 (Alex: "shrinking, not sucked"): a genie, the sheet poured into its button.
+        // v46.17 (Alex: "a bit square"): the outline is a path with rounded top corners and
+        // Bezier sides that bend into the neck, so it reads as a trumpet, not a funnel. --gx is
+        // the button's centre, --gy its top and --gw its half width, in the sheet's own pixels.
         const btn = document.querySelector('.nv-slot.is-on') || document.querySelector('.nv-slot[aria-expanded="true"]');
         const r = sheet.getBoundingClientRect();
         const b = btn ? btn.getBoundingClientRect() : { left: r.left + r.width / 2 - 30, width: 60, top: r.bottom - 40, height: 40 };
-        sheet.style.setProperty('--gx', `${Math.round(b.left + b.width / 2 - r.left)}px`);
-        sheet.style.setProperty('--gy', `${Math.round(b.top + 4 - r.top)}px`);   // the neck sits at the button's top edge, so the pour shows
-        sheet.style.setProperty('--gw', `${Math.round(b.width / 2)}px`);
+        const gx = Math.round(b.left + b.width / 2 - r.left), gy = Math.round(b.top + 4 - r.top), gw = Math.round(b.width / 2);
+        sheet.style.setProperty('--gx', `${gx}px`);
+        sheet.style.setProperty('--gy', `${gy}px`);   // the neck sits at the button's top edge, so the pour shows
+        sheet.style.setProperty('--gw', `${gw}px`);
         sheet.classList.add('cb-leaving'); backdrop.classList.add('cb-leaving');
         sheet.inert = true;
+        try { leaveAnim = sheet.animate(genieFrames(r.width, r.height, gx, gy, gw), { duration: 260, easing: 'cubic-bezier(.35, .55, .4, 1)', fill: 'forwards' }); } catch (e) { leaveAnim = null; }
         leaveTimer = setTimeout(() => { sheet.inert = false; hide(); }, 260);
       } else hide();
       document.body.classList.remove('cb-sheet-open');

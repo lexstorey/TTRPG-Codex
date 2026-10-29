@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v46.16**.
+Current version: **web-v46.17**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -1520,6 +1520,14 @@ the bottom pinches to the neck, the sides taper, the top is pulled down through 
 `cubic-bezier(.4, 0, .7, .6)`). Content is clipped, not warped. To film it, hold the 260ms
 `leaveTimer` (it hides the sheet in real time even while the animation is paused).
 `tools/v4615-check.py` §12.
+**v46.17 — a rounder pour** (110, 57; Alex: "a bit square… same speed as opening"). The
+polygon keyframes are gone: `close()` runs `sheet.animate(genieFrames(…))`, a Web Animation
+of `clip-path: path()` in the sheet's pixels — rounded top corners (22 → 3px) and cubic
+sides that bend into the neck, the same commands in all four frames so they interpolate.
+260ms, `cubic-bezier(.35, .55, .4, 1)` (starts at once, like the opening, rather than
+easing in). `show()` and `hide()` cancel it (`leaveAnim`); 57's `.cb-leaving` only stops
+taps. A frame-grab script must pause `document.getAnimations()` with no `animationName`.
+`tools/v4615-check.py` §12; `v4612` §6 retargeted.
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still
 built, but Alex no longer needs its link.
 
