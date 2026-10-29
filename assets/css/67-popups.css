@@ -114,3 +114,8 @@
 #modal:not(.codex-editor) .button.primary { border-color: #c18a2a; background: #c18a2a; color: #1f1712; }
 #modal :focus-visible { outline-color: #845c0f; }
 #modal.codex-editor .form-actions .button.secondary { border: 1px solid #b9a77f; background: #fbf7ec; color: #231a10; }
+
+/* v46.15 (Alex): the fifth tap on the cloud turns developer mode on, and its toast was
+   drawn under the sync sheet the first tap opened (toast 90, sheet 145). Any toast now
+   sits above a campaign-bar sheet while one is open. */
+body.cb-sheet-open #toast.tst { z-index: 160; }

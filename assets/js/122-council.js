@@ -62,7 +62,7 @@ const CouncilPage = (() => {
       <span class="cn-balance-line"><b class="is-against">${c.against} against</b><b>${c.undecided} undecided</b><b class="is-with">${c.with} with us</b></span>`;
   }
   const isHead = n => { const h = Council.head(); return !!h && String(h.id) === String(n.id); };
-  const pill = n => { const l = LEVELS.find(x => x.id === levelOf(n)); return `<span class="cn-pill" style="background:${l.colour}">${esc(l.label)}</span>`; };
+  const pill = n => { const l = LEVELS.find(x => x.id === levelOf(n)); return `<span class="cn-pill" style="background:${l.ink}">${esc(l.label)}</span>`; };   // v46.15: the darker ink, so the pale levels read
 
   // --- the Organisations card (Entry) ---------------------------------------------
   function card() {

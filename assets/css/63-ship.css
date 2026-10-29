@@ -212,6 +212,9 @@
 #modal:has(.sh-sheet) { padding-top: 22px; background: #f4ecd8; }
 #modal:has(.sh-sheet)::before { content: ""; position: absolute; top: 8px; left: calc(50% - 20px); width: 40px; height: 4px; border-radius: 999px; background: #c9b78f; }
 .sh-sheet { display: flex; flex-direction: column; gap: 12px; color: #231a10; }
+/* v46.15 (Alex's pic: "clipping"): the part and adjust sheets wrap their rows in one
+   repaintable box, so .sh-sheet's gap never reached them and every row touched the next. */
+#shPartSheet, #shAdjustSheet, #shExhaustSheet { display: flex; flex-direction: column; gap: 12px; }
 .sh-sheet-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 #modal .sh-sheet-head h3 { margin: 0; font-size: 22px; font-weight: 700; color: #231a10; }
 .sh-now { display: flex; align-items: baseline; justify-content: space-between; font-size: 14px; color: #5c4a30; }
@@ -293,3 +296,7 @@
 @media (min-width: 900px) { body.desk-shell .sh-screen > .sh-alert { display: none; } }
 /* Below 380px the three Stores pills fit without the last being cut (spacing-check). */
 @media (max-width: 379px) { .sh-pills { gap: 6px; } .sh-pills button { padding: 0 11px; font-size: 13px; } }
+
+/* v46.15: exhaustion levels 0–5 in one row. */
+#modal .sh-ex-levels { grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+#modal .sh-trio b small { font-size: .55em; font-weight: 600; color: #5c4a30; }

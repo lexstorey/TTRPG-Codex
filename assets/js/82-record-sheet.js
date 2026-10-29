@@ -141,7 +141,8 @@
        connections  markup from Components.codexConnectionsHub(ref)
        actions {primary:{label,onclick}, edit, share, remove}
        edited  "Last edited Day 127 by Alex"
-       note    a rule line, last                                            */
+       note    a rule line, last; an array draws one line each (v46.15)
+       quietEmpty  no "No connections yet" block (nor its tools) when there are none (items, v46.15) */
   Components.recordSheet = function(spec) {
     // v42.54: facts and media share a row once there is width for both, which
     // is what the desktop board drew. The pair is wrapped so the reflow has
@@ -156,9 +157,9 @@
       ${pair}
       ${spec.body ? `<div class="rs-body">${spec.body}</div>` : ''}
       ${sections(spec.sections)}
-      ${spec.connections === undefined ? '' : /codex-connections-wrap/.test(spec.connections) ? spec.connections : emptyConnections(spec.connections)}
+      ${spec.connections === undefined ? '' : /codex-connections-wrap/.test(spec.connections) ? spec.connections : spec.quietEmpty ? '' : emptyConnections(spec.connections)}
       ${actions(spec)}
-      ${spec.note ? `<p class="rs-note">${esc(spec.note)}</p>` : ''}
+      ${Array.isArray(spec.note) ? `<ul class="rs-note rs-note-lines">${spec.note.map(line => `<li>${esc(line)}</li>`).join('')}</ul>` : spec.note ? `<p class="rs-note">${esc(spec.note)}</p>` : ''}
     </article>`;
   };
 

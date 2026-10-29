@@ -67,7 +67,8 @@ const ShipScreens = (() => {
       ${tile('supplies', 'Supplies', Number.isFinite(days) ? days : '—', 'days', Number.isFinite(days) ? days / 30 * 100 : 100, daysTone,
         `${supplies} left · ${burn} a day for ${crew} crew`, "ShipScreens.adjust('supplies')")}
       ${tile('crew', 'Crew', crew, `of ${maxCrew}`, maxCrew ? crew / maxCrew * 100 : 0, spare < 0 ? 'danger' : '',
-        spare > 0 ? `${spare} spare` : spare === 0 ? 'No one spare' : `${-spare} short to sail and fire`, 'Forms.crew()')}
+        // v46.15: exhaustion shows here once there is any (Alex: "no clear display").
+        [spare > 0 ? `${spare} spare` : spare === 0 ? 'No one spare' : `${-spare} short to sail and fire`, Utils.int(state.ship.exhaustion) > 0 ? `exhaustion ${Math.min(5, Utils.int(state.ship.exhaustion))}/5` : ''].filter(Boolean).join(' · '), 'Forms.crew()')}
       ${tile('morale', 'Morale', morale, `of ${moraleMax}`, morale / moraleMax * 100, morale < 5 ? 'danger' : morale <= 8 ? 'hurt' : morale >= 15 ? 'good' : '',
         `${Utils.signed(Rules.moraleMod())} to every ship check`, 'Forms.crew()')}
       ${tile('hull', 'Hull', hull.hp, `of ${hull.maxHp}`, hull.maxHp ? hull.hp / hull.maxHp * 100 : 0, partTone(hull.hp, hull.maxHp),
@@ -187,12 +188,16 @@ const ShipScreens = (() => {
   }
 
   // The Adjust sheet: Now · Change · After, Add · Use · Set to.
+  // v46.15 (Alex): each step tap adds to the change (+1 twice is +2), so nobody does
+  // sums; no +40 and no log note. Ship gold and plunder use it too (App.editCoin).
   let ad = null;
-  const STEPS = [1, 10, 40];
+  const STEPS_FOR = { shipGold: [10, 100, 1000], partyGold: [10, 100, 1000], plunder: [1, 5] };
+  const stepsFor = id => STEPS_FOR[id] || [1, 10];
+  const COIN_IDS = ['shipGold', 'partyGold', 'plunder'];
   function adjust(id) {
     const r = Utils.getResource(id);
     if (!r) return;
-    ad = { id, mode: 'add', amount: 0, other: false, note: '' };
+    ad = { id, mode: 'add', amount: 0, other: false };
     sheet(r.name, `<div id="shAdjustSheet">${adjustBody()}</div>`);
   }
   function adjustAfter(r) {
@@ -217,13 +222,12 @@ const ShipScreens = (() => {
     const now = Utils.n(r.qty), after = adjustAfter(r), change = after - now;
     const line = adjustLine(r, after);
     const custom = ad.mode === 'set' || ad.other;
-    return `<div class="sh-sheet-head"><h3>${esc(r.name)}</h3><button type="button" class="sh-link" onclick="Forms.resource('${esc(r.id)}')">Edit the store</button></div>
-      <div class="sh-trio"><span><small>Now</small><b>${now}</b></span><span class="${change > 0 ? 'is-up' : change < 0 ? 'is-down' : ''}"><small>Change</small><b>${change > 0 ? '+' : ''}${change}</b></span><span class="is-after"><small>After</small><b>${after}</b></span></div>
+    return `<div class="sh-sheet-head"><h3>${esc(r.name)}</h3>${COIN_IDS.includes(r.id) ? '' : `<button type="button" class="sh-link" onclick="Forms.resource('${esc(r.id)}')">Edit the store</button>`}</div>
+      <div class="sh-trio"><span><small>Now</small><b>${now.toLocaleString()}</b></span><span class="${change > 0 ? 'is-up' : change < 0 ? 'is-down' : ''}"><small>Change</small><b>${change > 0 ? '+' : ''}${change.toLocaleString()}</b></span><span class="is-after"><small>After</small><b>${after.toLocaleString()}</b></span></div>
       ${line ? `<p class="sh-line">${esc(line)}</p>` : ''}
       <div class="sh-seg" role="tablist" aria-label="How to change it">${[['add', 'Add'], ['use', 'Use'], ['set', 'Set to']].map(([k, l]) => `<button type="button" role="tab" aria-selected="${ad.mode === k}" class="${ad.mode === k ? 'is-on' : ''}" onclick="ShipScreens.adjustMode('${k}')">${l}</button>`).join('')}</div>
-      ${ad.mode === 'set' ? '' : `<div class="sh-presets">${STEPS.map(n => `<button type="button" class="${!ad.other && Utils.n(ad.amount) === n ? 'is-on' : ''}" onclick="ShipScreens.adjustAmount(${n})">${ad.mode === 'use' ? '−' : '+'}${n}</button>`).join('')}<button type="button" class="${ad.other ? 'is-on' : ''}" onclick="ShipScreens.adjustOther()">Other</button></div>`}
+      ${ad.mode === 'set' ? '' : `<div class="sh-presets">${stepsFor(r.id).map(n => `<button type="button" onclick="ShipScreens.adjustAmount(${n})">${ad.mode === 'use' ? '−' : '+'}${n.toLocaleString()}</button>`).join('')}<button type="button" class="${ad.other ? 'is-on' : ''}" onclick="ShipScreens.adjustOther()">Other</button>${Utils.n(ad.amount) ? '<button type="button" class="sh-clear" onclick="ShipScreens.adjustClear()">Clear</button>' : ''}</div>`}
       ${custom ? `<label class="sh-field"><span>${ad.mode === 'set' ? 'Set it to' : ad.mode === 'use' ? 'How many to use' : 'How many to add'}</span><input id="shAdjustAmount" inputmode="decimal" value="${ad.mode === 'set' && !ad.touched ? now : esc(ad.amount)}" oninput="ShipScreens.adjustAmount(this.value, true)"></label>` : ''}
-      <label class="sh-field"><span>Note for the log (optional)</span><input id="shAdjustNote" value="${esc(ad.note)}" oninput="ShipScreens.adjustNote(this.value)"></label>
       <button type="button" class="sh-save" id="shAdjustSave" onclick="ShipScreens.saveAdjust()" ${change === 0 ? 'disabled' : ''}>Save</button>`;
   }
   function repaintAdjust(keepId) {
@@ -242,8 +246,10 @@ const ShipScreens = (() => {
     repaintAdjust();
     if (m === 'set') setTimeout(() => document.getElementById('shAdjustAmount')?.select(), 0);
   }
-  function adjustAmount(v, typing) { if (!ad) return; ad.amount = v === '' ? 0 : Utils.n(v); if (typing) ad.touched = true; else ad.other = false; repaintAdjust(typing ? 'shAdjustAmount' : ''); }
-  function adjustOther() { if (!ad) return; ad.other = true; ad.amount = 0; repaintAdjust(); setTimeout(() => document.getElementById('shAdjustAmount')?.focus(), 0); }
+  // A typed amount replaces; a step tap adds to what is there (v46.15).
+  function adjustAmount(v, typing) { if (!ad) return; if (typing) { ad.amount = v === '' ? 0 : Utils.n(v); ad.touched = true; } else { ad.amount = Utils.n(ad.amount) + Utils.n(v); } repaintAdjust(typing ? 'shAdjustAmount' : ''); }
+  function adjustClear() { if (!ad) return; ad.amount = 0; repaintAdjust(); }
+  function adjustOther() { if (!ad) return; ad.other = true; repaintAdjust(); setTimeout(() => { const f = document.getElementById('shAdjustAmount'); f?.focus(); f?.select?.(); }, 0); }
   function adjustNote(v) { if (ad) ad.note = v; }
   async function saveAdjust() {
     const r = Utils.getResource(ad?.id);
@@ -255,6 +261,32 @@ const ShipScreens = (() => {
     const details = { qty: `${old} → ${next}` };
     if (String(ad.note || '').trim()) details.note = String(ad.note).trim();
     await Actions.commit(`Adjusted ${r.name}`, details);
+  }
+
+  // --- v46.15: crew exhaustion, 0 to 5 (the rules stop at 5). Opened from Things
+  // to watch and from the Crew tile.
+  let ex = null;
+  function exhaustion() {
+    ex = { level: Math.max(0, Math.min(5, Utils.int(state.ship.exhaustion))) };
+    sheet('Crew exhaustion', `<div id="shExhaustSheet">${exhaustBody()}</div>`);
+  }
+  const EX_NOTE = ['Fresh: no exhaustion.', 'Tired.', 'Weary.', 'Worn down.', 'Spent: one more and the crew is done.', 'Incapacitated: the ship drops out of any chase.'];
+  function exhaustBody() {
+    const now = Math.max(0, Math.min(5, Utils.int(state.ship.exhaustion)));
+    return `<div class="sh-sheet-head"><h3>Crew exhaustion</h3></div>
+      <div class="sh-trio"><span><small>Now</small><b>${now} <small>of 5</small></b></span><span class="${ex.level > now ? 'is-down' : ex.level < now ? 'is-up' : ''}"><small>Change</small><b>${ex.level - now > 0 ? '+' : ''}${ex.level - now}</b></span><span class="is-after"><small>After</small><b>${ex.level} <small>of 5</small></b></span></div>
+      <p class="sh-line">${esc(EX_NOTE[ex.level])}</p>
+      <div class="sh-presets sh-ex-levels" role="radiogroup" aria-label="Exhaustion level">${[0, 1, 2, 3, 4, 5].map(n => `<button type="button" role="radio" aria-checked="${ex.level === n}" class="${ex.level === n ? 'is-on' : ''}" onclick="ShipScreens.exhaustSet(${n})">${n}</button>`).join('')}</div>
+      <button type="button" class="sh-save" onclick="ShipScreens.saveExhaust()" ${ex.level === now ? 'disabled' : ''}>Save</button>`;
+  }
+  function exhaustSet(n) { if (!ex) return; ex.level = Math.max(0, Math.min(5, Utils.int(n))); const el = document.getElementById('shExhaustSheet'); if (el) el.innerHTML = exhaustBody(); }
+  async function saveExhaust() {
+    if (!ex) return;
+    const old = Utils.int(state.ship.exhaustion);
+    if (ex.level === old) return;
+    state.ship.exhaustion = ex.level;
+    Modal.close();
+    await Actions.commit('Changed crew exhaustion', { exhaustion: `${old} → ${ex.level}` });
   }
 
   // --- Stores ----------------------------------------------------------------
@@ -537,5 +569,5 @@ const ShipScreens = (() => {
     return { sub, aside };
   });
 
-  return { render, part, partMode, partAmount, partLumber, savePart, adjust, adjustMode, adjustAmount, adjustOther, adjustNote, saveAdjust, stats, combat, hold, flags, mods, storesTab: () => storesTab, arc: () => arc };
+  return { render, part, partMode, partAmount, partLumber, savePart, adjust, adjustMode, adjustAmount, adjustOther, adjustClear, adjustNote, saveAdjust, exhaustion, exhaustSet, saveExhaust, stats, combat, hold, flags, mods, storesTab: () => storesTab, arc: () => arc };
 })();

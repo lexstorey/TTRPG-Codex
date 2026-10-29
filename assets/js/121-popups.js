@@ -124,7 +124,8 @@ const Popups = (() => {
       try {
         (Rules.warnings() || []).forEach(w => {
           const [head, sub] = split(w.text);
-          const act = ACTION[w.cat] || null;
+          // v46.15 (Alex): crew exhaustion opens its own editor, from the row or its button.
+          const act = /^Crew exhaustion/i.test(w.text) && typeof ShipScreens !== 'undefined' && ShipScreens.exhaustion ? ['Change', 'Modal.close(); ShipScreens.exhaustion()'] : (ACTION[w.cat] || null);
           list.push({ level: w.type === 'danger' ? 'danger' : w.type === 'warn' ? 'warn' : 'info', icon: w.cat === 'Stores' ? 'package' : LEVEL_ICON[w.type] || 'info', head, sub, act });
         });
       } catch (e) { /* a ship with nothing set yet */ }
@@ -144,7 +145,7 @@ const Popups = (() => {
   App.watchList = watchList;
   App.openAlerts = function() {
     const list = watchList();
-    const rows = list.map(w => `<div class="pp-watch is-${w.level}"><span class="pp-disc is-${w.level}">${icon(w.icon, 18)}</span>
+    const rows = list.map(w => `<div class="pp-watch is-${w.level}${w.act ? ' is-tappable' : ''}"${w.act ? ` role="button" tabindex="0" onclick="if(!event.target.closest('.pp-watch-act')){${esc(w.act[1])}}"` : ''}><span class="pp-disc is-${w.level}">${icon(w.icon, 18)}</span>
       <span class="pp-watch-text"><b>${esc(w.head)}</b>${w.sub ? `<small>${esc(w.sub)}</small>` : ''}</span>
       ${w.act ? `<button type="button" class="pp-watch-act" onclick="${esc(w.act[1])}">${esc(w.act[0])}</button>` : ''}</div>`).join('');
     Modal.open('Things to watch', `<div class="sh-sheet pp-sheet">

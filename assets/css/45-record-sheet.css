@@ -107,6 +107,8 @@ button.rs-media { cursor: pointer; }
   background: transparent; color: var(--ink); font: inherit; font-size: var(--t1);
 }
 button.rs-row { cursor: pointer; }
+/* v46.15: no rule above a section's first row (Alex: "a weird line above Take"). */
+.rs-section > .rs-row:first-child { border-top: 0; }
 .rs-row-end { display: inline-flex; align-items: center; gap: 8px; }
 .rs-row-meta { font-size: var(--t0); color: var(--muted); }
 .rs-chevron { color: var(--muted); }
@@ -117,6 +119,7 @@ button.rs-row { cursor: pointer; }
 .rs-action-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .rs-action { min-height: 44px; flex: 0 0 auto; }     /* never stretch to fill */
 .rs-edited, .rs-note { margin: 0; font-size: var(--t0); color: var(--muted); }
+.rs-note-lines { list-style: none; padding: 0; display: grid; gap: 2px; }
 
 /* The only reflow: facts beside the image once there is room for both. The
    class is emitted by Components.recordSheet when a sheet has both; before

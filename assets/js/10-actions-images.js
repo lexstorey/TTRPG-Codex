@@ -74,7 +74,7 @@ const Actions = {
       for (let i = 0; i < daysPassed; i++) {
         const burn = Rules.dailySupplyBurn();
         if (supplies.qty >= burn) supplies.qty -= burn;
-        else { supplies.qty = 0; shortageDays++; state.ship.exhaustion += 1; state.ship.morale = Math.max(0, state.ship.morale - 4); }
+        else { supplies.qty = 0; shortageDays++; state.ship.exhaustion = Math.min(5, Utils.int(state.ship.exhaustion) + 1); state.ship.morale = Math.max(0, state.ship.morale - 4); }
       }
     }
     // Fire any events whose day falls in the span we just crossed.
@@ -486,7 +486,7 @@ const Actions = {
     await Actions.commit(`${d.done ? 'Completed' : 'Reopened'} duty: ${d.name}`);
   },
   async saveShipStats() { Object.keys(state.ship.stats).forEach(k => state.ship.stats[k] = Utils.int(document.getElementById(`stat-${k}`).value)); Modal.close(); await Actions.commit('Updated ship stats', state.ship.stats); },
-  async saveCrew() { Object.assign(state.ship, { currentCrew: Utils.int(crewCurrent.value), maxCrew: Utils.int(crewMax.value), operatingCrewRequired: Utils.int(crewOperating.value), morale: Utils.int(crewMorale.value), exhaustion: Utils.int(crewExhaustion.value) }); Modal.close(); await Actions.commit('Updated crew', { currentCrew: state.ship.currentCrew }); },
+  async saveCrew() { Object.assign(state.ship, { currentCrew: Utils.int(crewCurrent.value), maxCrew: Utils.int(crewMax.value), operatingCrewRequired: Utils.int(crewOperating.value), morale: Utils.int(crewMorale.value), exhaustion: Math.max(0, Math.min(5, Utils.int(crewExhaustion.value))) }); Modal.close(); await Actions.commit('Updated crew', { currentCrew: state.ship.currentCrew }); },
   async adjustInfamyFromForm() {
     const sign = Utils.n(document.getElementById('infamyDeltaSign')?.value, 1) < 0 ? -1 : 1;
     const amount = Math.abs(Utils.int(document.getElementById('infamyDelta')?.value, 0));

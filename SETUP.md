@@ -1,3 +1,35 @@
+# v46.15 — Alex's list of twelve
+
+1. **Items** with no connections no longer show "No connections yet".
+2. The help under an item's buttons is three lines: Sell, Take, Delete.
+3. The line above "Take into a player's items" is gone.
+4. **Take** lists the players as buttons (no search box, no DM); tap one, then
+   Take Item.
+5. **Ship gold and plunder** figures are centred in their cards.
+6. and 8. Tapping gold or plunder opens the same sheet as Stores: Now ·
+   Change · After, with Add · Use · Set to. **Each step adds up**: +100 twice
+   is +200. Gold steps are +10, +100, +1,000; plunder +1, +5; stores +1,
+   +10. "Other" lets you type an amount, and Clear starts again. The +40 and
+   the log note are gone, and Add · Use · Set to no longer touches the steps.
+   The hull and lumber sheets had every row touching; they're spaced now.
+7. **The council page**: tiles are lighter than the page with a soft edge and
+   shadow, the small text is darker, and the status pills use dark colours so
+   their text reads.
+9. **Crew exhaustion** shows on the Crew tile ("exhaustion 1/5"). In Things
+   to watch, tap the exhaustion row (or Change) to set it, 0 to 5. Nothing
+   pushes it past 5 any more.
+10. **The app icon** has more room round the book. Phones keep the old icon
+    until the app is removed from the home screen and added again.
+11. The **developer-mode** message (five taps on the cloud) now shows above
+    the sync panel instead of behind it.
+12. Tapping a bottom button again **sucks the channel list back into the
+    button**, at the same speed as before.
+
+## Gate
+
+- `tools/v4615-check.py`: 0 failures.
+- Full suite compared with v46.14: see the PR.
+
 # v46.14 — Slower, visible animations
 
 - The bottom buttons press in further, and the icon pops bigger and for

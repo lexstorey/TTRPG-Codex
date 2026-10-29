@@ -63,6 +63,9 @@
   App.editCoin = function(id) {
     const def = COIN[id], res = Utils.getResource(id);
     if (!def || !res) return;
+    // v46.15 (Alex: "I hate doing math"): the Stores adjust sheet, Now · Change · After with
+    // Add · Use · Set to and steps that add up. The Set-to dialog below is no longer opened.
+    if (typeof ShipScreens !== 'undefined' && ShipScreens.adjust) return ShipScreens.adjust(id);
     const now = Utils.n(res.qty);
     Modal.open(def.title, `<div class="coin-edit" data-coin="${id}" data-now="${now}">
       <div class="coin-edit-now"><span>Now</span><b>${esc(fmt(now))} ${esc(def.unit)}</b></div>

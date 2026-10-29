@@ -136,3 +136,12 @@
 #modal .cn-actions button.cn-btn { padding: 0 10px; font-size: 14px; }
 #screen-codex .cn-card .cn-balance-line b, #screen-codex .cn-card .cn-card-text small { font-size: 13px; }
 #screen-codex .cn-card .cn-card-text b { font-size: 16px; }
+
+/* v46.15 (Alex: "almost too light, hard to read the tiles"): the tiles stand off the
+   page (lighter fill, firmer edge, a soft shadow) and the small text is darker. */
+.cn-list, .cn-balance { background: #fffaf0; border-color: #c9b78f; box-shadow: 0 1px 3px rgba(60, 40, 10, .14); }
+#modal button.cn-fold { background: #fffaf0; border-color: #c9b78f; box-shadow: 0 1px 3px rgba(60, 40, 10, .14); }
+#modal button.cn-row { border-top-color: #e6d9b8; }
+.cn-row-text b { font-size: 16px; }
+.cn-row-text small, .cn-balance-sub, .cn-balance-line, .cn-group-head span, .cn-title span, .cn-note { color: #4a3a24; }
+.cn-group-head { color: #231a10; }

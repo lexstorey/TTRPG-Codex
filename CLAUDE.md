@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v46.14**.
+Current version: **web-v46.15**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -1499,6 +1499,20 @@ hidden at once. `tools/v4612-check.py` §6.
 1.32, pill and bar 380ms, sheet in 320ms (from 60px), out 260ms (`leaveTimer` 260), pop
 class cleared at 600ms. The v46.13 Pages deployment failed (cause unseen); v46.14
 carries its changes.
+**v46.15 — Alex's list of twelve** (08b, 82, 45, 09, 51, 90, 117, 63, 121, 10, 122, 68, 110, 57,
+67; `tools/app-icons-build.py`). `recordSheet` takes `quietEmpty` (no empty-connections
+block, items) and an array `note` (`.rs-note-lines`); a section's first `.rs-row` has no
+top rule. `Forms.takeLoot` draws `.take-owner` buttons (players only) over a hidden
+`#takeOwner`. **`App.editCoin` opens `ShipScreens.adjust`** (the old Set-to dialog code
+is left, unreached); adjust steps add up (`adjustAmount` adds, typing replaces,
+`adjustClear`), per-id `STEPS_FOR` (gold 10/100/1000, plunder 1/5, others 1/10), no log
+note, no "Edit the store" for coins. `#shPartSheet/#shAdjustSheet/#shExhaustSheet` get the
+sheet's 12px gap (they wrap their rows, so `.sh-sheet`'s gap never reached them).
+`ShipScreens.exhaustion()` (0–5), opened from Things to watch (rows with an action are
+tappable); 10's supply shortage and the crew form clamp at 5. Council pills use `ink`.
+`body.cb-sheet-open #toast.tst` is z 160. A leaving channels sheet takes
+`transform-origin` at the lit `.nv-slot` and `nv-sheet-out` scales it to .04 (260ms).
+Icons: `any` at 82%, separate `android-chrome-maskable-*` at 68%. `tools/v4615-check.py`.
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still
 built, but Alex no longer needs its link.
 

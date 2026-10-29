@@ -879,7 +879,9 @@ var holdingsPane = 'all';       // all | ships | islands
         remove: `Forms.removeLoot('${esc(it.id)}')`
       },
       edited: Components.recordEdited(it),
-      note: "Sell adds the agreed amount to the ship's gold. Take moves it into a player's own items. Delete removes it without tracking anything — lost, destroyed, or given away."
+      // v46.15 (Alex): one line each, and no "No connections yet" on an item.
+      quietEmpty: true,
+      note: ["Sell — converts it into the ship's gold.", "Take — moves it into a player's items.", 'Delete — removes it, for things that are lost.']
     }));
   };
   const itemTypeKey = item => String(item.type || 'Other').trim().toLocaleLowerCase() || 'other';
@@ -1057,6 +1059,7 @@ var holdingsPane = 'all';       // all | ships | islands
         remove: `Actions.deletePlayerItem('${esc(it.id)}')`
       },
       edited: Components.recordEdited(it),
+      quietEmpty: true,
       note: 'Delete removes it entirely \u2014 sold on, or lost.'
     }));
   };
