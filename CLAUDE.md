@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v46.18**.
+Current version: **web-v46.19**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -1544,6 +1544,15 @@ tap it was ~190ms at 4× CPU throttle (laying out 2,400 copied nodes, plus switc
 box on with `visibility`, which restyles them all); prepped, the close is ~34ms (14–25
 without the genie). Text crossing two bands looks slightly sheared, inherent to strips.
 `tools/v4615-check.py` §12; `v4612` §6 retargeted.
+**v46.19 — two little things** (63, 64). Favour's empty dots drew at their button's right
+edge: 04's `.favour-stop` has `justify-content: flex-end`, and 63's `place-items: center`
+centres the dot in its 10px grid track but not the track in the button; the tokens are
+`position: absolute; left: 50%`, so they lined up and hid it. 63 adds `place-content:
+center`. Crafting's counts: `.cl-craft-sum` is `align-items: baseline` and `nowrap` (the
+Finished button's 32px min-height centred its text lower, and a narrow phone wrapped it),
+`.cl-craft-bar` wraps and `.cl-new` has `margin-left: auto`, so New project drops below
+when the row can't hold both. **Trap:** a check that measures the berth *buttons* passes
+on the broken build — measure the dots' pixels. `tools/v4619-check.py`.
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still
 built, but Alex no longer needs its link.
 

@@ -1,3 +1,22 @@
+# v46.19 — Two little things
+
+1. **Ship › Favour:** the empty dots now sit under their icons. Each dot was
+   drawn at the right edge of its button, about 17px right of the icon, while
+   the faces (placed on the button itself) lined up.
+2. **Calendar › Crafting:** "1 finished" sits on the same line as "on the go"
+   and "ready". The three counts now always stay together on one line; if the
+   screen is too narrow for them and New project, the button moves under
+   them instead.
+
+## Gate
+
+- `tools/v4619-check.py` (new): dots measured by pixel under each icon at
+  360, 390 and 1280px, as a player and as the DM (worst 1.4px; 17–18px before
+  the fix); the counts on one baseline; New project on screen. It fails on
+  v46.18 and passes now.
+- `v4601`, `v4602`, `v4615`: 0 failures. `spacing-check`: nothing cramped or
+  cut off.
+
 # v46.18 — The genie, for real
 
 - Tapping a bottom button again now squeezes the channel list itself into the
