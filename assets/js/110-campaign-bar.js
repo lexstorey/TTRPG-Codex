@@ -104,29 +104,82 @@ const CampaignBar = (() => {
   // --- sheets ---------------------------------------------------------------
   // v46.12: a group's channels drop back into the bar when closed (260ms since v46.14); a sheet
   // opened meanwhile cancels the drop.
-  let leaveTimer = 0, leaveAnim = null;
-  // The genie's outline at four moments (v46.17), every frame the same commands so they
-  // interpolate: rounded top corners, sides that bend into the neck (nl..nr at ny).
-  const genieFrames = (w, h, gx, gy, gw) => {
-    const mix = (a, z, k) => a + (z - a) * k, f = n => n.toFixed(1);
-    const shape = (k, top, rad, bend) => {
-      const nl = mix(0, gx - gw, k), nr = mix(w, gx + gw, k), ny = mix(h, gy, k);
-      const l = mix(0, nl, bend), rt = mix(w, nr, bend), t = top;
-      const rr = Math.min(rad, (rt - l) / 2, Math.max(1, (ny - t) / 2));
-      const c1 = t + rr + (ny - t - rr) * .5, c2 = ny - (ny - t) * .3;
-      return `path('M ${f(l + rr)} ${f(t)} L ${f(rt - rr)} ${f(t)} Q ${f(rt)} ${f(t)} ${f(rt)} ${f(t + rr)} C ${f(rt)} ${f(c1)} ${f(nr)} ${f(c2)} ${f(nr)} ${f(ny)} L ${f(nl)} ${f(ny)} C ${f(nl)} ${f(c2)} ${f(l)} ${f(c1)} ${f(l)} ${f(t + rr)} Q ${f(l)} ${f(t)} ${f(l + rr)} ${f(t)} Z')`;
-    };
-    return [
-      { offset: 0, clipPath: shape(0, 0, 22, 0), opacity: 1 },
-      { offset: .4, clipPath: shape(1, gy * .06, 22, .1), opacity: 1 },
-      { offset: .75, clipPath: shape(1, gy * .55, 14, .6), opacity: 1 },
-      { offset: 1, clipPath: shape(1, gy - 4, 3, 1), opacity: .6 },
-    ];
+  let leaveTimer = 0, leaveFx = null, prepTimer = 0, prepped = null;
+  // The genie (v46.18, Alex chose "strips"): the list itself squeezes into its button. For
+  // the close the sheet is copied into STRIPS bands laid over it; each band is narrowed and
+  // moved onto a funnel whose neck is the button (gx centre, gy top, gw half width, in the
+  // sheet's pixels) and cut to a trapezoid so the outline stays smooth, while the whole list
+  // slides down through the neck and under the bar. The sheet waits, invisible, underneath.
+  // Laying out 40 copies costs ~35ms (~140ms on a slow phone), so prep() builds them, hidden,
+  // once the sheet has risen; the close only starts the animation.
+  const STRIPS = 40, FRAMES = 20;
+  const unprep = () => { clearTimeout(prepTimer); if (prepped) { prepped.anims.forEach(a => a.cancel()); prepped.box.remove(); prepped = null; } };
+  const sheetKey = r => [r.left, r.top, r.width, r.height].map(v => Math.round(v)).join(',');
+  // The neck: the lit button's centre (gx), top (gy) and half width (gw) in the sheet's pixels.
+  const neck = sheet => {
+    const btn = document.querySelector('.nv-slot.is-on') || document.querySelector('.nv-slot[aria-expanded="true"]');
+    const r = sheet.getBoundingClientRect();
+    const b = btn ? btn.getBoundingClientRect() : { left: r.left + r.width / 2 - 30, width: 60, top: r.bottom - 40, height: 40 };
+    const n = { r, gx: Math.round(b.left + b.width / 2 - r.left), gy: Math.round(b.top + 4 - r.top), gw: Math.round(b.width / 2) };
+    n.key = sheetKey(r);
+    return n;
+  };
+  // Builds the strips and their animations, paused on the first frame and invisible.
+  const prep = sheet => {
+    unprep();
+    const n = neck(sheet), { r, gx, gy, gw } = n, w = r.width, h = r.height, sh = h / STRIPS, f = v => v.toFixed(1);
+    const box = document.createElement('div');
+    box.className = 'cb-genie'; box.setAttribute('aria-hidden', 'true'); box.inert = true;
+    box.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${w}px;height:${h}px;z-index:145;pointer-events:none;opacity:0;`;
+    const copy = sheet.cloneNode(true);
+    copy.removeAttribute('id'); copy.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+    copy.classList.remove('cb-leaving');
+    copy.style.cssText = `position:absolute;left:0;top:0;right:auto;bottom:auto;width:${w}px;height:${h}px;max-height:none;margin:0;transform:none;animation:none;box-shadow:none;`;
+    const strips = [];
+    for (let i = 0; i < STRIPS; i++) {
+      const strip = document.createElement('div');
+      strip.style.cssText = `position:absolute;left:0;top:${f(i * sh - 1)}px;width:${w}px;height:${f(sh + 3)}px;overflow:hidden;transform-origin:50% 50%;will-change:transform,clip-path;`;
+      const c = copy.cloneNode(true); c.style.top = `${f(1 - i * sh)}px`;
+      strip.appendChild(c); box.appendChild(strip); strips.push(strip);
+    }
+    document.body.appendChild(box);
+    box.querySelectorAll('.cb-sheet').forEach(c => { c.scrollTop = sheet.scrollTop; });
+    const ramp = (a, z, p) => { const k = Math.min(1, Math.max(0, (p - a) / (z - a))); return k * k * (3 - 2 * k); };
+    // the funnel's centre and half width at height y, at progress p
+    const at = (y, p) => { const k = ramp(0, .45, p) * Math.pow(Math.min(1, Math.max(0, y / gy)), 2.2); return { c: w / 2 + (gx - w / 2) * k, hw: w / 2 + (gw - w / 2) * k }; };
+    const anims = strips.map((strip, i) => {
+      const frames = [];
+      for (let k = 0; k < FRAMES; k++) {
+        const p = k / (FRAMES - 1), d = ramp(.2, 1, p) * gy;
+        const y0 = i * sh + d, y1 = y0 + sh, t = at(y0, p), b = at(y1, p);
+        // the band is scaled to cover both its edges, then trimmed to the funnel
+        const L = Math.min(t.c - t.hw, b.c - b.hw), R = Math.max(t.c + t.hw, b.c + b.hw);
+        const cx = (L + R) / 2, sx = Math.max(.001, (R - L) / w);
+        const lx = X => f(w / 2 + (X - cx) / sx);
+        frames.push({ offset: p, transform: `translate(${f(cx - w / 2)}px, ${f(d)}px) scaleX(${sx.toFixed(4)})`,
+          clipPath: `polygon(${lx(t.c - t.hw)}px 0px, ${lx(t.c + t.hw)}px 0px, ${lx(b.c + b.hw)}px 100%, ${lx(b.c - b.hw)}px 100%)`,
+          opacity: y0 >= gy ? 0 : 1 });
+      }
+      const a = strip.animate(frames, { duration: 260, easing: 'cubic-bezier(.35, .55, .4, 1)', fill: 'forwards' });
+      a.pause(); a.currentTime = 0;
+      return a;
+    });
+    prepped = { box, anims, n, key: n.key, html: sheet.innerHTML, scroll: sheet.scrollTop };
+  };
+  // The button is measured when the strips are built: by the close it is pressed (scaled),
+  // and it cannot move while the sheet is open.
+  const genie = sheet => {
+    if (!prepped || prepped.key !== sheetKey(sheet.getBoundingClientRect()) || prepped.html !== sheet.innerHTML || prepped.scroll !== sheet.scrollTop) prep(sheet);
+    const { box, anims, n } = prepped; prepped = null;
+    box.style.opacity = '1';
+    sheet.style.visibility = 'hidden';
+    anims.forEach(a => a.play());
+    return { box, n, stop() { anims.forEach(a => a.cancel()); box.remove(); sheet.style.visibility = ''; } };
   };
   const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   function show(kind, html, label) {
     const sheet = document.getElementById('cbSheet');
-    clearTimeout(leaveTimer); if (leaveAnim) { leaveAnim.cancel(); leaveAnim = null; } sheet.inert = false; document.getElementById('cbBackdrop').classList.remove('cb-leaving');
+    clearTimeout(leaveTimer); if (leaveFx) { leaveFx.stop(); leaveFx = null; } unprep(); sheet.inert = false; document.getElementById('cbBackdrop').classList.remove('cb-leaving');
     sheet.className = `cb-sheet cb-sheet-${kind}`;
     sheet.setAttribute('aria-label', label);
     sheet.innerHTML = html;
@@ -147,6 +200,11 @@ const CampaignBar = (() => {
       const nav = document.querySelector('.bottom-nav');
       sheet.style.top = ''; sheet.style.left = '';
       sheet.style.bottom = `${nav ? Math.max(0, window.innerHeight - nav.getBoundingClientRect().top) + 8 : 88}px`;
+      // v46.18: once it has risen (320ms), build the genie's strips while nothing is moving.
+      if (!calm()) prepTimer = setTimeout(() => {
+        const go = () => { if (open === 'channels' && !sheet.hidden) prep(sheet); };
+        if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 400 }); else go();
+      }, 360);
     } else { sheet.style.top = ''; sheet.style.left = ''; }
     if (kind !== 'channels') sheet.style.bottom = '';
   }
@@ -298,23 +356,19 @@ const CampaignBar = (() => {
       open = '';
       const sheet = document.getElementById('cbSheet');
       const backdrop = document.getElementById('cbBackdrop');
-      const hide = () => { if (leaveAnim) { leaveAnim.cancel(); leaveAnim = null; } sheet.hidden = true; sheet.innerHTML = ''; ['--gx', '--gy', '--gw'].forEach(k => sheet.style.removeProperty(k)); sheet.classList.remove('cb-leaving'); backdrop.hidden = true; backdrop.classList.remove('cb-leaving'); };
+      const hide = () => { if (leaveFx) { leaveFx.stop(); leaveFx = null; } unprep(); sheet.hidden = true; sheet.innerHTML = ''; ['--gx', '--gy', '--gw'].forEach(k => sheet.style.removeProperty(k)); sheet.classList.remove('cb-leaving'); backdrop.hidden = true; backdrop.classList.remove('cb-leaving'); };
       clearTimeout(leaveTimer);
       if (sheet.classList.contains('cb-sheet-channels') && !sheet.hidden && !calm()) {
         // v46.16 (Alex: "shrinking, not sucked"): a genie, the sheet poured into its button.
-        // v46.17 (Alex: "a bit square"): the outline is a path with rounded top corners and
-        // Bezier sides that bend into the neck, so it reads as a trumpet, not a funnel. --gx is
-        // the button's centre, --gy its top and --gw its half width, in the sheet's own pixels.
-        const btn = document.querySelector('.nv-slot.is-on') || document.querySelector('.nv-slot[aria-expanded="true"]');
-        const r = sheet.getBoundingClientRect();
-        const b = btn ? btn.getBoundingClientRect() : { left: r.left + r.width / 2 - 30, width: 60, top: r.bottom - 40, height: 40 };
-        const gx = Math.round(b.left + b.width / 2 - r.left), gy = Math.round(b.top + 4 - r.top), gw = Math.round(b.width / 2);
+        // v46.17 rounded it; v46.18 squeezes the list itself (genie(), above). --gx is the
+        // button's centre, --gy its top and --gw its half width, in the sheet's own pixels.
+        try { leaveFx = genie(sheet); } catch (e) { leaveFx = null; document.querySelectorAll('.cb-genie').forEach(g => g.remove()); sheet.style.visibility = ''; }
+        const { gx, gy, gw } = leaveFx ? leaveFx.n : neck(sheet);
         sheet.style.setProperty('--gx', `${gx}px`);
         sheet.style.setProperty('--gy', `${gy}px`);   // the neck sits at the button's top edge, so the pour shows
         sheet.style.setProperty('--gw', `${gw}px`);
         sheet.classList.add('cb-leaving'); backdrop.classList.add('cb-leaving');
         sheet.inert = true;
-        try { leaveAnim = sheet.animate(genieFrames(r.width, r.height, gx, gy, gw), { duration: 260, easing: 'cubic-bezier(.35, .55, .4, 1)', fill: 'forwards' }); } catch (e) { leaveAnim = null; }
         leaveTimer = setTimeout(() => { sheet.inert = false; hide(); }, 260);
       } else hide();
       document.body.classList.remove('cb-sheet-open');

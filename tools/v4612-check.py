@@ -82,7 +82,7 @@ def main():
             # 6 the channels sheet
             pg.evaluate("() => { CampaignBar.close(); App.go('codex'); }")
             pg.wait_for_timeout(400)
-            SH = "() => { const s = document.getElementById('cbSheet'); return { hidden: s.hidden, leaving: s.classList.contains('cb-leaving'), inert: !!s.inert, anim: getComputedStyle(s).animationName, genie: s.getAnimations().some(x => !x.animationName && x.playState === 'running'), open: CampaignBar.current() }; }"
+            SH = "() => { const s = document.getElementById('cbSheet'); return { hidden: s.hidden, leaving: s.classList.contains('cb-leaving'), inert: !!s.inert, anim: getComputedStyle(s).animationName, genie: !!document.querySelector('.cb-genie') && document.getAnimations().some(x => !x.animationName && x.playState === 'running'), open: CampaignBar.current() }; }"
             pg.click('.nv-slot[data-group="codex"]')
             pg.wait_for_timeout(40)
             a = pg.evaluate(SH)

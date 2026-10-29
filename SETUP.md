@@ -1,3 +1,24 @@
+# v46.18 — The genie, for real
+
+- Tapping a bottom button again now squeezes the channel list itself into the
+  button: the rows narrow and bend as they pour down through it, as a window
+  does when it minimises on a Mac. Before, the list kept its shape and was
+  trimmed by the funnel. Same speed as v46.17 (a quarter of a second). Phones
+  set to reduce motion get no animation.
+- How: while the list is open, the app quietly makes 40 thin copies of it,
+  one band each, and on the close it narrows and moves each band along the
+  funnel. Making them ahead of time is what keeps the tap instant: built at
+  the moment of the tap, they held up a slow phone for about a fifth of a
+  second; prepared ahead, the close costs about 34ms at a slow phone's speed
+  (14 to 25ms with no animation at all).
+
+## Gate
+
+- `tools/v4615-check.py` §12 (part way, the list is in strips that narrow to
+  the button; afterwards the strips are gone and the list is back): 0 failures.
+- `v4612` §6 retargeted to the strips: 0 failures. `v4608`, `v4507`, `v4508`,
+  `v45081`, `v4609`: 0 failures. `globals-check`: clean.
+
 # v46.17 — A rounder pour
 
 - Closing a channel list no longer looks like a square funnel: the list keeps

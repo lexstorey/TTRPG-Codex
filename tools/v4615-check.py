@@ -18,7 +18,7 @@ tools/v4615-check.py — v46.15 (Alex's list of twelve, 2026-10-29).
   10 the maskable icons are their own files with room round the book
   11 a toast shows above the sync sheet (developer mode's five taps)
   12 a channels sheet pours through a funnel into its button when closed (v46.16);
-     the funnel is rounded, curved sides and corners (v46.17)
+     the funnel is rounded (v46.17); the list itself squeezes into it, in strips (v46.18)
   13 no script errors
 
 Synthetic records only. Run:  python3 -m http.server 8899   (app root)
@@ -202,15 +202,18 @@ def main():
         pg.wait_for_timeout(40)
         r = pg.evaluate("""() => { const s = document.getElementById('cbSheet'), b = document.querySelector('.nv-slot[data-group="codex"]').getBoundingClientRect(), sr = s.getBoundingClientRect();
           const gx = parseFloat(s.style.getPropertyValue('--gx')), gy = parseFloat(s.style.getPropertyValue('--gy'));
-          return { anim: s.getAnimations().some(a => !a.animationName && a.effect && a.effect.getKeyframes().some(k => k.clipPath)), leaving: s.classList.contains('cb-leaving'), dx: Math.round(Math.abs(b.left + b.width / 2 - (sr.left + gx))), dy: Math.round(Math.abs(b.top + 4 - (sr.top + gy))) }; }""")
+          return { anim: document.querySelectorAll('.cb-genie > div').length === 40 && getComputedStyle(s).visibility === 'hidden', leaving: s.classList.contains('cb-leaving'), dx: Math.round(Math.abs(b.left + b.width / 2 - (sr.left + gx))), dy: Math.round(Math.abs(b.top + 4 - (sr.top + gy))) }; }""")
         check("12 closing pours the sheet through a funnel into its button (v46.16)", r["leaving"] and r["anim"] and r["dx"] <= 2 and r["dy"] <= 6, str(r))
         # half way through, the bottom of the shape is pinched to the button's width
-        pg.evaluate("() => document.getAnimations().forEach(a => { if (!a.animationName && a.effect && a.effect.target && a.effect.target.id === 'cbSheet') { a.pause(); a.currentTime = 130; } })")
-        clip = pg.evaluate("() => getComputedStyle(document.getElementById('cbSheet')).clipPath")
-        check("12 half way, the sheet is cut into a rounded funnel (a clip-path path of curves, v46.17)", clip.startswith("path(") and " C " in clip and " Q " in clip, clip[:120])
-        pg.evaluate("() => document.getAnimations().forEach(a => { if (!a.animationName && a.effect && a.effect.target && a.effect.target.id === 'cbSheet') a.play(); })")
+        pg.evaluate("() => document.getAnimations().forEach(a => { if (!a.animationName) { a.pause(); a.currentTime = 100; } })")
+        g = pg.evaluate("""() => { const b = document.querySelector('.nv-slot[data-group="codex"]').getBoundingClientRect();
+          const rs = [...document.querySelectorAll('.cb-genie > div')].filter(d => getComputedStyle(d).opacity > .5).map(d => d.getBoundingClientRect());
+          const top = rs[0], low = rs[rs.length - 1];
+          return { n: rs.length, topW: Math.round(top.width), lowW: Math.round(low.width), lowX: Math.round(low.left + low.width / 2), btnX: Math.round(b.left + b.width / 2), rows: !!document.querySelector('.cb-genie .cb-sheet') }; }""")
+        check("12 part way, the list is drawn in strips that narrow towards the button (v46.18)", g["rows"] and g["n"] > 5 and g["lowW"] < g["topW"] * .7 and abs(g["lowX"] - g["btnX"]) < 40, str(g))
+        pg.evaluate("() => document.getAnimations().forEach(a => { if (!a.animationName) a.play(); })")
         pg.wait_for_timeout(400)
-        check("12 then it is gone", pg.evaluate("() => document.getElementById('cbSheet').hidden"))
+        check("12 then it is gone, strips and all", pg.evaluate("() => document.getElementById('cbSheet').hidden && !document.querySelector('.cb-genie') && !document.getElementById('cbSheet').style.visibility"))
         ctx.close()
 
         check("13 no script errors", not errs, "; ".join(errs[:3]))
