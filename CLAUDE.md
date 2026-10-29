@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v46.15**.
+Current version: **web-v46.16**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -1513,6 +1513,13 @@ tappable); 10's supply shortage and the crew form clamp at 5. Council pills use 
 `body.cb-sheet-open #toast.tst` is z 160. A leaving channels sheet takes
 `transform-origin` at the lit `.nv-slot` and `nv-sheet-out` scales it to .04 (260ms).
 Icons: `any` at 82%, separate `android-chrome-maskable-*` at 68%. `tools/v4615-check.py`; `v4301` and `v4601` retargeted.
+**v46.16 — the genie** (110, 57; Alex: "shrinking, not sucked"). Closing a channels
+sheet sets `--gx` (button centre), `--gy` (button top + 4) and `--gw` (half width) on
+`#cbSheet` in its own pixels; `nv-sheet-out` animates an eight-point `clip-path` polygon:
+the bottom pinches to the neck, the sides taper, the top is pulled down through it (260ms,
+`cubic-bezier(.4, 0, .7, .6)`). Content is clipped, not warped. To film it, hold the 260ms
+`leaveTimer` (it hides the sheet in real time even while the animation is paused).
+`tools/v4615-check.py` §12.
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still
 built, but Alex no longer needs its link.
 

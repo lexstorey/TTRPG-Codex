@@ -280,15 +280,18 @@ const CampaignBar = (() => {
       open = '';
       const sheet = document.getElementById('cbSheet');
       const backdrop = document.getElementById('cbBackdrop');
-      const hide = () => { sheet.hidden = true; sheet.innerHTML = ''; sheet.style.transformOrigin = ''; sheet.classList.remove('cb-leaving'); backdrop.hidden = true; backdrop.classList.remove('cb-leaving'); };
+      const hide = () => { sheet.hidden = true; sheet.innerHTML = ''; ['--gx', '--gy', '--gw'].forEach(k => sheet.style.removeProperty(k)); sheet.classList.remove('cb-leaving'); backdrop.hidden = true; backdrop.classList.remove('cb-leaving'); };
       clearTimeout(leaveTimer);
       if (sheet.classList.contains('cb-sheet-channels') && !sheet.hidden && !calm()) {
-        // v46.15 (Alex): sucked back into the button it came from, not just dropped.
+        // v46.16 (Alex: "shrinking, not sucked"): a genie. 57's keyframes cut the sheet into a
+        // funnel whose neck is the button, then pull it down through it. --gx is the
+        // button's centre, --gy its top and --gw its half width, in the sheet's own pixels.
         const btn = document.querySelector('.nv-slot.is-on') || document.querySelector('.nv-slot[aria-expanded="true"]');
-        if (btn) {
-          const b = btn.getBoundingClientRect(), r = sheet.getBoundingClientRect();
-          sheet.style.transformOrigin = `${Math.round(b.left + b.width / 2 - r.left)}px ${Math.round(b.top + b.height / 2 - r.top)}px`;
-        }
+        const r = sheet.getBoundingClientRect();
+        const b = btn ? btn.getBoundingClientRect() : { left: r.left + r.width / 2 - 30, width: 60, top: r.bottom - 40, height: 40 };
+        sheet.style.setProperty('--gx', `${Math.round(b.left + b.width / 2 - r.left)}px`);
+        sheet.style.setProperty('--gy', `${Math.round(b.top + 4 - r.top)}px`);   // the neck sits at the button's top edge, so the pour shows
+        sheet.style.setProperty('--gw', `${Math.round(b.width / 2)}px`);
         sheet.classList.add('cb-leaving'); backdrop.classList.add('cb-leaving');
         sheet.inert = true;
         leaveTimer = setTimeout(() => { sheet.inert = false; hide(); }, 260);

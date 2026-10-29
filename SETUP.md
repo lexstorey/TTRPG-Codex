@@ -1,3 +1,16 @@
+# v46.16 — Sucked in, properly
+
+- Tapping a bottom button again now pinches its channel list into a funnel
+  whose neck is the button, then pours the list down through it, like a
+  window minimising on a Mac. Same speed as before (about a quarter of a
+  second). Phones set to reduce motion get no animation.
+
+## Gate
+
+- `tools/v4615-check.py` §12 (the funnel's neck sits on the button; half way
+  the sheet is cut to a funnel): 0 failures.
+- `v4612`, `v4608`, `v4507`, `v4508`, `v45081`, `v4609`: 0 failures.
+
 # v46.15 — Alex's list of twelve
 
 1. **Items** with no connections no longer show "No connections yet".
