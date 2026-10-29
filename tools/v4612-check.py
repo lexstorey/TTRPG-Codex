@@ -82,7 +82,7 @@ def main():
             # 6 the channels sheet
             pg.evaluate("() => { CampaignBar.close(); App.go('codex'); }")
             pg.wait_for_timeout(400)
-            SH = "() => { const s = document.getElementById('cbSheet'); return { hidden: s.hidden, leaving: s.classList.contains('cb-leaving'), inert: !!s.inert, anim: getComputedStyle(s).animationName, open: CampaignBar.current() }; }"
+            SH = "() => { const s = document.getElementById('cbSheet'); return { hidden: s.hidden, leaving: s.classList.contains('cb-leaving'), inert: !!s.inert, anim: getComputedStyle(s).animationName, genie: s.getAnimations().some(x => !x.animationName && x.playState === 'running'), open: CampaignBar.current() }; }"
             pg.click('.nv-slot[data-group="codex"]')
             pg.wait_for_timeout(40)
             a = pg.evaluate(SH)
@@ -92,7 +92,7 @@ def main():
                 pg.click('.nv-slot[data-group="codex"]')
                 pg.wait_for_timeout(40)
                 a = pg.evaluate(SH)
-                check("6 a second tap drops them back (still drawn, leaving)", not a["hidden"] and a["leaving"] and a["anim"] == "nv-sheet-out" and a["open"] == "", str(a))
+                check("6 a second tap drops them back (still drawn, leaving)", not a["hidden"] and a["leaving"] and a["genie"] and a["open"] == "", str(a))
                 pg.wait_for_timeout(400)
                 a = pg.evaluate(SH)
                 check("6 then they are gone", a["hidden"] and not a["leaving"] and not a["inert"], str(a))

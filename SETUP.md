@@ -1,3 +1,19 @@
+# v46.17 — A rounder pour
+
+- Closing a channel list no longer looks like a square funnel: the list keeps
+  rounded top corners and its sides curve smoothly into the button, like a
+  trumpet. It also starts moving straight away, as the opening does, instead
+  of easing in, so it feels quicker; it is done in about a fifth of a second
+  (the whole thing is still a quarter of a second). Phones set to reduce
+  motion get no animation.
+
+## Gate
+
+- `tools/v4615-check.py` §12 (the neck sits on the button; half way the clip
+  is a path of curves and rounded corners): 0 failures.
+- `v4612` §6 retargeted (the close is a Web Animation now, not a CSS keyframe):
+  0 failures. `v4608`, `v4507`, `v4508`, `v45081`, `v4609`: 0 failures.
+
 # v46.16 — Sucked in, properly
 
 - Tapping a bottom button again now pinches its channel list into a funnel
