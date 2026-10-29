@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v46.17**.
+Current version: **web-v46.18**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -1527,6 +1527,22 @@ sides that bend into the neck, the same commands in all four frames so they inte
 260ms, `cubic-bezier(.35, .55, .4, 1)` (starts at once, like the opening, rather than
 easing in). `show()` and `hide()` cancel it (`leaveAnim`); 57's `.cb-leaving` only stops
 taps. A frame-grab script must pause `document.getAnimations()` with no `animationName`.
+`tools/v4615-check.py` §12; `v4612` §6 retargeted.
+**v46.18 — the genie, for real** (110; Alex chose "strips" over a WebGL library). The
+v46.17 path clip is gone. `prep(sheet)` copies the sheet into `.cb-genie` (fixed over
+it, z 145, `opacity: 0`): `STRIPS` 40 bands, each an `overflow: hidden` div holding a
+whole copy (ids stripped) offset to its band, and their Web Animations (`FRAMES` 20:
+`translate` + `scaleX` covering the band's top and bottom funnel widths, a trapezoid
+`clip-path` trimming it to the funnel, opacity 0 once past the neck), paused at 0. The
+funnel: half width and centre bend towards the neck by `ramp(0, .45)·(y/gy)^2.2`; the
+list slides down `ramp(.2, 1)·gy`. `show()` schedules `prep` 360ms after a channels
+sheet opens (idle callback), and the neck is measured then, because by the close the
+tapped button is pressed (scaled) and would read wrong. `genie()` reuses it unless the
+sheet's rect, html or scroll changed, shows the box, hides the sheet (`visibility`) and
+plays; `stop()`/`unprep()` clean up from `show()` and `hide()`. **Costs:** built at the
+tap it was ~190ms at 4× CPU throttle (laying out 2,400 copied nodes, plus switching the
+box on with `visibility`, which restyles them all); prepped, the close is ~34ms (14–25
+without the genie). Text crossing two bands looks slightly sheared, inherent to strips.
 `tools/v4615-check.py` §12; `v4612` §6 retargeted.
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still
 built, but Alex no longer needs its link.
