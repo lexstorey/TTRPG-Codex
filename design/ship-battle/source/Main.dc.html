@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Battle, ship combat</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#845c0f}a:hover{color:#5c3f08}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; display: flex; flex-direction: column; background: #33261b; font-family: Inter, system-ui, sans-serif; color: #231a10; overflow: hidden">
+  <header style="display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 12px; background: #1f1712; border-bottom: 1px solid #3a2a1d; flex-shrink: 0">
+    <button type="button" aria-label="The Shackles, campaign menu" style="flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 0 4px; background: none; border: 0; color: #e8c069; font-size: 18px; font-weight: 700; text-align: left; cursor: pointer">The Shackles ⌄</button>
+    <button type="button" aria-label="Day 140, pass time" style="min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid #6e5b40; background: #2a1e15; color: #f1e4c4; font-size: 14px; font-weight: 600; cursor: pointer">Day 140</button>
+    <button type="button" aria-label="Cloud live" style="display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; border: 1px solid #4a3a28; background: #2a1e15; cursor: pointer"><span style="width: 10px; height: 10px; border-radius: 999px; background: #4fb06b"></span></button>
+  </header>
+  <section aria-label="Ship" style="background: #2a1e15; padding: 8px 14px 0; flex-shrink: 0">
+    <div style="display: flex; align-items: baseline; gap: 8px"><h1 style="margin: 0; font-size: 19px; font-weight: 700; color: #f1e4c4">The Eternal</h1><span style="font-size: 13px; color: #bfae8c">Captain Guy</span></div>
+    <nav aria-label="Ship channels" style="display: flex; gap: 14px; padding: 8px 2px 0; white-space: nowrap; overflow: hidden">
+      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="6"><a href="#" aria-current="{{t.current}}" style="{{t.style}}">{{t.label}}</a></sc-for>
+    </nav>
+  </section>
+  <div style="flex-shrink: 0; background: #2a1e15; border-top: 1px solid #3a2a1d; border-bottom: 1px solid #3a2a1d; padding: 6px 12px 8px; display: flex; flex-direction: column; gap: 6px">
+    <div role="group" aria-label="The ship at a glance" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px">
+      <sc-for list="{{vitals}}" as="v" hint-placeholder-count="6">
+        <a href="#" aria-label="{{v.aria}}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 40px; border-radius: 9px; border: 1px solid #4a3a28; background: #33261b; text-decoration: none"><span style="font-size: 11px; color: #bfae8c">{{v.label}}</span><span style="{{v.style}}">{{v.value}}</span></a>
+      </sc-for>
+    </div>
+    <nav aria-label="Battle stage" style="display: flex; gap: 4px; overflow: hidden">
+      <sc-for list="{{stages}}" as="s" hint-placeholder-count="5"><a href="#" aria-current="{{s.current}}" style="{{s.style}}">{{s.label}}</a></sc-for>
+    </nav>
+    <span style="font-size: 11px; color: #bfae8c">Alana moved everyone to Ship combat · 2 min ago</span>
+  </div>
+
+  <main style="flex: 1 1 auto; overflow: hidden; padding: 10px 12px; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 4px 6px 4px 12px; border-radius: 12px; border: 1px solid #4a3a28; background: #2a1e15; color: #f1e4c4">
+      <span style="font-size: 15px; font-weight: 700">Round 3</span>
+      <button type="button" aria-label="Back a round" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid #6e5b40; background: transparent; color: #e8c069; font-size: 18px; cursor: pointer">−</button>
+      <button type="button" aria-label="Next round" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid #6e5b40; background: transparent; color: #e8c069; font-size: 18px; cursor: pointer">+</button>
+      <span aria-hidden="true" style="width: 1px; height: 28px; background: #4a3a28; margin: 0 2px"></span>
+      <svg width="26" height="26" viewBox="0 0 26 26" role="img" aria-label="Wind from the northeast" style="flex-shrink: 0"><circle cx="13" cy="13" r="11" fill="none" stroke="#6e5b40"></circle><path d="M19 7 L8 18 M8 18 L9 12 M8 18 L14 17" stroke="#e8c069" stroke-width="2.2" stroke-linecap="round" fill="none"></path></svg>
+      <span style="flex: 1 1 auto; font-size: 14px; font-weight: 600">Wind NE</span>
+      <button type="button" style="min-height: 40px; padding: 0 10px; border-radius: 10px; border: 1px solid #6e5b40; background: transparent; color: #e8c069; font-size: 13px; font-weight: 700; cursor: pointer">Roll</button>
+    </div>
+
+    <section aria-labelledby="turnH" style="border-radius: 14px; border: 1px solid #ddd0ab; background: #efe4c3; overflow: hidden">
+      <h2 id="turnH" style="margin: 0; padding: 10px 12px 4px; font-size: 13px; font-weight: 700; color: #5c4a30">Our turn</h2>
+      <sc-for list="{{turn}}" as="t" hint-placeholder-count="4">
+        <a href="{{t.href}}" style="display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 4px 12px; border-top: 1px solid #ddd0ab; color: #231a10; text-decoration: none">
+          <span style="{{t.mark}}">{{t.markText}}</span>
+          <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column">
+            <span style="font-size: 15px; font-weight: 700">{{t.title}}</span>
+            <span style="{{t.subStyle}}">{{t.sub}}</span>
+          </span>
+          <span aria-hidden="true" style="color: #845c0f; font-size: 18px">›</span>
+        </a>
+      </sc-for>
+    </section>
+
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px">
+      <span style="font-size: 13px; font-weight: 700; color: #f1e4c4; margin-right: 2px">Conditions</span>
+      <button type="button" style="min-height: 36px; padding: 0 10px; border-radius: 999px; border: 1px solid #d9b46a; background: #f3d9a4; color: #3d2a0c; font-size: 13px; font-weight: 700; cursor: pointer">On fire · round 2 · put out DC 12</button>
+      <button type="button" aria-label="Add a condition" style="min-height: 36px; padding: 0 10px; border-radius: 999px; border: 1px solid #4a3a28; background: transparent; color: #d9c9a5; font-size: 13px; font-weight: 600; cursor: pointer">+ Add</button>
+    </div>
+
+    <a href="#" style="display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 4px 12px; border-radius: 14px; border: 1px solid #ddd0ab; background: #efe4c3; color: #231a10; text-decoration: none">
+      <span style="flex: 1 1 auto; display: flex; flex-direction: column">
+        <span style="font-size: 15px; font-weight: 700">Impositions</span>
+        <span style="font-size: 13px; color: #5c4a30">Infamy 48 · 3 open · one left today</span>
+      </span>
+      <span aria-hidden="true" style="color: #845c0f; font-size: 18px">›</span>
+    </a>
+  </main>
+
+  <nav aria-label="Main" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 6px 8px 10px; background: #1f1712; border-top: 1px solid #3a2a1d; flex-shrink: 0">
+    <sc-for list="{{nav}}" as="s" hint-placeholder-count="5">
+      <a href="#" aria-current="{{s.current}}" style="{{s.style}}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"><path d="{{s.icon}}"></path></svg><span style="font-size: 12px; font-weight: 600">{{s.label}}</span></a>
+    </sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tab = (label, on) => ({ label, current: on ? 'page' : 'false', style: 'padding: 0 0 9px; font-size: 14px; text-decoration: none; font-weight: ' + (on ? 700 : 500) + '; color: ' + (on ? '#f1e4c4' : '#bfae8c') + '; border-bottom: 3px solid ' + (on ? '#c18a2a' : 'transparent') });
+    const stage = (label, on) => ({ label, current: on ? 'step' : 'false', style: 'flex: 1 1 auto; display: flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 6px; border-radius: 9px; text-decoration: none; font-size: 12px; font-weight: 700; white-space: nowrap; border: 1px solid ' + (on ? '#c18a2a' : '#4a3a28') + '; background: ' + (on ? '#c18a2a' : 'transparent') + '; color: ' + (on ? '#1f1712' : '#d9c9a5') });
+    const vital = (label, value, aria) => ({ label, value, aria, style: 'font-size: 14px; font-weight: 700; color: #f1e4c4' });
+    const mark = (txt, tone) => ({ markText: txt, mark: 'width: 28px; height: 28px; flex-shrink: 0; display: grid; place-items: center; border-radius: 999px; font-size: 13px; font-weight: 800; ' + (tone === 'done' ? 'background: #4f7d3f; color: #fff8e6' : tone === 'warn' ? 'background: #f3d9a4; color: #7a2618; border: 1px solid #d9b46a' : 'border: 1px solid #b9a77f; color: #845c0f') });
+    const ICON = { codex: 'M5 4h11l3 3v13H5z M15 4v4h4 M8 12h8 M8 16h6', maps: 'M9 4L3 7v13l6-3 6 3 6-3V4l-6 3-6-3z M9 4v13 M15 7v13', ship: 'M4 14h16l-2.5 5h-11z M7 14V8l5-4 5 4v6 M12 4v10', calendar: 'M4 6h16v14H4z M4 10h16 M9 3v4 M15 3v4', menu: 'M5 7h14 M5 12h14 M5 17h14' };
+    const slot = (id, label) => { const on = id === 'ship'; return { label, icon: ICON[id], current: on ? 'page' : 'false', style: 'display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; border-radius: 12px; text-decoration: none; color: ' + (on ? '#e8c069' : '#bfae8c') + '; background: ' + (on ? '#33261b' : 'transparent') }; };
+    const sub = 'font-size: 13px; color: #5c4a30; white-space: nowrap; overflow: hidden; text-overflow: ellipsis';
+    return {
+      tabs: ['Helm', 'Stores', 'Loadout', 'Battle', 'Fleet', 'Favour'].map((l, i) => tab(l, i === 3)),
+      vitals: [vital('Hull', '300', 'Hull 300 of 300'), vital('Crew', '80', 'Crew 80 of 80'), vital('Morale', '+4', 'Morale 18, +4'), vital('Supplies', '15d', 'Supplies 124, about 15 days'), vital('Speed', '60', 'Speed 60 ft'), vital('Exh.', '0', 'Exhaustion 0 of 5')],
+      stages: [stage('Sailing'), stage('Chase'), stage('Combat', true), stage('Boarding'), stage('Fleet')],
+      turn: [
+        Object.assign({ href: '#', title: 'Move', sub: '90 ft with the wind · one 45° turn', subStyle: sub }, mark('✓', 'done')),
+        Object.assign({ href: 'Action-Broadside.dc.html', title: 'Ship action · Broadside', sub: 'Port · 6 light ballistae · DC 12 Dex', subStyle: sub }, mark('2')),
+        Object.assign({ href: '#', title: 'Officer 1 · Alana', sub: 'First Mate · free this round', subStyle: sub }, mark('3')),
+        Object.assign({ href: '#', title: 'Officer 2 · Guy', sub: 'Took a slot last round', subStyle: sub.replace('color: #5c4a30', 'color: #8a2f20; font-weight: 600') }, mark('!', 'warn'))
+      ],
+      nav: [slot('codex', 'Codex'), slot('maps', 'Maps'), slot('ship', 'Ship'), slot('calendar', 'Calendar'), slot('menu', 'Menu')]
+    };
+  }
+}
+</script>
+</body>
+</html>

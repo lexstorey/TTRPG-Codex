@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Battle on a desktop, fleet battle</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#845c0f}a:hover{color:#5c3f08}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; display: flex; background: #33261b; font-family: Inter, system-ui, sans-serif; color: #231a10; overflow: hidden">
+  <nav aria-label="Groups" style="width: 72px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 0; background: #1f1712; border-right: 1px solid #3a2a1d">
+    <span style="width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: #c18a2a; color: #1f1712; font-weight: 800">C+</span>
+    <sc-for list="{{rail}}" as="r" hint-placeholder-count="5"><a href="#" aria-current="{{r.current}}" style="{{r.style}}">{{r.label}}</a></sc-for>
+  </nav>
+  <aside aria-label="Ship channels" style="width: 220px; flex-shrink: 0; display: flex; flex-direction: column; gap: 4px; padding: 16px 12px; background: #2a1e15; border-right: 1px solid #3a2a1d">
+    <span style="font-size: 17px; font-weight: 700; color: #e8c069">The Shackles</span>
+    <span style="margin: 4px 0 8px; font-size: 13px; color: #bfae8c">Day 140 · The Eternal</span>
+    <sc-for list="{{channels}}" as="c" hint-placeholder-count="6"><a href="#" aria-current="{{c.current}}" style="{{c.style}}">{{c.label}}</a></sc-for>
+  </aside>
+  <div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column">
+    <header style="display: flex; align-items: center; gap: 14px; height: 60px; padding: 0 20px; border-bottom: 1px solid #3a2a1d; background: #2a1e15; flex-shrink: 0">
+      <h1 style="margin: 0; font-size: 20px; font-weight: 700; color: #f1e4c4">Battle</h1>
+      <nav aria-label="Battle stage" style="display: flex; gap: 4px">
+        <sc-for list="{{stages}}" as="s" hint-placeholder-count="5"><a href="#" aria-current="{{s.current}}" style="{{s.style}}">{{s.label}}</a></sc-for>
+      </nav>
+    </header>
+    <div style="flex: 1 1 auto; display: flex; gap: 16px; padding: 16px 20px; overflow: hidden">
+      <main style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 4px 8px 4px 14px; border-radius: 12px; border: 1px solid #4a3a28; background: #2a1e15; color: #f1e4c4">
+          <span style="font-size: 15px; font-weight: 700">Round 2 · a minute each</span>
+          <button type="button" aria-label="Back a round" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid #6e5b40; background: transparent; color: #e8c069; font-size: 18px; cursor: pointer">−</button>
+          <button type="button" aria-label="Next round" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid #6e5b40; background: transparent; color: #e8c069; font-size: 18px; cursor: pointer">+</button>
+          <span style="margin-left: 8px; font-size: 13px; color: #f3d9a4"><b>Line of Battle</b> · +1 attack and defence beside another squadron</span>
+          <div role="radiogroup" aria-label="Whose activation" style="margin-left: auto; display: flex; gap: 2px; padding: 2px; border-radius: 10px; border: 1px solid #4a3a28">
+            <button type="button" role="radio" aria-checked="true" style="min-height: 38px; padding: 0 14px; border-radius: 8px; border: 0; background: #c18a2a; color: #1f1712; font-size: 13px; font-weight: 700; cursor: pointer">Ours</button>
+            <button type="button" role="radio" aria-checked="false" style="min-height: 38px; padding: 0 14px; border-radius: 8px; border: 0; background: transparent; color: #d9c9a5; font-size: 13px; font-weight: 700; cursor: pointer">Theirs</button>
+          </div>
+        </div>
+          <section aria-labelledby="sqH" style="border-radius: 14px; border: 1px solid #ddd0ab; background: #efe4c3; overflow: hidden">
+            <h2 id="sqH" style="margin: 0; padding: 10px 14px 4px; font-size: 13px; font-weight: 700; color: #5c4a30">Squadrons</h2>
+            <sc-for list="{{squadrons}}" as="q" hint-placeholder-count="5">
+              <a href="#" style="{{q.row}}">
+                <span style="width: 170px; flex-shrink: 0; font-size: 14px; font-weight: 700">{{q.name}}</span>
+                <span style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 12px; color: #5c4a30">{{q.hits}}</span><span style="height: 5px; border-radius: 999px; background: #ddd0ab; overflow: hidden"><span style="{{q.bar}}"></span></span></span>
+                <span style="width: 90px; flex-shrink: 0; font-size: 13px; font-weight: 700; text-align: right">{{q.dice}}</span>
+                <span style="{{q.statStyle}}">{{q.stats}}</span>
+              </a>
+            </sc-for>
+          </section>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+        <section aria-labelledby="fgH" style="display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 14px; border: 1px solid #ddd0ab; background: #efe4c3">
+          <h2 id="fgH" style="margin: 0; font-size: 14px; font-weight: 700">Flagship · The Eternal</h2>
+          <span style="font-size: 12px; color: #5c4a30">Admiral Guy · six squares behind the line · if she falls, the doctrine goes</span>
+          <button type="button" style="min-height: 38px; border-radius: 10px; border: 1px solid #b9a77f; background: transparent; color: #845c0f; font-size: 13px; font-weight: 700; cursor: pointer">Signal advance</button>
+        </section>
+        <section aria-labelledby="mnH" style="display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 14px; border: 1px solid #ddd0ab; background: #efe4c3">
+          <h2 id="mnH" style="margin: 0; font-size: 14px; font-weight: 700">Bouncing Shot</h2>
+          <span style="font-size: 12px; color: #5c4a30">Manoeuvre once a day · range +300 ft · infamy 10</span>
+          <button type="button" style="min-height: 38px; border-radius: 10px; border: 1px solid #b9a77f; background: transparent; color: #845c0f; font-size: 13px; font-weight: 700; cursor: pointer">Use today</button>
+        </section>
+        <section aria-labelledby="dShip" style="align-self: start; border-radius: 14px; border: 1px solid #ddd0ab; background: #efe4c3; overflow: hidden">
+          <h2 id="dShip" style="margin: 0; padding: 10px 14px 4px; font-size: 14px; font-weight: 700">The fleet</h2>
+          <sc-for list="{{totals}}" as="t" hint-placeholder-count="3"><div style="display: flex; justify-content: space-between; padding: 6px 14px; border-top: 1px solid #ddd0ab; font-size: 13px"><span style="color: #5c4a30">{{t.label}}</span><span style="font-weight: 700">{{t.value}}</span></div></sc-for>
+        </section>
+        </div>
+      </main>
+      <aside aria-label="The acting squadron" style="width: 300px; flex-shrink: 0; display: flex; flex-direction: column; gap: 12px">
+          <section aria-labelledby="actH" style="display: flex; flex-direction: column; border-radius: 14px; border: 2px solid #c18a2a; background: #efe4c3; overflow: hidden">
+            <div style="padding: 10px 14px">
+              <h2 id="actH" style="margin: 0; font-size: 15px; font-weight: 700">Drale’s Eagles act</h2>
+              <span style="font-size: 12px; color: #5c4a30">2 of 3 heavy · DV 16 · AV +8 · 1d8+1</span>
+            </div>
+            <div role="radiogroup" aria-label="Action" style="display: flex; flex-direction: column; border-top: 1px solid #ddd0ab">
+              <sc-for list="{{acts}}" as="a" hint-placeholder-count="5"><label style="{{a.row}}"><input type="radio" name="dqa" checked="{{a.on}}" style="width: 18px; height: 18px; accent-color: #845c0f"><span style="display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 700">{{a.name}}</span><span style="font-size: 12px; color: #5c4a30">{{a.line}}</span></span></label></sc-for>
+            </div>
+            <div style="display: flex; gap: 6px; padding: 10px 14px">
+              <button type="button" style="flex: 1 1 auto; min-height: 40px; border-radius: 10px; border: 1px solid #a33a2a; background: transparent; color: #7a2618; font-size: 13px; font-weight: 700; cursor: pointer">Take a hit</button>
+              <button type="button" style="flex: 1 1 auto; min-height: 40px; border-radius: 10px; border: 0; background: #c18a2a; color: #1f1712; font-size: 13px; font-weight: 700; cursor: pointer">Done, next side</button>
+            </div>
+          </section>
+      </aside>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const r = (label, on) => ({ label, current: on ? 'page' : 'false', style: 'width: 60px; min-height: 52px; display: grid; place-items: center; border-radius: 12px; text-decoration: none; font-size: 11px; font-weight: 700; color: ' + (on ? '#e8c069' : '#bfae8c') + '; background: ' + (on ? '#33261b' : 'transparent') });
+    const ch = (label, on) => ({ label, current: on ? 'page' : 'false', style: 'display: flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 10px; text-decoration: none; font-size: 14px; font-weight: ' + (on ? 700 : 500) + '; color: ' + (on ? '#1f1712' : '#d9c9a5') + '; background: ' + (on ? '#c18a2a' : 'transparent') });
+    const stage = (label, on) => ({ label, current: on ? 'step' : 'false', style: 'display: flex; align-items: center; min-height: 38px; padding: 0 14px; border-radius: 10px; text-decoration: none; font-size: 14px; font-weight: 700; border: 1px solid ' + (on ? '#c18a2a' : '#4a3a28') + '; background: ' + (on ? '#c18a2a' : 'transparent') + '; color: ' + (on ? '#1f1712' : '#d9c9a5') });
+    const sq = (name, hits, pct, dice, stats, opts) => { opts = opts || {}; return { name, hits, dice, stats,
+      row: 'display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 4px 14px; border-top: 1px solid #ddd0ab; color: #231a10; text-decoration: none' + (opts.acting ? '; background: #f3e3bb; box-shadow: inset 3px 0 0 #c18a2a' : ''),
+      bar: 'display: block; height: 100%; width: ' + pct + '%; background: ' + (pct < 100 ? '#b0632b' : '#845c0f'),
+      statStyle: 'width: 120px; flex-shrink: 0; text-align: right; font-size: 12px; ' + (opts.unset ? 'font-weight: 700; color: #8a2f20' : 'color: #5c4a30') }; };
+    const act = (name, line, on) => ({ name, line, on: !!on, row: 'display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 14px; border-bottom: 1px solid #ddd0ab; cursor: pointer' + (on ? '; background: #f3e3bb' : '') });
+    return {
+      rail: [r('Codex'), r('Maps'), r('Ship', true), r('Calendar'), r('Menu')],
+      channels: [ch('Helm'), ch('Stores'), ch('Loadout'), ch('Battle', true), ch('Fleet'), ch('Favour')],
+      stages: [stage('Sailing'), stage('Chase'), stage('Ship combat'), stage('Boarding'), stage('Fleet battle', true)],
+      squadrons: [
+        sq('Drale’s Eagles', '40 of 60 · 2 of 3 ships', 67, '1d8+1', 'DV 15 · AV +7', { acting: true }),
+        sq('Lucky Gamble', '90 of 90 · 6 ships', 100, '3 × 1d6+1', 'DV 15 · AV +6'),
+        sq('Aigars School', '50 of 50 · 5 ships', 100, '3 × 1d4+1', 'Set DV and AV', { unset: true }),
+        sq('Queen Bess’ Own', '100 of 100 · 5 ships', 100, '3 × 1d8+1', 'Set DV and AV', { unset: true }),
+        sq('Devil’s Horns', '45 of 45 · 3 ships', 100, '2 × 1d6+1', 'Set DV and AV', { unset: true })
+      ],
+      acts: [act('Open fire', 'Attack · 300 ft, to 900 at disadvantage', true), act('Full broadside', '+1 a die · −2 defence till next turn'), act('Board', 'Same square · one fewer die'), act('Evasive', 'Attacks on us at disadvantage'), act('Full sail', 'Movement doubled')],
+      totals: [{ label: 'Ships afloat', value: '21 of 22' }, { label: 'Hits', value: '325 of 345' }, { label: 'Wind', value: 'NE · +1 square with it' }]
+    };
+  }
+}
+</script>
+</body>
+</html>

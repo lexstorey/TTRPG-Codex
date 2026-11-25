@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fleet, a party vessel</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#845c0f}a:hover{color:#5c3f08}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; background: #1a130d; font-family: Inter, system-ui, sans-serif; color: #231a10; overflow: hidden">
+  <section role="dialog" aria-modal="true" aria-labelledby="vH" style="position: absolute; left: 0; right: 0; bottom: 0; height: 600px; display: flex; flex-direction: column; border-radius: 20px 20px 0 0; background: #f4ecd8">
+    <span aria-hidden="true" style="align-self: center; width: 44px; height: 5px; margin-top: 8px; border-radius: 999px; background: #c9b78f"></span>
+    <div style="display: flex; align-items: center; gap: 12px; padding: 8px 16px 12px; border-bottom: 1px solid #ddd0ab">
+      <span style="width: 56px; height: 56px; border-radius: 12px; background: #4d6f7a; flex-shrink: 0"></span>
+      <span style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px">
+        <h2 id="vH" style="margin: 0; font-size: 18px; font-weight: 700">The Silver Perhaps</h2>
+        <span style="display: flex; gap: 6px"><span style="padding: 2px 8px; border-radius: 999px; border: 1px solid #4f7d3f; font-size: 12px; font-weight: 700; color: #2f5226">Allied</span><span style="font-size: 13px; color: #5c4a30">Captain Nimbus</span></span>
+      </span>
+      <button type="button" aria-label="Close" style="width: 44px; height: 44px; border: 0; background: transparent; color: #5c4a30; font-size: 22px; cursor: pointer">×</button>
+    </div>
+    <div style="flex: 1 1 auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 12px">
+      <sc-for list="{{bars}}" as="b" hint-placeholder-count="2">
+        <a href="#" style="display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 12px; border: 1px solid #ddd0ab; background: #efe4c3; color: #231a10; text-decoration: none">
+          <span style="display: flex; justify-content: space-between; font-size: 14px"><span style="font-weight: 700">{{b.label}}</span><span style="font-weight: 700">{{b.value}}</span></span>
+          <span style="height: 8px; border-radius: 999px; background: #ddd0ab; overflow: hidden"><span style="{{b.bar}}"></span></span>
+          <span style="font-size: 12px; color: #845c0f; font-weight: 700">Change</span>
+        </a>
+      </sc-for>
+      <div style="border-radius: 12px; border: 1px solid #ddd0ab; background: #efe4c3; overflow: hidden">
+        <sc-for list="{{facts}}" as="f" hint-placeholder-count="3">
+          <div style="display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; border-top: 1px solid #ddd0ab; font-size: 14px"><span style="color: #5c4a30">{{f.label}}</span><span style="font-weight: 700; text-align: right">{{f.value}}</span></div>
+        </sc-for>
+      </div>
+    </div>
+    <div style="display: flex; gap: 8px; padding: 10px 16px 18px; border-top: 1px solid #ddd0ab">
+      <button type="button" style="flex: 1 1 auto; min-height: 48px; border-radius: 12px; border: 1px solid #b9a77f; background: transparent; color: #845c0f; font-size: 15px; font-weight: 700; cursor: pointer">Open in the Codex</button>
+      <button type="button" style="flex: 1 1 auto; min-height: 48px; border-radius: 12px; border: 0; background: #c18a2a; color: #1f1712; font-size: 15px; font-weight: 700; cursor: pointer">Edit</button>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      bars: [
+        { label: 'Hull', value: '120 / 120', bar: 'display: block; height: 100%; width: 100%; background: #845c0f' },
+        { label: 'Crew', value: '60 / 60', bar: 'display: block; height: 100%; width: 100%; background: #845c0f' }
+      ],
+      facts: [
+        { label: 'Kind', value: 'Ship' },
+        { label: 'Commodore', value: 'Same as the fleet' },
+        { label: 'Where', value: 'Not set' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

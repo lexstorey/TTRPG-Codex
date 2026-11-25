@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Battle, choose the ship action</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#845c0f}a:hover{color:#5c3f08}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; background: #1a130d; font-family: Inter, system-ui, sans-serif; color: #231a10; overflow: hidden">
+  <section role="dialog" aria-modal="true" aria-labelledby="aH" style="position: absolute; left: 0; right: 0; bottom: 0; height: 790px; display: flex; flex-direction: column; border-radius: 20px 20px 0 0; background: #f4ecd8">
+    <span aria-hidden="true" style="align-self: center; width: 44px; height: 5px; margin-top: 8px; border-radius: 999px; background: #c9b78f"></span>
+    <div style="display: flex; align-items: center; gap: 8px; padding: 6px 16px 8px; border-bottom: 1px solid #ddd0ab">
+      <h2 id="aH" style="flex: 1 1 auto; margin: 0; font-size: 18px; font-weight: 700">Ship action · round 3</h2>
+      <button type="button" aria-label="Close" style="width: 44px; height: 44px; border: 0; background: transparent; color: #5c4a30; font-size: 22px; cursor: pointer">×</button>
+    </div>
+    <div role="radiogroup" aria-label="Ship action" style="flex: 1 1 auto; overflow: hidden; display: flex; flex-direction: column">
+      <sc-for list="{{before}}" as="a" hint-placeholder-count="1">
+        <label style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px; border-bottom: 1px solid #e4d8b8; cursor: pointer"><input type="radio" name="act" style="width: 18px; height: 18px; accent-color: #845c0f; flex-shrink: 0"><span style="font-size: 14px; font-weight: 700; white-space: nowrap">{{a.name}}</span><span style="flex: 1 1 auto; min-width: 0; font-size: 12px; color: #5c4a30; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right">{{a.line}}</span></label>
+      </sc-for>
+      <div style="display: flex; flex-direction: column; gap: 8px; padding: 8px 16px 12px; border-bottom: 1px solid #e4d8b8; background: #efe4c3; border-left: 3px solid #c18a2a">
+        <label style="display: flex; align-items: center; gap: 10px; min-height: 36px; cursor: pointer"><input type="radio" name="act" checked style="width: 18px; height: 18px; accent-color: #845c0f"><span style="font-size: 15px; font-weight: 700">Broadside</span></label>
+        <div role="radiogroup" aria-label="Side" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 3px; border-radius: 10px; background: #f4ecd8; border: 1px solid #ddd0ab">
+          <button type="button" role="radio" aria-checked="true" style="min-height: 38px; border-radius: 8px; border: 0; background: #845c0f; color: #fff8e6; font-size: 13px; font-weight: 700; cursor: pointer">Port · 6 ballistae</button>
+          <button type="button" role="radio" aria-checked="false" style="min-height: 38px; border-radius: 8px; border: 0; background: transparent; color: #5c4a30; font-size: 13px; font-weight: 700; cursor: pointer">Starboard · 6</button>
+        </div>
+        <span style="font-size: 13px; line-height: 1.45">Dex save <b>DC 12</b> · fail <b>30</b> (6 × 10, halved: light ballistae) · save <b>15</b> if 10 meets their threshold · ignores thresholds · 18 crew, 6 bolts</span>
+      </div>
+      <sc-for list="{{after}}" as="a" hint-placeholder-count="9">
+        <label style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px; border-bottom: 1px solid #e4d8b8; cursor: pointer"><input type="radio" name="act" style="width: 18px; height: 18px; accent-color: #845c0f; flex-shrink: 0"><span style="font-size: 14px; font-weight: 700; white-space: nowrap">{{a.name}}</span><span style="flex: 1 1 auto; min-width: 0; font-size: 12px; color: #5c4a30; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right">{{a.line}}</span></label>
+      </sc-for>
+    </div>
+    <div style="display: flex; gap: 8px; padding: 10px 16px 18px; border-top: 1px solid #ddd0ab">
+      <button type="button" style="flex: 1 1 auto; min-height: 48px; border-radius: 12px; border: 1px solid #b9a77f; background: transparent; color: #845c0f; font-size: 15px; font-weight: 700; cursor: pointer">The rule in full</button>
+      <button type="button" style="flex: 1 1 auto; min-height: 48px; border-radius: 12px; border: 0; background: #c18a2a; color: #1f1712; font-size: 15px; font-weight: 700; cursor: pointer">Use Broadside</button>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      before: [{ name: 'Fire weapons', line: 'Every crewed weapon, once' }],
+      after: [
+        { name: 'Evasive manoeuvres', line: 'Attacks at disadvantage' },
+        { name: 'Grapple', line: 'Within 30 ft · DC 15' },
+        { name: 'Cut loose', line: 'Athletics +4 · DC 15' },
+        { name: 'Full sails', line: '30 ft further' },
+        { name: 'Brace for impact', line: 'Crew resist ship damage' },
+        { name: 'Put out the fire', line: 'Dex save DC 12' },
+        { name: 'Drop anchor', line: 'Speed 0 · moving: 4d6' },
+        { name: 'Ram', line: 'Con save DC 10' },
+        { name: 'Chum the water', line: 'Bonus action' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

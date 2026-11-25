@@ -75,71 +75,61 @@ def main():
         page.wait_for_timeout(600)
 
         # ------------------------------------------------------------------
+        # v46.22: 125's Fleet screen. Significant characters are no longer drawn
+        # (Alex), so the links live in the squadron editor: the commodore's Open
+        # and the notable ships as chips. On a desktop the editor is the panel.
         print("\nLinks open the record, in place")
-        page.click("#screen-fleet .fleet-characters .fleet-person-link:has-text('Tessa Fairwind')")
+        page.evaluate("() => FleetScreen.open('sqA')")
+        page.wait_for_timeout(300)
+        page.click("#flEditor button.fl-open")
         page.wait_for_timeout(400)
         st = page.evaluate("""() => ({ title: document.getElementById('modalTitle')?.textContent || '',
-          body: document.getElementById('modal')?.textContent || '', screen: App.currentScreen ? App.currentScreen() : (document.querySelector('.screen.active')?.id || '') })""")
-        check("an NPC chip opens that NPC", st["title"] == "Tessa Fairwind" and "Pirate lord" in st["body"], str(st)[:160])
+          body: document.getElementById('modal')?.textContent || '', screen: document.querySelector('.screen.active')?.id || '' })""")
+        check("a commodore linked to an NPC opens that NPC", st["title"] == "Tessa Fairwind" and "Pirate lord" in st["body"], str(st)[:160])
         check("  without leaving the Fleet screen", st["screen"].endswith("fleet"), st["screen"])
         page.evaluate("() => Modal.close()")
         page.wait_for_timeout(200)
-        page.click(f"#screen-fleet .fleet-characters .fleet-person-link:has-text('{crew['character']}')")
+        page.evaluate("() => FleetScreen.open('sqB')")
+        page.wait_for_timeout(300)
+        page.click("#flEditor button.fl-open")
         page.wait_for_timeout(400)
         st = page.evaluate("""() => ({ title: document.getElementById('modalTitle')?.textContent || '',
           screen: document.querySelector('.screen.active')?.id || '' })""")
-        check("a player character chip opens their profile", st["title"] and st["screen"].endswith("fleet"), str(st))
+        check("a player character commodore opens their profile", st["title"] and st["screen"].endswith("fleet"), str(st))
         page.evaluate("() => Modal.close()")
         page.wait_for_timeout(200)
-        page.click("#screen-fleet .fleet-squadron .fleet-person-link:has-text('Tessa Fairwind')")
-        page.wait_for_timeout(400)
-        check("a commodore chip opens the NPC too",
-              page.evaluate("() => document.getElementById('modalTitle')?.textContent") == "Tessa Fairwind")
-        page.evaluate("() => Modal.close()")
-        page.wait_for_timeout(200)
-        page.evaluate("() => { document.querySelector('#screen-fleet .fleet-special').open = true; }")
-        page.click("#screen-fleet .fleet-special .fleet-person-link:has-text('Queen Bess')")
+        page.evaluate("() => FleetScreen.open('sqA')")
+        page.wait_for_timeout(300)
+        page.click("#flEditor .fl-chip:has-text('Queen Bess')")
         page.wait_for_timeout(400)
         st = page.evaluate("() => ({ title: document.getElementById('modalTitle')?.textContent || '', screen: document.querySelector('.screen.active')?.id || '' })")
         check("a notable ship opens that ship", "Queen Bess" in st["title"] and st["screen"].endswith("fleet"), str(st))
         page.evaluate("() => Modal.close()")
-        unlinked = page.evaluate("() => [...document.querySelectorAll('#screen-fleet .fleet-characters .fleet-person-row')].some(r => r.textContent.includes('Old Mott') && !r.querySelector('.fleet-person-link'))")
-        check("someone with no link stays plain text", unlinked is True)
+        page.evaluate("() => FleetScreen.open('sqC')")
+        page.wait_for_timeout(300)
+        check("a squadron with no commodore has nothing to open", page.locator("#flEditor button.fl-open").count() == 0)
 
         # ------------------------------------------------------------------
         print("\nLayout")
-        wide = page.evaluate("""() => {
-          const tops = sel => [...document.querySelectorAll(sel)].map(e => Math.round(e.getBoundingClientRect().top));
-          const sq = tops('#screen-fleet .fleet-squadrons .fleet-squadron');
-          const ch = tops('#screen-fleet .fleet-characters .fleet-person-row');
-          const height = document.querySelector('#screen-fleet .fleet-squadrons').getBoundingClientRect().height;
-          return { sqRows: new Set(sq).size, sqCount: sq.length, chRows: new Set(ch).size, chCount: ch.length, height: Math.round(height) };
-        }""")
-        check("four squadrons sit in two rows of columns, not four",
-              wide["sqCount"] == 4 and wide["sqRows"] == 2, str(wide))
-        check("characters share rows too", wide["chCount"] == 3 and wide["chRows"] < 3, str(wide))
+        wide = page.evaluate("""() => ({ rows: document.querySelectorAll('#screen-fleet .fl-squad').length, cols: getComputedStyle(document.querySelector('#screen-fleet .fl-cols')).display,
+          panel: getComputedStyle(document.querySelector('#screen-fleet .fl-panel')).display, face: !!document.querySelector('#screen-fleet .fl-squad[data-squad="sqA"] .fl-face') })""")
+        check("four squadrons as a table with a face each, the editor beside", wide["rows"] == 4 and wide["cols"] != "none" and wide["panel"] != "none" and wide["face"], str(wide))
         page.set_viewport_size({"width": 412, "height": 915})
         page.wait_for_timeout(400)
         narrow = page.evaluate("""() => {
-          const sq = [...document.querySelectorAll('#screen-fleet .fleet-squadrons .fleet-squadron')].map(e => Math.round(e.getBoundingClientRect().top));
+          const sq = [...document.querySelectorAll('#screen-fleet .fl-squad')].map(e => Math.round(e.getBoundingClientRect().top));
           const host = document.getElementById('screen-fleet');
-          return { rows: new Set(sq).size, count: sq.length, sideways: host.scrollWidth - host.clientWidth };
+          return { rows: new Set(sq).size, count: sq.length, sideways: host.scrollWidth - host.clientWidth, panel: getComputedStyle(document.querySelector('#screen-fleet .fl-panel')).display };
         }""")
-        check("on a phone they stack one per row again", narrow["rows"] == narrow["count"] == 4, str(narrow))
+        check("on a phone they stack one per row, no panel", narrow["rows"] == narrow["count"] == 4 and narrow["panel"] == "none", str(narrow))
         check("  with no sideways scroll", narrow["sideways"] <= 0, str(narrow["sideways"]))
         page.set_viewport_size({"width": 1280, "height": 900})
         page.wait_for_timeout(400)
-
-        grips = page.evaluate("""() => ({
-          squad: document.querySelectorAll('#screen-fleet .fleet-squadrons .fleet-squadron .reorder-grip').length,
-          chars: document.querySelectorAll('#screen-fleet .fleet-characters .fleet-person-row .reorder-grip').length
-        })""")
-        check("drag handles survive the new layout", grips == {"squad": 4, "chars": 3}, str(grips))
         moved = page.evaluate("""async () => {
           await Actions.moveFleetSquadron(0, 2);
           return state.fleetSheet.squadrons.map(s => s.name);
         }""")
-        check("  and reordering still lands right",
+        check("reordering still lands right",
               moved == ["Squadron B", "Squadron C", "Squadron A", "Squadron D"], str(moved))
 
         # ------------------------------------------------------------------

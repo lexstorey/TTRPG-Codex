@@ -1,3 +1,66 @@
+# v46.22 — Battle, Fleet and Loadout
+
+- **Ship › Actions is now Ship › Battle**, built from the "Ship battle" canvas.
+  At the top: the ship's six vitals (hull, crew, morale, days of supply, speed,
+  exhaustion), each opening where that number is changed, and the five stages:
+  Sailing · Chase · Combat · Boarding · Fleet.
+- **A stage is the same for everyone.** Tapping one saves it to the campaign,
+  with who moved it and when ("Alana moved everyone to Chase · 2 min ago"), and
+  it can be undone like any change.
+- **Combat:** round and wind; "Our turn" (move, the ship action, two officer
+  actions, with a warning when an officer acted last round too); conditions
+  with the round they started (fire shows the DC to put it out); impositions,
+  weapons, special ammunition, abilities and flags. The ship action sheet works
+  out a broadside: the best side, how many weapons, damage on a fail and a save.
+  On a desktop the ship actions list sits beside the turn.
+- **Chase:** who chases, the round of five, the five distances, the chase action
+  and the sailing check; tapping a result moves the distance the right way.
+- **Sailing:** the route (known, new, dangerous) and today's duties with who
+  does each; Pass a day.
+- **Boarding:** who you are grappled with, the deck, who is on deck, Cut loose
+  and Back to combat.
+- **Fleet:** the round, the doctrine, every squadron's dice, hits and DV/AV; a
+  squadron opens its actions and Take a hit, and Done passes to the next.
+- Nothing from the old Actions pane is lost: duties are on Sailing, the boards
+  (weapons, special ammunition, abilities, flags, infamy) on Combat, and the
+  chase, boarding and condition rules on their stages.
+
+- **Ship › Fleet is redrawn.** The fleet's name and totals; Doctrine and
+  Flagship; each squadron is a row with its commodore's face, its dice and its
+  DV/AV (or "Set DV, AV" in red). Significant characters are no longer shown:
+  a squadron's commodore is the face on its row. A squadron opens one editor
+  (a bottom sheet on a phone, the panel beside the table on a desktop): name,
+  commodore (Open goes to their record), ship size and guns as buttons, a
+  ship counter, DV and AV, and the hits, damage and moves worked out as you
+  change them. Damage already taken carries over. Notable ships are chips
+  that open the ship; Move up, Move down and Delete are at the foot. The
+  flagship uses the same editor. The doctrine is a sheet of ten cards.
+- **Ship › Loadout is redrawn.** What can fire and how many crew it takes;
+  the four sides (bow, port, starboard, stern) with their weapons grouped
+  ("6 light ballistae"); ammunition; modifications with their pictures; the
+  hold and flags. A side opens its slots by deck, each with an icon for its
+  kind of weapon and a Manned switch. Choosing a weapon is a new sheet:
+  search, kind chips, every weapon with damage, range, crew and price, then
+  "Fit a light ballista" (or Empty the slot). Modifications are Fitted ·
+  Stowed · To buy, each with its picture. The hold and flags page lists spare
+  weapons and false flags.
+
+## Gate
+
+- `tools/v4622-check.py` (new): every stage, the shared stage (one commit, who
+  and when, merging with another device's change), rounds, the broadside sums,
+  conditions, chase results, duties, boarding, squadrons, the desktop layout;
+  the Fleet editor (live figures, damage carried over, Add needs a name, the
+  doctrine), the Loadout sides, decks, Manned switches, the weapon picker
+  (search, kinds, fit, empty), modifications and the hold.
+- Retargeted to the new screens: `v4601` (Actions, Loadout, Fleet), `v4508`,
+  `v45081`, `v4609` (the Battle tab), `v4145`, `v4153` (Move up and Move down
+  replace the drag grips), `v4175` (links open from the editor). `v4167`
+  passes again: 125 normalises an old flagship on every draw, as 39 did. With
+  `v4612` and `v4615` they fail only where v46.21 fails too ("Transition was
+  skipped", a view-transition message in a headless browser).
+- `spacing-check`: nothing cramped or cut off. `globals-check`: clean.
+
 # v46.21 — Modification pictures
 
 - Every ship modification (Ship › Loadout › Modifications) has a picture tile

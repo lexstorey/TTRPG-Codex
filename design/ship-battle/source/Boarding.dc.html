@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Battle, boarding</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#845c0f}a:hover{color:#5c3f08}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; display: flex; flex-direction: column; background: #33261b; font-family: Inter, system-ui, sans-serif; color: #231a10; overflow: hidden">
+  <header style="display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 12px; background: #1f1712; border-bottom: 1px solid #3a2a1d; flex-shrink: 0">
+    <button type="button" aria-label="The Shackles, campaign menu" style="flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 0 4px; background: none; border: 0; color: #e8c069; font-size: 18px; font-weight: 700; text-align: left; cursor: pointer">The Shackles ⌄</button>
+    <button type="button" aria-label="Day 140, pass time" style="min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid #6e5b40; background: #2a1e15; color: #f1e4c4; font-size: 14px; font-weight: 600; cursor: pointer">Day 140</button>
+    <button type="button" aria-label="Cloud live" style="display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; border: 1px solid #4a3a28; background: #2a1e15; cursor: pointer"><span style="width: 10px; height: 10px; border-radius: 999px; background: #4fb06b"></span></button>
+  </header>
+  <section aria-label="Ship" style="background: #2a1e15; padding: 8px 14px 0; flex-shrink: 0">
+    <div style="display: flex; align-items: baseline; gap: 8px"><h1 style="margin: 0; font-size: 19px; font-weight: 700; color: #f1e4c4">The Eternal</h1><span style="font-size: 13px; color: #bfae8c">Captain Guy</span></div>
+    <nav aria-label="Ship channels" style="display: flex; gap: 14px; padding: 8px 2px 0; white-space: nowrap; overflow: hidden">
+      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="6"><a href="#" aria-current="{{t.current}}" style="{{t.style}}">{{t.label}}</a></sc-for>
+    </nav>
+  </section>
+  <div style="flex-shrink: 0; background: #2a1e15; border-top: 1px solid #3a2a1d; border-bottom: 1px solid #3a2a1d; padding: 6px 12px 8px; display: flex; flex-direction: column; gap: 6px">
+    <div role="group" aria-label="The ship at a glance" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px">
+      <sc-for list="{{vitals}}" as="v" hint-placeholder-count="6">
+        <a href="#" aria-label="{{v.aria}}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 40px; border-radius: 9px; border: 1px solid #4a3a28; background: #33261b; text-decoration: none"><span style="font-size: 11px; color: #bfae8c">{{v.label}}</span><span style="font-size: 14px; font-weight: 700; color: #f1e4c4">{{v.value}}</span></a>
+      </sc-for>
+    </div>
+    <nav aria-label="Battle stage" style="display: flex; gap: 4px; overflow: hidden">
+      <sc-for list="{{stages}}" as="s" hint-placeholder-count="5"><a href="#" aria-current="{{s.current}}" style="{{s.style}}">{{s.label}}</a></sc-for>
+    </nav>
+  </div>
+
+  <main style="flex: 1 1 auto; overflow: hidden; padding: 10px 12px; display: flex; flex-direction: column; gap: 10px">
+    <a href="#" style="display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 6px 12px; border-radius: 14px; border: 1px solid #ddd0ab; background: #efe4c3; color: #231a10; text-decoration: none">
+      <span style="width: 44px; height: 44px; border-radius: 10px; background: #4d6f7a; flex-shrink: 0"></span>
+      <span style="flex: 1 1 auto; display: flex; flex-direction: column">
+        <span style="font-size: 15px; font-weight: 700">Grappled with Wormwood</span>
+        <span style="font-size: 12px; color: #5c4a30">Hand to hand · roll initiative · 5-foot squares</span>
+      </span>
+      <span style="padding: 3px 8px; border-radius: 999px; border: 1px solid #a33a2a; font-size: 12px; font-weight: 700; color: #7a2618">Enemy</span>
+    </a>
+
+    <section aria-labelledby="deckH" style="padding: 10px 12px; border-radius: 14px; border: 1px solid #ddd0ab; background: #efe4c3">
+      <h2 id="deckH" style="margin: 0 0 6px; font-size: 14px; font-weight: 700">The deck</h2>
+      <dl style="margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px">
+        <sc-for list="{{deck}}" as="d" hint-placeholder-count="6">
+          <div style="display: flex; flex-direction: column"><dt style="font-size: 11px; font-weight: 600; color: #5c4a30">{{d.label}}</dt><dd style="margin: 0; font-size: 13px; font-weight: 700">{{d.value}}</dd></div>
+        </sc-for>
+      </dl>
+    </section>
+
+    <a href="#" style="display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 4px 12px; border-radius: 14px; border: 1px solid #ddd0ab; background: #efe4c3; color: #231a10; text-decoration: none">
+      <span style="display: flex">
+        <sc-for list="{{faces}}" as="f" hint-placeholder-count="4"><span style="{{f.style}}">{{f.i}}</span></sc-for>
+      </span>
+      <span style="flex: 1 1 auto; display: flex; flex-direction: column">
+        <span style="font-size: 14px; font-weight: 700">On deck · 80 crew, 4 officers</span>
+        <span style="font-size: 12px; color: #5c4a30">Crew use the commoner stat block</span>
+      </span>
+    </a>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+      <button type="button" style="min-height: 48px; border-radius: 12px; border: 1px solid #6e5b40; background: transparent; color: #e8c069; font-size: 14px; font-weight: 700; cursor: pointer">Cut loose · DC 15</button>
+      <button type="button" style="min-height: 48px; border-radius: 12px; border: 0; background: #c18a2a; color: #1f1712; font-size: 14px; font-weight: 700; cursor: pointer">Back to combat</button>
+    </div>
+  </main>
+
+  <nav aria-label="Main" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 6px 8px 10px; background: #1f1712; border-top: 1px solid #3a2a1d; flex-shrink: 0">
+    <sc-for list="{{nav}}" as="s" hint-placeholder-count="5">
+      <a href="#" aria-current="{{s.current}}" style="{{s.style}}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"><path d="{{s.icon}}"></path></svg><span style="font-size: 12px; font-weight: 600">{{s.label}}</span></a>
+    </sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tab = (label, on) => ({ label, current: on ? 'page' : 'false', style: 'padding: 0 0 9px; font-size: 14px; text-decoration: none; font-weight: ' + (on ? 700 : 500) + '; color: ' + (on ? '#f1e4c4' : '#bfae8c') + '; border-bottom: 3px solid ' + (on ? '#c18a2a' : 'transparent') });
+    const stage = (label, on) => ({ label, current: on ? 'step' : 'false', style: 'flex: 1 1 auto; display: flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 6px; border-radius: 9px; text-decoration: none; font-size: 12px; font-weight: 700; white-space: nowrap; border: 1px solid ' + (on ? '#c18a2a' : '#4a3a28') + '; background: ' + (on ? '#c18a2a' : 'transparent') + '; color: ' + (on ? '#1f1712' : '#d9c9a5') });
+    const face = (i, first) => ({ i, style: 'width: 32px; height: 32px; border-radius: 999px; display: grid; place-items: center; background: #c79a8a; border: 2px solid #efe4c3; font-size: 12px; font-weight: 800' + (first ? '' : '; margin-left: -9px') });
+    const ICON = { codex: 'M5 4h11l3 3v13H5z M15 4v4h4 M8 12h8 M8 16h6', maps: 'M9 4L3 7v13l6-3 6 3 6-3V4l-6 3-6-3z M9 4v13 M15 7v13', ship: 'M4 14h16l-2.5 5h-11z M7 14V8l5-4 5 4v6 M12 4v10', calendar: 'M4 6h16v14H4z M4 10h16 M9 3v4 M15 3v4', menu: 'M5 7h14 M5 12h14 M5 17h14' };
+    const slot = (id, label) => { const on = id === 'ship'; return { label, icon: ICON[id], current: on ? 'page' : 'false', style: 'display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; border-radius: 12px; text-decoration: none; color: ' + (on ? '#e8c069' : '#bfae8c') + '; background: ' + (on ? '#33261b' : 'transparent') }; };
+    return {
+      tabs: ['Helm', 'Stores', 'Loadout', 'Battle', 'Fleet', 'Favour'].map((l, i) => tab(l, i === 3)),
+      vitals: [{ label: 'Hull', value: '300', aria: 'Hull 300 of 300' }, { label: 'Crew', value: '80', aria: 'Crew 80' }, { label: 'Morale', value: '+4', aria: 'Morale 18, +4' }, { label: 'Supplies', value: '15d', aria: 'About 15 days of supplies' }, { label: 'Speed', value: '60', aria: 'Speed 60 ft' }, { label: 'Exh.', value: '0', aria: 'Exhaustion 0' }],
+      stages: [stage('Sailing'), stage('Chase'), stage('Combat'), stage('Boarding', true), stage('Fleet')],
+      deck: [
+        { label: 'Deck to the sea', value: '15 ft' }, { label: 'Masts', value: '100 ft · sloop 60' },
+        { label: 'Fighting top', value: 'Halfway up' }, { label: 'Crow’s nest', value: 'Top of the main' },
+        { label: 'Drift', value: '10 ft a round, ahead' }, { label: 'Wind', value: 'Mild, no effect' }
+      ],
+      faces: [face('G', true), face('A'), face('C'), face('A')],
+      nav: [slot('codex', 'Codex'), slot('maps', 'Maps'), slot('ship', 'Ship'), slot('calendar', 'Calendar'), slot('menu', 'Menu')]
+    };
+  }
+}
+</script>
+</body>
+</html>

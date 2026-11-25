@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ship, loadout</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#845c0f}a:hover{color:#5c3f08}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; display: flex; flex-direction: column; background: #33261b; font-family: Inter, system-ui, sans-serif; color: #231a10; overflow: hidden">
+  <header style="display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 12px; background: #1f1712; border-bottom: 1px solid #3a2a1d; flex-shrink: 0">
+    <button type="button" aria-label="The Shackles, campaign menu" style="flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 0 4px; background: none; border: 0; color: #e8c069; font-size: 18px; font-weight: 700; text-align: left; cursor: pointer">The Shackles ⌄</button>
+    <button type="button" aria-label="Day 140, pass time" style="min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid #6e5b40; background: #2a1e15; color: #f1e4c4; font-size: 14px; font-weight: 600; cursor: pointer">Day 140</button>
+    <button type="button" aria-label="Cloud live" style="display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; border: 1px solid #4a3a28; background: #2a1e15; cursor: pointer"><span style="width: 10px; height: 10px; border-radius: 999px; background: #4fb06b"></span></button>
+  </header>
+  <section aria-label="Ship" style="background: #2a1e15; padding: 8px 14px 0; border-bottom: 1px solid #3a2a1d; flex-shrink: 0">
+    <div style="display: flex; align-items: baseline; gap: 8px"><h1 style="margin: 0; font-size: 19px; font-weight: 700; color: #f1e4c4">The Eternal</h1><span style="font-size: 13px; color: #bfae8c">Captain Guy</span></div>
+    <nav aria-label="Ship channels" style="display: flex; gap: 14px; padding: 8px 2px 0; white-space: nowrap; overflow: hidden">
+      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="6"><a href="#" aria-current="{{t.current}}" style="{{t.style}}">{{t.label}}</a></sc-for>
+    </nav>
+  </section>
+
+  <main style="flex: 1 1 auto; overflow: hidden; padding: 10px 12px; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 12px; border-radius: 12px; border: 1px solid #4a3a28; background: #2a1e15; color: #f1e4c4">
+      <span style="flex-shrink: 0; padding: 3px 9px; border-radius: 999px; background: #4f7d3f; color: #fff8e6; font-size: 12px; font-weight: 700">All 16 can fire</span>
+      <span style="font-size: 13px">51 of 80 crew at the guns · broadside ready both sides</span>
+    </div>
+
+    <section aria-labelledby="arcH" style="border-radius: 14px; border: 1px solid #ddd0ab; background: #efe4c3; overflow: hidden">
+      <h2 id="arcH" style="margin: 0; padding: 8px 12px 4px; font-size: 13px; font-weight: 700; color: #5c4a30">By side</h2>
+      <sc-for list="{{arcs}}" as="a" hint-placeholder-count="4">
+        <a href="#" style="display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 4px 12px; border-top: 1px solid #ddd0ab; color: #231a10; text-decoration: none">
+          <span style="width: 70px; flex-shrink: 0; font-size: 13px; font-weight: 700; color: #5c4a30">{{a.side}}</span>
+          <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 700">{{a.weapons}}</span><span style="font-size: 12px; color: #5c4a30; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{a.line}}</span></span>
+          <span style="flex-shrink: 0; font-size: 12px; font-weight: 700">{{a.crew}}</span>
+        </a>
+      </sc-for>
+    </section>
+
+    <div role="group" aria-label="Ammunition" style="display: flex; gap: 6px">
+      <sc-for list="{{ammo}}" as="m" hint-placeholder-count="3"><a href="#" style="flex: 1 1 0; display: flex; align-items: baseline; justify-content: center; gap: 6px; min-height: 44px; border-radius: 10px; border: 1px solid #4a3a28; background: #2a1e15; text-decoration: none"><span style="font-size: 16px; font-weight: 700; color: #f1e4c4">{{m.value}}</span><span style="font-size: 12px; color: #bfae8c">{{m.label}}</span></a></sc-for>
+    </div>
+
+    <section aria-labelledby="modH" style="border-radius: 14px; border: 1px solid #ddd0ab; background: #efe4c3; overflow: hidden">
+      <a href="#" style="display: flex; align-items: center; gap: 10px; min-height: 76px; padding: 6px 12px; color: #231a10; text-decoration: none">
+        <span style="display: flex; gap: 6px"><sc-for list="{{mods}}" as="d" hint-placeholder-count="3"><span role="img" aria-label="{{d.name}}" style="{{d.pic}}"></span></sc-for></span>
+        <span style="flex: 1 1 auto; display: flex; flex-direction: column"><h2 id="modH" style="margin: 0; font-size: 14px; font-weight: 700">Modifications · 3 fitted</h2><span style="font-size: 12px; color: #5c4a30">Ever-full Sails, Dead Man’s Helm, Leviathan’s Fang</span></span>
+        <span aria-hidden="true" style="color: #845c0f; font-size: 18px">›</span>
+      </a>
+      <a href="#" style="display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 4px 12px; border-top: 1px solid #ddd0ab; color: #231a10; text-decoration: none">
+        <span style="flex: 1 1 auto; font-size: 14px; font-weight: 700">In the hold · 3 · false flags · 4</span>
+        <span aria-hidden="true" style="color: #845c0f; font-size: 18px">›</span>
+      </a>
+    </section>
+  </main>
+
+  <nav aria-label="Main" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 6px 8px 10px; background: #1f1712; border-top: 1px solid #3a2a1d; flex-shrink: 0">
+    <sc-for list="{{nav}}" as="s" hint-placeholder-count="5">
+      <a href="#" aria-current="{{s.current}}" style="{{s.style}}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"><path d="{{s.icon}}"></path></svg><span style="font-size: 12px; font-weight: 600">{{s.label}}</span></a>
+    </sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tab = (label, on) => ({ label, current: on ? 'page' : 'false', style: 'padding: 0 0 9px; font-size: 14px; text-decoration: none; font-weight: ' + (on ? 700 : 500) + '; color: ' + (on ? '#f1e4c4' : '#bfae8c') + '; border-bottom: 3px solid ' + (on ? '#c18a2a' : 'transparent') });
+    const pic = c => 'width: 52px; height: 52px; border-radius: 10px; display: block; background: ' + c + '; border: 1px solid #ddd0ab';
+    const ICON = { codex: 'M5 4h11l3 3v13H5z M15 4v4h4 M8 12h8 M8 16h6', maps: 'M9 4L3 7v13l6-3 6 3 6-3V4l-6 3-6-3z M9 4v13 M15 7v13', ship: 'M4 14h16l-2.5 5h-11z M7 14V8l5-4 5 4v6 M12 4v10', calendar: 'M4 6h16v14H4z M4 10h16 M9 3v4 M15 3v4', menu: 'M5 7h14 M5 12h14 M5 17h14' };
+    const slot = (id, label) => { const on = id === 'ship'; return { label, icon: ICON[id], current: on ? 'page' : 'false', style: 'display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; border-radius: 12px; text-decoration: none; color: ' + (on ? '#e8c069' : '#bfae8c') + '; background: ' + (on ? '#33261b' : 'transparent') }; };
+    return {
+      tabs: ['Helm', 'Stores', 'Loadout', 'Battle', 'Fleet', 'Favour'].map((l, i) => tab(l, i === 2)),
+      arcs: [
+        { side: 'Bow', weapons: 'Catapult', line: '25 (5d10) · 210 / 780 ft', crew: '5 crew' },
+        { side: 'Port', weapons: '6 ballistae + 2-pounder', line: '10 each · cannon 9 · to 1,200 ft', crew: '21 crew' },
+        { side: 'Starboard', weapons: '6 ballistae + 2-pounder', line: '10 each · cannon 9 · to 1,200 ft', crew: '21 crew' },
+        { side: 'Stern', weapons: 'Light catapult', line: '20 (4d10) · 120 / 480 ft', crew: '4 crew' }
+      ],
+      ammo: [{ label: 'bolts', value: '77' }, { label: 'stones', value: '35' }, { label: 'magic bolts', value: '10' }],
+      mods: [{ name: 'Ever-full Sails', pic: pic('#a9a48f') }, { name: 'Dead Man’s Helm', pic: pic('#6f6455') }, { name: 'Leviathan’s Fang', pic: pic('#4d6f7a') }],
+      nav: [slot('codex', 'Codex'), slot('maps', 'Maps'), slot('ship', 'Ship'), slot('calendar', 'Calendar'), slot('menu', 'Menu')]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -63,7 +63,7 @@ def main():
                 if s["lit"] != t: bad.append([t, s])
             check(label, not bad, json.dumps(bad[:3]))
 
-        run("ship", ["Loadout", "Actions", "Stores", "Helm", "Loadout", "Fleet", "Favour", "Actions"], "1 Ship: the lit tab is the page showing")
+        run("ship", ["Loadout", "Battle", "Stores", "Helm", "Loadout", "Fleet", "Favour", "Battle"], "1 Ship: the lit tab is the page showing")
         run("calendar", ["Events", "Calendar", "Crafting", "Events", "Calendar"], "2 Calendar: the lit tab is the page showing")
         run("table", ["Next game", "Dice", "Coins", "Documents", "Party"], "3 Table: the lit tab is the page showing")
 
