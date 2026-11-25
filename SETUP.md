@@ -1,3 +1,18 @@
+# v46.20 — Item pictures open
+
+- Tapping an item's picture in the Codex, either the big one or the small one
+  by the name, now opens it full screen. This works for ship loot and for
+  items players hold. The item sheets had stopped passing their picture to the
+  viewer when they moved to the shared sheet layout; characters, ships,
+  handouts and places already did.
+
+## Gate
+
+- `tools/v4620-check.py` (new): taps both pictures on a ship loot sheet and a
+  player item sheet and checks the full-screen viewer shows that picture; an
+  item with no picture has no picture button. Fails on v46.19, passes now.
+- `v4615`, `v4258`: 0 failures. `globals-check`: clean.
+
 # v46.19 — Two little things
 
 1. **Ship › Favour:** the empty dots now sit under their icons. Each dot was

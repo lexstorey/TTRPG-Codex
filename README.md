@@ -4,13 +4,15 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v46.19**
+**Current version: web-v46.20**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v46.20 — Item pictures open.** Tapping an item's picture (ship loot or a
+  player's item) opens it full screen, as on every other Codex sheet.
 - **v46.19 — Two little things.** Favour's dots sit under their icons; Crafting's
   "finished" count sits on the same line as the others.
 - **v46.18 — The genie, for real.** Closing a channel list squeezes the list itself,
