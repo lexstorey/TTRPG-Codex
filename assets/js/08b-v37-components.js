@@ -857,7 +857,7 @@ var holdingsPane = 'all';       // all | ships | islands
       name: it.name || 'Item',
       showName: false,
       glyph: '\u25c6',
-      thumb: src ? { src } : null,
+      thumb: src ? { src, onclick: `AppImageViewer.single('loot', '${esc(it.id)}')` } : null,   // v46.20: the picture opens full screen, as on every other sheet
       chips: [
         { label: `${magic ? r.label : 'Mundane'}${More.isConsumable(it) ? ' consumable' : ''}`, lead: true },
         More.requiresAttunement(it) ? { label: 'Requires attunement' } : null,
@@ -868,7 +868,7 @@ var holdingsPane = 'all';       // all | ships | islands
         { label: 'Quantity', value: String(Utils.n(it.qty) || 0) },
         { label: 'Price each', value: Utils.n(it.price) > 0 ? `${Utils.n(it.price).toLocaleString()} gp` : '' }
       ],
-      media: src ? { src, alt: it.name || 'Item' } : null,
+      media: src ? { src, alt: it.name || 'Item', onclick: `AppImageViewer.single('loot', '${esc(it.id)}')` } : null,
       body: Utils.codexNote(it.note || '', { type: 'loot', id: it.id }),
       sections: [{ rows: [{ label: "Take into a player's items", onclick: `Forms.takeLoot('${esc(it.id)}')` }] }],
       connections: Components.codexConnectionsHub({ type: 'loot', id: it.id }),
@@ -1032,7 +1032,7 @@ var holdingsPane = 'all';       // all | ships | islands
       name: it.name || 'Item',
       showName: false,
       glyph: '\u25c6',
-      thumb: src ? { src } : null,
+      thumb: src ? { src, onclick: `AppImageViewer.single('playerItem', '${esc(it.id)}')` } : null,   // v46.20: the picture opens full screen, as on every other sheet
       chips: [
         { label: `${magic ? r.label : 'Mundane'}${consumable ? ' consumable' : ''}`, lead: true },
         More.requiresAttunement(it) ? { label: 'Attunement' } : null
@@ -1043,7 +1043,7 @@ var holdingsPane = 'all';       // all | ships | islands
         { label: 'Quantity', value: String(Utils.n(it.qty) || 1) },
         { label: 'Price each', value: Utils.n(it.price) > 0 ? `${Utils.n(it.price).toLocaleString()} gp` : '' }
       ],
-      media: src ? { src, alt: it.name || 'Item' } : null,
+      media: src ? { src, alt: it.name || 'Item', onclick: `AppImageViewer.single('playerItem', '${esc(it.id)}')` } : null,
       body: Utils.codexNote(it.note || '', { type: 'playerItem', id: it.id }),
       sections: [{ rows: [
         { label: 'Move to ship loot', onclick: `Actions.itemToShipLoot('${esc(it.id)}')` },

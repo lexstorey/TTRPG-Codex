@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v46.19**.
+Current version: **web-v46.20**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -1553,6 +1553,13 @@ Finished button's 32px min-height centred its text lower, and a narrow phone wra
 `.cl-craft-bar` wraps and `.cl-new` has `margin-left: auto`, so New project drops below
 when the row can't hold both. **Trap:** a check that measures the berth *buttons* passes
 on the broken build — measure the dots' pixels. `tools/v4619-check.py`.
+**v46.20 — item pictures open** (08b). `App.openLoot` / `App.openPlayerItem` gave
+`recordSheet` a `thumb` and `media` with no `onclick`, so neither was a button; both now
+call `AppImageViewer.single('loot' | 'playerItem', id)` (79), which 55's old item hero
+used. A new sheet's picture needs its `onclick` or it is a plain picture. **Setup:** a
+fresh container has Node's Playwright (1.63) but not Python's: `pip install
+playwright==1.63.0 pillow` and run the checks with `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`.
+`tools/v4620-check.py`.
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still
 built, but Alex no longer needs its link.
 
