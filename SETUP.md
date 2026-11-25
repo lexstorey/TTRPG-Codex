@@ -1,3 +1,40 @@
+# v46.23 — Manning the ship, and Back that stays in Ship
+
+- **The crew bar** sits at the top of Loadout and of every side page:
+  "Crew 72 · sailing 30 · guns 42 · 0 spare", with a bar that fills as you man
+  weapons. It is brass with hands to spare, amber at none, and red with "N short"
+  when the ship can't sail and fire everything that is manned.
+- **Each Manned switch says its cost** ("3 crew"). Switching one moves the bar and
+  briefly shows "+3 at the guns".
+- **Going short asks first.** Manning a weapon, manning a deck or fitting a manned
+  weapon that would leave you short asks "Man it anyway?", saying how short. Leave it
+  keeps it off.
+- **Each side says how ready it is:** "6 of 7 manned · 18 crew · broadside ready",
+  or "1 more light ballista manned and starboard can broadside".
+- **Quick crew moves:** Man all and Stand down for the deck you are looking at;
+  "Man what we can" on Loadout mans the hardest-hitting weapons first until the
+  crew left after sailing runs out.
+- **The weapon picker** says what fitting a weapon takes and leaves ("Takes 4 crew ·
+  leaves 2 short").
+- **Battle:** when you're short, the Crew tile reads "N short" in red, and tapping it
+  opens Loadout.
+- **Android Back stays inside Ship.** A Loadout page goes back to Loadout, then to
+  the Ship tab you came from, and only then out of Ship. Calendar ⇄ Events and the
+  Table tabs work the same way. Opening a screen afresh starts its tab history
+  clean; coming back into it with Back keeps it.
+
+## Gate
+
+- `tools/v4623-check.py` (new): the crew bar against `Rules.crewBalance`, the
+  switch's cost and "+3 at the guns", the ask (Leave it, Man it anyway), readiness
+  text, Man all / Stand down, Man what we can, the picker's crew line, Battle's
+  crew tile, and Back through a Loadout page, the Ship tabs, Events and Table.
+- `v4622` §13 gives its ship enough crew to fit without the new question.
+  `v4622`, `v4601`, `v45081`, `v4609`, `v4175`, `v4153`, `v4507`, `v46001`: 0
+  failures; `v4508` and `v4145` fail only where v46.22 fails too.
+- `spacing-check`: nothing cramped or cut off. `contrast-check`: pass.
+  `globals-check`: clean.
+
 # v46.22 — Battle, Fleet and Loadout
 
 - **Ship › Actions is now Ship › Battle**, built from the "Ship battle" canvas.

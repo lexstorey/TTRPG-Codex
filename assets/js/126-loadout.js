@@ -64,6 +64,41 @@ const Loadout = (() => {
   const crewOn = arc => manned(arc).reduce((n, s) => n + Utils.n(weapon(s)?.crew), 0);
   const broadside = () => (typeof Battle !== 'undefined' && Battle.broadsideOptions ? Battle.broadsideOptions() : []);
 
+  // --- v46.23: crew at a glance ---------------------------------------------
+  // Crew needed is the crew to sail (operatingCrewRequired) plus each manned
+  // weapon's crew (Rules.weaponCrew); spare is what is left, as Rules.crewBalance.
+  function crewState(extra = 0) {
+    const crew = Utils.n(state.ship.currentCrew), sail = Utils.n(state.ship.operatingCrewRequired);
+    const guns = Rules.weaponCrew() + extra;
+    return { crew, sail, guns, spare: crew - sail - guns };
+  }
+  let flash = null; // { text, up, at }: the "+3 at the guns" that follows a switch
+  function crewBar() {
+    const c = crewState();
+    const total = Math.max(c.crew, c.sail + c.guns, 1);
+    const pct = n => Math.max(0, Math.min(100, n / total * 100)).toFixed(2);
+    const tone = c.spare < 0 ? ' is-short' : c.spare === 0 ? ' is-tight' : '';
+    const said = c.spare < 0 ? `${-c.spare} short` : `${c.spare} spare`;
+    const f = flash && Date.now() - flash.at < 1600 ? `<span class="ld-crew-flash${flash.up ? ' is-up' : ' is-down'}" aria-hidden="true">${esc(flash.text)}</span>` : '';
+    return `<div class="ld-crew${tone}" role="status" aria-live="polite">
+        <div class="ld-crew-line"><b>Crew ${c.crew}</b><span>sailing ${c.sail} · guns ${c.guns} · <b class="ld-crew-spare">${said}</b></span>${f}</div>
+        <span class="ld-crew-bar" aria-hidden="true"><span class="is-sail" style="width:${pct(c.sail)}%"></span><span class="is-guns" style="width:${pct(c.guns)}%"></span>${c.spare < 0 ? `<i class="ld-crew-mark" style="left:${pct(c.crew)}%"></i>` : ''}</span>
+        ${c.spare < 0 ? `<div class="ld-crew-note">Not enough hands to sail and fire everything that is manned.</div>` : ''}
+      </div>`;
+  }
+  // How near a side is to a broadside: four manned of one kind.
+  function readiness(arc) {
+    if (arc !== 'Left' && arc !== 'Right') return '';
+    const groups = sideSummary(arc);
+    if (groups.some(g => g.m >= 4)) return 'broadside ready';
+    const near = groups.filter(g => g.n >= 4).sort((a, b) => b.m - a.m)[0];
+    if (!near) return '';
+    const need = 4 - near.m;
+    const what = need === 1 ? `1 more ${plural(near.w, 1).toLowerCase()}` : `${need} more ${plural(near.w, need).replace(/^\d+ /, '').toLowerCase()}`;
+    return `${what} manned and ${sideName(arc).toLowerCase()} can broadside`;
+  }
+  const short = (extra, label) => App.confirmSheet({ title: `${label}?`, body: `That leaves you ${-crewState(extra).spare} short to sail and fire. You can still do it.`, confirmLabel: label, cancelLabel: 'Leave it' });
+
   // --- main ----------------------------------------------------------------
   function main() {
     const all = (state.weaponSlots || []).filter(s => s.weaponId !== 'none');
@@ -78,7 +113,7 @@ const Loadout = (() => {
       const line = groups.length ? groups.map(g => `${avg(g.w)}${g.n > 1 ? ' each' : ''}`).join(' · ') + ` · to ${range(groups.reduce((a, g) => (Utils.n(String(g.w.range).split('/')[1]) > Utils.n(String(a.range).split('/')[1]) ? g.w : a), groups[0].w)).split(' / ').pop()}` : `${slots(arc).length} empty slot${slots(arc).length === 1 ? '' : 's'}`;
       return `<button type="button" class="ld-row ld-side" onclick="Loadout.open('side', '${arc}')">
         ${kindIcon(groups.length ? kindOf(groups[0].w) : 'empty', groups.length ? '' : ' is-empty')}
-        <span class="ld-text"><span class="ld-line"><b>${esc(name)}</b><small>${crewOn(arc)} crew</small></span><span class="ld-what">${esc(what)}</span><small>${esc(line)}</small></span>${icon('chevron-right')}</button>`;
+        <span class="ld-text"><span class="ld-line"><b>${esc(name)}</b><small>${fitted(arc).length ? `${manned(arc).length} of ${fitted(arc).length} manned · ` : ''}${crewOn(arc)} crew</small></span><span class="ld-what">${esc(what)}</span><small>${esc(line)}</small>${readiness(arc) ? `<small class="ld-ready${readiness(arc) === 'broadside ready' ? ' is-ready' : ''}">${esc(readiness(arc).replace(/^./, c => c.toUpperCase()))}</small>` : ''}</span>${icon('chevron-right')}</button>`;
     };
     const table = () => SIDES.flatMap(([arc, name]) => {
       const groups = sideSummary(arc);
@@ -94,6 +129,8 @@ const Loadout = (() => {
     const hold = (state.weaponInventory || []).reduce((n, i) => n + Math.max(0, Utils.n(i.qty)), 0);
     return `<div class="ld-head"><h2>${on.length === all.length && all.length ? `All ${all.length} can fire` : `${on.length} of ${all.length} weapons manned`}</h2>
         <span>${atGuns} of ${crew} crew at the guns · ${esc(bsText)}</span></div>
+      ${crewBar()}
+      <div class="ld-quick"><button type="button" class="ld-small is-dark" onclick="Loadout.manWhatWeCan()">Man what we can</button><span>Mans the hardest-hitting weapons first, until the hands run out.</span></div>
       <div class="ld-grid">
         <section class="ld-card ld-sides" aria-labelledby="ldSides"><h3 id="ldSides" class="ld-card-title">By side</h3>
           <div class="ld-phone">${SIDES.map(sideRow).join('')}</div>
@@ -120,27 +157,66 @@ const Loadout = (() => {
     if (decks.length && !decks.includes(view.deck)) view.deck = decks[0];
     const list = (decks.length ? slots(arc).filter(s => deckOf(s) === view.deck) : slots(arc)).sort((a, b) => numOf(a) - numOf(b) || (a.order || 0) - (b.order || 0));
     const f = fitted(arc), m = manned(arc);
-    const bs = broadside().find(o => o.side === sideName(arc));
+    const ready = readiness(arc);
+    const here = list.filter(s => s.weaponId !== 'none');
     const row = s => {
       const w = weapon(s);
       const n = numOf(s) || (list.indexOf(s) + 1);
       return `<div class="ld-slot${w ? '' : ' is-empty'}">
         <span class="ld-n">${n}</span>
         <button type="button" class="ld-slot-main" onclick="Loadout.pick('${esc(s.id)}')">${kindIcon(w ? kindOf(w) : 'empty', w ? '' : ' is-empty')}
-          <span class="ld-text"><b>${w ? esc(w.name) : 'Empty'}</b><small>${w ? `${esc(w.damage)} · ${Utils.n(w.crew)} crew${s.manned ? '' : ' · not manned'}` : 'Tap to fit a weapon'}</small></span></button>
-        ${w ? `<label class="ld-switch"><input type="checkbox" role="switch" ${s.manned ? 'checked' : ''} onchange="Loadout.man('${esc(s.id)}', this.checked)"><span>Manned</span></label>` : ''}
+          <span class="ld-text"><b>${w ? esc(w.name) : 'Empty'}</b><small>${w ? `${esc(w.damage)} · ${esc(range(w))}${s.manned ? '' : ' · not manned'}` : 'Tap to fit a weapon'}</small></span></button>
+        ${w ? `<label class="ld-switch${s.manned ? ' is-on' : ''}"><input type="checkbox" role="switch" ${s.manned ? 'checked' : ''} onchange="Loadout.man('${esc(s.id)}', this.checked)"><span>Manned<small>${Utils.n(w.crew)} crew</small></span></label>` : ''}
       </div>`;
     };
     return `<div class="ld-subhead"><button type="button" class="ld-back" onclick="Loadout.back()">‹ Loadout</button><h2>${esc(sideName(arc))}${arc === 'Left' || arc === 'Right' ? ' side' : ''}</h2></div>
-      <div class="ld-band"><span>${f.length} weapon${f.length === 1 ? '' : 's'} · ${m.length} manned · ${crewOn(arc)} crew${bs ? ' · broadside ready' : ''}</span>
+      ${crewBar()}
+      <div class="ld-band"><span>${f.length} weapon${f.length === 1 ? '' : 's'} · ${m.length} of ${f.length} manned · ${crewOn(arc)} crew${ready ? ` · <b class="ld-ready${ready === 'broadside ready' ? ' is-ready' : ''}">${esc(ready)}</b>` : ''}</span>
         ${decks.length ? `<div class="ld-decks" role="tablist" aria-label="Deck">${decks.map(d => { const c = slots(arc).filter(s => deckOf(s) === d && s.weaponId !== 'none').length; return `<button type="button" role="tab" aria-selected="${d === view.deck}" class="${d === view.deck ? 'is-on' : ''}" onclick="Loadout.deck('${esc(d)}')">${esc(d)}${c ? ` · ${c}` : ''}</button>`; }).join('')}</div>` : ''}</div>
+      ${here.length ? `<div class="ld-quick"><span>${esc(decks.length ? view.deck : sideName(arc))}: ${here.filter(s => s.manned).length} of ${here.length} manned</span><button type="button" class="ld-small is-dark" onclick="Loadout.manAll(true)" ${here.every(s => s.manned) ? 'disabled' : ''}>Man all</button><button type="button" class="ld-small is-dark" onclick="Loadout.manAll(false)" ${here.some(s => s.manned) ? '' : 'disabled'}>Stand down</button></div>` : ''}
       <section class="ld-card ld-slots" aria-label="${esc(view.deck || sideName(arc))} slots">${list.map(row).join('') || '<div class="ld-empty">No slots on this side.</div>'}</section>`;
   }
   async function man(id, on) {
     const s = (state.weaponSlots || []).find(x => x.id === id);
     if (!s || s.manned === !!on) return;
+    const n = Utils.n(weapon(s)?.crew);
+    if (on && crewState(n).spare < 0 && !(await short(n, 'Man it anyway'))) return render();
     s.manned = !!on;
+    flash = { text: `${on ? '+' : '−'}${n} at the guns`, up: !!on, at: Date.now() };
     await Actions.commit('Updated weapon slot', { slot: id, weapon: weapon(s)?.name || 'None', manned: s.manned });
+  }
+  // Man all · Stand down: the weapons on the side page as it stands (one deck).
+  function shownSlots() {
+    const arc = view.arc;
+    const decks = (arc === 'Left' || arc === 'Right') ? decksFor(arc) : [];
+    return (decks.length ? slots(arc).filter(s => deckOf(s) === view.deck) : slots(arc)).filter(s => s.weaponId !== 'none');
+  }
+  async function manAll(on) {
+    const list = shownSlots().filter(s => !!s.manned !== !!on);
+    if (!list.length) return;
+    const n = list.reduce((t, s) => t + Utils.n(weapon(s)?.crew), 0);
+    if (on && crewState(n).spare < 0 && !(await short(n, 'Man them anyway'))) return render();
+    list.forEach(s => { s.manned = !!on; });
+    const where = `${sideName(view.arc)}${['Left', 'Right'].includes(view.arc) ? `, ${view.deck.toLowerCase() === 'top' ? 'top deck' : view.deck.toLowerCase()}` : ''}`;
+    flash = { text: `${on ? '+' : '−'}${n} at the guns`, up: !!on, at: Date.now() };
+    await Actions.commit(on ? `Manned every weapon: ${where}` : `Stood down: ${where}`, { weapons: list.length, crew: n });
+  }
+  // Man what we can: the hardest-hitting weapons first, until the crew left
+  // after sailing runs out; a broadside side is not favoured over damage.
+  async function manWhatWeCan() {
+    const c = crewState();
+    let room = c.crew - c.sail;
+    const all = (state.weaponSlots || []).filter(s => s.weaponId !== 'none');
+    const order = all.slice().sort((a, b) => avg(weapon(b)) - avg(weapon(a)) || Utils.n(weapon(a)?.crew) - Utils.n(weapon(b)?.crew) || (a.order || 0) - (b.order || 0));
+    const want = new Set();
+    order.forEach(s => { const n = Utils.n(weapon(s)?.crew); if (n <= room) { want.add(s.id); room -= n; } });
+    const changed = all.filter(s => !!s.manned !== want.has(s.id));
+    if (!changed.length) return App.toast('Already manned as well as the crew allows.', { kind: 'info' });
+    const before = Rules.weaponCrew();
+    all.forEach(s => { s.manned = want.has(s.id); });
+    const d = Rules.weaponCrew() - before;
+    flash = { text: `${d >= 0 ? '+' : '−'}${Math.abs(d)} at the guns`, up: d >= 0, at: Date.now() };
+    await Actions.commit('Manned what the crew can', { manned: want.size, of: all.length, crew: Rules.weaponCrew() });
   }
 
   // --- the weapon picker ---------------------------------------------------
@@ -178,6 +254,8 @@ const Loadout = (() => {
       <label class="ld-find">${icon('search')}<span class="sr-only">Search weapons</span><input id="ldFind" value="${esc(wp.q)}" placeholder="Search by name or damage" autocomplete="off" oninput="Loadout.find(this.value)"></label>
       <div class="ld-chips" role="group" aria-label="Kind">${kinds.map(([k, l]) => `<button type="button" aria-pressed="${wp.kind === k}" class="${wp.kind === k ? 'is-on' : ''}" onclick="Loadout.kind('${k}')">${l}</button>`).join('')}</div>
       <div class="ld-wlist" role="radiogroup" aria-label="Weapon" id="ldWList">${rowsHtml()}</div>
+      ${(() => { const was = s.manned ? Utils.n(cur?.crew) : 0, will = chosen && wp.manned ? Utils.n(chosen.crew) : 0; const after = crewState(will - was).spare;
+        return chosen ? `<div class="ld-pick-crew${after < 0 ? ' is-short' : after === 0 ? ' is-tight' : ''}">${wp.manned ? `Takes ${Utils.n(chosen.crew)} crew` : 'Not manned: takes no crew'} · leaves ${after < 0 ? `${-after} short` : `${after} spare`}</div>` : ''; })()}
       <div class="ld-pick-foot">
         <label class="ld-switch"><input type="checkbox" role="switch" ${wp.manned ? 'checked' : ''} onchange="Loadout.pickMan(this.checked)"><span>Manned</span></label>
         ${cur ? `<button type="button" class="ld-quiet" onclick="Loadout.fit(true)">Empty the slot</button>` : ''}
@@ -199,6 +277,10 @@ const Loadout = (() => {
   async function fit(empty) {
     const s = (state.weaponSlots || []).find(x => x.id === wp?.id);
     if (!s) return;
+    const was = s.manned ? Utils.n(weapon(s)?.crew) : 0;
+    const will = !empty && wp.manned && wp.weaponId ? Utils.n(Utils.getWeapon(wp.weaponId).crew) : 0;
+    if (will > was && crewState(will - was).spare < 0 && !(await short(will - was, 'Fit and man it anyway'))) return;
+    if (will !== was) flash = { text: `${will > was ? '+' : '−'}${Math.abs(will - was)} at the guns`, up: will > was, at: Date.now() };
     s.weaponId = empty ? 'none' : (wp.weaponId || 'none');
     s.manned = empty ? false : !!wp.manned;
     Modal.close();
@@ -270,5 +352,12 @@ const Loadout = (() => {
     back();
   });
 
-  return { render, html, open, back, deck, modsTab: setModsTab, man, pick, find, kind, choose, pickMan, fit, view: () => view };
+  // Device Back: a Loadout page goes back to Loadout first (22's App.backSteps).
+  if (Array.isArray(App.backSteps)) App.backSteps.push(() => {
+    if (view.kind === 'main' || typeof activeScreen === 'undefined' || activeScreen !== 'overview' || App.shipPane() !== 'loadout') return false;
+    back();
+    return true;
+  });
+
+  return { render, html, open, back, deck, modsTab: setModsTab, man, manAll, manWhatWeCan, crewState, readiness, pick, find, kind, choose, pickMan, fit, view: () => view };
 })();

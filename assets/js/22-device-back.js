@@ -23,6 +23,7 @@
   if (typeof history === 'undefined' || typeof history.pushState !== 'function') return;
 
   const EXIT_WINDOW_MS = 2200;
+  if (typeof App !== 'undefined' && !Array.isArray(App.backSteps)) App.backSteps = [];
   const STACK_CAP = 24;
 
   const screenStack = [];   // previously visited screens, most recent last
@@ -60,6 +61,10 @@
       MapEditor.close();
       return true;
     }
+    // v46.23: steps inside a screen (a Loadout page, a Ship tab, Calendar ⇄
+    // Events, a Table tab), registered by later files; each returns true when
+    // it handled the press.
+    for (const step of App.backSteps) { try { if (step()) return true; } catch (e) { console.warn('back step failed', e); } }
     return false;
   };
 
@@ -67,7 +72,8 @@
     if (!screenStack.length) return false;
     const prev = screenStack.pop();
     restoring = true;
-    try { App.go(prev); } finally { restoring = false; }
+    App.backRestoring = true;   // v46.23: 127 keeps a screen's tab history when Back returns to it
+    try { App.go(prev); } finally { restoring = false; App.backRestoring = false; }
     return true;
   };
 
