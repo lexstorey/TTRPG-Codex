@@ -57,7 +57,9 @@ const CAMPAIGN_IMAGE_FOLDERS = Object.freeze([
   // only the additional levels land here.
   'map-levels',
   // v41.57: Codex handout pictures.
-  'handouts'
+  'handouts',
+  // v46.21: ship modification pictures.
+  'fittings'
 ]);
 
 const Campaign = {

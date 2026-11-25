@@ -1298,6 +1298,13 @@ const Actions = {
   // Ship modifications: remove an owned-but-stowed modification. It rejoins
   // the "Available to Install" catalogue (no refund — this tracker never
   // charged for the install either).
+  async saveModPicture(id) {
+    const m = state.fittings.find(x => x.id === id);
+    if (!m) return;
+    await ItemPictures.save(m, 'fittings', 'modPic');
+    Modal.close();
+    await Actions.commit('Changed a modification picture', { name: m.name });
+  },
   async removeModification(id) {
     const m = state.fittings.find(x => x.id === id);
     if (!m) return;

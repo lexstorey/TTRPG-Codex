@@ -300,3 +300,11 @@
 /* v46.15: exhaustion levels 0–5 in one row. */
 #modal .sh-ex-levels { grid-auto-columns: minmax(0, 1fr); gap: 6px; }
 #modal .sh-trio b small { font-size: .55em; font-weight: 600; color: #5c4a30; }
+
+/* v46.21: a modification's picture tile beside its name (08's modCard). */
+.mod-head-row { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.mod-head-row > .mod-card-head { flex: 1 1 auto; min-width: 0; }
+button.mod-pic { flex: 0 0 auto; display: grid; place-items: center; width: 56px; height: 56px; min-height: 0 !important; padding: 0; overflow: hidden; border-radius: 12px; border: 1px solid #ddd0ab; background: #efe4c3; color: #845c0f; cursor: pointer; }
+button.mod-pic img { width: 100%; height: 100%; object-fit: cover; }
+button.mod-pic.is-empty { border-style: dashed; border-color: #c9b78f; background: transparent; }
+button.mod-pic:focus-visible { outline: 2px solid #845c0f; outline-offset: 2px; }

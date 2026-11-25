@@ -61,16 +61,21 @@ const Components = {
     const actionLabel = m.equipped ? 'Unequip' : (m.owned ? 'Equip' : 'Install');
     const btnClass = m.equipped ? 'danger' : 'secondary';
     const category = m.category || 'Misc';
+    // v46.21: a modification can carry a picture. The tile opens it full screen, or adds one.
+    const pic = typeof ImageCache !== 'undefined' ? ImageCache.resolve('fittings', m) : '';
+    const tile = pic
+      ? `<button type="button" class="mod-pic" onclick="Forms.viewModPicture('${m.id}')" aria-label="View the ${Utils.esc(m.name)} picture"><img src="${Utils.esc(Utils.safeImageUrl ? Utils.safeImageUrl(pic) : pic)}" alt="" loading="lazy" decoding="async"></button>`
+      : `<button type="button" class="mod-pic is-empty" onclick="Forms.modPicture('${m.id}')" aria-label="Add a picture of ${Utils.esc(m.name)}">${typeof Components.icon === 'function' ? Components.icon('image', { size: 20 }) : '+'}</button>`;
     return `<div class="mod-card mod-card-compact ${m.equipped ? 'equipped' : ''} ${m.owned && !m.equipped ? 'owned' : ''}">
-      <div class="mod-card-head mod-card-head-v22">
+      <div class="mod-head-row">${tile}<div class="mod-card-head mod-card-head-v22">
         <div class="mod-title clamp-title">${Utils.esc(m.name)}</div>
         <div class="mod-badges"><span class="chip ${m.equipped ? 'ok' : m.owned ? 'warn' : ''}">${stateLabel}</span><span class="chip mod-use-chip">${Utils.esc(m.uses || 'passive')}</span></div>
-      </div>
+      </div></div>
       <div class="mod-inline-meta"><span>${Utils.esc(category)}</span><span>${Utils.esc(m.cost || '—')}</span></div>
       <div class="mod-effect"><b>Effect</b>${Utils.esc(m.effect || 'No tracked effect.')}</div>
       <div class="mod-card-footer">
         ${m.description ? `<details class="mini-details mod-lore"><summary>Lore</summary><div>${Utils.esc(m.description)}</div></details>` : '<span></span>'}
-        <div class="inline-actions">${m.owned && !m.equipped ? `<button class="button small danger" onclick="Forms.removeModification('${m.id}')">Remove</button>` : ''}<button class="button small ${btnClass}" onclick="Actions.toggleModification('${m.id}')">${actionLabel}</button></div>
+        <div class="inline-actions">${pic ? `<button class="button small secondary" onclick="Forms.modPicture('${m.id}')">Picture</button>` : ''}${m.owned && !m.equipped ? `<button class="button small danger" onclick="Forms.removeModification('${m.id}')">Remove</button>` : ''}<button class="button small ${btnClass}" onclick="Actions.toggleModification('${m.id}')">${actionLabel}</button></div>
       </div>
     </div>`;
   },
