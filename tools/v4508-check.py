@@ -101,7 +101,7 @@ def main():
         pg.click('.nv-slot[data-group="ship"]'); pg.wait_for_timeout(250)
         t = sheet(pg)
         check("3 the lit group's second tap opens its channels",
-              all(x in t for x in ("Helm", "Stores", "Loadout", "Actions", "Fleet", "Captain’s Favour", "Supplies, crew, morale, hull", "Open now")), t)
+              all(x in t for x in ("Helm", "Stores", "Loadout", "Battle", "Fleet", "Captain’s Favour", "Supplies, crew, morale, hull", "Open now")), t)
         check("3 the slot reads as open", pg.get_attribute('.nv-slot[data-group="ship"]', "aria-expanded") == "true")
         check("3 Open now is on Stores", pg.evaluate("() => document.querySelector('#cbSheet .nv-channel.is-on')?.innerText || ''").startswith("Stores"))
         pg.click("#cbSheet >> text=Fleet"); pg.wait_for_timeout(400)

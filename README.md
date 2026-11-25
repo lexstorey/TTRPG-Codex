@@ -4,13 +4,16 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v46.21**
+**Current version: web-v46.22**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v46.22 — Battle, Fleet and Loadout.** Ship › Battle: the ship's vitals and
+  Sailing · Chase · Combat · Boarding · Fleet, where a tap moves everyone to that stage.
+  Fleet and Loadout are redrawn, with a new weapon picker.
 - **v46.21 — Modification pictures.** Each ship modification has a picture tile:
   add one, tap it to see it full screen, change or remove it.
 - **v46.20 — Item pictures open.** Tapping an item's picture (ship loot or a
@@ -19,8 +22,6 @@ The version lives in three places that always agree: `assets/js/00-config.js`,
   "finished" count sits on the same line as the others.
 - **v46.18 — The genie, for real.** Closing a channel list squeezes the list itself,
   rows and all, down into its button, like a window minimising on a Mac.
-- **v46.17 — A rounder pour.** The closing channel list keeps rounded corners and
-  curves into its button, and gets going sooner.
 - **v46.16 — Sucked in, properly.** Closing a channel list pinches it into a
   funnel and pours it down into its button, instead of shrinking it.
 - **v46.15 — Alex's list of twelve.** Gold and plunder use the add-up adjust

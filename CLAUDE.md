@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v46.21**.
+Current version: **web-v46.22**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -1569,6 +1569,34 @@ kind `fittings`: 08's `modCard` draws a `.mod-head-row` with a `button.mod-pic` 
 default `<slug>/fittings/<id>.webp`; `CAMPAIGN_IMAGE_FOLDERS` lists it. `upgradeState` rebuilds
 fittings from `ShipModificationCatalogue` but spreads the saved record, so the picture
 fields survive. Storage's anon policies cover the whole bucket. `tools/v4621-check.py`.
+**v46.22 — Battle, Fleet and Loadout** (`124-battle.js`, `assets/css/70-battle.css`; the "Ship battle" canvas,
+boards Main/Action-Broadside/Chase/Sailing/Boarding/Fleet-battle/Squadron and their `D-`
+desktop boards). Ship › Actions is labelled **Battle** (104; the channel id stays
+`actions`, so 28's pane, saved channels and `App.go('actions')` are unchanged). 124 wraps
+`Render.overview` and draws the pane when `App.shipPane() === 'actions'`. `state.battle`
+is a record (`stage, by, at, round, wind, route, turn, chase, conditions, boarding,
+fleet`; `Battle.B()` fills it), so `mergeStates` merges it field by field and
+`conditions` (`{id, name, round}`) by id. A stage tap is `Actions.commit('Moved everyone
+to X')` with `by` (`state.settings.playerName`) and `at`. Rules come from 12
+(`ActionsScreen.ref`, `liveCoreActions`) and 39 (`Fleet`); only the five fleet actions are
+new text. `Battle.broadsideOptions()` counts manned weapons of one kind per side and halves
+a weapon whose `special` says "half damage". The old pane's boards moved to Combat's rows
+(weapons, special ammunition, abilities); duties to Sailing. **Trap:** 65 (Holdings'
+bastion turn) owns the `bt-` class prefix; Battle uses `sbt-`. `tools/v4622-check.py`;
+`v4601`, `v4508`, `v45081`, `v4609` retargeted.
+The same release redraws **Fleet** (`125-fleet-screen.js`, `71-fleet.css`) and **Loadout**
+(`126-loadout.js`, `72-loadout.css`) from the canvas's Fleet/Loadout rows. 125 replaces
+`Render.fleet` outright (39's screen, 117's and 44's passes): squadron rows with the
+commodore's face, one editor (`FleetScreen.open(id | 'flagship' | 'new')`, a sheet on a phone,
+`.fl-panel` from 900px) that writes 39's fields with its hp carry-over, the doctrine sheet. It
+calls `Fleet.normalizeFlagship` on every draw, as 39's `sheet()` did (`v4167`). Significant
+characters are not drawn (data kept); reorder is Move up/down (44's `Actions.moveFleetSquadron`).
+The desktop table sits in a container query (`.fl-main`), because the panel leaves it 500–900px.
+126 wraps `Render.overview` for the `loadout` pane: `Loadout.open('side'|'mods'|'aboard', arc)`
+sub-pages (Escape returns), the weapon picker `Loadout.pick(slotId)` (commit label 'Updated
+weapon slot', as `Actions.saveWeaponSlot`), and `App.switchArc` opens a side. Weapon kind icons
+are inline SVG (`KIND_ICON`); the icon set has no `chevron-left`, so back links read "‹ Loadout".
+117's `loadout()`, `Components.arcDeckGrid` and `Forms.weaponSlot` are left, unreached.
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still
 built, but Alex no longer needs its link.
 
@@ -1587,7 +1615,7 @@ canvas runtime to render). `shell` (pass A: campaign bar, strips, bottom
 bar, Menu, desktop rail, 11), `settings` (B and C: gates, Settings, new
 campaigns, 17), `ship` (D, 9), `calendar` (E, with Crafting, 7), `holdings`
 (F, 6), `table` (G and H, with the DM Screen, 8), `shared` (J, pop-ups, 9)
-and `icons` (I, 7). `council` (v46.6, 6 boards; board 1 chosen) and `maps-screen` (the Maps screen redesign, source only) came after. The snapshots freeze moving parts (the next-game
+and `icons` (I, 7). `council` (v46.6, 6 boards; board 1 chosen) `maps-screen` (the Maps screen redesign, source only) and `ship-battle` (v46.22: the battle stages, Fleet and Loadout, source only; canvas https://claude.ai/artifact/DUZoUyCw6HEy6bF3UnKY1g) came after. The snapshots freeze moving parts (the next-game
 countdown). To change a design, change the canvas, then re-render.
 
 **`design/codex-entries/`** — 17 boards. The shared skeleton (`Main`), then one

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ship, fleet</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#845c0f}a:hover{color:#5c3f08}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; display: flex; flex-direction: column; background: #33261b; font-family: Inter, system-ui, sans-serif; color: #231a10; overflow: hidden">
+  <header style="display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 12px; background: #1f1712; border-bottom: 1px solid #3a2a1d; flex-shrink: 0">
+    <button type="button" aria-label="The Shackles, campaign menu" style="flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 0 4px; background: none; border: 0; color: #e8c069; font-size: 18px; font-weight: 700; text-align: left; cursor: pointer">The Shackles ⌄</button>
+    <button type="button" aria-label="Day 140, pass time" style="min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid #6e5b40; background: #2a1e15; color: #f1e4c4; font-size: 14px; font-weight: 600; cursor: pointer">Day 140</button>
+    <button type="button" aria-label="Cloud live" style="display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; border: 1px solid #4a3a28; background: #2a1e15; cursor: pointer"><span style="width: 10px; height: 10px; border-radius: 999px; background: #4fb06b"></span></button>
+  </header>
+  <section aria-label="Ship" style="background: #2a1e15; padding: 8px 14px 0; border-bottom: 1px solid #3a2a1d; flex-shrink: 0">
+    <div style="display: flex; align-items: baseline; gap: 8px"><h1 style="margin: 0; font-size: 19px; font-weight: 700; color: #f1e4c4">The Eternal</h1><span style="font-size: 13px; color: #bfae8c">Captain Guy</span></div>
+    <nav aria-label="Ship channels" style="display: flex; gap: 14px; padding: 8px 2px 0; white-space: nowrap; overflow: hidden">
+      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="6"><a href="#" aria-current="{{t.current}}" style="{{t.style}}">{{t.label}}</a></sc-for>
+    </nav>
+  </section>
+
+  <main style="flex: 1 1 auto; overflow: hidden; padding: 10px 12px; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px">
+      <h2 style="margin: 0; font-size: 17px; font-weight: 700; color: #f1e4c4">The Gentleman’s Fleet</h2>
+      <span style="font-size: 13px; color: #bfae8c">22 ships · 345 hits</span>
+    </div>
+
+    <div style="border-radius: 14px; border: 1px solid #ddd0ab; background: #efe4c3; overflow: hidden">
+      <a href="Doctrine.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 4px 12px; color: #231a10; text-decoration: none">
+        <span style="flex: 1 1 auto; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 700">Doctrine</span><span style="font-size: 12px; color: #8a2f20; font-weight: 600">None yet · chosen once and kept</span></span>
+        <span style="flex-shrink: 0; padding: 6px 12px; border-radius: 10px; border: 1px solid #b9a77f; color: #845c0f; font-size: 13px; font-weight: 700">Choose</span>
+      </a>
+      <a href="Fleet-squadron.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 4px 12px; border-top: 1px solid #ddd0ab; color: #231a10; text-decoration: none">
+        <span style="width: 36px; height: 36px; border-radius: 999px; display: grid; place-items: center; flex-shrink: 0; background: #c79a8a; font-size: 14px; font-weight: 800">G</span>
+        <span style="flex: 1 1 auto; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 700">Flagship · The Eternal</span><span style="font-size: 12px; color: #5c4a30">Admiral Guy · medium guns · 15 hits</span></span>
+        <span aria-hidden="true" style="color: #845c0f; font-size: 18px">›</span>
+      </a>
+    </div>
+
+    <section aria-labelledby="sqH" style="border-radius: 14px; border: 1px solid #ddd0ab; background: #efe4c3; overflow: hidden">
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 6px 6px 4px 12px">
+        <h2 id="sqH" style="margin: 0; font-size: 13px; font-weight: 700; color: #5c4a30">Squadrons · 5</h2>
+        <button type="button" style="min-height: 36px; padding: 0 10px; border-radius: 10px; border: 0; background: transparent; color: #845c0f; font-size: 13px; font-weight: 700; cursor: pointer">+ Add</button>
+      </div>
+      <sc-for list="{{squadrons}}" as="q" hint-placeholder-count="5">
+        <a href="Fleet-squadron.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 4px 12px; border-top: 1px solid #ddd0ab; color: #231a10; text-decoration: none">
+          <span title="{{q.commodore}}" style="{{q.face}}">{{q.i}}</span>
+          <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column">
+            <span style="display: flex; justify-content: space-between; gap: 8px"><span style="font-size: 14px; font-weight: 700; white-space: nowrap">{{q.name}}</span><span style="font-size: 13px; font-weight: 700">{{q.dice}}</span></span>
+            <span style="display: flex; justify-content: space-between; gap: 8px"><span style="font-size: 12px; color: #5c4a30; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{q.config}}</span><span style="{{q.statStyle}}">{{q.stats}}</span></span>
+          </span>
+        </a>
+      </sc-for>
+    </section>
+
+    <a href="Vessel.dc.html" style="display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 4px 12px; border-radius: 14px; border: 1px solid #ddd0ab; background: #efe4c3; color: #231a10; text-decoration: none">
+      <span style="flex: 1 1 auto; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 700">Party vessels · 3</span><span style="font-size: 12px; color: #5c4a30">The Silver Perhaps, Tideborn Mannor, The Silence</span></span>
+      <span aria-hidden="true" style="color: #845c0f; font-size: 18px">›</span>
+    </a>
+  </main>
+
+  <nav aria-label="Main" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 6px 8px 10px; background: #1f1712; border-top: 1px solid #3a2a1d; flex-shrink: 0">
+    <sc-for list="{{nav}}" as="s" hint-placeholder-count="5">
+      <a href="#" aria-current="{{s.current}}" style="{{s.style}}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"><path d="{{s.icon}}"></path></svg><span style="font-size: 12px; font-weight: 600">{{s.label}}</span></a>
+    </sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tab = (label, on) => ({ label, current: on ? 'page' : 'false', style: 'padding: 0 0 9px; font-size: 14px; text-decoration: none; font-weight: ' + (on ? 700 : 500) + '; color: ' + (on ? '#f1e4c4' : '#bfae8c') + '; border-bottom: 3px solid ' + (on ? '#c18a2a' : 'transparent') });
+    const sq = (name, commodore, config, dice, stats, unset, pc) => ({ name, commodore, i: commodore.split(' ').map(w => w[0]).join('').slice(0, 2), config: commodore + ' · ' + config, dice, stats,
+      face: 'width: 36px; height: 36px; border-radius: 999px; display: grid; place-items: center; flex-shrink: 0; font-size: 13px; font-weight: 800; background: ' + (pc ? '#c79a8a' : '#b9c4c6'),
+      statStyle: 'font-size: 12px; white-space: nowrap; ' + (unset ? 'font-weight: 700; color: #8a2f20' : 'color: #5c4a30') });
+    const ICON = { codex: 'M5 4h11l3 3v13H5z M15 4v4h4 M8 12h8 M8 16h6', maps: 'M9 4L3 7v13l6-3 6 3 6-3V4l-6 3-6-3z M9 4v13 M15 7v13', ship: 'M4 14h16l-2.5 5h-11z M7 14V8l5-4 5 4v6 M12 4v10', calendar: 'M4 6h16v14H4z M4 10h16 M9 3v4 M15 3v4', menu: 'M5 7h14 M5 12h14 M5 17h14' };
+    const slot = (id, label) => { const on = id === 'ship'; return { label, icon: ICON[id], current: on ? 'page' : 'false', style: 'display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; border-radius: 12px; text-decoration: none; color: ' + (on ? '#e8c069' : '#bfae8c') + '; background: ' + (on ? '#33261b' : 'transparent') }; };
+    return {
+      tabs: ['Helm', 'Stores', 'Loadout', 'Battle', 'Fleet', 'Favour'].map((l, i) => tab(l, i === 4)),
+      squadrons: [
+        sq('Drale’s Eagles', 'Merril Pegsworthy', '3 heavy', '2 × 1d8+1', 'DV 15 · AV +7'),
+        sq('Lucky Gamble', 'Pierce Jerrell', '6 medium', '3 × 1d6+1', 'DV 15 · AV +6'),
+        sq('Aigars School', 'Aegar Barracuda', '5 light', '3 × 1d4+1', 'Set DV, AV', true),
+        sq('Queen Bess’ Own', 'Tessa Fairwind', '5 heavy', '3 × 1d8+1', 'Set DV, AV', true),
+        sq('Devil’s Horns', 'Guy', '3 medium', '2 × 1d6+1', 'Set DV, AV', true, true)
+      ],
+      nav: [slot('codex', 'Codex'), slot('maps', 'Maps'), slot('ship', 'Ship'), slot('calendar', 'Calendar'), slot('menu', 'Menu')]
+    };
+  }
+}
+</script>
+</body>
+</html>

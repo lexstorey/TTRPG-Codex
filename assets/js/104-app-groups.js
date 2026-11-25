@@ -30,7 +30,7 @@
    ch('gods','Gods','codex',{codexType:'god',category:'god'}),ch('events','Events','codex',{codexType:'event',category:'event'})]},
   {id:'maps',label:'Maps',core:true,channels:[ch('charts','Charts','maps',{segment:'charts'}),ch('places','Places','maps',{segment:'places'})]},
   {id:'ship',label:'Ship',module:'ship',channels:[
-   ch('helm','Helm','overview'),ch('stores','Stores','stores'),ch('loadout','Loadout','loadout'),ch('actions','Actions','actions'),
+   ch('helm','Helm','overview'),ch('stores','Stores','stores'),ch('loadout','Loadout','loadout'),ch('actions','Battle','actions'),
    ch('fleet','Fleet','fleet',{part:'fleet'}),ch('favour','Captain’s Favour','favour',{part:'favour'})]},
   {id:'holdings',label:'Holdings',module:'holdings',channels:[ch('bastions','Bastions','holdings')]},
   {id:'calendar',label:'Calendar',module:'calendar',channels:[ch('calendar','Calendar','calendar'),ch('events','Events','calendar',{view:'events'}),ch('crafting','Crafting','crafting',{part:'crafting'})]},

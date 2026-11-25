@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fleet on a desktop, choose a doctrine</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#845c0f}a:hover{color:#5c3f08}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="position: relative; width: 1280px; height: 800px; background: #1a130d; font-family: Inter, system-ui, sans-serif; color: #231a10; overflow: hidden">
+  <div aria-hidden="true" style="position: absolute; inset: 0; display: flex">
+    <span style="width: 72px; background: #1f1712"></span><span style="width: 220px; background: #241a12"></span><span style="flex: 1 1 auto; background: #2b2018"></span>
+  </div>
+  <section role="dialog" aria-modal="true" aria-labelledby="ddH" style="position: absolute; left: 50%; top: 70px; width: 720px; transform: translateX(-50%); display: flex; flex-direction: column; border-radius: 16px; background: #f4ecd8; box-shadow: 0 20px 60px rgba(0,0,0,.5)">
+    <div style="display: flex; align-items: center; gap: 8px; padding: 14px 18px; border-bottom: 1px solid #ddd0ab">
+      <div style="flex: 1 1 auto; display: flex; flex-direction: column">
+        <h2 id="ddH" style="margin: 0; font-size: 20px; font-weight: 700">Choose a doctrine</h2>
+        <span style="font-size: 13px; color: #8a2f20; font-weight: 600">Chosen once and kept: it can’t be changed later. It goes if the flagship falls.</span>
+      </div>
+      <button type="button" aria-label="Close" style="width: 44px; height: 44px; border: 0; background: transparent; color: #5c4a30; font-size: 22px; cursor: pointer">×</button>
+    </div>
+    <div role="radiogroup" aria-label="Doctrine" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 14px 18px">
+      <sc-for list="{{doctrines}}" as="d" hint-placeholder-count="10">
+        <label style="{{d.style}}"><input type="radio" name="ddoc" checked="{{d.on}}" style="width: 18px; height: 18px; accent-color: #845c0f; flex-shrink: 0; margin-top: 2px"><span style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 14px; font-weight: 700">{{d.name}}</span><span style="font-size: 12px; color: #5c4a30">{{d.effect}}</span></span></label>
+      </sc-for>
+    </div>
+    <div style="display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px 16px; border-top: 1px solid #ddd0ab">
+      <button type="button" style="min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid #b9a77f; background: transparent; color: #845c0f; font-size: 14px; font-weight: 700; cursor: pointer">Not yet</button>
+      <button type="button" style="min-height: 44px; padding: 0 18px; border-radius: 12px; border: 0; background: #c18a2a; color: #1f1712; font-size: 14px; font-weight: 700; cursor: pointer">Choose Line of Battle</button>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const d = (name, effect, on) => ({ name, effect, on: !!on, style: 'display: flex; align-items: flex-start; gap: 10px; min-height: 56px; padding: 8px 12px; border-radius: 12px; cursor: pointer; background: #efe4c3; border: ' + (on ? '2px solid #c18a2a' : '1px solid #ddd0ab') });
+    return {
+      doctrines: [
+        d('Line of Battle', '+1 attack and defence beside another squadron', true),
+        d('General Quarters', '+1 to every squadron’s attack rolls'),
+        d('Damage Control', '+1 defence · first hit each round 1 less'),
+        d('Warded Fleet', 'Every attack on us does 1 less damage'),
+        d('Master Gunners', 'Once a round, one squadron’s dice step up'),
+        d('Close for Action', '+1 damage per die when boarding'),
+        d('Press of Sail', '+1 ranged damage, and we take +1'),
+        d('Master the Helm', '+1 movement and a second 45° turn'),
+        d('Long Gun', 'Range out to 1,200 ft (4 squares)'),
+        d('Running Repairs', 'End of round: one damaged squadron +5 hits')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

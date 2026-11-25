@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Battle, a squadron's turn</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#845c0f}a:hover{color:#5c3f08}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; background: #1a130d; font-family: Inter, system-ui, sans-serif; color: #231a10; overflow: hidden">
+  <section role="dialog" aria-modal="true" aria-labelledby="qH" style="position: absolute; left: 0; right: 0; bottom: 0; height: 560px; display: flex; flex-direction: column; border-radius: 20px 20px 0 0; background: #f4ecd8">
+    <span aria-hidden="true" style="align-self: center; width: 44px; height: 5px; margin-top: 8px; border-radius: 999px; background: #c9b78f"></span>
+    <div style="display: flex; align-items: center; gap: 8px; padding: 6px 16px 8px; border-bottom: 1px solid #ddd0ab">
+      <div style="flex: 1 1 auto; display: flex; flex-direction: column">
+        <h2 id="qH" style="margin: 0; font-size: 18px; font-weight: 700">Drale’s Eagles</h2>
+        <span style="font-size: 12px; color: #5c4a30">2 of 3 heavy ships · heavy guns · 2 squares</span>
+      </div>
+      <button type="button" aria-label="Close" style="width: 44px; height: 44px; border: 0; background: transparent; color: #5c4a30; font-size: 22px; cursor: pointer">×</button>
+    </div>
+    <div style="flex: 1 1 auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+        <sc-for list="{{stats}}" as="s" hint-placeholder-count="4">
+          <span style="display: flex; flex-direction: column; align-items: center; padding: 6px 2px; border-radius: 10px; background: #efe4c3; border: 1px solid #ddd0ab"><span style="font-size: 11px; color: #5c4a30">{{s.label}}</span><span style="font-size: 15px; font-weight: 700">{{s.value}}</span></span>
+        </sc-for>
+      </div>
+      <span style="font-size: 12px; color: #5c4a30">Line of Battle already counted · one die now a ship has sunk</span>
+      <div role="radiogroup" aria-label="Action" style="display: flex; flex-direction: column; border-radius: 12px; border: 1px solid #ddd0ab; background: #efe4c3; overflow: hidden">
+        <sc-for list="{{acts}}" as="a" hint-placeholder-count="5">
+          <label style="{{a.row}}"><input type="radio" name="sqa" checked="{{a.on}}" style="width: 18px; height: 18px; accent-color: #845c0f; flex-shrink: 0"><span style="font-size: 14px; font-weight: 700; white-space: nowrap">{{a.name}}</span><span style="flex: 1 1 auto; text-align: right; font-size: 12px; color: #5c4a30; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{a.line}}</span></label>
+        </sc-for>
+      </div>
+    </div>
+    <div style="display: flex; gap: 8px; padding: 10px 16px 18px; border-top: 1px solid #ddd0ab">
+      <button type="button" style="flex: 1 1 auto; min-height: 48px; border-radius: 12px; border: 1px solid #a33a2a; background: transparent; color: #7a2618; font-size: 15px; font-weight: 700; cursor: pointer">Take a hit</button>
+      <button type="button" style="flex: 1 1 auto; min-height: 48px; border-radius: 12px; border: 0; background: #c18a2a; color: #1f1712; font-size: 15px; font-weight: 700; cursor: pointer">Done, next side</button>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const a = (name, line, on) => ({ name, line, on: !!on, row: 'display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-bottom: 1px solid #ddd0ab; cursor: pointer' + (on ? '; background: #f3e3bb' : '') });
+    return {
+      stats: [{ label: 'Hits', value: '40/60' }, { label: 'Defence', value: '16' }, { label: 'Attack', value: '+8' }, { label: 'Damage', value: '1d8+1' }],
+      acts: [
+        a('Open fire', 'Attack · 300 ft, to 900 at disadvantage', true),
+        a('Full broadside', '+1 per die · −2 defence till next turn'),
+        a('Board', 'Same square · one fewer die'),
+        a('Evasive', 'Attacks on us at disadvantage'),
+        a('Full sail', 'Movement doubled')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -130,34 +130,31 @@ const check = (n, ok, d = '') => { total++; if (!ok) failed++; console.log(`${ok
 
   const squadOrder = async () => p.evaluate(() => state.fleetSheet.squadrons.map(s => s.name).join(','));
 
-  check('squadron cards each get a grip', await p.evaluate(() =>
-    document.querySelectorAll('#screen-fleet .fleet-squadron .reorder-grip').length === 3));
-  check('character rows each get a grip', await p.evaluate(() =>
-    document.querySelectorAll('#screen-fleet .fleet-person-row .reorder-grip').length === 2));
-
-  check('dragging a squadron reorders the fleet', await p.evaluate(async () => {
-    const cards = [...document.querySelectorAll('#screen-fleet .fleet-squadron')];
-    const grip = cards[2].querySelector('.reorder-grip');
-    const gr = grip.getBoundingClientRect();
-    const target = cards[0].getBoundingClientRect();
-    const fire = (t, y) => grip.dispatchEvent(new PointerEvent(t, {
-      bubbles: true, cancelable: true, pointerId: 7, clientX: gr.left + 5, clientY: y }));
-    fire('pointerdown', gr.top + 5);
-    fire('pointermove', target.top + 2);
-    fire('pointerup', target.top + 2);
-    await new Promise(r => setTimeout(r, 700));
+  // v46.22: 125's Fleet screen moves squadrons with Move up · Move down in the
+  // squadron editor (rows are whole buttons, so no grip); characters are not drawn.
+  check('the editor offers Move up and Move down', await p.evaluate(() => {
+    FleetScreen.open('sq_c');
+    const t = [...document.querySelectorAll('#flEditor button')].map(b => b.textContent.trim());
+    return t.includes('Move up') && t.includes('Move down');
+  }));
+  check('Move up reorders the fleet', await p.evaluate(async () => {
+    await FleetScreen.move(-1);
+    await new Promise(r => setTimeout(r, 300));
     return true;
   }));
-  check('squadron order changed', (await squadOrder()) === 'Iron Tide,Red Watch,Gull Flight', await squadOrder());
+  check('squadron order changed', (await squadOrder()) === 'Red Watch,Iron Tide,Gull Flight', await squadOrder());
   check('squadron reorder is undoable', await p.evaluate(async () => {
     await UndoHistory.undo();
     return state.fleetSheet.squadrons.map(s => s.name).join(',') === 'Red Watch,Gull Flight,Iron Tide';
   }));
-  check('a lone squadron gets no grip', await p.evaluate(async () => {
+  check('a lone squadron has nothing to move', await p.evaluate(async () => {
+    Modal.close();
     state.fleetSheet.squadrons = [state.fleetSheet.squadrons[0]];
     Render.fleet();
-    await new Promise(r => setTimeout(r, 200));
-    return document.querySelectorAll('#screen-fleet .fleet-squadron .reorder-grip').length === 0;
+    FleetScreen.open(state.fleetSheet.squadrons[0].id);
+    const t = [...document.querySelectorAll('#flEditor button')].map(b => b.textContent.trim());
+    Modal.close();
+    return !t.includes('Move up');
   }));
 
   check('no JS errors during the run', errors.length === 0, errors.slice(0, 3).join(' | '));

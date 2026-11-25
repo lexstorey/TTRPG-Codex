@@ -1,0 +1,277 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-11-25T10:00:00Z"
+  },
+  "title": "Codex+ Ship battle stages",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Battle · Ship combat"
+    },
+    "Action-Broadside.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Battle · choose the ship action"
+    },
+    "Chase.dc.html": {
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Battle · Chase"
+    },
+    "Sailing.dc.html": {
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Battle · Sailing (the day at sea)"
+    },
+    "Boarding.dc.html": {
+      "x": 1880,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Battle · Boarding"
+    },
+    "Fleet-battle.dc.html": {
+      "x": 2350,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Battle · Fleet battle"
+    },
+    "Squadron.dc.html": {
+      "x": 2820,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Battle · a squadron's turn"
+    },
+    "Desktop.dc.html": {
+      "x": 0,
+      "y": 1224,
+      "w": 1280,
+      "h": 800,
+      "title": "Desktop · Ship combat"
+    },
+    "D-Action.dc.html": {
+      "x": 1360,
+      "y": 1224,
+      "w": 1280,
+      "h": 800,
+      "title": "Desktop · choose the ship action"
+    },
+    "D-Chase.dc.html": {
+      "x": 2720,
+      "y": 1224,
+      "w": 1280,
+      "h": 800,
+      "title": "Desktop · Chase"
+    },
+    "D-Sailing.dc.html": {
+      "x": 0,
+      "y": 2144,
+      "w": 1280,
+      "h": 800,
+      "title": "Desktop · Sailing"
+    },
+    "D-Boarding.dc.html": {
+      "x": 1360,
+      "y": 2144,
+      "w": 1280,
+      "h": 800,
+      "title": "Desktop · Boarding"
+    },
+    "D-Fleet-battle.dc.html": {
+      "x": 2720,
+      "y": 2144,
+      "w": 1280,
+      "h": 800,
+      "title": "Desktop · Fleet battle"
+    },
+    "Fleet.dc.html": {
+      "x": 0,
+      "y": 3324,
+      "w": 390,
+      "h": 844,
+      "title": "Fleet (the tab)"
+    },
+    "Doctrine.dc.html": {
+      "x": 1410,
+      "y": 3324,
+      "w": 390,
+      "h": 844,
+      "title": "Fleet · choose a doctrine"
+    },
+    "Loadout.dc.html": {
+      "x": 1880,
+      "y": 3324,
+      "w": 390,
+      "h": 844,
+      "title": "Loadout"
+    },
+    "D-Fleet.dc.html": {
+      "x": 0,
+      "y": 4288,
+      "w": 1280,
+      "h": 800,
+      "title": "Desktop · Fleet (editing a squadron)"
+    },
+    "D-Doctrine.dc.html": {
+      "x": 1360,
+      "y": 4288,
+      "w": 1280,
+      "h": 800,
+      "title": "Desktop · choose a doctrine"
+    },
+    "D-Loadout.dc.html": {
+      "x": 2720,
+      "y": 4288,
+      "w": 1280,
+      "h": 800,
+      "title": "Desktop · Loadout (a side)"
+    },
+    "Fleet-squadron.dc.html": {
+      "x": 470,
+      "y": 3324,
+      "w": 390,
+      "h": 844,
+      "title": "Fleet · edit a squadron"
+    },
+    "Vessel.dc.html": {
+      "x": 940,
+      "y": 3324,
+      "w": 390,
+      "h": 844,
+      "title": "Fleet · a party vessel"
+    },
+    "Side.dc.html": {
+      "x": 2350,
+      "y": 3324,
+      "w": 390,
+      "h": 844,
+      "title": "Loadout · one side (Port)"
+    },
+    "Weapon.dc.html": {
+      "x": 2820,
+      "y": 3324,
+      "w": 390,
+      "h": 844,
+      "title": "Loadout · choose a weapon"
+    },
+    "Mods.dc.html": {
+      "x": 3290,
+      "y": 3324,
+      "w": 390,
+      "h": 844,
+      "title": "Loadout · modifications"
+    },
+    "Aboard.dc.html": {
+      "x": 3760,
+      "y": 3324,
+      "w": 390,
+      "h": 844,
+      "title": "Loadout · hold and false flags"
+    },
+    "D-Weapon.dc.html": {
+      "x": 4080,
+      "y": 4288,
+      "w": 1280,
+      "h": 800,
+      "title": "Desktop · choose a weapon"
+    },
+    "D-Mods.dc.html": {
+      "x": 5440,
+      "y": 4288,
+      "w": 1280,
+      "h": 800,
+      "title": "Desktop · modifications"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Action-Broadside.dc.html",
+    "Chase.dc.html",
+    "Sailing.dc.html",
+    "Boarding.dc.html",
+    "Fleet-battle.dc.html",
+    "Squadron.dc.html",
+    "Desktop.dc.html",
+    "D-Action.dc.html",
+    "D-Chase.dc.html",
+    "D-Sailing.dc.html",
+    "D-Boarding.dc.html",
+    "D-Fleet-battle.dc.html",
+    "Fleet.dc.html",
+    "Fleet-squadron.dc.html",
+    "Vessel.dc.html",
+    "Doctrine.dc.html",
+    "Loadout.dc.html",
+    "Side.dc.html",
+    "Weapon.dc.html",
+    "Mods.dc.html",
+    "Aboard.dc.html",
+    "D-Fleet.dc.html",
+    "D-Doctrine.dc.html",
+    "D-Loadout.dc.html",
+    "D-Weapon.dc.html",
+    "D-Mods.dc.html"
+  ],
+  "notes": {
+    "titleStages": {
+      "x": 0,
+      "y": -300,
+      "text": "Battle on a phone: one screen each",
+      "kind": "title1",
+      "maxW": 3210
+    },
+    "titleDesk": {
+      "x": 0,
+      "y": 924,
+      "text": "Battle on a desktop",
+      "kind": "title1",
+      "maxW": 4000
+    },
+    "titleFleet": {
+      "x": 0,
+      "y": 3024,
+      "text": "Fleet and Loadout, every screen",
+      "kind": "title1",
+      "maxW": 6720
+    },
+    "whyStages": {
+      "x": 3290,
+      "y": 0,
+      "w": 380,
+      "size": "m",
+      "text": "Revision 2 (Alex: too much room). Every phone screen now fits 390 × 844 with no scrolling.\n\nHow: the Codex rules. One-line rows instead of cards; a choice is a row that opens a sheet (the ship action, a squadron, impositions); things that don't apply today fold into one line; one brass button per screen; conditions are chips, only the active ones.\n\nBattle replaces the Actions tab. Anyone can change the stage; everyone sees the same one. The strip under the ship's name (Hull, Crew, Morale, Supplies, Speed, Exhaustion) is on every stage and opens Helm or Stores."
+    },
+    "whyDesk": {
+      "x": 4080,
+      "y": 1224,
+      "w": 380,
+      "size": "m",
+      "text": "Every phone screen has a desktop one. The stages sit in the page header; the ship, its stores and the fleet stay in a right-hand column on every stage, so nothing needs a tab switch mid-fight.\n\nSheets on a phone are centred dialogs on a desktop (choose the action, choose a doctrine)."
+    },
+    "whyFleet": {
+      "x": 4230,
+      "y": 3324,
+      "w": 380,
+      "size": "m",
+      "text": "Revision 3 (Alex: the old Loadout and Fleet screens). Every dialog these tabs open has a board now: a squadron, a party vessel, the doctrine; a side of the ship, choosing a weapon, modifications, the hold and false flags.\n\nCommodores sit on their squadron's row (Alex: no separate significant characters list). Numbers the rules decide (hits, damage dice, movement) are worked out from ship size, count and guns, not typed.\n\nThe deck grid of tiny cells becomes one row per slot, grouped by deck; the weapon picker is a searchable list with damage, range and crew, filtered by kind."
+    }
+  },
+  "designSystems": []
+}

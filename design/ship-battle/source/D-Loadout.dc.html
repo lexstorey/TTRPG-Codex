@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Loadout on a desktop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#845c0f}a:hover{color:#5c3f08}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; display: flex; background: #33261b; font-family: Inter, system-ui, sans-serif; color: #231a10; overflow: hidden">
+  <nav aria-label="Groups" style="width: 72px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 0; background: #1f1712; border-right: 1px solid #3a2a1d">
+    <span style="width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: #c18a2a; color: #1f1712; font-weight: 800">C+</span>
+    <sc-for list="{{rail}}" as="r" hint-placeholder-count="5"><a href="#" aria-current="{{r.current}}" style="{{r.style}}">{{r.label}}</a></sc-for>
+  </nav>
+  <aside aria-label="Ship channels" style="width: 220px; flex-shrink: 0; display: flex; flex-direction: column; gap: 4px; padding: 16px 12px; background: #2a1e15; border-right: 1px solid #3a2a1d">
+    <span style="font-size: 17px; font-weight: 700; color: #e8c069">The Shackles</span>
+    <span style="margin: 4px 0 8px; font-size: 13px; color: #bfae8c">Day 140 · The Eternal</span>
+    <sc-for list="{{channels}}" as="c" hint-placeholder-count="6"><a href="#" aria-current="{{c.current}}" style="{{c.style}}">{{c.label}}</a></sc-for>
+  </aside>
+  <div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column">
+    <header style="display: flex; align-items: center; gap: 14px; height: 60px; padding: 0 20px; border-bottom: 1px solid #3a2a1d; background: #2a1e15; flex-shrink: 0">
+      <h1 style="margin: 0; font-size: 20px; font-weight: 700; color: #f1e4c4">Loadout</h1>
+      <span style="padding: 3px 10px; border-radius: 999px; background: #4f7d3f; color: #fff8e6; font-size: 12px; font-weight: 700">All 16 can fire</span>
+      <span style="font-size: 14px; color: #bfae8c">51 of 80 crew at the guns · broadside ready both sides</span>
+    </header>
+    <div style="flex: 1 1 auto; display: flex; gap: 16px; padding: 16px 20px; overflow: hidden">
+      <main style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+        <section aria-labelledby="arH" style="border-radius: 14px; border: 1px solid #ddd0ab; background: #efe4c3; overflow: hidden">
+          <div style="display: grid; grid-template-columns: 110px 1.6fr 1.4fr 1fr 80px; gap: 12px; padding: 10px 14px 6px; font-size: 12px; font-weight: 700; color: #5c4a30">
+            <h2 id="arH" style="margin: 0; font-size: 12px; font-weight: 700">Side</h2><span>Weapons</span><span>Damage</span><span>Range</span><span>Crew</span>
+          </div>
+          <sc-for list="{{arcs}}" as="a" hint-placeholder-count="6">
+            <a href="#" style="display: grid; grid-template-columns: 110px 1.6fr 1.4fr 1fr 80px; gap: 12px; align-items: center; min-height: 46px; padding: 4px 14px; border-top: 1px solid #ddd0ab; color: #231a10; text-decoration: none; font-size: 14px">
+              <span style="font-weight: 700; color: #5c4a30">{{a.side}}</span><span style="font-weight: 700">{{a.weapon}}</span><span>{{a.dmg}}</span><span>{{a.range}}</span><span>{{a.crew}}</span>
+            </a>
+          </sc-for>
+        </section>
+        <section aria-labelledby="mdH" style="border-radius: 14px; border: 1px solid #ddd0ab; background: #efe4c3; overflow: hidden">
+          <div style="display: flex; align-items: baseline; justify-content: space-between; padding: 10px 14px 4px"><h2 id="mdH" style="margin: 0; font-size: 14px; font-weight: 700">Modifications · 3 fitted</h2><a href="#" style="font-size: 13px; font-weight: 700">See all 33</a></div>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid #ddd0ab">
+            <sc-for list="{{mods}}" as="d" hint-placeholder-count="3">
+              <a href="#" style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-right: 1px solid #ddd0ab; color: #231a10; text-decoration: none">
+                <span role="img" aria-label="{{d.name}}" style="{{d.pic}}"></span>
+                <span style="display: flex; flex-direction: column; gap: 1px; min-width: 0"><span style="font-size: 14px; font-weight: 700">{{d.name}}</span><span style="font-size: 12px; color: #5c4a30">{{d.effect}}</span></span>
+              </a>
+            </sc-for>
+          </div>
+        </section>
+      </main>
+      <aside aria-label="Stores for the guns" style="width: 260px; flex-shrink: 0; display: flex; flex-direction: column; gap: 12px">
+        <section aria-labelledby="amH" style="border-radius: 14px; border: 1px solid #ddd0ab; background: #efe4c3; overflow: hidden">
+          <h2 id="amH" style="margin: 0; padding: 10px 14px 4px; font-size: 14px; font-weight: 700">Ammunition</h2>
+          <sc-for list="{{ammo}}" as="m" hint-placeholder-count="3"><a href="#" style="display: flex; justify-content: space-between; padding: 8px 14px; border-top: 1px solid #ddd0ab; color: #231a10; text-decoration: none; font-size: 14px"><span style="color: #5c4a30">{{m.label}}</span><span style="font-weight: 700">{{m.value}}</span></a></sc-for>
+        </section>
+        <section aria-labelledby="hdH" style="border-radius: 14px; border: 1px solid #ddd0ab; background: #efe4c3; overflow: hidden">
+          <h2 id="hdH" style="margin: 0; padding: 10px 14px 4px; font-size: 14px; font-weight: 700">Also aboard</h2>
+          <a href="#" style="display: flex; justify-content: space-between; padding: 8px 14px; border-top: 1px solid #ddd0ab; color: #231a10; text-decoration: none; font-size: 14px"><span style="color: #5c4a30">Weapons in the hold</span><span style="font-weight: 700">3 kinds</span></a>
+          <a href="#" style="display: flex; justify-content: space-between; padding: 8px 14px; border-top: 1px solid #ddd0ab; color: #231a10; text-decoration: none; font-size: 14px"><span style="color: #5c4a30">False flags</span><span style="font-weight: 700">4</span></a>
+        </section>
+      </aside>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const r = (label, on) => ({ label, current: on ? 'page' : 'false', style: 'width: 60px; min-height: 52px; display: grid; place-items: center; border-radius: 12px; text-decoration: none; font-size: 11px; font-weight: 700; color: ' + (on ? '#e8c069' : '#bfae8c') + '; background: ' + (on ? '#33261b' : 'transparent') });
+    const ch = (label, on) => ({ label, current: on ? 'page' : 'false', style: 'display: flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 10px; text-decoration: none; font-size: 14px; font-weight: ' + (on ? 700 : 500) + '; color: ' + (on ? '#1f1712' : '#d9c9a5') + '; background: ' + (on ? '#c18a2a' : 'transparent') });
+    const pic = c => 'width: 48px; height: 48px; border-radius: 10px; flex-shrink: 0; display: block; background: ' + c + '; border: 1px solid #ddd0ab';
+    return {
+      rail: [r('Codex'), r('Maps'), r('Ship', true), r('Calendar'), r('Menu')],
+      channels: [ch('Helm'), ch('Stores'), ch('Loadout', true), ch('Battle'), ch('Fleet'), ch('Favour')],
+      arcs: [
+        { side: 'Bow', weapon: 'Catapult', dmg: '25 (5d10)', range: '210 / 780 ft', crew: '5' },
+        { side: 'Port', weapon: '6 light ballistae', dmg: '10 (2d10) each', range: '120 / 480 ft', crew: '18' },
+        { side: 'Port', weapon: '2-pounder cannon', dmg: '9 (3d6)', range: '300 / 1,200 ft', crew: '3' },
+        { side: 'Starboard', weapon: '6 light ballistae', dmg: '10 (2d10) each', range: '120 / 480 ft', crew: '18' },
+        { side: 'Starboard', weapon: '2-pounder cannon', dmg: '9 (3d6)', range: '300 / 1,200 ft', crew: '3' },
+        { side: 'Stern', weapon: 'Light catapult', dmg: '20 (4d10)', range: '120 / 480 ft', crew: '4' }
+      ],
+      mods: [
+        { name: 'Ever-full Sails', effect: 'Full speed whatever the wind', pic: pic('#a9a48f') },
+        { name: 'Dead Man’s Helm', effect: '+45° turning · +1 Dex saves', pic: pic('#6f6455') },
+        { name: 'Leviathan’s Fang', effect: 'A ram once a day: +6d10', pic: pic('#4d6f7a') }
+      ],
+      ammo: [{ label: 'Bolts (ballistae)', value: '77' }, { label: 'Stones (catapults)', value: '35' }, { label: 'Magic bolts, double range', value: '10' }]
+    };
+  }
+}
+</script>
+</body>
+</html>

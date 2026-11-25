@@ -69,10 +69,9 @@ function check(name, ok, detail = '') {
   await page.evaluate(() => App.go('fleet'));
   await page.waitForTimeout(500);
   check('Fleet screen renders', await page.evaluate(() =>
-    !!document.querySelector('#screen-fleet .screen-title h2') &&
-    document.querySelector('#screen-fleet .screen-title h2').textContent.trim() === 'Fleet'));
+    !!document.querySelector('#screen-fleet .fl-head h2')));  // v46.22: 125's screen
   check('owned vessels moved onto the Fleet screen', await page.evaluate(() =>
-    !!document.querySelector('#screen-fleet .fleet-vessels .holding-grid')));
+    !!document.querySelector('#screen-fleet .fl-vessels')));
 
   // --- add a squadron and fight it ------------------------------------------
   await page.evaluate(async () => {
@@ -83,11 +82,12 @@ function check(name, ok, detail = '') {
     });
     Render.fleet();
   });
-  check('squadron card renders', await page.locator('.fleet-squadron').count() === 1);
+  check('squadron card renders', await page.locator('.fl-squad').count() === 1);
   // v41.48: the afloat note moved onto the HP line and was shortened to fit
   // ("4 of 4 afloat"). Still spelled out in words, which is the point.
-  check('card states ships afloat in words',
-    (await page.locator('.fleet-afloat').innerText()).includes('4 of 4 afloat'));
+  // v46.22: the row states its dice; ships afloat are on Battle › Fleet and the squadron sheet.
+  check('row states its damage dice',
+    (await page.locator('.fl-squad').innerText()).includes('2d6 + 2'));
 
   await page.evaluate(() => Fleet.damage('sqd_test', 20));
   await page.waitForTimeout(250);
@@ -103,7 +103,7 @@ function check(name, ok, detail = '') {
     return Fleet.hp(sq) === 0 && Fleet.destroyed(sq) && Fleet.damageText(sq) === 'Destroyed';
   }));
   check('destroyed squadron says so in text',
-    (await page.locator('.fleet-squadron').innerText()).includes('Destroyed'));
+    (await page.locator('.fl-squad').innerText()).includes('Destroyed'));
 
   await page.evaluate(() => Fleet.damage('sqd_test', -1000));
   await page.waitForTimeout(250);
@@ -127,7 +127,7 @@ function check(name, ok, detail = '') {
     const radio = document.querySelector('input[name="fleetDoctrine"][value="gunners"]');
     radio.checked = true;
     await Actions.saveFleetDoctrine();
-    const txt = document.querySelector('#screen-fleet .fleet-doctrine-text').textContent;
+    const txt = document.querySelector('#screen-fleet .fl-top').textContent;
     return state.fleetSheet.doctrine === 'gunners' && /one damage die one step|damage dice one step/i.test(txt);
   }));
 
@@ -205,11 +205,11 @@ function check(name, ok, detail = '') {
     await new Promise(r => setTimeout(r, 120));
     return hurt === full - 10 && Fleet.hp(sq) === full;
   }));
-  check('flagship form has exactly one Hits (current) field', await page.evaluate(() => {
-    Forms.fleetFlagship();
-    const labels = [...document.querySelectorAll('#modal label')].map(l => l.textContent.trim().toLowerCase());
-    const ok = labels.filter(t => t === 'hits (current)').length === 1
-      && labels.filter(t => t === 'hits (max)').length === 1;
+  // v46.22: hits are worked out from size and guns (v41.67), so the flagship editor has no hits field.
+  check('flagship editor works hits out, no hand-typed hits', await page.evaluate(() => {
+    FleetScreen.open('flagship');
+    const ed = document.getElementById('flEditor');
+    const ok = !!ed && !/hits \(/i.test(ed.textContent) && !!ed.querySelector('.fl-worked');
     Modal.close();
     return ok;
   }));
@@ -223,38 +223,41 @@ function check(name, ok, detail = '') {
     Modal.close();
     return ok;
   }));
-  check('damage keys are one grid row, not a wrapping jumble', await page.evaluate(() => {
-    const quick = document.querySelector('.fleet-squadron .fleet-quick');
-    if (!quick) return false;
-    const tops = [...quick.querySelectorAll('.button')].map(b => Math.round(b.getBoundingClientRect().top));
-    return quick.querySelectorAll('.button').length === 4 && new Set(tops).size === 1;
+  // v46.22: damage is taken from Battle › Fleet's squadron sheet.
+  check('a squadron sheet offers Take a hit', await page.evaluate(() => {
+    Battle.squadron('sqd_test');
+    const ok = [...document.querySelectorAll('#modal button')].some(b => b.textContent.trim() === 'Take a hit');
+    Modal.close();
+    return ok;
   }));
 
   // --- flagship --------------------------------------------------------------
+  // v46.22: the flagship is edited in 125's editor (hits are worked out, not typed).
   check('flagship saves and tracks damage', await page.evaluate(async () => {
-    Forms.fleetFlagship();
-    document.getElementById('fsName').value = 'Dowager Queen';
-    document.getElementById('fsMaxHp').value = '40';
-    document.getElementById('fsHp').value = '40';
-    document.getElementById('fsAv').value = '+8';
-    await Actions.saveFleetFlagship();
-    Fleet.damageFlagship(10);
-    return state.fleetSheet.flagship.name === 'Dowager Queen' && state.fleetSheet.flagship.hp === 30;
+    FleetScreen.open('flagship');
+    FleetScreen.set('name', 'Dowager Queen', true);
+    FleetScreen.set('av', '+8', true);
+    await FleetScreen.save();
+    const max = Fleet.maxHp(state.fleetSheet.flagship);
+    await Fleet.damageFlagship(10);
+    return state.fleetSheet.flagship.name === 'Dowager Queen' && state.fleetSheet.flagship.av === '+8' && state.fleetSheet.flagship.hp === max - 10;
   }));
   await page.waitForTimeout(200);
   check('destroyed flagship warns about losing doctrine', await page.evaluate(async () => {
     await Fleet.damageFlagship(1000);
+    Render.fleet();
     return /loses its doctrine|lost its doctrine/i.test(document.querySelector('#screen-fleet').innerText);
   }));
 
   // --- people link to the Codex ---------------------------------------------
   check('admiral can link to a Codex NPC', await page.evaluate(async () => {
     const npc = state.npcs[0];
-    Forms.fleetFlagship();
-    document.getElementById('fsAdmiral').value = `npc:${npc.id}`;
-    await Actions.saveFleetFlagship();
-    const link = document.querySelector('#screen-fleet .fleet-person-link');
-    return !!link && link.textContent.trim() === npc.name;
+    await Fleet.damageFlagship(-1000);
+    FleetScreen.open('flagship');
+    FleetScreen.set('link', `npc:${npc.id}`);
+    await FleetScreen.save();
+    Render.fleet();
+    return state.fleetSheet.flagship.admiralNpcId === `npc:${npc.id}` && document.querySelector('#screen-fleet .fl-top').textContent.includes(npc.name);
   }));
   check('crew roster is offered alongside NPCs', await page.evaluate(() => {
     Forms.fleetCharacter('');
