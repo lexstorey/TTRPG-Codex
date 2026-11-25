@@ -1,3 +1,22 @@
+# v46.21 — Modification pictures
+
+- Every ship modification (Ship › Loadout › Modifications) has a picture tile
+  beside its name. With no picture it is a dashed tile: tap it to add one.
+  With a picture, tap it to see it full screen; the card's Picture button
+  changes or removes it.
+- Pictures go to the cloud like every other picture, in the campaign's
+  `fittings` folder, so everyone sees them. No change was needed in Supabase:
+  the picture bucket already accepts any folder.
+
+## Gate
+
+- `tools/v4621-check.py` (new): a real file through the dialog, the card shows
+  it, the viewer opens it, Remove clears it, it survives the load-time rebuild
+  of the modification list, and the upload writes
+  `the-eternal/fittings/<id>.webp` (to a stub in the page, not the cloud).
+- `v4601`, `v4615`, `v4620`, `v4258`, `v4605`, `v4505`: 0 failures.
+  `spacing-check`: nothing cramped or cut off. `globals-check`: clean.
+
 # v46.20 — Item pictures open
 
 - Tapping an item's picture in the Codex, either the big one or the small one

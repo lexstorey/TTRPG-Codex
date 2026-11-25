@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v46.20**.
+Current version: **web-v46.21**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -1560,6 +1560,15 @@ used. A new sheet's picture needs its `onclick` or it is a plain picture. **Setu
 fresh container has Node's Playwright (1.63) but not Python's: `pip install
 playwright==1.63.0 pillow` and run the checks with `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`.
 `tools/v4620-check.py`.
+**v46.21 — modification pictures** (08, 09, 10, 00b, 04, 63). `state.fittings` records take
+`imageUrl`/`imagePath`/`imageUploadedFrom`/`itemImageHash` through `ItemPictures` (55) with
+kind `fittings`: 08's `modCard` draws a `.mod-head-row` with a `button.mod-pic` (picture →
+`Forms.viewModPicture`, `AppImageViewer.open` since fittings are not a Codex type; empty →
+`Forms.modPicture`), plus a Picture button; `Actions.saveModPicture` commits. 04 uploads
+(`syncImagesToStorage`), hydrates and audits `fittings` as it does handouts; the path is the
+default `<slug>/fittings/<id>.webp`; `CAMPAIGN_IMAGE_FOLDERS` lists it. `upgradeState` rebuilds
+fittings from `ShipModificationCatalogue` but spreads the saved record, so the picture
+fields survive. Storage's anon policies cover the whole bucket. `tools/v4621-check.py`.
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still
 built, but Alex no longer needs its link.
 

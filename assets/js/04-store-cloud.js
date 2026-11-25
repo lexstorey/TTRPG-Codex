@@ -1767,6 +1767,7 @@ const Cloud = {
       if (level && String(level.id) !== String(m.id)) queueImage(level, 'mapLevels');
     }));
     (state.handouts || []).forEach(h => queueImage(h, 'handouts'));
+    (state.fittings || []).forEach(f => queueImage(f, 'fittings'));   // v46.21: modification pictures
     (state.orgs || []).forEach(o => queueImage(o, 'orgs'));   // v41.79
     // v43.2: a god with an album uploads each picture; a god from before has
     // one image on the record itself (photos() would hand back a throwaway).
@@ -1832,6 +1833,12 @@ const Cloud = {
       const key = ImageCache.cacheKey('handouts', h.id);
       if (ImageCache._hashes.get(key) === h.imageUploadedFrom) return;
       targets.push({ kind: 'handouts', id: h.id, url: h.imageUrl, hash: h.imageUploadedFrom });
+    });
+    (state.fittings || []).forEach(h => {   // v46.21: modification pictures
+      if (!/^https?:\/\//i.test(h.imageUrl || '')) return;
+      const key = ImageCache.cacheKey('fittings', h.id);
+      if (ImageCache._hashes.get(key) === h.imageUploadedFrom) return;
+      targets.push({ kind: 'fittings', id: h.id, url: h.imageUrl, hash: h.imageUploadedFrom });
     });
     if (!targets.length) return;
 
@@ -2361,6 +2368,8 @@ drop policy if exists "temp shackles legacy photos delete" on storage.objects;`;
     }));
     (state.handouts || []).forEach(h =>
       inspectReference('handouts', h, 'imagePath', 'imageUrl', 'imageUploadedFrom', ` (${h.name || 'handout'})`));
+    (state.fittings || []).forEach(f =>
+      inspectReference('fittings', f, 'imagePath', 'imageUrl', 'imageUploadedFrom', ` (${f.name || 'modification'})`));
 
     const referencedFound = new Set([...referenced].filter(path => foundPaths.has(path)));
     const orphans = found.filter(f => !referenced.has(f.path));

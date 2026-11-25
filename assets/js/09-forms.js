@@ -1033,6 +1033,18 @@ const Forms = {
       <label class="check-row span-2"><input id="festSea" type="checkbox" ${f.sea ? 'checked' : ''}>Sea / pirate festival (shows the ⚓)</label>
     </div><div class="form-actions"><button class="button primary" onclick="Actions.saveCustomFestival('${id || ''}')">Save Festival</button><button class="button secondary" onclick="Modal.dismiss()">Cancel</button></div>`, '', { onBack: () => App.openFestivalManager() });
   },
+  // v46.21: a ship modification's picture (ItemPictures' field, kind 'fittings').
+  modPicture(id) {
+    const m = state.fittings.find(x => x.id === id);
+    if (!m) return;
+    Modal.open(`Picture of ${m.name}`, `<div class="modal-form-grid">${ItemPictures.field(m, 'fittings', 'modPic')}</div>
+      <div class="form-actions"><button class="button primary" onclick="Actions.saveModPicture('${id}')">Save</button><button class="button secondary" onclick="Modal.close()">Cancel</button></div>`);
+  },
+  viewModPicture(id) {
+    const m = state.fittings.find(x => x.id === id);
+    const src = m && ImageCache.resolve('fittings', m);
+    if (src) AppImageViewer.open([{ src, caption: m.name }]);
+  },
   removeModification(id) {
     const m = state.fittings.find(x => x.id === id);
     if (!m) return;
