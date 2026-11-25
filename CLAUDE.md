@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v46.22**.
+Current version: **web-v46.23**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -1597,6 +1597,18 @@ sub-pages (Escape returns), the weapon picker `Loadout.pick(slotId)` (commit lab
 weapon slot', as `Actions.saveWeaponSlot`), and `App.switchArc` opens a side. Weapon kind icons
 are inline SVG (`KIND_ICON`); the icon set has no `chevron-left`, so back links read "‹ Loadout".
 117's `loadout()`, `Components.arcDeckGrid` and `Forms.weaponSlot` are left, unreached.
+**v46.23 — manning the ship, and Back inside a screen** (126, 124, 22, `127-view-back.js`, 72, 70).
+Loadout's `crewBar()` (main and side pages) reads `Loadout.crewState()`: crew, sailing
+(`operatingCrewRequired`), guns (`Rules.weaponCrew`), spare (= `Rules.crewBalance`). A switch
+shows its crew; `man`, `manAll` (the deck shown) and `fit` ask through `App.confirmSheet`
+(`cancelLabel` "Leave it") when the change would leave the ship short, and set `flash` ("+3 at
+the guns", 1.6s CSS). `readiness(arc)`: "broadside ready" or "N more <kind> manned and <side>
+can broadside". `manWhatWeCan()` mans by average damage, then fewer crew, within crew − sailing.
+Battle's crew vital reads "N short" and opens Loadout. **Back:** 22's `closeTop` now asks
+`App.backSteps` (after overlays); 126 registers its sub-page step, 127 a stack of tab switches
+made while on the screen (`switchShipPane`, `setCalendarView`, `setTableView`). 127 wraps
+`App.go`: a fresh visit clears that screen's entries; 22's `goBackScreen` sets
+`App.backRestoring`, which keeps them. `tools/v4623-check.py` (drives `history.back()`).
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still
 built, but Alex no longer needs its link.
 

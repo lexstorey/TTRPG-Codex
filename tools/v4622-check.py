@@ -229,7 +229,8 @@ def main():
         check("12 the doctrine sheet sets one", ev("() => state.fleetSheet.doctrine") == "control" and "Doctrine · Damage Control" in ev("() => document.querySelector('.fl-top').textContent"))
 
         # 13 Loadout
-        ev("() => { Modal.close(); AppNav.pick('ship', 'loadout'); }")
+        # v46.23: going short now asks first (v4623 covers it); enough crew here to fit without asking
+        ev("() => { Modal.close(); state.ship.currentCrew = 200; AppNav.pick('ship', 'loadout'); }")
         pg.wait_for_timeout(500)
         sides = ev("() => [...document.querySelectorAll('.ld-side')].map(r => r.textContent.replace(/\\s+/g, ' ').trim())")
         check("13 the four sides, Port's ballistae grouped", len(sides) == 4 and sides[1].startswith("Port") and "6 light ballistae" in sides[1], json.dumps(sides))

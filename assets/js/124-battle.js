@@ -86,7 +86,9 @@ const Battle = (() => {
     const v = (id, label, value, aria, call, cls = '') => `<button type="button" class="sbt-vital${cls}" data-vital="${id}" aria-label="${esc(aria)}" onclick="${call}"><small>${esc(label)}</small><b>${esc(value)}</b></button>`;
     return `<div class="sbt-vitals" role="group" aria-label="The ship at a glance">
       ${v('hull', 'Hull', hull.hp, `Hull ${hull.hp} of ${hull.maxHp}`, "ShipScreens.part('hull')", tone(hull.maxHp && hull.hp / hull.maxHp <= 0.25, hull.hp < hull.maxHp))}
-      ${v('crew', 'Crew', crew, `Crew ${crew} of ${maxCrew}`, 'Forms.crew()', tone(Rules.crewBalance() < 0, false))}
+      ${(() => { const bal = Rules.crewBalance(); // v46.23: short-handed shows how short, and opens Loadout's crew bar
+        return bal < 0 ? v('crew', `${-bal} short`, crew, `Crew ${crew}, ${-bal} short to sail and fire. Open Loadout.`, "AppNav.pick('ship', 'loadout')", ' is-bad')
+          : v('crew', 'Crew', crew, `Crew ${crew} of ${maxCrew}`, 'Forms.crew()', bal === 0 ? ' is-warn' : ''); })()}
       ${v('morale', 'Morale', Utils.signed(Rules.moraleMod()), `Morale ${Utils.n(s.morale)}, ${Utils.signed(Rules.moraleMod())} to ship checks`, 'Forms.crew()', tone(Utils.n(s.morale) < 5, Utils.n(s.morale) <= 8))}
       ${v('supplies', 'Supply', Number.isFinite(days) ? `${days}d` : '—', Number.isFinite(days) ? `Supplies for about ${days} days` : 'Supplies', "ShipScreens.adjust('supplies')", tone(Number.isFinite(days) && days <= 3, Number.isFinite(days) && days <= 7))}
       ${v('speed', 'Speed', speed, `Speed ${Rules.speedText(speed)}`, 'App.openMovement()')}
