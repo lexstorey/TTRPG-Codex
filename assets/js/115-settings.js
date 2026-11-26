@@ -81,7 +81,7 @@ const SettingsPages = (() => {
       ]],
       ['You', [
         { id: 'you', ic: 'user-round', title: 'Your profile', sub: esc([who, pc?.character || '', 'portrait, character, who you are'].filter(Boolean).join(' · ')) },
-        { id: 'device', ic: 'smartphone', title: 'This device', sub: 'Vibration, staying signed in, install the app' }
+        { id: 'device', ic: 'smartphone', title: 'This device', sub: 'Vibration, staying signed in, the opening' }
       ]],
       ['Keeping it safe', [{ id: 'backups', ic: 'cloud', title: 'Backups and sync', sub: esc([syncWord, ago ? `last saved ${ago}` : ''].filter(Boolean).join(' · ')) }]],
       ['Help', [
@@ -198,6 +198,30 @@ const SettingsPages = (() => {
     };
   })();
 
+  // --- v46.25: the opening (index.html's #codexSplash) ------------------------------------
+  // Device settings in localStorage, read by the inline script before the app loads.
+  const splashGet = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
+  function openingRows() {
+    const mode = splashGet('codex-splash-mode', 'always');
+    const sound = splashGet('codex-splash-sound', 'on') !== 'off';
+    const modes = [['always', 'Every time'], ['daily', 'Once a day'], ['off', 'Off']];
+    return section('The opening', [
+      info('When it plays', mode === 'off' ? 'Codex+ opens straight away.' : mode === 'daily' ? 'The first time Codex+ opens each day.' : 'Each time Codex+ opens or reloads.'),
+      `<div class="st-parts st-parts-flush" role="radiogroup" aria-label="When the opening plays">${modes.map(([id, label]) => `<button type="button" class="st-part${mode === id ? ' is-on' : ''}" role="radio" aria-checked="${mode === id}" onclick="SettingsPages.setSplashMode('${id}')">${mode === id ? '✓' : ''}${label}</button>`).join('')}</div>`,
+      toggle('Sound', 'A page turn and a chime. Some browsers stay quiet until you have tapped once.', sound, 'SettingsPages.setSplashSound(!(this.getAttribute(\'aria-checked\') === \'true\'))'),
+      `<div class="st-parts st-parts-flush"><button type="button" class="st-part" onclick="SettingsPages.playSplash()">Play it now</button></div>`
+    ].join(''));
+  }
+  function setSplashMode(m) {
+    try { localStorage.setItem('codex-splash-mode', m); } catch (e) { /* optional */ }
+    Render.more();
+  }
+  function setSplashSound(on) {
+    try { localStorage.setItem('codex-splash-sound', on ? 'on' : 'off'); } catch (e) { /* optional */ }
+    Render.more();
+  }
+  function playSplash() { if (window.CodexSplash) window.CodexSplash.play({ tapped: true }); }
+
   // --- This device --------------------------------------------------------------------
   function device() {
     const overlay = App.effectiveUiOverlay ? App.effectiveUiOverlay() : '';
@@ -205,6 +229,7 @@ const SettingsPages = (() => {
     const mode = manual ? `${esc(App.uiOverlayName(manual))} is on for this tab; refreshing clears it.`
       : overlay ? `${esc(App.uiOverlayName ? App.uiOverlayName(overlay) : overlay)} is on.` : 'None. Hidden modes clear when the tab refreshes.';
     return `${deviceRows()}
+      ${openingRows()}
       ${install.available() || install.ios() ? '<button type="button" class="st-btn st-wide" onclick="SettingsPages.install()">Put Codex+ on the home screen</button>' : ''}
       ${section('Look', info('Special mode', mode, manual ? '<button type="button" class="button small secondary" onclick="App.clearUiEasterEgg(true); Render.more()">Turn off</button>' : ''))}
       ${isDev() ? section('Developer', [
@@ -373,5 +398,5 @@ const SettingsPages = (() => {
     if (e.key === 'Escape' && current && activeScreen === 'more' && !document.getElementById('modalBackdrop')?.classList.contains('active') && !(typeof CampaignBar !== 'undefined' && CampaignBar.isOpen())) { e.preventDefault(); back(); }
   });
   return { open, back, leave, setup: () => open('setup'), you: () => open('you'), device: () => open('device'), backups: () => open('backups'), changes: () => open('changes'), about: () => open('about'),
-    current: () => current, title: () => current ? PAGES[current] : 'Settings', sidebar, setFeature, setKeepSignedIn, setAutoPull, signOut, install: () => install.run(), password, checkPassword, showPassword, savePassword };
+    current: () => current, title: () => current ? PAGES[current] : 'Settings', sidebar, setFeature, setKeepSignedIn, setSplashMode, setSplashSound, playSplash, setAutoPull, signOut, install: () => install.run(), password, checkPassword, showPassword, savePassword };
 })();

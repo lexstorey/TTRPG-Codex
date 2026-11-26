@@ -158,3 +158,4 @@
 .vault-card.is-low .vault-left-text { color: #8a2f20; }
 #modal .vault-card button.vault-restore { width: 100%; min-height: 44px; border: 1px solid #845c0f; border-radius: 12px; background: transparent; box-shadow: none; color: #845c0f; font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .vault-progress > span { transition: none; } }
+.st-parts.st-parts-flush { margin: 0; padding: 0 12px 12px; }
