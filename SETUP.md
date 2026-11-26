@@ -1,3 +1,23 @@
+# v46.24 — The daily opening
+
+- **The first time Codex+ opens on a device each day**, the logo plays: the book swings
+  open from the spine, the brass + pops into the gutter, and "Codex+" comes into focus
+  underneath, then it fades into the app. About 1.3 seconds.
+- It plays once a day per device, by that device's own date. Reloads, switching campaigns
+  and coming back to the app later the same day skip it. A tap skips it at once.
+- Phones set to reduce motion get a short fade of the finished logo instead.
+- It is part of the page itself, so it shows straight away, covering the moment the app
+  takes to load, and it works offline. It removes itself when it ends.
+
+## Gate
+
+- `tools/v4624-check.py` (new): plays on the day's first load above the gates, with the
+  book, plus and word animations; gone by ~1.6 s; a same-day reload skips it; a new day
+  plays it; a tap skips it; reduced motion fades; test browsers never see it unless the
+  address has `?splash=1`.
+- `v4623`, `v4622`, `v4605`, `v46001`, `v4258`: 0 failures (the opening skips itself in
+  test browsers, so older checks are unaffected).
+
 # v46.23 — Manning the ship, and Back that stays in Ship
 
 - **The crew bar** sits at the top of Loadout and of every side page:

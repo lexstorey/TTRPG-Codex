@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Opening, slow motion</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.sp{--dur:9s;position:relative;width:390px;height:844px;overflow:hidden;background:#26170F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.sp-all{display:flex;flex-direction:column;align-items:center;gap:8px;animation:sp-out var(--dur) linear infinite}
+.sp-book{position:relative;width:260px;height:260px;perspective:780px}
+.sp-book svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.sp-l,.sp-r{transform-origin:50% 50%;backface-visibility:hidden}
+.sp-l{animation:sp-l var(--dur) linear infinite}
+.sp-r{animation:sp-r var(--dur) linear infinite}
+.sp-plus{transform-box:fill-box;transform-origin:50% 50%;animation:sp-plus var(--dur) linear infinite}
+.sp-gut{animation:sp-gut var(--dur) linear infinite}
+.sp-word{margin:0;font-size:34px;font-weight:800;letter-spacing:.02em;line-height:1;color:#E8D6B2;animation:sp-word var(--dur) linear infinite}
+.sp-word b{color:#C48A2E;font-weight:800}
+.sp-note{position:absolute;left:0;right:0;bottom:28px;text-align:center;font-size:13px;color:#8f7a5a}
+/* one cycle: open 0-0.6s, plus 0.45-0.8s, word 0.5-0.9s, hold, fade 1.1-1.3s, dark to 3s; percentages of 3s */
+@keyframes sp-l{0%{transform:rotateY(88deg);opacity:0;animation-timing-function:cubic-bezier(.33,.45,.25,1)}4%{opacity:1}22%{transform:rotateY(0deg);opacity:1}100%{transform:rotateY(0deg);opacity:1}}
+@keyframes sp-r{0%{transform:rotateY(-88deg);opacity:0;animation-timing-function:cubic-bezier(.33,.45,.25,1)}4%{opacity:1}22%{transform:rotateY(0deg);opacity:1}100%{transform:rotateY(0deg);opacity:1}}
+@keyframes sp-plus{0%,15%{transform:scale(0);opacity:0;animation-timing-function:cubic-bezier(.3,1.6,.5,1)}24%{transform:scale(1.18);opacity:1;animation-timing-function:ease-in-out}28%,100%{transform:scale(1);opacity:1}}
+@keyframes sp-word{0%,16.7%{opacity:0;filter:blur(10px);transform:translateY(11px);animation-timing-function:cubic-bezier(.2,.7,.3,1)}30%,100%{opacity:1;filter:blur(0);transform:none}}
+@keyframes sp-gut{0%,12%{opacity:0}17%,100%{opacity:1}}
+@keyframes sp-out{0%,36.7%{opacity:1}43.3%,100%{opacity:0}}
+</style>
+</helmet>
+<div class="sp">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <path id="spPage" d="M 301 321 Q 301 305 317 305 C 440 309 562 338 598 390 Q 612 410 612 436 L 612 850 C 562 796 440 758 301 772 Z"/>
+    <path id="spCover" d="M 218 410 C 218 381 243 364 273 352 L 300 352 L 300 640 L 610 640 L 610 866 Q 602 892 578 886 C 482 838 362 822 252 862 Q 218 873 218 842 Z"/>
+    <g id="spHalf"><use href="#spCover" fill="#C48A2E"/><use href="#spPage" fill="#26170F" stroke="#26170F" stroke-width="56" stroke-linejoin="round"/><use href="#spPage" fill="#E8D6B2"/></g>
+  </defs></svg>
+  <div class="sp-all">
+    <div class="sp-book" role="img" aria-label="Codex+">
+      <svg class="sp-l" viewBox="0 0 1254 1254"><use href="#spHalf"/></svg>
+      <svg class="sp-r" viewBox="0 0 1254 1254"><use href="#spHalf" transform="translate(1254 0) scale(-1 1)"/></svg>
+      <svg viewBox="0 0 1254 1254">
+        <path class="sp-gut" fill="#26170F" d="M 612 380 L 612 458 C 612 480 589 476 589 498 L 589 546 Q 589 552 583 552 L 528 552 Q 520 552 520 560 L 520 627 Q 520 635 528 635 L 583 635 Q 589 635 589 641 L 589 692 C 589 714 612 712 612 734 L 612 870 L 642 870 L 642 734 C 642 712 665 714 665 692 L 665 641 Q 665 635 671 635 L 726 635 Q 734 635 734 627 L 734 560 Q 734 552 726 552 L 671 552 Q 665 552 665 546 L 665 498 C 665 476 642 480 642 458 L 642 380 Z"/>
+        
+        <path fill="#C48A2E" d="M 627 275 Q 649 304 677 326 Q 636 350 627 401 Q 618 350 578 326 Q 605 304 627 275 Z"/>
+        <path fill="#C48A2E" d="M 627 962 Q 606 937 584 915 Q 619 890 627 853 Q 635 890 670 915 Q 648 937 627 962 Z"/>
+        <g class="sp-plus" fill="#C48A2E"><rect x="607" y="508" width="40" height="174" rx="5"/><rect x="546" y="572" width="162" height="43" rx="5"/></g>
+      </svg>
+    </div>
+    <p class="sp-word">Codex<b>+</b></p>
+  </div>
+  <div class="sp-note">Slow motion, one third speed · loops every 9 s</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

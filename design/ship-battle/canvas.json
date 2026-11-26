@@ -198,6 +198,27 @@
       "w": 1280,
       "h": 800,
       "title": "Desktop · modifications"
+    },
+    "Splash.dc.html": {
+      "x": 0,
+      "y": 5488,
+      "w": 390,
+      "h": 844,
+      "title": "Opening · phone (loops)"
+    },
+    "Splash-slow.dc.html": {
+      "x": 470,
+      "y": 5488,
+      "w": 390,
+      "h": 844,
+      "title": "Opening · slow motion"
+    },
+    "D-Splash.dc.html": {
+      "x": 940,
+      "y": 5488,
+      "w": 1280,
+      "h": 800,
+      "title": "Opening · desktop"
     }
   },
   "order": [
@@ -227,7 +248,10 @@
     "D-Doctrine.dc.html",
     "D-Loadout.dc.html",
     "D-Weapon.dc.html",
-    "D-Mods.dc.html"
+    "D-Mods.dc.html",
+    "Splash.dc.html",
+    "Splash-slow.dc.html",
+    "D-Splash.dc.html"
   ],
   "notes": {
     "titleStages": {
@@ -271,6 +295,20 @@
       "w": 380,
       "size": "m",
       "text": "Revision 3 (Alex: the old Loadout and Fleet screens). Every dialog these tabs open has a board now: a squadron, a party vessel, the doctrine; a side of the ship, choosing a weapon, modifications, the hold and false flags.\n\nCommodores sit on their squadron's row (Alex: no separate significant characters list). Numbers the rules decide (hits, damage dice, movement) are worked out from ship size, count and guns, not typed.\n\nThe deck grid of tiny cells becomes one row per slot, grouped by deck; the weapon picker is a searchable list with damage, range and crew, filtered by kind."
+    },
+    "titleSplash": {
+      "x": 0,
+      "y": 5188,
+      "text": "The daily opening",
+      "kind": "title1",
+      "maxW": 2220
+    },
+    "whySplash": {
+      "x": 2300,
+      "y": 5488,
+      "w": 380,
+      "size": "m",
+      "text": "Plays the first time you open Codex+ each day (by the phone's own date); reloads that day skip it, and a tap skips it.\n\n0.0–0.6 s: the book opens from the spine, both halves swinging flat.\n0.45–0.8 s: the brass + pops into the gutter, a little too big, then settles.\n0.5–0.9 s: Codex+ comes into focus under the logo (parchment, brass +).\n1.1–1.3 s: it fades into the app.\n\nPhones set to reduce motion get a plain fade. Tell me: faster or slower, more or less bounce, bigger or smaller."
     }
   },
   "designSystems": []
