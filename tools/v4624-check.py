@@ -22,7 +22,7 @@ from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get("BASE_URL", "http://localhost:8899/index.html")
 failures = []
-HUMAN = "Object.defineProperty(navigator, 'webdriver', { get: () => false })"
+HUMAN = "Object.defineProperty(navigator, 'webdriver', { get: () => false }); try { localStorage.setItem('codex-splash-mode', 'daily'); } catch (e) {}"  # v46.25: every load is the default now; this check covers Once a day
 
 
 def check(name, ok, detail=""):

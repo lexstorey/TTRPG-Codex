@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v46.24**.
+Current version: **web-v46.25**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -1620,6 +1620,16 @@ device: `localStorage['codex-splash-day']` (the device's local date); no storage
 the gates (280) and the new-campaign flow (285). **Test browsers skip it** (`navigator.webdriver`)
 unless the address has `?splash=1`, so no other check has to wait for it.
 `tools/v4624-check.py` fakes a person's browser with an init script.
+**v46.25 — every load, settings and sound** (index.html, 115, 61). The inline script takes
+`#codexSplash` out of the page as a template; `CodexSplash.play({tapped})` inserts a clone
+(clones restart the CSS animations). `codex-splash-mode` is `always` (default) · `daily` ·
+`off`; `codex-splash-sound` `on` (default) · `off`. The sound is Web Audio, written here: a
+bandpass-swept noise burst (the page turn, skipped under reduced motion) and C5/G5 sine+triangle
+notes with a C6 overtone at 0.46s (the + landing). It is never late: without a tap it plays only
+if the `AudioContext` is running within 250ms, so a browser that blocks autoplay stays silent.
+115's `openingRows()` (This device) has the three `.st-part` radios, the Sound switch and Play it
+now. RecompLauncher's sounds were not used: GPL, and its start-up sound is RecompStore's,
+unlicensed. `tools/v4625-check.py` counts the oscillators; `v4624` runs in `daily`.
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still
 built, but Alex no longer needs its link.
 

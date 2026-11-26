@@ -1,3 +1,23 @@
+# v46.25 — The opening every time, with sound
+
+- **The opening plays every time Codex+ opens or reloads** (it was once a day).
+- **Settings › This device › The opening:** when it plays (Every time, the default · Once a
+  day · Off), **Sound** on or off, and **Play it now**. These belong to each device.
+- **Sound:** a soft paper page turn as the book opens and a warm two-note brass chime as the +
+  lands. It is made in the app itself (Web Audio), so there is no sound file. Some browsers
+  refuse sound until you have tapped the page once, so the first opening after a fresh start
+  can be silent; the installed app on Android usually plays it. Play it now always has sound.
+- The RecompLauncher sound was not used: that project is GPL-licensed, and its start-up
+  sound comes from RecompStore with no licence given.
+
+## Gate
+
+- `tools/v4625-check.py` (new): plays on the first load and again on a reload; the three
+  choices, Sound and Play it now in Settings; Off shows nothing; Play it now makes the page
+  turn (one noise source) and the chime (six oscillators); Sound off is silent.
+- `v4624` now covers Once a day. `v4600`, `v46001`, `v4605`, `v4622`, `v4623`, `v4258`:
+  0 failures. `globals-check`: clean.
+
 # v46.24 — The daily opening
 
 - **The first time Codex+ opens on a device each day**, the logo plays: the book swings
