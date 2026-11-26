@@ -4,13 +4,15 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v46.25**
+**Current version: web-v46.26**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v46.26 — The opening keeps time.** Its chime rings on the beat even when sound is allowed
+  late, and it waits for the app (and its cloud copy) before fading.
 - **v46.25 — The opening, every time.** It plays on each load, with a page turn and a brass
   chime; Settings › This device chooses every time, once a day or off, and the sound.
 - **v46.24 — The daily opening.** Once a day the logo's book opens and Codex+ comes
