@@ -4,13 +4,15 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v46.27**
+**Current version: web-v46.28**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v46.28 — Sound on a refresh.** The opening's sound is set up the instant it starts, so a busy
+  refresh no longer drops it.
 - **v46.27 — Smooth on a refresh.** The opening no longer stutters while the app draws underneath,
   and never waits long for the cloud.
 - **v46.26 — The opening keeps time.** Its chime rings on the beat even when sound is allowed

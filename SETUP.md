@@ -1,3 +1,21 @@
+# v46.28 — The opening's sound on a refresh
+
+- **Sound on every refresh.** On a refresh the app's scripts load from the device in one burst
+  and keep the phone busy while the opening plays. The sound was started from a step that had to
+  wait behind them, so it arrived after the + had landed and was dropped, even when the browser
+  allowed sound. Now the whole sound is set up the moment the opening starts and handed to the
+  phone's audio system, which keeps its own time while the page is busy.
+- **Still never late.** If the browser is still holding sound back 0.6 s in (an iPhone before a
+  tap), the sound is cancelled rather than playing after the opening.
+
+## Gate
+
+- `tools/v4628-check.py` (new): sound allowed, the page busy for 0.8 s from the start: the page
+  turn and the chime are made and nothing is cancelled. Run on v46.27 it fails (nothing made).
+  Sound off makes nothing.
+- `v4626` §3–5 retargeted (sound allowed at once or 0.3 s in plays; still held at 0.6 s is
+  closed). `v4627`, `v4625`, `v4624`, `v4258`: 0 failures.
+
 # v46.27 — The opening stays smooth on a refresh
 
 - **No more hitch.** On a refresh while signed in, the whole app is drawn underneath the
