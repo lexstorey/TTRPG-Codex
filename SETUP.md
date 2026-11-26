@@ -1,3 +1,26 @@
+# v46.26 — The opening keeps time, and waits for the app
+
+- **Sound more often.** The sound now keeps time with the animation instead of giving up
+  after a quarter of a second. If the browser allows sound a moment late, the page turn is
+  skipped but the chime still rings exactly as the + lands; if it is allowed only after the
+  + has landed, it stays silent rather than chiming late. Browsers that block sound until a
+  tap (every iPhone) still play it silently.
+- **The opening waits for the app.** It stays until the first screen (or the password or
+  player screen) is drawn and, when this device pulls the cloud copy at start-up, until that
+  has landed, so it fades onto the finished, up-to-date screen. It never stays past 3 s.
+- **The cloud connection starts early.** The page asks the browser to connect to the
+  campaign's cloud while the opening plays, so the first cloud read skips that handshake.
+
+## Gate
+
+- `tools/v4626-check.py` (new): the opening leaves only after the first screen is drawn, at
+  full speed (up 1.3 s) and with the CPU slowed six times; sound allowed at once gives the page
+  turn and chime, 0.3 s late gives the chime only, 0.7 s late gives silence; the preconnect.
+- In these local runs the screen was drawn before the opening ended even slowed down, because
+  the opening itself waits for the stylesheets; the hold is a safety net for slower phones and
+  the cloud pull, which a local run cannot exercise.
+- `v4625`, `v4624`, `v4600`, `v46001`, `v4623`, `v4258`: 0 failures. `globals-check`: clean.
+
 # v46.25 — The opening every time, with sound
 
 - **The opening plays every time Codex+ opens or reloads** (it was once a day).

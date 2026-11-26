@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v46.25**.
+Current version: **web-v46.26**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -1630,6 +1630,14 @@ if the `AudioContext` is running within 250ms, so a browser that blocks autoplay
 115's `openingRows()` (This device) has the three `.st-part` radios, the Sound switch and Play it
 now. RecompLauncher's sounds were not used: GPL, and its start-up sound is RecompStore's,
 unlicensed. `tools/v4625-check.py` counts the oscillators; `v4624` runs in `daily`.
+**v46.26 — the opening keeps time and waits** (index.html, `128-opening-ready.js`). Sound is
+scheduled on the animation's clock (`started`): allowed up to 0.12 s late, the page turn plays
+from its offset; up to 0.55 s, only the chime, still at 0.46 s; later, nothing. The opening's
+fade waits for `CodexSplash.ready()` as well as its 1.1 s (cap 3 s). 128 calls it once a gate is
+active or the active screen has content (index.html marks `#screen-overview` active while empty)
+and, when not at a gate, once the visit's first `Store.pullCloud` settles (128 wraps it). It
+watches rather than wraps `App.startApp`, which can run before 128 loads. A `preconnect` to the
+production Supabase host sits in the head. `tools/v4626-check.py` fakes a late `AudioContext`.
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still
 built, but Alex no longer needs its link.
 
