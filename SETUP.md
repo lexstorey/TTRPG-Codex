@@ -1,3 +1,22 @@
+# v46.27 — The opening stays smooth on a refresh
+
+- **No more hitch.** On a refresh while signed in, the whole app is drawn underneath the
+  opening. On a slower phone that held the page up twice for 60–100 ms, right as the + popped
+  and the word came in, and those two parts stalled with it. Every moving part of the opening
+  now turns, scales or fades on its own layer, which the browser animates without waiting for
+  the page; the word's blur is a blurred copy crossfading into the sharp one.
+- **No long wait for the cloud.** The opening waits for the cloud copy at most 0.4 s after the
+  screen is drawn (it could wait up to 3 s), so a slow connection can't make it linger.
+
+## Gate
+
+- `tools/v4627-check.py` (new): freezes the page for 0.4 s as the + pops and checks the word
+  keeps changing on screen through it (20 of 22 frames; v46.26: 0 of 18, so the check fails on
+  the old build), and that the word is two crossfading layers.
+- `v4624` retargeted to the word's new animation names. `v4624`, `v4625`, `v4626`, `v4258`:
+  0 failures.
+- The cloud cap could not be exercised here (this copy runs without the cloud).
+
 # v46.26 — The opening keeps time, and waits for the app
 
 - **Sound more often.** The sound now keeps time with the animation instead of giving up
