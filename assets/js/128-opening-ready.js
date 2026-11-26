@@ -29,6 +29,8 @@
   function tick() {
     if (sent) return;
     if (!drawn() && performance.now() - started < 3000) return requestAnimationFrame(tick);
+    // v46.29: the opening starts its animation and sound now, with the page drawn.
+    if (window.CodexSplash.drawn) window.CodexSplash.drawn();
     // A gate needs nothing more; the app gives its first cloud pull a moment to land.
     const gate = !!document.querySelector('.player-gate.active');
     const wait = gate ? Promise.resolve() : new Promise(res => setTimeout(res, 60)).then(() => pulling && Promise.race([pulling, new Promise(res => setTimeout(res, 400))]));

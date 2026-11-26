@@ -46,6 +46,8 @@ def main():
         pg = ctx.new_page()
         pg.on("pageerror", lambda e: errors.append(str(e)))
         pg.goto(BASE, wait_until="domcontentloaded")
+        # v46.29: it waits with the book shut until the app has drawn, then animates
+        pg.wait_for_function("() => { const el = document.getElementById('codexSplash'); return !el || !el.classList.contains('is-waiting'); }", timeout=5000)
         s = pg.evaluate("""() => { const el = document.getElementById('codexSplash'); if (!el) return null;
           const cs = getComputedStyle(el); const anims = document.getAnimations().map(a => a.animationName);
           return { shown: !el.hidden && cs.display !== 'none', z: +cs.zIndex, fixed: cs.position === 'fixed', anims }; }""")

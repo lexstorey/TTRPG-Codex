@@ -1,3 +1,22 @@
+# v46.29 — The opening waits with the book shut
+
+- **Alex: "maybe holding for like half a second and then doing it all".** The opening now
+  appears as the shut book (just the two brass tips) while the app loads and draws underneath,
+  then plays the animation and the sound together once the page is drawn. On a fast phone that
+  is almost at once; it never holds longer than 0.9 s. The animation and the sound no longer
+  compete with the app loading, which is what made them stutter and go quiet on a refresh.
+- A tap still skips it, at any point.
+
+## Gate
+
+- `tools/v4629-check.py` (new): it appears shut and still with no sound made; with the CPU
+  slowed six times it opens only after the first screen is drawn, and the sound is made as it
+  opens; with no word from the app it opens at 0.9 s anyway.
+- `v4624` and `v4627` retargeted to wait for the opening to start (and `v4627` times its freeze
+  from the word animation's own start). Starting the animations by removing `animation: none`
+  keeps them on the compositor; a paused-then-resumed animation was not (v4627 caught it).
+- `v4624`–`v4629`, `v4258`: 0 failures. `globals-check`: clean.
+
 # v46.28 — The opening's sound on a refresh
 
 - **Sound on every refresh.** On a refresh the app's scripts load from the device in one burst
