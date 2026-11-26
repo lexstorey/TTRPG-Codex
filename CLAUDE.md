@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v46.28**.
+Current version: **web-v46.29**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -1654,6 +1654,13 @@ audio clock (`t0 = currentTime + 0.03`), asks `resume()` if needed, and `close()
 not running after 600 ms, so a held-back browser never chimes late. **Trap:** never start opening
 audio from a promise or timer; the page is busy then. `tools/v4628-check.py` blocks the main thread
 for 0.8 s; `v4626` §3–5 retargeted.
+**v46.29 — the opening waits shut** (index.html, 128). `play()` adds `.is-waiting` to the clone
+before inserting it: `animation: none` on every child and the moving layers at opacity 0, so only
+the brass tips show. `begin()` removes it, starts the 1.1 s timer and calls `sound()`. It runs two
+frames after 128's `CodexSplash.drawn()` (a gate active, or the active screen has content) or at
+0.9 s; the fade still waits for `ready()` (the cloud pull, 0.4 s cap); the cap is 4 s. **Trap:**
+don't hold it with `animation-play-state: paused`; a paused-then-resumed animation left the
+compositor and stuttered under load (`v4627`). `tools/v4629-check.py`; `v4624`, `v4627` retargeted.
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still
 built, but Alex no longer needs its link.
 

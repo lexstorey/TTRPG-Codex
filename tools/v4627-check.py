@@ -26,8 +26,12 @@ from playwright.sync_api import sync_playwright
 BASE = os.environ.get("BASE_URL", "http://localhost:8899/index.html")
 failures = []
 INIT = """Object.defineProperty(navigator, 'webdriver', { get: () => false });
-(function w() { const el = document.getElementById('codexSplash'); if (!el) return requestAnimationFrame(w);
-  setTimeout(() => { window.__b0 = performance.now(); const e = performance.now() + 400; while (performance.now() < e) {} window.__b1 = performance.now(); }, 500); })();"""
+// v46.29: freeze from the word animation's own start (it begins on the next style pass after
+// the opening stops waiting, which a busy page can push back), across its 0.5–0.9 s.
+(function w() { const a = document.getAnimations().find(x => x.animationName === 'cxs-wsharp');
+  if (!a || a.startTime == null) return requestAnimationFrame(w);
+  setTimeout(() => { window.__b0 = performance.now(); const e = performance.now() + 400; while (performance.now() < e) {} window.__b1 = performance.now(); },
+    Math.max(0, a.startTime + 500 - document.timeline.currentTime)); })();"""
 
 
 def check(name, ok, detail=""):
@@ -63,6 +67,7 @@ def main():
         moved = sum(1 for a, c in zip(inside, inside[1:]) if ImageChops.difference(a, c).getbbox())
         check("1 the word keeps moving through a 0.4 s freeze", len(inside) >= 8 and moved >= len(inside) // 2, f"{moved} changes in {len(inside)} frames")
         pg.goto(BASE + "?splash=1", wait_until="domcontentloaded")
+        pg.wait_for_function("() => { const el = document.getElementById('codexSplash'); return !el || !el.classList.contains('is-waiting'); }", timeout=5000)
         w = pg.evaluate("""() => { const el = document.querySelector('#codexSplash .cxs-word'); if (!el) return null;
           return { layers: el.children.length, blur: getComputedStyle(el.querySelector('.cxs-w-blur')).filter,
             anims: document.getAnimations().map(a => a.animationName).filter(n => /cxs-w/.test(n)) }; }""")
