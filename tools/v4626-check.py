@@ -7,8 +7,8 @@ tools/v4626-check.py — v46.26 the opening waits for the app, and its sound kee
      speed and with the CPU slowed six times (a budget phone)
   2  at full speed it still leaves by ~1.6 s; it never stays past ~3.3 s
   3  sound allowed at once: the page turn and the chime
-  4  sound allowed 0.3 s in: no page turn, but the chime still rings
-  5  sound allowed 0.7 s in (after the + has landed): silence, never late
+  4  sound allowed 0.3 s in: it plays (since v46.28 it is scheduled at once)
+  5  sound still held back at 0.6 s: the audio context is closed, silent, never late
   6  the cloud gets a preconnect in the page head
   7  no script errors
 
@@ -34,13 +34,14 @@ new MutationObserver(() => {
   if (!window.__times.seen && document.getElementById('codexSplash')) window.__times.seen = t;
 }).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });"""
 # Sound the browser allows only after `__delay` ms, and a count of what is made.
-LATE = """window.__sfx = { osc: 0, noise: 0 };
+LATE = """window.__sfx = { osc: 0, noise: 0, closed: 0 };
 const AC = window.AudioContext || window.webkitAudioContext;
 const osc = AC.prototype.createOscillator, src = AC.prototype.createBufferSource;
 AC.prototype.createOscillator = function () { window.__sfx.osc++; return osc.apply(this, arguments); };
 AC.prototype.createBufferSource = function () { window.__sfx.noise++; return src.apply(this, arguments); };
 Object.defineProperty(AC.prototype, 'state', { get() { return this.__ok ? 'running' : 'suspended'; } });
-AC.prototype.resume = function () { return new Promise(r => setTimeout(() => { this.__ok = true; r(); }, window.__delay)); };"""
+AC.prototype.resume = function () { return new Promise(r => setTimeout(() => { if (this.__closed) return; this.__ok = true; r(); }, window.__delay)); };
+const close = AC.prototype.close; AC.prototype.close = function () { window.__sfx.closed++; this.__closed = true; return close.apply(this, arguments); };"""
 
 
 def check(name, ok, detail=""):
@@ -74,9 +75,11 @@ def main():
             ctx.close()
 
         # 3, 4, 5
-        for delay, want, label in ((0, {"osc": 6, "noise": 1}, "3 sound at once: the page turn and the chime"),
-                                   (300, {"osc": 6, "noise": 0}, "4 sound 0.3 s in: the chime still rings, on the beat"),
-                                   (700, {"osc": 0, "noise": 0}, "5 sound 0.7 s in: silence, never late")):
+        # v46.28: the sound is scheduled at once on the audio clock; a context the browser
+        # still holds back after 0.6 s is closed, so it never chimes late.
+        for delay, want, label in ((0, {"osc": 6, "noise": 1, "closed": 0}, "3 sound at once: the page turn and the chime"),
+                                   (300, {"osc": 6, "noise": 1, "closed": 0}, "4 sound allowed 0.3 s in: it plays (already scheduled)"),
+                                   (900, {"osc": 6, "noise": 1, "closed": 1}, "5 sound still held at 0.6 s: closed, silent, never late")):
             ctx = b.new_context(viewport={"width": 390, "height": 844})
             ctx.add_init_script(f"window.__delay = {delay};" + HUMAN + LATE)
             pg = ctx.new_page()

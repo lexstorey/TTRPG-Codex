@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v46.27**.
+Current version: **web-v46.28**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -1647,6 +1647,13 @@ Now the gutter, finials and + are each their own outer `<svg>` layer (`.cxs-plus
 (`cxs-wsharp`). **Trap:** don't animate `filter` or an inner SVG node's transform in the opening
 again. 128 waits for the first cloud pull at most 0.4 s after the screen is drawn.
 `tools/v4627-check.py` freezes the main thread for 0.4 s and diffs screencast frames.
+**v46.28 — the opening's sound is scheduled at once** (index.html). v46.26 started the sound in
+`ctx.resume().then(...)`; a refresh loads the scripts from cache in one burst, so that callback ran
+after the 0.55 s window and dropped the sound. `sound()` now builds every node synchronously on the
+audio clock (`t0 = currentTime + 0.03`), asks `resume()` if needed, and `close()`s a context still
+not running after 600 ms, so a held-back browser never chimes late. **Trap:** never start opening
+audio from a promise or timer; the page is busy then. `tools/v4628-check.py` blocks the main thread
+for 0.8 s; `v4626` §3–5 retargeted.
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still
 built, but Alex no longer needs its link.
 
