@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v46.23**.
+Current version: **web-v46.24**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -1609,6 +1609,17 @@ Battle's crew vital reads "N short" and opens Loadout. **Back:** 22's `closeTop`
 made while on the screen (`switchShipPane`, `setCalendarView`, `setTableView`). 127 wraps
 `App.go`: a fresh visit clears that screen's entries; 22's `goBackScreen` sets
 `App.backRestoring`, which keeps them. `tools/v4623-check.py` (drives `history.back()`).
+**v46.24 — the daily opening** (`index.html` only; boards Splash/Splash-slow/D-Splash in
+`design/ship-battle/source/`). An inline `<style>`, `#codexSplash` and `<script>` at the top of
+`<body>`, ahead of every app script, so it paints as soon as the head CSS has. `favicon.svg` is
+split: `#cxsHalf` drawn twice (`.cxs-l`, `.cxs-r`, each `rotateY` ±88° → 0 about the spine,
+0.6s), the gutter setting fades in at 0.36s, `.cxs-plus` pops at 0.45s (overshoot 1.18), the
+word blurs into focus at 0.5s; `done()` at 1.1s fades (0.2s) and removes it. Once a day per
+device: `localStorage['codex-splash-day']` (the device's local date); no storage → never plays.
+`pointerdown` skips (`.is-skip`); reduced motion is `.is-reduced` (a fade, 0.7s). z 400, above
+the gates (280) and the new-campaign flow (285). **Test browsers skip it** (`navigator.webdriver`)
+unless the address has `?splash=1`, so no other check has to wait for it.
+`tools/v4624-check.py` fakes a person's browser with an init script.
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still
 built, but Alex no longer needs its link.
 
