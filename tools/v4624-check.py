@@ -51,7 +51,7 @@ def main():
           return { shown: !el.hidden && cs.display !== 'none', z: +cs.zIndex, fixed: cs.position === 'fixed', anims }; }""")
         check("1 the first load of the day plays it", bool(s) and s["shown"] and s["fixed"] and s["z"] >= 400, str(s))
         check("1 the book opens, the + pops, the word comes into focus",
-              bool(s) and all(n in s["anims"] for n in ("cxs-open", "cxs-open-r", "cxs-pop", "cxs-word")), str(s and s["anims"]))
+              bool(s) and all(n in s["anims"] for n in ("cxs-open", "cxs-open-r", "cxs-pop", "cxs-wsharp")), str(s and s["anims"]))
         pg.wait_for_timeout(700)
         check("1 it is still up at 0.7 s", present(pg))
         pg.wait_for_timeout(900)
@@ -78,7 +78,7 @@ def main():
         pg.on("pageerror", lambda e: errors.append(str(e)))
         pg.goto(BASE, wait_until="domcontentloaded")
         r = pg.evaluate("""() => { const el = document.getElementById('codexSplash'); return el && { reduced: el.classList.contains('is-reduced'),
-          book: document.getAnimations().some(a => /cxs-(open|pop|word)/.test(a.animationName)) }; }""")
+          book: document.getAnimations().some(a => /cxs-(open|pop|w)/.test(a.animationName)) }; }""")
         check("6 reduced motion: a fade, no book animation", bool(r) and r["reduced"] and not r["book"], str(r))
         pg.wait_for_timeout(1100)
         check("6 and gone by ~1.1 s", pg.evaluate("() => !document.getElementById('codexSplash')"))

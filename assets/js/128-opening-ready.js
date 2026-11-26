@@ -5,7 +5,9 @@
    for the cloud copy a moment later. The opening now stays until both are done (the inline
    script caps it at 3 s), so it fades onto the finished, up-to-date screen:
      - drawn: a screen is showing, or a gate (campaigns, password, who you are, the DM lock);
-     - the cloud copy: the first Store.pullCloud of the visit has settled, if one started.
+     - the cloud copy: the first Store.pullCloud of the visit has settled, if one started,
+       but never more than 0.4 s after the screen is drawn (v46.27: a slow pull made a
+       refresh linger).
    It watches rather than wraps App.startApp, because start-up may run before this file loads. */
 (() => {
   'use strict';
@@ -29,7 +31,7 @@
     if (!drawn() && performance.now() - started < 3000) return requestAnimationFrame(tick);
     // A gate needs nothing more; the app gives its first cloud pull a moment to land.
     const gate = !!document.querySelector('.player-gate.active');
-    const wait = gate ? Promise.resolve() : new Promise(res => setTimeout(res, 60)).then(() => pulling || undefined);
+    const wait = gate ? Promise.resolve() : new Promise(res => setTimeout(res, 60)).then(() => pulling && Promise.race([pulling, new Promise(res => setTimeout(res, 400))]));
     wait.then(() => { sent = true; window.CodexSplash.ready(); });
   }
   requestAnimationFrame(tick);

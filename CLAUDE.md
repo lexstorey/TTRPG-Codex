@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v46.26**.
+Current version: **web-v46.27**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -1638,6 +1638,15 @@ active or the active screen has content (index.html marks `#screen-overview` act
 and, when not at a gate, once the visit's first `Store.pullCloud` settles (128 wraps it). It
 watches rather than wraps `App.startApp`, which can run before 128 loads. A `preconnect` to the
 production Supabase host sits in the head. `tools/v4626-check.py` fakes a late `AudioContext`.
+**v46.27 — the opening runs on the compositor** (index.html, 128). A signed-in refresh draws the
+app under the opening (long tasks of 64 and 97 ms at 4× CPU), which stalled the parts animated on
+the main thread: the + (a transform on an inner SVG `<g>`) and the word (an animated `filter`).
+Now the gutter, finials and + are each their own outer `<svg>` layer (`.cxs-plus` scales about
+`50% 47.45%`), every animated layer has `will-change`, and the word is two grid-stacked spans,
+`.cxs-w-blur` (a static `blur(9px)`, `cxs-wblur` fades it in then out) and `.cxs-w-sharp`
+(`cxs-wsharp`). **Trap:** don't animate `filter` or an inner SVG node's transform in the opening
+again. 128 waits for the first cloud pull at most 0.4 s after the screen is drawn.
+`tools/v4627-check.py` freezes the main thread for 0.4 s and diffs screencast frames.
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still
 built, but Alex no longer needs its link.
 
