@@ -801,6 +801,13 @@ place's Codex sheet; territory names drawn across the territory itself.
   (`@geoman-io/leaflet-geoman-free@2.20.2/dist/leaflet-geoman.d.ts` is the
   API reference).
 
+### The Ask box — planned, not built
+
+A local-AI assistant agreed with Alex on 2026-11-27: `design/structure/AI-ASSISTANT.md`.
+Secrets never reach the model (for anyone), no history, exact entries by chip, and every
+change goes through a DM-approved Pending changes queue before `Actions.commit`. Three
+releases; nothing is built until Alex says so.
+
 ### Location views — reported, not reproduced
 
 Alex can't add location views on the live site (v42.59). Here, as the DM, with
