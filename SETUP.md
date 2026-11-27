@@ -1,3 +1,20 @@
+# v46.30 — The app opens on Codex › All
+
+- **Alex: "when you open the app it brings you to ship > helm as the first page".** A new
+  visit (a new tab, or the home-screen icon after the app was closed) now opens on Codex › All.
+  A refresh still keeps the page you were on, as before.
+- How: `activeScreen` starts as `'codex'` (02), and `index.html` marks `#screen-codex` active
+  instead of `#screen-overview`, so nothing flashes Ship before the first draw. The Codex type
+  already defaulted to All. 128's comment follows the markup; its logic (a screen counts as
+  drawn once it has content) is unchanged.
+- A redesign of the All page is on the Ship battle canvas for Alex to choose (boards All-A,
+  All-B and their desktop versions); nothing of it is built yet.
+
+## Gate
+
+- `tools/v4630-check.py` (new): the markup; a fresh visit lands on Codex › All with the Codex
+  button lit; a refresh keeps Calendar; a new tab opens on All again. Fails 2 and 4 on v46.29.
+
 # v46.29 — The opening waits with the book shut
 
 - **Alex: "maybe holding for like half a second and then doing it all".** The opening now

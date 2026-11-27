@@ -21,7 +21,7 @@
       return out;
     };
   }
-  // index.html marks #screen-overview active before anything is drawn, so a screen counts
+  // index.html marks #screen-codex active before anything is drawn, so a screen counts
   // only once it has content.
   const drawn = () => !!document.querySelector('.player-gate.active') || ((el) => !!el && el.childElementCount > 0)(document.querySelector('.screen.active'));
   const started = performance.now();
