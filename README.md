@@ -4,13 +4,16 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v46.30**
+**Current version: web-v46.31**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v46.31 — Codex › All, redesigned.** The page the app opens on shows the next game and where
+  the party is, story threads, what's coming up and who changed what; a story thread's page is
+  redrawn with its people and ships as rows.
 - **v46.30 — Opens on the Codex.** A new visit lands on Codex › All instead of Ship › Helm;
   a refresh still keeps the page you were on.
 - **v46.29 — The book waits shut.** The opening holds the shut book until the app has drawn

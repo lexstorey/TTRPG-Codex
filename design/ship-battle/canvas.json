@@ -15,91 +15,91 @@
       "y": 0,
       "w": 390,
       "h": 844,
-      "title": "Battle · Ship combat"
+      "title": "Battle \u00b7 Ship combat"
     },
     "Action-Broadside.dc.html": {
       "x": 470,
       "y": 0,
       "w": 390,
       "h": 844,
-      "title": "Battle · choose the ship action"
+      "title": "Battle \u00b7 choose the ship action"
     },
     "Chase.dc.html": {
       "x": 940,
       "y": 0,
       "w": 390,
       "h": 844,
-      "title": "Battle · Chase"
+      "title": "Battle \u00b7 Chase"
     },
     "Sailing.dc.html": {
       "x": 1410,
       "y": 0,
       "w": 390,
       "h": 844,
-      "title": "Battle · Sailing (the day at sea)"
+      "title": "Battle \u00b7 Sailing (the day at sea)"
     },
     "Boarding.dc.html": {
       "x": 1880,
       "y": 0,
       "w": 390,
       "h": 844,
-      "title": "Battle · Boarding"
+      "title": "Battle \u00b7 Boarding"
     },
     "Fleet-battle.dc.html": {
       "x": 2350,
       "y": 0,
       "w": 390,
       "h": 844,
-      "title": "Battle · Fleet battle"
+      "title": "Battle \u00b7 Fleet battle"
     },
     "Squadron.dc.html": {
       "x": 2820,
       "y": 0,
       "w": 390,
       "h": 844,
-      "title": "Battle · a squadron's turn"
+      "title": "Battle \u00b7 a squadron's turn"
     },
     "Desktop.dc.html": {
       "x": 0,
       "y": 1224,
       "w": 1280,
       "h": 800,
-      "title": "Desktop · Ship combat"
+      "title": "Desktop \u00b7 Ship combat"
     },
     "D-Action.dc.html": {
       "x": 1360,
       "y": 1224,
       "w": 1280,
       "h": 800,
-      "title": "Desktop · choose the ship action"
+      "title": "Desktop \u00b7 choose the ship action"
     },
     "D-Chase.dc.html": {
       "x": 2720,
       "y": 1224,
       "w": 1280,
       "h": 800,
-      "title": "Desktop · Chase"
+      "title": "Desktop \u00b7 Chase"
     },
     "D-Sailing.dc.html": {
       "x": 0,
       "y": 2144,
       "w": 1280,
       "h": 800,
-      "title": "Desktop · Sailing"
+      "title": "Desktop \u00b7 Sailing"
     },
     "D-Boarding.dc.html": {
       "x": 1360,
       "y": 2144,
       "w": 1280,
       "h": 800,
-      "title": "Desktop · Boarding"
+      "title": "Desktop \u00b7 Boarding"
     },
     "D-Fleet-battle.dc.html": {
       "x": 2720,
       "y": 2144,
       "w": 1280,
       "h": 800,
-      "title": "Desktop · Fleet battle"
+      "title": "Desktop \u00b7 Fleet battle"
     },
     "Fleet.dc.html": {
       "x": 0,
@@ -113,7 +113,7 @@
       "y": 3324,
       "w": 390,
       "h": 844,
-      "title": "Fleet · choose a doctrine"
+      "title": "Fleet \u00b7 choose a doctrine"
     },
     "Loadout.dc.html": {
       "x": 1880,
@@ -127,98 +127,126 @@
       "y": 4288,
       "w": 1280,
       "h": 800,
-      "title": "Desktop · Fleet (editing a squadron)"
+      "title": "Desktop \u00b7 Fleet (editing a squadron)"
     },
     "D-Doctrine.dc.html": {
       "x": 1360,
       "y": 4288,
       "w": 1280,
       "h": 800,
-      "title": "Desktop · choose a doctrine"
+      "title": "Desktop \u00b7 choose a doctrine"
     },
     "D-Loadout.dc.html": {
       "x": 2720,
       "y": 4288,
       "w": 1280,
       "h": 800,
-      "title": "Desktop · Loadout (a side)"
+      "title": "Desktop \u00b7 Loadout (a side)"
     },
     "Fleet-squadron.dc.html": {
       "x": 470,
       "y": 3324,
       "w": 390,
       "h": 844,
-      "title": "Fleet · edit a squadron"
+      "title": "Fleet \u00b7 edit a squadron"
     },
     "Vessel.dc.html": {
       "x": 940,
       "y": 3324,
       "w": 390,
       "h": 844,
-      "title": "Fleet · a party vessel"
+      "title": "Fleet \u00b7 a party vessel"
     },
     "Side.dc.html": {
       "x": 2350,
       "y": 3324,
       "w": 390,
       "h": 844,
-      "title": "Loadout · one side (Port)"
+      "title": "Loadout \u00b7 one side (Port)"
     },
     "Weapon.dc.html": {
       "x": 2820,
       "y": 3324,
       "w": 390,
       "h": 844,
-      "title": "Loadout · choose a weapon"
+      "title": "Loadout \u00b7 choose a weapon"
     },
     "Mods.dc.html": {
       "x": 3290,
       "y": 3324,
       "w": 390,
       "h": 844,
-      "title": "Loadout · modifications"
+      "title": "Loadout \u00b7 modifications"
     },
     "Aboard.dc.html": {
       "x": 3760,
       "y": 3324,
       "w": 390,
       "h": 844,
-      "title": "Loadout · hold and false flags"
+      "title": "Loadout \u00b7 hold and false flags"
     },
     "D-Weapon.dc.html": {
       "x": 4080,
       "y": 4288,
       "w": 1280,
       "h": 800,
-      "title": "Desktop · choose a weapon"
+      "title": "Desktop \u00b7 choose a weapon"
     },
     "D-Mods.dc.html": {
       "x": 5440,
       "y": 4288,
       "w": 1280,
       "h": 800,
-      "title": "Desktop · modifications"
+      "title": "Desktop \u00b7 modifications"
     },
     "Splash.dc.html": {
       "x": 0,
       "y": 5488,
       "w": 390,
       "h": 844,
-      "title": "Opening · phone (loops)"
+      "title": "Opening \u00b7 phone (loops)"
     },
     "Splash-slow.dc.html": {
       "x": 470,
       "y": 5488,
       "w": 390,
       "h": 844,
-      "title": "Opening · slow motion"
+      "title": "Opening \u00b7 slow motion"
     },
     "D-Splash.dc.html": {
       "x": 940,
       "y": 5488,
       "w": 1280,
       "h": 800,
-      "title": "Opening · desktop"
+      "title": "Opening \u00b7 desktop"
+    },
+    "All-A.dc.html": {
+      "x": 0,
+      "y": 6492,
+      "w": 390,
+      "h": 844,
+      "title": "Codex \u203a All \u00b7 A: the table today (opens here)"
+    },
+    "All-B.dc.html": {
+      "x": 470,
+      "y": 6492,
+      "w": 390,
+      "h": 844,
+      "title": "Codex \u203a All \u00b7 B: story first"
+    },
+    "D-All-A.dc.html": {
+      "x": 940,
+      "y": 6492,
+      "w": 1280,
+      "h": 800,
+      "title": "Codex \u203a All \u00b7 A on a desktop"
+    },
+    "D-All-B.dc.html": {
+      "x": 2300,
+      "y": 6492,
+      "w": 1280,
+      "h": 800,
+      "title": "Codex \u203a All \u00b7 B on a desktop"
     }
   },
   "order": [
@@ -251,7 +279,11 @@
     "D-Mods.dc.html",
     "Splash.dc.html",
     "Splash-slow.dc.html",
-    "D-Splash.dc.html"
+    "D-Splash.dc.html",
+    "All-A.dc.html",
+    "All-B.dc.html",
+    "D-All-A.dc.html",
+    "D-All-B.dc.html"
   ],
   "notes": {
     "titleStages": {
@@ -280,7 +312,7 @@
       "y": 0,
       "w": 380,
       "size": "m",
-      "text": "Revision 2 (Alex: too much room). Every phone screen now fits 390 × 844 with no scrolling.\n\nHow: the Codex rules. One-line rows instead of cards; a choice is a row that opens a sheet (the ship action, a squadron, impositions); things that don't apply today fold into one line; one brass button per screen; conditions are chips, only the active ones.\n\nBattle replaces the Actions tab. Anyone can change the stage; everyone sees the same one. The strip under the ship's name (Hull, Crew, Morale, Supplies, Speed, Exhaustion) is on every stage and opens Helm or Stores."
+      "text": "Revision 2 (Alex: too much room). Every phone screen now fits 390 \u00d7 844 with no scrolling.\n\nHow: the Codex rules. One-line rows instead of cards; a choice is a row that opens a sheet (the ship action, a squadron, impositions); things that don't apply today fold into one line; one brass button per screen; conditions are chips, only the active ones.\n\nBattle replaces the Actions tab. Anyone can change the stage; everyone sees the same one. The strip under the ship's name (Hull, Crew, Morale, Supplies, Speed, Exhaustion) is on every stage and opens Helm or Stores."
     },
     "whyDesk": {
       "x": 4080,
@@ -308,7 +340,21 @@
       "y": 5488,
       "w": 380,
       "size": "m",
-      "text": "Plays the first time you open Codex+ each day (by the phone's own date); reloads that day skip it, and a tap skips it.\n\n0.0–0.6 s: the book opens from the spine, both halves swinging flat.\n0.45–0.8 s: the brass + pops into the gutter, a little too big, then settles.\n0.5–0.9 s: Codex+ comes into focus under the logo (parchment, brass +).\n1.1–1.3 s: it fades into the app.\n\nPhones set to reduce motion get a plain fade. Tell me: faster or slower, more or less bounce, bigger or smaller."
+      "text": "Plays the first time you open Codex+ each day (by the phone's own date); reloads that day skip it, and a tap skips it.\n\n0.0\u20130.6 s: the book opens from the spine, both halves swinging flat.\n0.45\u20130.8 s: the brass + pops into the gutter, a little too big, then settles.\n0.5\u20130.9 s: Codex+ comes into focus under the logo (parchment, brass +).\n1.1\u20131.3 s: it fades into the app.\n\nPhones set to reduce motion get a plain fade. Tell me: faster or slower, more or less bounce, bigger or smaller."
+    },
+    "titleAll": {
+      "x": 0,
+      "y": 6192,
+      "text": "Codex \u203a All: the page the app opens on",
+      "kind": "title1",
+      "maxW": 3600
+    },
+    "whyAll": {
+      "x": 3680,
+      "y": 6492,
+      "w": 380,
+      "size": "m",
+      "text": "Since v46.30 a new visit opens here, not on Ship \u203a Helm, so All has to answer \"where are we and what's going on\" at a glance.\n\nToday it shows story threads by place, an often empty Recently edited, and Codex health.\n\nA (the table today): the next game and where the party is, story threads as rows, what's coming up on the calendar, who changed what, then Codex health. Everything is a row that opens something.\n\nB (story first): each place with live quests is a card with its people and its quests listed, then your pins and recent changes. Bigger, more to scroll, less at a glance.\n\nBoth keep the search, filter, + and the category rail. Pick one, or take parts of each."
     }
   },
   "designSystems": []

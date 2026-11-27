@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Codex All, B: desktop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.b *{box-sizing:border-box}
+.b{font-family:Inter,system-ui,sans-serif;color:#231a10;background:#33261b;overflow:hidden;position:relative}
+.card{flex-shrink:0;border-radius:14px;border:1px solid #ddd0ab;background:#efe4c3;overflow:hidden}
+.row{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 12px;border-top:1px solid #ddd0ab;text-decoration:none;color:#231a10}
+.card>.row:first-child,.card>h3+.row{border-top:0}
+.tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.tx b{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx small{font-size:12px;color:#5c4a30;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:2px 2px 0}
+.sec h2{margin:0;font-size:15px;font-weight:700;color:#f1e4c4}
+.sec span{font-size:12px;color:#bfae8c}
+.sec a{font-size:13px;font-weight:600;color:#e8c069;text-decoration:none}
+.chev{color:#845c0f;font-size:18px;flex-shrink:0}
+.face{width:32px;height:32px;border-radius:999px;display:grid;place-items:center;font-size:10px;letter-spacing:-.02em;font-weight:800;border:2px solid #efe4c3;flex-shrink:0}
+.faces{display:flex;flex-shrink:0} .faces .face+.face{margin-left:-6px}
+.ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex-shrink:0;background:#e4d6b0;color:#845c0f}
+.ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tag{flex-shrink:0;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid #b9a77f;color:#5c4a30}
+.tag.warn{border-color:#c98f82;color:#8a2f20} .tag.ok{border-color:#7fa070;color:#2f5226}
+.cnt{flex-shrink:0;display:flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:#5c4a30}
+.note{font-size:11px;color:#8f7a5a}
+</style>
+</helmet>
+<div class="b" style="width:1280px;height:800px;display:flex">
+  <aside style="width:72px;background:#1a130d;display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 0"><span style="width:44px;height:44px;border-radius:999px;display:grid;place-items:center;color:#1f1712;background:#c18a2a"><svg width="20" height="20" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M5 4h11l3 3v13H5z M15 4v4h4 M8 12h8 M8 16h6"/></svg></span><span style="width:44px;height:44px;border-radius:999px;display:grid;place-items:center;color:#bfae8c;background:#2a1e15"><svg width="20" height="20" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M9 4L3 7v13l6-3 6 3 6-3V4l-6 3-6-3z M9 4v13 M15 7v13"/></svg></span><span style="width:44px;height:44px;border-radius:999px;display:grid;place-items:center;color:#bfae8c;background:#2a1e15"><svg width="20" height="20" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M4 14h16l-2.5 5h-11z M7 14V8l5-4 5 4v6 M12 4v10"/></svg></span><span style="width:44px;height:44px;border-radius:999px;display:grid;place-items:center;color:#bfae8c;background:#2a1e15"><svg width="20" height="20" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M4 6h16v14H4z M4 10h16 M9 3v4 M15 3v4"/></svg></span><span style="width:44px;height:44px;border-radius:999px;display:grid;place-items:center;color:#bfae8c;background:#2a1e15"><svg width="20" height="20" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M2.5 20a6.5 6.5 0 0 1 13 0 M16 4.5a3.5 3.5 0 0 1 0 6.5 M18 14a6 6 0 0 1 3.5 6"/></svg></span></aside>
+  <aside style="width:248px;background:#1f1712;border-right:1px solid #3a2a1d;padding:16px 12px;display:flex;flex-direction:column;gap:4px">
+    <div style="color:#e8c069;font-size:18px;font-weight:700;padding:0 4px">The Shackles ⌄</div><div style="color:#bfae8c;font-size:12px;padding:0 4px 10px">Dave · DM · Day 140</div>
+    <div style="font-size:11px;font-weight:700;color:#8f7a5a;padding:6px 4px">CODEX</div><div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:10px;font-size:14px;color:#1f1712;background:#e8c069;font-weight:700"><span>All</span><span style="font-size:12px">212</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:10px;font-size:14px;color:#d9c9a5;background:transparent;font-weight:500"><span>People</span><span style="font-size:12px">96</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:10px;font-size:14px;color:#d9c9a5;background:transparent;font-weight:500"><span>Quests</span><span style="font-size:12px">18</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:10px;font-size:14px;color:#d9c9a5;background:transparent;font-weight:500"><span>Places</span><span style="font-size:12px">41</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:10px;font-size:14px;color:#d9c9a5;background:transparent;font-weight:500"><span>Organisations</span><span style="font-size:12px">14</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:10px;font-size:14px;color:#d9c9a5;background:transparent;font-weight:500"><span>Ships</span><span style="font-size:12px">22</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:10px;font-size:14px;color:#d9c9a5;background:transparent;font-weight:500"><span>Treasure</span><span style="font-size:12px">9</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:10px;font-size:14px;color:#d9c9a5;background:transparent;font-weight:500"><span>Handouts</span><span style="font-size:12px">6</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:10px;font-size:14px;color:#d9c9a5;background:transparent;font-weight:500"><span>Characters</span><span style="font-size:12px">7</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:10px;font-size:14px;color:#d9c9a5;background:transparent;font-weight:500"><span>Gods</span><span style="font-size:12px">4</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:10px;font-size:14px;color:#d9c9a5;background:transparent;font-weight:500"><span>Events</span><span style="font-size:12px">11</span></div></aside>
+  <div style="flex:1;display:flex;flex-direction:column;min-width:0">
+    <header style="height:64px;display:flex;align-items:center;gap:12px;padding:0 24px;background:#2a1e15;border-bottom:1px solid #3a2a1d">
+      <b style="font-size:20px;color:#f1e4c4">All</b><span style="color:#bfae8c;font-size:13px">212 entries</span>
+      <span style="margin-left:auto;display:flex;align-items:center;gap:8px;width:380px;min-height:40px;padding:0 12px;border-radius:10px;background:#f4ecd8;color:#8f7a5a;font-size:14px"><svg width="16" height="16" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M20 20l-4-4"/></svg>Search people, places, notes…</span>
+      <span style="padding:9px 14px;border-radius:10px;background:#c18a2a;color:#1f1712;font-weight:700;font-size:14px">+ Add</span></header>
+    <main style="flex:1;overflow:hidden;padding:20px 24px"><div style="display:flex;flex-direction:column;gap:12px">
+  <div class="sec"><h2>Story threads</h2><span>3 places · 6 quests</span></div>
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start">
+    <div class="card">
+  <div style="height:72px;background:linear-gradient(135deg,#4d6f7a,#2c4450);position:relative"><span style="position:absolute;left:12px;bottom:8px;color:#fff8e6;font-size:17px;font-weight:800;text-shadow:0 1px 4px rgba(0,0,0,.6)">Port Peril</span>
+    <span style="position:absolute;right:10px;bottom:8px"><span class="faces"><span class="face" style="background:#c9b48a">TF</span><span class="face" style="background:#b9c4c6">MP</span><span class="face" style="background:#b9c4c6">BH</span></span></span></div><div style="display:flex;align-items:center;gap:8px;padding:7px 12px;border-top:1px solid #ddd0ab;font-size:13px"><span style="color:#845c0f"><svg width="16" height="16" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M8 4h10a2 2 0 0 1 2 2v1H10 M8 4a2 2 0 0 0-2 2v12a2 2 0 0 1-2 2h12a2 2 0 0 0 2-2V7 M10 11h6 M10 15h5"/></svg></span><span style="flex:1;font-weight:600">Win Tessa’s council vote</span><span class="tag ok">Active</span></div><div style="display:flex;align-items:center;gap:8px;padding:7px 12px;border-top:1px solid #ddd0ab;font-size:13px"><span style="color:#845c0f"><svg width="16" height="16" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M8 4h10a2 2 0 0 1 2 2v1H10 M8 4a2 2 0 0 0-2 2v12a2 2 0 0 1-2 2h12a2 2 0 0 0 2-2V7 M10 11h6 M10 15h5"/></svg></span><span style="flex:1;font-weight:600">The missing powder</span><span class="tag ok">Active</span></div><div style="display:flex;align-items:center;gap:8px;padding:7px 12px;border-top:1px solid #ddd0ab;font-size:13px"><span style="color:#845c0f"><svg width="16" height="16" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M8 4h10a2 2 0 0 1 2 2v1H10 M8 4a2 2 0 0 0-2 2v12a2 2 0 0 1-2 2h12a2 2 0 0 0 2-2V7 M10 11h6 M10 15h5"/></svg></span><span style="flex:1;font-weight:600">Who sank the Wormwood?</span><span class="tag ">Lead</span></div></div>
+    <div class="card">
+  <div style="height:72px;background:linear-gradient(135deg,#7a5a3a,#4a3420);position:relative"><span style="position:absolute;left:12px;bottom:8px;color:#fff8e6;font-size:17px;font-weight:800;text-shadow:0 1px 4px rgba(0,0,0,.6)">Rickety’s Squibs</span>
+    <span style="position:absolute;right:10px;bottom:8px"><span class="faces"><span class="face" style="background:#a9b7a0">RS</span><span class="face" style="background:#b9c4c6">MP</span></span></span></div><div style="display:flex;align-items:center;gap:8px;padding:7px 12px;border-top:1px solid #ddd0ab;font-size:13px"><span style="color:#845c0f"><svg width="16" height="16" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M8 4h10a2 2 0 0 1 2 2v1H10 M8 4a2 2 0 0 0-2 2v12a2 2 0 0 1-2 2h12a2 2 0 0 0 2-2V7 M10 11h6 M10 15h5"/></svg></span><span style="flex:1;font-weight:600">Repay Merril by Day 150</span><span class="tag warn">Due soon</span></div></div>
+    <div class="card">
+  <div style="height:72px;background:linear-gradient(135deg,#5c4a30,#3a2a1d);position:relative"><span style="position:absolute;left:12px;bottom:8px;color:#fff8e6;font-size:17px;font-weight:800;text-shadow:0 1px 4px rgba(0,0,0,.6)">Unplaced</span>
+    <span style="position:absolute;right:10px;bottom:8px"><span class="faces"><span class="face" style="background:#b8a6c4">DR</span></span></span></div><div style="display:flex;align-items:center;gap:8px;padding:7px 12px;border-top:1px solid #ddd0ab;font-size:13px"><span style="color:#845c0f"><svg width="16" height="16" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M8 4h10a2 2 0 0 1 2 2v1H10 M8 4a2 2 0 0 0-2 2v12a2 2 0 0 1-2 2h12a2 2 0 0 0 2-2V7 M10 11h6 M10 15h5"/></svg></span><span style="flex:1;font-weight:600">The Sargavan letter</span><span class="tag ">Lead</span></div><div style="display:flex;align-items:center;gap:8px;padding:7px 12px;border-top:1px solid #ddd0ab;font-size:13px"><span style="color:#845c0f"><svg width="16" height="16" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M8 4h10a2 2 0 0 1 2 2v1H10 M8 4a2 2 0 0 0-2 2v12a2 2 0 0 1-2 2h12a2 2 0 0 0 2-2V7 M10 11h6 M10 15h5"/></svg></span><span style="flex:1;font-weight:600">A map with no island</span><span class="tag ">Lead</span></div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px">
+    <div style="display:flex;flex-direction:column;gap:10px"><div class="sec"><h2>Pinned</h2><a href="#">Edit pins ›</a></div>
+      <div class="card"><a class="row" href="#"><span class="face" style="background:#c9b48a">TF</span><span class="tx"><b>Tessa Fairwind</b><small>Pirate lord · Port Peril</small></span><span class="tag ok">Allied</span></a><a class="row" href="#"><span class="face" style="background:#b9c4c6">MP</span><span class="tx"><b>Merril Pegsworthy</b><small>Moneylender · Rickety’s Squibs</small></span><span class="tag warn">Owed</span></a></div></div>
+    <div style="display:flex;flex-direction:column;gap:10px"><div class="sec"><h2>Recently changed</h2><a href="#">All changes ›</a></div>
+      <div class="card"><a class="row" href="#"><span class="face" style="background:#c79a8a">AL</span><span class="tx"><b>Alana edited Tessa Fairwind</b><small>Attitude: Friendly → Allied · 2 h ago</small></span><span class="chev">›</span></a><a class="row" href="#"><span class="face" style="background:#c79a8a">GU</span><span class="tx"><b>Guy added Merril’s debt</b><small>A quest at Rickety’s Squibs · yesterday</small></span><span class="chev">›</span></a></div></div>
+  </div></div></main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

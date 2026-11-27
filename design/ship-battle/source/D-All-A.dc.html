@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Codex All, A: desktop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.b *{box-sizing:border-box}
+.b{font-family:Inter,system-ui,sans-serif;color:#231a10;background:#33261b;overflow:hidden;position:relative}
+.card{flex-shrink:0;border-radius:14px;border:1px solid #ddd0ab;background:#efe4c3;overflow:hidden}
+.row{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 12px;border-top:1px solid #ddd0ab;text-decoration:none;color:#231a10}
+.card>.row:first-child,.card>h3+.row{border-top:0}
+.tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.tx b{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx small{font-size:12px;color:#5c4a30;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:2px 2px 0}
+.sec h2{margin:0;font-size:15px;font-weight:700;color:#f1e4c4}
+.sec span{font-size:12px;color:#bfae8c}
+.sec a{font-size:13px;font-weight:600;color:#e8c069;text-decoration:none}
+.chev{color:#845c0f;font-size:18px;flex-shrink:0}
+.face{width:32px;height:32px;border-radius:999px;display:grid;place-items:center;font-size:10px;letter-spacing:-.02em;font-weight:800;border:2px solid #efe4c3;flex-shrink:0}
+.faces{display:flex;flex-shrink:0} .faces .face+.face{margin-left:-6px}
+.ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex-shrink:0;background:#e4d6b0;color:#845c0f}
+.ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tag{flex-shrink:0;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid #b9a77f;color:#5c4a30}
+.tag.warn{border-color:#c98f82;color:#8a2f20} .tag.ok{border-color:#7fa070;color:#2f5226}
+.cnt{flex-shrink:0;display:flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:#5c4a30}
+.note{font-size:11px;color:#8f7a5a}
+</style>
+</helmet>
+<div class="b" style="width:1280px;height:800px;display:flex">
+  <aside style="width:72px;background:#1a130d;display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 0"><span style="width:44px;height:44px;border-radius:999px;display:grid;place-items:center;color:#1f1712;background:#c18a2a"><svg width="20" height="20" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M5 4h11l3 3v13H5z M15 4v4h4 M8 12h8 M8 16h6"/></svg></span><span style="width:44px;height:44px;border-radius:999px;display:grid;place-items:center;color:#bfae8c;background:#2a1e15"><svg width="20" height="20" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M9 4L3 7v13l6-3 6 3 6-3V4l-6 3-6-3z M9 4v13 M15 7v13"/></svg></span><span style="width:44px;height:44px;border-radius:999px;display:grid;place-items:center;color:#bfae8c;background:#2a1e15"><svg width="20" height="20" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M4 14h16l-2.5 5h-11z M7 14V8l5-4 5 4v6 M12 4v10"/></svg></span><span style="width:44px;height:44px;border-radius:999px;display:grid;place-items:center;color:#bfae8c;background:#2a1e15"><svg width="20" height="20" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M4 6h16v14H4z M4 10h16 M9 3v4 M15 3v4"/></svg></span><span style="width:44px;height:44px;border-radius:999px;display:grid;place-items:center;color:#bfae8c;background:#2a1e15"><svg width="20" height="20" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M2.5 20a6.5 6.5 0 0 1 13 0 M16 4.5a3.5 3.5 0 0 1 0 6.5 M18 14a6 6 0 0 1 3.5 6"/></svg></span></aside>
+  <aside style="width:248px;background:#1f1712;border-right:1px solid #3a2a1d;padding:16px 12px;display:flex;flex-direction:column;gap:4px">
+    <div style="color:#e8c069;font-size:18px;font-weight:700;padding:0 4px">The Shackles ⌄</div><div style="color:#bfae8c;font-size:12px;padding:0 4px 10px">Dave · DM · Day 140</div>
+    <div style="font-size:11px;font-weight:700;color:#8f7a5a;padding:6px 4px">CODEX</div><div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:10px;font-size:14px;color:#1f1712;background:#e8c069;font-weight:700"><span>All</span><span style="font-size:12px">212</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:10px;font-size:14px;color:#d9c9a5;background:transparent;font-weight:500"><span>People</span><span style="font-size:12px">96</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:10px;font-size:14px;color:#d9c9a5;background:transparent;font-weight:500"><span>Quests</span><span style="font-size:12px">18</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:10px;font-size:14px;color:#d9c9a5;background:transparent;font-weight:500"><span>Places</span><span style="font-size:12px">41</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:10px;font-size:14px;color:#d9c9a5;background:transparent;font-weight:500"><span>Organisations</span><span style="font-size:12px">14</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:10px;font-size:14px;color:#d9c9a5;background:transparent;font-weight:500"><span>Ships</span><span style="font-size:12px">22</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:10px;font-size:14px;color:#d9c9a5;background:transparent;font-weight:500"><span>Treasure</span><span style="font-size:12px">9</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:10px;font-size:14px;color:#d9c9a5;background:transparent;font-weight:500"><span>Handouts</span><span style="font-size:12px">6</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:10px;font-size:14px;color:#d9c9a5;background:transparent;font-weight:500"><span>Characters</span><span style="font-size:12px">7</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:10px;font-size:14px;color:#d9c9a5;background:transparent;font-weight:500"><span>Gods</span><span style="font-size:12px">4</span></div><div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:10px;font-size:14px;color:#d9c9a5;background:transparent;font-weight:500"><span>Events</span><span style="font-size:12px">11</span></div></aside>
+  <div style="flex:1;display:flex;flex-direction:column;min-width:0">
+    <header style="height:64px;display:flex;align-items:center;gap:12px;padding:0 24px;background:#2a1e15;border-bottom:1px solid #3a2a1d">
+      <b style="font-size:20px;color:#f1e4c4">All</b><span style="color:#bfae8c;font-size:13px">212 entries</span>
+      <span style="margin-left:auto;display:flex;align-items:center;gap:8px;width:380px;min-height:40px;padding:0 12px;border-radius:10px;background:#f4ecd8;color:#8f7a5a;font-size:14px"><svg width="16" height="16" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M20 20l-4-4"/></svg>Search people, places, notes…</span>
+      <span style="padding:9px 14px;border-radius:10px;background:#c18a2a;color:#1f1712;font-weight:700;font-size:14px">+ Add</span></header>
+    <main style="flex:1;overflow:hidden;padding:20px 24px"><div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;height:100%">
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <div class="card" style="display:flex;align-items:center;gap:12px;padding:12px;background:#2a1e15;border-color:#4a3a28;color:#f1e4c4">
+  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;width:52px;height:56px;border-radius:12px;background:#c18a2a;color:#1f1712;flex-shrink:0"><b style="font-size:20px;line-height:1">2</b><small style="font-size:11px;font-weight:700">days</small></div>
+  <div class="tx"><b style="color:#f1e4c4;font-size:15px">Next game · Saturday 7pm</b><small style="color:#d9c9a5">Day 140 · 14 Sarenith · the party is at <b style="color:#e8c069;font-weight:700">Port Peril</b></small></div></div>
+    <div class="sec"><h2>Story threads</h2><span>by place · 3</span></div>
+    <div class="card"><a class="row" href="#"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z M12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg></span><span class="tx"><b>Port Peril</b><small>3 quests · Tessa’s council vote, the missing powder</small></span><span class="faces"><span class="face" style="background:#c9b48a">TF</span><span class="face" style="background:#b9c4c6">MP</span><span class="face" style="background:#b9c4c6">BH</span></span><span class="chev">›</span></a><a class="row" href="#"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z M12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg></span><span class="tx"><b>Rickety’s Squibs</b><small>1 quest · repay the loan by Day 150</small></span><span class="faces"><span class="face" style="background:#a9b7a0">RS</span></span><span class="chev">›</span></a><a class="row" href="#"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M8 4h10a2 2 0 0 1 2 2v1H10 M8 4a2 2 0 0 0-2 2v12a2 2 0 0 1-2 2h12a2 2 0 0 0 2-2V7 M10 11h6 M10 15h5"/></svg></span><span class="tx"><b>Unplaced quests</b><small>2 quests with no place yet</small></span><span class="cnt">2</span><span class="chev">›</span></a></div>
+    <div class="sec"><h2>Open quests</h2><a href="#">Quests ›</a></div>
+    <div class="card"><a class="row" href="#"><span class="face" style="background:#c9b48a">TF</span><span class="tx"><b>Win Tessa’s council vote</b><small>Port Peril · from Tessa Fairwind</small></span><span class="tag ok">Active</span></a><a class="row" href="#"><span class="face" style="background:#b9c4c6">MP</span><span class="tx"><b>Repay Merril by Day 150</b><small>Rickety’s Squibs · from Merril Pegsworthy</small></span><span class="tag warn">Due soon</span></a><a class="row" href="#"><span class="face" style="background:#b9c4c6">BH</span><span class="tx"><b>The missing powder</b><small>Port Peril · from Barnabas Harrigan</small></span><span class="tag ok">Active</span></a></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <div class="sec"><h2>Coming up</h2><a href="#">Calendar ›</a></div>
+    <div class="card"><a class="row" href="#"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M4 6h16v14H4z M4 10h16 M9 3v4 M15 3v4"/></svg></span><span class="tx"><b>Festival of Ships</b><small>Day 142 · in 2 days</small></span><span class="tag">Festival</span></a><a class="row" href="#"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M4 6h16v14H4z M4 10h16 M9 3v4 M15 3v4"/></svg></span><span class="tx"><b>Council vote</b><small>Day 145 · Tessa Fairwind</small></span><span class="tag warn">Quest</span></a></div>
+    <div class="sec"><h2>Recently changed</h2><a href="#">All changes ›</a></div>
+    <div class="card"><a class="row" href="#"><span class="face" style="background:#c79a8a">AL</span><span class="tx"><b>Alana edited Tessa Fairwind</b><small>Attitude: Friendly → Allied · 2 h ago</small></span><span class="chev">›</span></a><a class="row" href="#"><span class="face" style="background:#c79a8a">GU</span><span class="tx"><b>Guy added Merril’s debt</b><small>A quest at Rickety’s Squibs · yesterday</small></span><span class="chev">›</span></a><a class="row" href="#"><span class="face" style="background:#b8a6c4">DR</span><span class="tx"><b>Dr Gideon wrote a handout</b><small>The Sargavan letter · DM only · yesterday</small></span><span class="chev">›</span></a></div>
+    <a class="card row" href="#" style="background:#e4d6b0"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M4 20h4L19 9l-4-4L4 16z M14 6l4 4"/></svg></span><span class="tx"><b>Codex health · 3 to review</b><small>2 people with no place · 1 quest with no giver</small></span><span class="chev">›</span></a>
+  </div></div></main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

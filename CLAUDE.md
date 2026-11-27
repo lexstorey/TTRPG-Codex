@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v46.30**.
+Current version: **web-v46.31**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -1665,9 +1665,23 @@ compositor and stuttered under load (`v4627`). `tools/v4629-check.py`; `v4624`, 
 `'codex'` and `#screen-codex` carries `active` in the markup (was `overview`, Ship › Helm). 05's
 `restoreSessionUi` still restores the tab's last screen from sessionStorage, so only a new visit
 moves. All-page redesign boards (All-A, All-B, D-All-A, D-All-B) are on the Ship battle canvas,
-awaiting Alex's choice. **Trap:** a check that removes the gate's class without calling
+Alex chose A (v46.31). **Trap:** a check that removes the gate's class without calling
 `App.startApp()` never runs start-up, so a reload lands on the access gate; set the access and
 player cookies (`ACCESS_COOKIE`, `PLAYER_COOKIE`) first, as `v4630` does. `tools/v4630-check.py`.
+**v46.31 — Codex › All is board A; the thread page redrawn** (`129-codex-home.js`,
+`assets/css/73-codex-home.css`, 14). 14's All branch returns `Components.codexHome({records,
+storyThreads, health, privateRow})` when 129 is loaded. `.ch-grid` of two `.ch-col`s:
+`.ch-next` (`TableScreens.upcoming/daysTo/time`; `partyPlace()` is the nearest labelled pin,
+within 0.06, to the newest visible `chart.party`), `.ch-threads` (129 replaces
+`Components.codexStoryThreadRow`: `.ch-row.codex-thread-card`, `.ctc-name`, "N quests ·
+names"), `.ch-quests` (Open quests, shown only from a 760px `codex-body` container — the name
+added to `#codexOverviewBody`, because `.ch-col` is a container too), `.ch-coming` (118's rules:
+not completed, `canViewEventDetails`, festivals unless simple), `.ch-changed` (records'
+`updatedAt`/`updatedBy`, so secrecy follows `codexOverviewRecords`), `.ch-health`. 129 also
+replaces `Components.codexStoryThreadDetail` (`.ctp-v2`: `.ctp-title`, sections of `CodexRows.entry`
+rows, `.ctp-more` → `App.openThreadPeople`). Ships at a place are by `homePort` (03's index).
+**Trap:** 41's type scale forces sizes in `#codexOverviewBody`; tags and the date box sit in
+`@layer editor-pilot`. `tools/v4631-check.py`; `v4265`, `v4266`, `v4300` retargeted.
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still
 built, but Alex no longer needs its link.
 
