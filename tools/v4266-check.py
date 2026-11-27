@@ -90,8 +90,9 @@ def main():
 
         print("\nStory threads")
         pg.evaluate("() => { App.setCodexOverviewType('all'); window.scrollTo(0, 0); }"); pg.wait_for_timeout(400)
-        card = pg.evaluate("() => { const c = document.querySelector('.codex-thread-card'); return { h: Math.round(c.getBoundingClientRect().height), name: c.querySelector('.ctc-name').textContent, faces: c.querySelectorAll('.ctc-face').length, icons: c.querySelectorAll('.ctc-counts svg').length, quests: c.querySelectorAll('.ctc-quest').length, label: c.getAttribute('aria-label') }; }")
-        check("a thread is one compact row (≤ 60px): faces, place, counts", card["h"] <= 60 and card["name"] == "Port Peril" and card["faces"] == 1 and card["icons"] == 2 and card["quests"] == 0, str(card))
+        card = pg.evaluate("() => { const c = document.querySelector('.codex-thread-card'); return { h: Math.round(c.getBoundingClientRect().height), name: c.querySelector('.ctc-name').textContent, faces: c.querySelectorAll('.ctc-face').length, sub: c.querySelector('.ch-text small')?.textContent, label: c.getAttribute('aria-label') }; }")
+        # v46.31 (board A): place over "N quests · names", faces at the right.
+        check("a thread is one compact row (≤ 64px): place, its quests in words, faces", card["h"] <= 64 and card["name"] == "Port Peril" and card["faces"] == 1 and card["sub"] == "1 quest · Job", str(card))
         check("  its quests are still in its label", card["label"].endswith("Job"), card["label"])
 
         check("no page errors", not errors, "; ".join(errors[:3]))

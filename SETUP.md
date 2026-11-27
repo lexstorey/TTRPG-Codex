@@ -1,3 +1,34 @@
+# v46.31 — Codex › All, board A, and the story-thread page
+
+- **Alex chose board A** of the "Codex › All" designs (on the Ship battle canvas; copied into
+  `design/ship-battle/source/` as All-A, All-B, D-All-A, D-All-B). All now reads, top to bottom:
+  - the next game (days to go, weekday and time), today's day and date, and where the party is
+    (the place nearest the newest party marker on a chart); it opens Table › Next game, or for the
+    DM with no date set, Set the dates;
+  - Story threads, one card with a row per place: a pin, the place, "N quests · names", faces;
+  - Coming up: the next three events and festivals (DM-only events only for the DM), Calendar ›;
+  - Recently changed: "<who> edited <name>", newest first, from the entries the viewer can see;
+    All changes opens What changed;
+  - Codex health (DM), naming its kinds of issue. Jump back in stays, last.
+  - From a wide desktop body, two columns, with Open quests on the left.
+- **Alex: "fix up this screen" (a story thread).** The place's name was cut to one line, the
+  "Story thread" and count chips said little, the other people were a face pile with two names
+  and the ships plain text. Now: ‹ Codex on its own line; a pin, "Story thread", the name on up
+  to two lines and a count line; Quests (with Add a quest); In these quests; Also at <place>;
+  Ships based here, each as ordinary Codex rows (four, then See all N); Open <place>.
+
+## Gate
+
+- `tools/v4631-check.py` (new): the order, the next game and the party's place, thread rows,
+  Coming up (soonest first, past and far left out, DM-only hidden from players), Recently
+  changed (no secret record for a player), Codex health, one column on a phone and two at
+  1280px, the thread page's sections, See all, a long name on two lines, no overflow at 360px.
+- `v4265`, `v4266`, `v4300` retargeted from the old thread rows, page and headings.
+- The v45/v46 suite (with v4265, v4266, v4300, v4411, v4424) run on v46.30 and v46.31: v46.31 adds
+  no failure; every difference is v46.30 failing the retargeted checks and `v4631`.
+- `spacing-check`: nothing cramped or cut off. `contrast-check`: 325 text elements, all clear AA.
+  `globals-check`: clean.
+
 # v46.30 — The app opens on Codex › All
 
 - **Alex: "when you open the app it brings you to ship > helm as the first page".** A new

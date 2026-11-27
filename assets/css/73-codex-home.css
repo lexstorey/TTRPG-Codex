@@ -1,0 +1,109 @@
+/* web-v46.31: Codex › All (board A) and the story-thread page (129-codex-home.js). */
+
+/* ---- the page and its columns ---- */
+.ch-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.ch-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; container-type: inline-size; }
+.ch-section.ch-quests { display: none; }
+/* #codexOverviewBody is about 880px wide beside a 1280px desktop's sidebar. It is a
+   container already (43); the name lets rules inside a column still ask about the body. */
+#codexOverviewBody { container-name: codex-body; }
+@container codex-body (min-width: 760px) {
+  .ch-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .ch-section.ch-quests { display: flex; }
+}
+
+/* ---- sections ---- */
+.ch-section { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+.ch-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-height: 24px; padding: 0 2px; }
+.ch-head h2, .ch-head h3 { margin: 0; font-size: 16px; font-weight: 700; color: #f1e4c4; letter-spacing: 0; text-transform: none; }
+.ch-hint { font-size: 13px; color: #c9b892; }
+.ch-link { min-height: 32px; margin: 0; padding: 0 2px; border: 0; background: none; color: #e8c069; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.ch-link:focus-visible { outline: 2px solid #e8c069; outline-offset: 2px; border-radius: 6px; }
+.ch-empty { padding: 14px; border: 1px dashed rgba(241, 228, 196, .35); border-radius: 14px; color: #d9c9a5; font-size: 14px; }
+
+/* ---- a card of rows ---- */
+.ch-card { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 14px; background: var(--chart); overflow: hidden; box-shadow: var(--e1); }
+.ch-row {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; margin: 0; padding: 8px 12px;
+  border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; color: var(--ink);
+  font: inherit; text-align: left; cursor: pointer;
+}
+.ch-card > .ch-row:first-child { border-top: 0; }
+.ch-row:hover { background: rgba(192, 138, 46, .08); }
+.ch-row:focus-visible { outline: 2px solid var(--lagoon-deep, #275f5c); outline-offset: -2px; }
+.ch-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ch-text b { font-size: 15px; font-weight: 700; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ch-text small { font-size: 13px; line-height: 1.3; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ch-chev { flex: 0 0 auto; color: #845c0f; font-size: 20px; line-height: 1; }
+.ch-tile { flex: 0 0 auto; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: var(--chart-2); color: #845c0f; }
+.ch-tile .cx-icon { width: 20px; height: 20px; }
+.ch-face { flex: 0 0 auto; display: grid; place-items: center; border-radius: 999px; background-size: cover; background-position: top center; color: var(--ink); font-size: 13px; font-weight: 800; }
+.ch-tag { flex: 0 0 auto; padding: 3px 9px; border: 1px solid rgba(74, 59, 40, .45); border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
+.ch-count { flex: 0 0 auto; font-size: 14px; font-weight: 700; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.ch-health { background: var(--chart-2); }
+
+/* ---- the next game ---- */
+.ch-next {
+  display: flex; align-items: center; gap: 12px; width: 100%; margin: 0; padding: 12px;
+  border: 1px solid rgba(241, 228, 196, .16); border-radius: 14px; background: rgba(20, 13, 8, .35); color: #f1e4c4;
+  font: inherit; text-align: left;
+}
+button.ch-next { cursor: pointer; }
+.ch-next:focus-visible { outline: 2px solid #e8c069; outline-offset: 2px; }
+.ch-next .ch-text b { color: #f1e4c4; font-size: 16px; }
+.ch-next .ch-text small { color: #d9c9a5; white-space: normal; }
+.ch-next .ch-text small b { color: #e8c069; font-size: inherit; font-weight: 700; }
+.ch-next .ch-chev { color: #e8c069; }
+.ch-next-box {
+  flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 54px; height: 56px; border-radius: 12px; background: var(--brass); color: #1b1105;
+}
+.ch-next-box b { font-size: 22px; line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums; }
+.ch-next-box small { font-size: 12px; font-weight: 700; }
+.ch-next.is-unset .ch-next-box { background: rgba(241, 228, 196, .12); color: #e8c069; }
+
+/* ---- story threads on All: one card, a row per place ---- */
+#codexOverviewBody .ch-threads .codex-story-list {
+  display: flex; flex-direction: column; gap: 0; border: 1px solid var(--line); border-radius: 14px;
+  background: var(--chart); overflow: hidden; box-shadow: var(--e1);
+}
+.ch-threads .codex-thread-card.ch-row { flex-direction: row; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none; padding: 8px 12px; gap: 10px; }
+.ch-threads .codex-thread-card.ch-row:first-child { border-top: 0; }
+.ch-threads .ctc-name { white-space: nowrap; }
+.ch-row .ctc-faces { padding-left: 8px; }
+
+/* ---- the thread page ---- */
+.ctp-v2 { gap: 18px; padding-top: 4px; }
+.ctp-v2 .ctp-back { align-self: flex-start; min-width: 0; padding: 0 4px; font-size: 15px; }
+.ctp-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.ctp-title .ch-tile { width: 48px; height: 48px; border-radius: 12px; background: rgba(241, 228, 196, .12); color: #e8c069; }
+.ctp-title .ch-tile .cx-icon { width: 24px; height: 24px; }
+.ctp-title-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ctp-kicker { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #c9b892; }
+.ctp-v2 .ctp-title h2 {
+  margin: 0; font-size: 22px; line-height: 1.2; color: #e8c069; text-align: left; white-space: normal;
+  overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere;
+}
+.ctp-title-text small { font-size: 14px; color: #d9c9a5; }
+.ctp-v2 .ctp-section { margin-top: 0; gap: 8px; }
+.ctp-v2 .ctp-section .lrow-list { display: grid; gap: 8px; }
+.ctp-v2 .ctp-label { font-size: 16px; color: #f1e4c4; }
+.ctp-more {
+  align-self: flex-start; min-height: 40px; margin: 0; padding: 0 14px; border: 1px solid rgba(241, 228, 196, .35);
+  border-radius: 999px; background: none; color: #f1e4c4; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.ctp-v2 .ctp-actions { grid-template-columns: minmax(0, 1fr); margin-top: 4px; }
+@media (min-width: 900px) {
+  .ctp-v2 .ctp-section .lrow-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ctp-v2 .ctp-actions { justify-items: start; }
+  .ctp-v2 .ctp-actions .button { min-width: 260px; }
+}
+
+/* 41's Codex type scale forces sizes inside #codexOverviewBody with !important; only the
+   earlier editor-pilot layer gets past it (the type-scale trap). Tags, counts and the
+   date box are smaller than the scale's labels. */
+@layer editor-pilot {
+  #codexOverviewBody :is(.ch-tag, .ch-next-box small) { font-size: 12px !important; line-height: 1.3; }
+  #codexOverviewBody .ch-next-box b { font-size: 22px !important; line-height: 1; }
+  #codexOverviewBody .ch-link { font-size: 15px !important; }
+}

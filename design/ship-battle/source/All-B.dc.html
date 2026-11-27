@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Codex All, B: story first</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.b *{box-sizing:border-box}
+.b{font-family:Inter,system-ui,sans-serif;color:#231a10;background:#33261b;overflow:hidden;position:relative}
+.card{flex-shrink:0;border-radius:14px;border:1px solid #ddd0ab;background:#efe4c3;overflow:hidden}
+.row{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 12px;border-top:1px solid #ddd0ab;text-decoration:none;color:#231a10}
+.card>.row:first-child,.card>h3+.row{border-top:0}
+.tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.tx b{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx small{font-size:12px;color:#5c4a30;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:2px 2px 0}
+.sec h2{margin:0;font-size:15px;font-weight:700;color:#f1e4c4}
+.sec span{font-size:12px;color:#bfae8c}
+.sec a{font-size:13px;font-weight:600;color:#e8c069;text-decoration:none}
+.chev{color:#845c0f;font-size:18px;flex-shrink:0}
+.face{width:32px;height:32px;border-radius:999px;display:grid;place-items:center;font-size:10px;letter-spacing:-.02em;font-weight:800;border:2px solid #efe4c3;flex-shrink:0}
+.faces{display:flex;flex-shrink:0} .faces .face+.face{margin-left:-6px}
+.ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex-shrink:0;background:#e4d6b0;color:#845c0f}
+.ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tag{flex-shrink:0;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid #b9a77f;color:#5c4a30}
+.tag.warn{border-color:#c98f82;color:#8a2f20} .tag.ok{border-color:#7fa070;color:#2f5226}
+.cnt{flex-shrink:0;display:flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:#5c4a30}
+.note{font-size:11px;color:#8f7a5a}
+</style>
+</helmet>
+<div class="b" style="width:390px;height:844px;display:flex;flex-direction:column">
+  <header style="display:flex;align-items:center;gap:8px;height:52px;padding:0 12px;background:#1f1712;border-bottom:1px solid #3a2a1d;flex-shrink:0">
+    <span style="flex:1;color:#e8c069;font-size:18px;font-weight:700">The Shackles ⌄</span>
+    <span style="padding:6px 12px;border-radius:999px;border:1px solid #6e5b40;color:#f1e4c4;font-size:14px;font-weight:600">Day 140</span>
+    <span style="width:40px;height:40px;border-radius:12px;border:1px solid #4a3a28;display:grid;place-items:center"><span style="width:10px;height:10px;border-radius:999px;background:#4fb06b"></span></span>
+  </header>
+  <div style="padding:10px 12px 0;background:#33261b;flex-shrink:0">
+    <div style="display:flex;gap:8px"><span style="flex:1;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:12px;background:#f4ecd8;color:#8f7a5a;font-size:14px"><svg width="18" height="18" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M20 20l-4-4"/></svg>Search people, places, notes…</span>
+      <span style="width:44px;height:44px;border-radius:12px;border:1px solid #6e5b40;display:grid;place-items:center;color:#e8c069"><svg width="18" height="18" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M4 5h16l-6 8v6l-4-2v-4z"/></svg></span>
+      <span style="width:44px;height:44px;border-radius:12px;border:1px solid #6e5b40;display:grid;place-items:center;color:#e8c069;font-size:22px">+</span></div>
+    <div style="display:flex;gap:16px;padding:12px 2px 0;overflow:hidden;white-space:nowrap;border-bottom:1px solid #4a3a28"><span style="flex-shrink:0;padding:0 2px 9px;font-size:14px;font-weight:700;color:#f1e4c4;border-bottom:3px solid #c18a2a">All <span style="color:#e8c069;font-weight:600">212</span></span><span style="flex-shrink:0;padding:0 2px 9px;font-size:14px;font-weight:500;color:#bfae8c;border-bottom:3px solid transparent">Quests <span style="color:#e8c069;font-weight:600">18</span></span><span style="flex-shrink:0;padding:0 2px 9px;font-size:14px;font-weight:500;color:#bfae8c;border-bottom:3px solid transparent">People <span style="color:#e8c069;font-weight:600">96</span></span><span style="flex-shrink:0;padding:0 2px 9px;font-size:14px;font-weight:500;color:#bfae8c;border-bottom:3px solid transparent">Places <span style="color:#e8c069;font-weight:600">41</span></span><span style="flex-shrink:0;padding:0 2px 9px;font-size:14px;font-weight:500;color:#bfae8c;border-bottom:3px solid transparent">Ships <span style="color:#e8c069;font-weight:600">22</span></span></div>
+  </div>
+  <main style="flex:1 1 auto;overflow:hidden;padding:12px;display:flex;flex-direction:column;gap:10px"><div class="sec"><h2>Story threads</h2><span>3 places · 6 quests</span></div>
+<div class="card">
+  <div style="height:72px;background:linear-gradient(135deg,#4d6f7a,#2c4450);position:relative"><span style="position:absolute;left:12px;bottom:8px;color:#fff8e6;font-size:17px;font-weight:800;text-shadow:0 1px 4px rgba(0,0,0,.6)">Port Peril</span>
+    <span style="position:absolute;right:10px;bottom:8px"><span class="faces"><span class="face" style="background:#c9b48a">TF</span><span class="face" style="background:#b9c4c6">MP</span><span class="face" style="background:#b9c4c6">BH</span></span></span></div><div style="display:flex;align-items:center;gap:8px;padding:7px 12px;border-top:1px solid #ddd0ab;font-size:13px"><span style="color:#845c0f"><svg width="16" height="16" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M8 4h10a2 2 0 0 1 2 2v1H10 M8 4a2 2 0 0 0-2 2v12a2 2 0 0 1-2 2h12a2 2 0 0 0 2-2V7 M10 11h6 M10 15h5"/></svg></span><span style="flex:1;font-weight:600">Win Tessa’s council vote</span><span class="tag ok">Active</span></div><div style="display:flex;align-items:center;gap:8px;padding:7px 12px;border-top:1px solid #ddd0ab;font-size:13px"><span style="color:#845c0f"><svg width="16" height="16" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M8 4h10a2 2 0 0 1 2 2v1H10 M8 4a2 2 0 0 0-2 2v12a2 2 0 0 1-2 2h12a2 2 0 0 0 2-2V7 M10 11h6 M10 15h5"/></svg></span><span style="flex:1;font-weight:600">The missing powder</span><span class="tag ok">Active</span></div><div style="display:flex;align-items:center;gap:8px;padding:7px 12px;border-top:1px solid #ddd0ab;font-size:13px"><span style="color:#845c0f"><svg width="16" height="16" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M8 4h10a2 2 0 0 1 2 2v1H10 M8 4a2 2 0 0 0-2 2v12a2 2 0 0 1-2 2h12a2 2 0 0 0 2-2V7 M10 11h6 M10 15h5"/></svg></span><span style="flex:1;font-weight:600">Who sank the Wormwood?</span><span class="tag ">Lead</span></div></div>
+<div class="card">
+  <div style="height:72px;background:linear-gradient(135deg,#7a5a3a,#4a3420);position:relative"><span style="position:absolute;left:12px;bottom:8px;color:#fff8e6;font-size:17px;font-weight:800;text-shadow:0 1px 4px rgba(0,0,0,.6)">Rickety’s Squibs</span>
+    <span style="position:absolute;right:10px;bottom:8px"><span class="faces"><span class="face" style="background:#a9b7a0">RS</span><span class="face" style="background:#b9c4c6">MP</span></span></span></div><div style="display:flex;align-items:center;gap:8px;padding:7px 12px;border-top:1px solid #ddd0ab;font-size:13px"><span style="color:#845c0f"><svg width="16" height="16" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M8 4h10a2 2 0 0 1 2 2v1H10 M8 4a2 2 0 0 0-2 2v12a2 2 0 0 1-2 2h12a2 2 0 0 0 2-2V7 M10 11h6 M10 15h5"/></svg></span><span style="flex:1;font-weight:600">Repay Merril by Day 150</span><span class="tag warn">Due soon</span></div></div>
+<div class="sec"><h2>Pinned</h2><a href="#">Edit pins ›</a></div>
+<div style="display:flex;gap:8px;overflow:hidden"><span style="flex-shrink:0;display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:999px;background:#efe4c3;font-size:13px;font-weight:700"><span class="face" style="background:#c9b48a">TF</span>Tessa</span><span style="flex-shrink:0;display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:999px;background:#efe4c3;font-size:13px;font-weight:700"><span class="face" style="background:#b9c4c6">MP</span>Merril</span><span style="flex-shrink:0;display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:999px;background:#efe4c3;font-size:13px;font-weight:700"><span class="face" style="background:#b9c4c6">BH</span>Barnabas</span></div>
+<div class="sec"><h2>Recently changed</h2><a href="#">All ›</a></div>
+<div class="card"><a class="row" href="#"><span class="face" style="background:#c79a8a">AL</span><span class="tx"><b>Alana edited Tessa Fairwind</b><small>Attitude: Friendly → Allied · 2 h ago</small></span><span class="chev">›</span></a><a class="row" href="#"><span class="face" style="background:#c79a8a">GU</span><span class="tx"><b>Guy added Merril’s debt</b><small>A quest at Rickety’s Squibs · yesterday</small></span><span class="chev">›</span></a></div></main>
+  <nav style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:6px 8px 10px;background:#1f1712;border-top:1px solid #3a2a1d;flex-shrink:0"><a href="#" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;border-radius:12px;text-decoration:none;color:#e8c069;background:#33261b"><svg width="22" height="22" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M5 4h11l3 3v13H5z M15 4v4h4 M8 12h8 M8 16h6"/></svg><span style="font-size:12px;font-weight:600">Codex</span></a><a href="#" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;border-radius:12px;text-decoration:none;color:#bfae8c;background:transparent"><svg width="22" height="22" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M9 4L3 7v13l6-3 6 3 6-3V4l-6 3-6-3z M9 4v13 M15 7v13"/></svg><span style="font-size:12px;font-weight:600">Maps</span></a><a href="#" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;border-radius:12px;text-decoration:none;color:#bfae8c;background:transparent"><svg width="22" height="22" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M4 14h16l-2.5 5h-11z M7 14V8l5-4 5 4v6 M12 4v10"/></svg><span style="font-size:12px;font-weight:600">Ship</span></a><a href="#" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;border-radius:12px;text-decoration:none;color:#bfae8c;background:transparent"><svg width="22" height="22" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M4 6h16v14H4z M4 10h16 M9 3v4 M15 3v4"/></svg><span style="font-size:12px;font-weight:600">Calendar</span></a><a href="#" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;border-radius:12px;text-decoration:none;color:#bfae8c;background:transparent"><svg width="22" height="22" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M5 7h14 M5 12h14 M5 17h14"/></svg><span style="font-size:12px;font-weight:600">Menu</span></a></nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

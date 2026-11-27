@@ -855,6 +855,8 @@
         privateRow = `<section class="codex-private-section"><div class="lrow-list"><button type="button" class="lrow codex-private-row" onclick="App.openMyPrivateThreads()">${Components.d20Emblem ? Components.d20Emblem('codex-private-emblem') : ''}<span class="lrow-main"><span class="lrow-text"><span class="lrow-title">Your private threads</span><span class="lrow-sub">${Utils.esc(bits.join(' · '))}</span></span></span><span class="lrow-end"><span class="lrow-chevron">›</span></span></button></div></section>`;
       }
     }
+    // v46.31: board A of "Codex › All" (129); the old page below if 129 is missing.
+    if (Components.codexHome) return `${typeFilters}${CodexFacets.controls(facetView)}${Components.codexHome({ records, storyThreads, health, privateRow })}`;
     return `${typeFilters}${CodexFacets.controls(facetView)}${privateRow}<section class="codex-story-section"><div class="section-title"><h2>Active story threads</h2><span class="hint">by place · ${storyThreads.length}</span></div><div class="codex-story-list">${homeStoryThreads.map(Components.codexStoryThreadRow).join('') || '<div class="empty empty-compact">No active quests are linking the Codex together yet.</div>'}</div></section>${Components.codexRecentViews()}<section class="codex-recent-edits"><div class="section-title"><h2>Recently edited</h2></div><div class="lrow-list">${recent.slice(0, 5).map(editedRow).join('') || '<div class="empty empty-compact">New edits will appear here.</div>'}</div>${healthRow}</section>`;
   };
 
