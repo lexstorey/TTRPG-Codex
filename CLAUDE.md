@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v46.29**.
+Current version: **web-v46.30**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -1661,6 +1661,13 @@ frames after 128's `CodexSplash.drawn()` (a gate active, or the active screen ha
 0.9 s; the fade still waits for `ready()` (the cloud pull, 0.4 s cap); the cap is 4 s. **Trap:**
 don't hold it with `animation-play-state: paused`; a paused-then-resumed animation left the
 compositor and stuttered under load (`v4627`). `tools/v4629-check.py`; `v4624`, `v4627` retargeted.
+**v46.30 — the app opens on Codex › All** (02, index.html). `activeScreen` starts as
+`'codex'` and `#screen-codex` carries `active` in the markup (was `overview`, Ship › Helm). 05's
+`restoreSessionUi` still restores the tab's last screen from sessionStorage, so only a new visit
+moves. All-page redesign boards (All-A, All-B, D-All-A, D-All-B) are on the Ship battle canvas,
+awaiting Alex's choice. **Trap:** a check that removes the gate's class without calling
+`App.startApp()` never runs start-up, so a reload lands on the access gate; set the access and
+player cookies (`ACCESS_COOKIE`, `PLAYER_COOKIE`) first, as `v4630` does. `tools/v4630-check.py`.
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still
 built, but Alex no longer needs its link.
 

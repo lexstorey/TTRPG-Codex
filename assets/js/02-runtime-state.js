@@ -4,7 +4,7 @@
 */
 
 let state = null;
-let activeScreen = 'overview';
+let activeScreen = 'codex';   // v46.30: a new visit opens on Codex › All (was Ship › Helm); a refresh keeps the tab's last screen
 let supabaseClient = null;
 let cloudReady = false;
 let pollHandle = null;
