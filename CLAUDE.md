@@ -805,8 +805,9 @@ place's Codex sheet; territory names drawn across the territory itself.
 
 A local-AI assistant agreed with Alex on 2026-11-27: `design/structure/AI-ASSISTANT.md`.
 Secrets never reach the model (for anyone), no history, exact entries by chip, and every
-change goes through a DM-approved Pending changes queue before `Actions.commit`. Three
-releases; nothing is built until Alex says so.
+change goes through a DM-approved Pending changes queue before `Actions.commit`. Its
+"Build map" is nine phases (0–1 on Alex's PC and in `bridge/`, which must be added to the
+zip workflow's exclude list; 2–8 are v47.0–v47.6). Nothing is built until Alex says so.
 
 ### Location views — reported, not reproduced
 
