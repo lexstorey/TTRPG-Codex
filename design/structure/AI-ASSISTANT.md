@@ -94,17 +94,143 @@ These keep the model honest. They are not the secrecy lock — the filter is.
 7. Pending changes expire after 30 days; approved and turned-down ones clear after a week.
 8. The asker sees the outcome in the Ask box.
 
-## Releases
+## Build map
 
-1. **Questions only**: the bridge, a setup guide (Ollama, the model, Tailscale or the
-   tunnel, the shared secret), the Ask box with chips. Check: a fake bridge (no GPU
-   needed); one of every kind of secret seeded, and none of their names or text in what
-   the app sends, for the DM and a player; a picked chip sends its exact id; no secret
-   entry is ever suggested.
-2. **Pending changes**: proposals for simple fields (location, attitude, status, notes),
-   the queue and the DM's approval page.
-3. **Bigger requests**: relationships, memberships and new entries, through the same
-   queue, checked against each field's own picker rules.
+Nine phases. Each app phase is one release with its own `tools/v47NN-check.py`, run
+against the previous build like every release. Phases 0–1 happen on Alex's PC and in a new
+`bridge/` folder (left out of the deploy zip). Nothing reaches players until phase 4.
+"Linked names" are the chips above.
+
+### Phase 0 — the desktop, by hand (Alex, about an hour; no code)
+
+- Install Ollama for Windows; `ollama pull qwen2.5:14b` (about 9 GB).
+- Try it in a terminal: answers a question in a few seconds on the 4070.
+- Install Tailscale on the PC and one phone, or set up a Cloudflare account for a tunnel.
+- **Done when:** Ollama answers locally, and the phone can reach the PC's Tailscale name.
+- **Decide here:** Tailscale (install on each phone, nothing public) or Cloudflare Tunnel
+  (no installs, protected by the shared secret).
+
+### Phase 1 — the bridge (`bridge/`, about 150 lines of Python; not in the app)
+
+- `bridge/codex_bridge.py`: an HTTPS endpoint with three routes:
+  - `GET /health` → `{ok, model, busy}`;
+  - `POST /ask` → the question, the entries and the asker's name in; the model's JSON out;
+  - one request at a time (a second gets `busy`), a 60-second limit.
+- Checks the shared secret (`Authorization: Bearer …`) on every request; answers only the
+  Codex+ site's origin (CORS).
+- Holds the hidden rules (`bridge/rules.txt`) and the reply format; asks Ollama with JSON
+  output switched on; checks the reply is the agreed shape before returning it.
+- No logs of questions or answers; nothing written to disk.
+- A tray icon: green ready, amber busy, grey stopped; Start with Windows.
+- `bridge/README.md`: the setup steps from phase 0 plus running the bridge.
+- **Done when:** a test script posts a question with three made-up entries and gets a
+  valid answer, a wrong secret is refused, and a second request while busy is turned away.
+
+### Phase 2 — Codex+ finds the bridge (v47.0; no visible change for anyone else)
+
+- Settings › This device › **Ask box**: the bridge address and the shared secret, kept
+  on this device only (localStorage, never campaign data, never the cloud).
+- `130-ask-bridge.js` (`AskBridge`): `health()` with a 3-second limit, re-checked on load,
+  on resume and every 5 minutes; `ask(payload)` with the 60-second limit; status `ready ·
+  busy · off`.
+- A small status line in that settings page: "Ready · qwen2.5:14b" or "Not reachable".
+- **Done when:** with a fake bridge in the check, the status follows it (ready, busy, off,
+  wrong secret), and nothing is sent anywhere until an address is set.
+
+### Phase 3 — the safe view and the context builder (v47.1; no visible change)
+
+The part that keeps secrets out. Built and proved before any question is asked.
+
+- `AskContext.safeView()`: every Codex entry as a player with no shared secrets sees it,
+  for everyone, the DM included:
+  - drops entries marked secret, DM-only events, secret borders, hidden map markers,
+    plot hooks and dossier secrets;
+  - drops DM-only fields inside public entries;
+  - turns a link to a secret entry inside public text (`[[codex:type:id]]`, 64's format)
+    into "someone".
+- `AskContext.gather(question, linked)`: the linked entries and their direct connections
+  first; otherwise the app's search on the question; trimmed to about 20 entries and the
+  fields that matter (name, type, aliases, role, location, status, attitude, short notes,
+  connections by name), each with its type and id.
+- **Done when:** the check seeds one of every kind of secret, calls `gather` for a wide
+  question as the DM and as a player, and finds none of their names or text anywhere in
+  the result; a linked entry is always first; the result stays under the size limit.
+
+### Phase 4 — the Ask box, questions only (v47.2; the first thing people see)
+
+- `131-ask-box.js`, `assets/css/74-ask-box.css`: an Ask button (in the campaign bar on a
+  phone, the sidebar on a desktop), shown only while the bridge is ready.
+- The sheet: a text box with **linked names** — typing suggests Codex entries from 64's
+  `CodexMentions.targets()` (aliases included, secrets never offered); a tap inserts the
+  name as a linked chip holding its type and id.
+- Ask → "Thinking…" → the answer, with the entries it used as tappable rows (they open
+  the record as usual). "I don't know" is shown as such.
+- No history: closing the sheet clears it; one question at a time; a busy or stopped
+  bridge says so in plain words.
+- **Done when:** with the fake bridge, a linked name sends its exact id; the answer and
+  its sources draw; nothing is kept after closing; a secret entry is never suggested;
+  spacing and contrast checks pass on the sheet at 360/390/1280.
+
+### Phase 5 — Pending changes, the queue (v47.3)
+
+Built and tested on its own before the AI can use it.
+
+- `state.pendingChanges` (an id array): `{id, by, at, request, changes: [{type, id,
+  field, before, after}], status, decidedBy, decidedAt, reason}`; `mergeDefaults` guards
+  it, the sync merge handles it as a list.
+- The DM's **Pending changes** page: oldest first, who asked, their words, before → after;
+  **Approve · Edit then approve · Turn down** (optional reason). Approve applies through
+  `Actions.commit("<DM> approved <name>'s change: …")`.
+- Stale check: if the entry's field no longer matches `before`, approval shows the
+  difference and asks again.
+- Counts on Things to watch, a dot on Menu, a row on the DM Screen. Expiry: pending after
+  30 days, decided ones after a week.
+- **Done when:** the check adds a change by hand, approves it (the field changes, What
+  changed logs it, Undo restores it), turns one down (nothing changes), and catches a
+  stale one.
+
+### Phase 6 — the AI proposes simple changes (v47.4)
+
+- The reply's `proposals` for **location, attitude, status, job/role and notes** become
+  cards in the Ask box: before → after, **Send for approval · Cancel**.
+- Before a card is shown the app checks: the entry is one that was sent, the field is in
+  the allowed list, the value is valid for that field (attitude from the app's list, a
+  location matched to a place). Anything else is dropped silently.
+- The DM's own requests may skip the queue (a setting, off by default).
+- **Done when:** with the fake bridge returning good and bad proposals, only the good ones
+  show; Send adds them to Pending changes; a proposal for an entry that wasn't sent, or a
+  made-up field, never appears.
+
+### Phase 7 — bigger changes (v47.5)
+
+- **Relationships** (60's romance and family links) and **memberships** (organisations,
+  crews, a god's followers), each checked by the same rules their own pickers use.
+- **New entries**: "add a quest: …" becomes a pending new entry with its fields; approval
+  creates it through the type's own save.
+- **Done when:** the check approves a relationship, a membership and a new quest, and
+  each matches what doing it by hand produces.
+
+### Phase 8 — tuning (v47.6, after real use)
+
+- Adjust the hidden rules and the entry selection from what the table actually asks.
+- Try Llama 3.1 8B against Qwen 2.5 14B for speed versus accuracy.
+- A short "what it can't do" note in the sheet (secrets, follow-ups).
+
+### Order and size
+
+| Phase | Where | Rough size |
+|---|---|---|
+| 0 | Alex's PC | an hour |
+| 1 | `bridge/` | one session |
+| 2 | app, v47.0 | small |
+| 3 | app, v47.1 | medium (most of the safety) |
+| 4 | app, v47.2 | medium |
+| 5 | app, v47.3 | medium |
+| 6 | app, v47.4 | small |
+| 7 | app, v47.5 | medium |
+| 8 | both | ongoing |
+
+Phases 0–1 and 2–3 can run in parallel; 4 needs 1–3; 6 needs 4 and 5.
 
 ## Known limits
 
