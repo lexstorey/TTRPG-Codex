@@ -126,11 +126,24 @@
     }
     if (a.edit) out.push(`<button type="button" class="button secondary rs-action" onclick="${a.edit}">Edit</button>`);
     if (a.share) out.push(`<button type="button" class="button secondary rs-action" onclick="${a.share}">Share</button>`);
-    if (a.remove) out.push(`<button type="button" class="button danger rs-action" onclick="${a.remove}">Delete</button>`);
+    // v46.32: through sheetRemove, so the sheet closes once its record is gone.
+    if (a.remove) out.push(`<button type="button" class="button danger rs-action" onclick="Components.sheetRemove(function(){ return ${a.remove}; })">Delete</button>`);
     const meta = has(spec.edited) ? `<p class="rs-edited">${esc(spec.edited)}</p>` : '';
     if (!out.length && !meta) return '';
     return `<footer class="rs-actions">${out.length ? `<div class="rs-action-row">${out.join('')}</div>` : ''}${meta}</footer>`;
   }
+
+  // v46.32 (Alex: "when you delete an npc the edit box stays there"). Most deletes save
+  // straight away and offer Undo (42), and nothing closed the sheet of the record that was
+  // just deleted. Close it when the delete saved (a new Undo entry) and this sheet is still
+  // the one showing; a delete that asks first, or opens another dialog, is left alone.
+  Components.sheetRemove = async function(run) {
+    const sheet = typeof Modal !== 'undefined' ? Modal._current : null;
+    const top = typeof UndoHistory !== 'undefined' ? UndoHistory.stack[0] : null;
+    await run();
+    const saved = typeof UndoHistory !== 'undefined' && UndoHistory.stack[0] && UndoHistory.stack[0] !== top;
+    if (saved && sheet && Modal._current === sheet) Modal.close();
+  };
 
   /* The whole sheet. `spec`:
        name, secret, glyph, thumb {src,onclick}

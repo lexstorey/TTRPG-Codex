@@ -8,6 +8,9 @@
 #screen-maps .mpp-search #placeSearchInput { width: 100%; padding-left: 38px; }
 .mpp-head { margin: 6px 2px 0; font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #c3b189; }
 .place-list > .mpp-head:first-child { margin-top: 0; }
+/* v46.32 (Alex, Maps › Places on a wide screen): the list is a grid, and each heading and the
+   folded names took one cell, so "All places" sat beside the last pinned place. */
+.place-list > :is(.mpp-head, .mpp-ghosts) { grid-column: 1 / -1; }
 .mpp-ghosts { margin-top: 10px; border-radius: 14px; border: 1px dashed #6e5b40; }
 .mpp-ghosts > summary { display: flex; align-items: center; min-height: 48px; padding: 0 14px; list-style: none; cursor: pointer; font-size: 14px; color: #e8c069; }
 .mpp-ghosts > summary::-webkit-details-marker { display: none; }
