@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v46.31**.
+Current version: **web-v46.32**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -1690,6 +1690,12 @@ replaces `Components.codexStoryThreadDetail` (`.ctp-v2`: `.ctp-title`, sections 
 rows, `.ctp-more` → `App.openThreadPeople`). Ships at a place are by `homePort` (03's index).
 **Trap:** 41's type scale forces sizes in `#codexOverviewBody`; tags and the date box sit in
 `@layer editor-pilot`. `tools/v4631-check.py`; `v4265`, `v4266`, `v4300` retargeted.
+**v46.32 — small fixes** (82, 69). A record sheet's Delete calls `Components.sheetRemove(fn)`:
+it runs the type's remove and closes the Modal only if `UndoHistory.stack[0]` changed (the delete
+saved) and `Modal._current` is still that sheet, so a remove that asks first (42/121's confirm) or
+opens a dialog (`Forms.removeLoot`) is left alone. 69: `.place-list > :is(.mpp-head, .mpp-ghosts)`
+spans the grid (123 inserts the headings inside the list). Alex's "editing an NPC kicked me back
+to the front page" is not reproduced. `tools/v4632-check.py`.
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still
 built, but Alex no longer needs its link.
 

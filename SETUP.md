@@ -1,3 +1,26 @@
+# v46.32 — Alex's small bugs
+
+- **"When you delete an NPC the edit box stays there."** Deleting saves at once and offers Undo
+  (no question, since v41.51), but nothing closed the sheet, so it kept showing the person who
+  had just gone. Every record sheet's Delete now goes through `Components.sheetRemove` (82): once
+  the delete has saved (a new Undo entry) and that sheet is still showing, it closes. A delete
+  that asks first, or opens its own dialog, is left to that dialog. Undo still brings the record
+  back.
+- **Maps › Places looked janky on a wide screen.** The list is a two-column grid, and the
+  "Pinned" and "All places · A–Z" headings each took one cell, so a heading sat beside a
+  place. They span the row now (69).
+- **"When I edit an NPC it kicked me back to the front page."** Not reproduced: saving a person
+  from Codex › People (phone and desktop, scrolled), the All page and a story thread leaves you
+  where you were. Nothing in the save path changes page or reloads. A reload would do it (the
+  first page of a visit is Codex › All since v46.30); waiting on Alex for where he was, phone or
+  computer, whether he changed the picture, and whether the opening animation played.
+
+## Gate
+
+- `tools/v4632-check.py` (new): a person's and a quest's sheet close on delete and Undo brings
+  the person back; a delete that asks first is left alone; at 1280px both Places headings span
+  the row with their places below. Fails 4 of its checks on v46.31.
+
 # v46.31 — Codex › All, board A, and the story-thread page
 
 - **Alex chose board A** of the "Codex › All" designs (on the Ship battle canvas; copied into
