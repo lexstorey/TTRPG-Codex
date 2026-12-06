@@ -1,3 +1,32 @@
+# v46.33 — One secret system, and the easter eggs off
+
+Built from row 1 of the "Codex+ secrets, DM Screen and modes" canvas, with Alex's answers
+(2026-11-28): purple for secrets, players can share what they know, every Codex type ("Codex is
+Codex"), and the easter eggs off until their own pass.
+
+- **Every Codex entry can be secret.** Organisations, gods, handouts and both kinds of item join
+  people, quests, ships, places, charts, past characters and events. The old "Secret — hide from
+  players" tick boxes are gone.
+- **Who can see this** is the same in every editor: Everyone · Some people · DM only (a player
+  sees "Only me"), with the players' faces to tick. The Visibility heading says who, for example
+  "2 players and the DM". A player can add people but never take anyone off; only the DM can.
+- **In lists** a secret has a purple lock and a purple edge, and its second line says who knows:
+  names or "DM only" for the DM, "shared with you" for a player. A player never sees a secret
+  that isn't theirs, as before.
+- **On its sheet** a secret says "Known by Alana and Alex", with **Share with…** (anyone who knows
+  it can share it) and **Reveal to everyone** (the DM, or the player who made it). Share asks who
+  to add, and the log says "Shared a secret NPC", never the name.
+- **Easter eggs are off.** No mode turns on, by taps, low morale or the Christmas dates, and none
+  draws its banner, colours or words. The code is untouched apart from the switch
+  (`EASTER_EGGS_ON` in 00c).
+
+## Gate
+
+- `tools/v4633-check.py` (new): modes stay off; every editor has the section and no old tick box;
+  saving Some people / DM only / Everyone on an organisation, a ship item and a person; rows, the
+  sheet and Share for the DM; a player's view, share without reveal, reveal by the maker, and no
+  taking people off; Reveal; every type in the secret list.
+
 # v46.32 — Alex's small bugs
 
 - **"When you delete an NPC the edit box stays there."** Deleting saves at once and offers Undo
