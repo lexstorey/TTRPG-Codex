@@ -21,6 +21,10 @@ counts; under it are three tabs.
   secret (only what they don't know; the log names none), filtering and finding (the cursor stays
   in the box), Share from DM only, Revealed lately, the hooks and their brass button, Make
   something secret, the desktop's three columns, and that a player never gets this screen.
+- `v4604` retargeted (its DM Screen section reads 131's rows, tabs and player page).
+- The v45/v46 suite against v46.33: no new failure once `v4604` was retargeted. `spacing-check`:
+  nothing cramped or cut off. `contrast-check`: all 325 elements clear AA; the new purple pairs
+  were also checked by hand (lowest: 6.6:1, the strip's second line).
 
 # v46.33 — One secret system, and the easter eggs off
 

@@ -1720,7 +1720,7 @@ player (log "Shared secrets"); `makeSecret` finds a public entry and opens its f
 `App.setSecretMode(prefix, 'dm')`. Revealed lately reads `state.log` entries starting "Revealed ".
 From 900px (`matchMedia`) Players is `.dm-desk`, three `.dm-col`s, and `player()` sets `chosen`
 instead of opening the Modal. Plot-hook buttons are brass (`.dm-btn.is-primary`); purple is for
-secrets. `tools/v4634-check.py`.
+secrets. `tools/v4634-check.py`; `v4604` retargeted.
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still
 built, but Alex no longer needs its link.
 

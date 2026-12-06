@@ -12,8 +12,8 @@ NextGame, Dice, Person, Coins, DM, Dossier, Desktop; IMPLEMENTATION step 15).
      Before the ledger, sessions newest first, each opening its form)
   5  Coins: which session each count was last updated after, red when older;
      Documents: the links with their kind, Add a link
-  6  DM Screen: the three counts in the strip, a dossier row per player with
-     what they know, opening the dossier (secrets with who shares them, plot
+  6  DM Screen (v46.34: 131's tabs and a player's page): the three counts in the strip, a row
+     per player with what they know, opening their page (secrets with who else knows, plot
      hooks); DM-only secrets and All plot hooks stay
   7  desktop: the channel in the sidebar and the header, 12 sessions, the
      next game at the foot of the sidebar
@@ -126,17 +126,19 @@ def main():
         # 6
         pg.evaluate("() => AppNav.openGroup('dm')"); pg.wait_for_timeout(500)
         dm = pg.evaluate("""() => ({ tiles: [...document.querySelectorAll('#groupStrip .gs-tile')].map(t => t.innerText.replace(/\\s+/g, ' ')),
-          rows: [...document.querySelectorAll('.tb-dossier')].map(r => [r.querySelector('b').textContent, r.querySelector('small').textContent, r.querySelectorAll('.tb-count').length]),
-          boards: [...document.querySelectorAll('.tb-dm-screen details summary > span:first-child')].map(e => e.textContent) })""")
+          rows: [...document.querySelectorAll('.dm-player')].map(r => [r.querySelector('b').textContent.split(' · ')[0], r.querySelector('small').textContent, r.querySelectorAll('.dm-pill').length]),
+          tabs: [...document.querySelectorAll('.dm-tab')].map(e => e.textContent.trim().replace(/ \\d+$/, '')) })""")
         want = pg.evaluate("""() => { const all = Utils.secretRecords(); const solo = all.filter(i => !Utils.normaliseSecretIds(i.record.secretKnownBy).length).length;
           return [`${all.length - solo} Shared secrets`, `${solo} DM only`, `${(state.plotHooks || []).length} Plot hooks`]; }""")
+        # v46.34 retargeted: the DM Screen is 131's tabs (Players · Every secret · Plot hooks) and a
+        # player's page in place of the dossier card.
         check("6 the three counts in the strip", dm["tiles"] == want and want[0].startswith("2 "), json.dumps([dm["tiles"], want]))
-        check("6 a dossier row per player with what they know", len(dm["rows"]) == len(names) and dm["rows"][0] == [names[0], "Knows 2 secrets · 1 hook", 2] and dm["rows"][2][1] == "Nothing linked yet", json.dumps(dm["rows"][:3]))
-        check("6 DM-only secrets and All plot hooks stay", dm["boards"] == ["DM-only secrets", "All plot hooks"], json.dumps(dm["boards"]))
-        pg.locator(".tb-dossier").first.click(); pg.wait_for_timeout(400)
-        ds = pg.evaluate("() => ({ head: [...document.querySelectorAll('#modal .tb-page-head > *')].map(e => e.textContent.trim()), secrets: [...document.querySelectorAll('#modal .tb-secret small')].map(e => e.textContent), hooks: [...document.querySelectorAll('#modal .tb-hook b')].map(e => e.textContent) })")
-        check("6 the dossier: ‹ DM Screen · Dossier", ds["head"][:2] == ["‹ DM Screen", "Dossier"], json.dumps(ds["head"]))
-        check("6 its secrets say who shares them", any(f"shared with {names[0]} and {names[1]}" in s for s in ds["secrets"]) and any(s.endswith(f"{names[0]} only") for s in ds["secrets"]), json.dumps(ds["secrets"]))
+        check("6 a row per player with what they know", len(dm["rows"]) == len(names) and dm["rows"][0] == [names[0], "Knows 2 secrets · 1 plot hook", 2] and dm["rows"][2][1] == "Nothing yet", json.dumps(dm["rows"][:3]))
+        check("6 every secret and the plot hooks are their own tabs", dm["tabs"] == ["Players", "Every secret", "Plot hooks"], json.dumps(dm["tabs"]))
+        pg.locator(".dm-player").first.click(); pg.wait_for_timeout(400)
+        ds = pg.evaluate("() => ({ back: document.querySelector('#modal .dm-back')?.textContent.trim(), secrets: [...document.querySelectorAll('#modal .dm-secret small')].map(e => e.textContent), hooks: [...document.querySelectorAll('#modal .dm-page .ch-section:last-of-type .ch-row b')].map(e => e.textContent) })")
+        check("6 their page: ‹ DM Screen", ds["back"] == "‹ DM Screen", json.dumps(ds))
+        check("6 its secrets say who else knows", any(s.endswith(f"also {names[1]}") for s in ds["secrets"]) and any(s.endswith(f"only {names[0]}") for s in ds["secrets"]), json.dumps(ds["secrets"]))
         check("6 its plot hooks", ds["hooks"] == ["The ledger in the cabin"], json.dumps(ds["hooks"]))
         pg.evaluate("() => Modal.close()")
 
