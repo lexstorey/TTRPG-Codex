@@ -1,3 +1,27 @@
+# v46.34 — The DM Screen
+
+Row 2 of the "Codex+ secrets, DM Screen and modes" canvas. The strip keeps its line and three
+counts; under it are three tabs.
+
+- **Players**: a row per player with what they know (purple: secrets, outlined: plot hooks), or
+  "Nothing yet". Add a plot hook (brass) and **Make something secret**: find any public entry and
+  its editor opens with Who can see this already on DM only.
+- **A player's page**: what they know, each with who else knows ("also Alex", "only Alana"),
+  their plot hooks, **Share a secret** (pick from what they don't know yet), Add a plot hook, and
+  Open their full profile.
+- **Every secret**: find a secret by name or kind, tap a face to see only what that player knows,
+  then Shared with players · DM only (each with Share) · Revealed lately (from the log).
+- **Plot hooks**: every hook, open ones first.
+- **On a desktop** Players is three columns: the players, the chosen player's page, and DM only
+  with Revealed lately. Choosing a player changes the middle column; no dialog opens.
+
+## Gate
+
+- `tools/v4634-check.py` (new): the tabs and counts, the player rows, a player's page, Share a
+  secret (only what they don't know; the log names none), filtering and finding (the cursor stays
+  in the box), Share from DM only, Revealed lately, the hooks and their brass button, Make
+  something secret, the desktop's three columns, and that a player never gets this screen.
+
 # v46.33 — One secret system, and the easter eggs off
 
 Built from row 1 of the "Codex+ secrets, DM Screen and modes" canvas, with Alex's answers
