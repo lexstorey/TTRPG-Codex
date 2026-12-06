@@ -98,6 +98,11 @@
                Christmas (calendar date).
 */
 
+// v46.33 (Alex, 2026-11-28): every mode is off until the modes pass. Nothing turns one on
+// (taps, Mutiny's morale, Christmas's dates), no banner, body class or word swap is drawn,
+// and the code below stays as it is. Set to true to bring them back as they were.
+const EASTER_EGGS_ON = false;
+
 const EASTER_EGGS = {
   [UI_EASTER_EGG_MUTINY]: {
     label: 'Mutiny Mode',

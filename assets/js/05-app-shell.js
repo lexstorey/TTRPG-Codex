@@ -982,6 +982,7 @@ const App = {
     return (month === 11 && day >= 25) || (month === 0 && day <= 5);
   },
   effectiveUiOverlay() {
+    if (typeof EASTER_EGGS_ON !== 'undefined' && !EASTER_EGGS_ON) return '';   // v46.33: modes are off
     // Priority order: mutiny condition, current manual runtime mode, seasonal mode.
     // Manual modes are not stored; refreshing the tab clears them.
     if (App.isMutinyModeActive()) return UI_EASTER_EGG_MUTINY;
@@ -1002,7 +1003,7 @@ const App = {
   },
   applyGayModeClass() { App.applyUiOverlayClass(); },
   setUiEasterEgg(mode='') {
-    const nextMode = mode || '';
+    const nextMode = (typeof EASTER_EGGS_ON !== 'undefined' && !EASTER_EGGS_ON) ? '' : (mode || '');   // v46.33
     if (activeUiEasterEgg === nextMode) return;
 
     activeUiEasterEgg = nextMode;
@@ -1031,6 +1032,7 @@ const App = {
   // Hidden local-only easter egg on the Day/Hour pill. This never touches
   // campaign state, local backups, or the Supabase cloud row.
   registerGayTap() {
+    if (typeof EASTER_EGGS_ON !== 'undefined' && !EASTER_EGGS_ON) return;   // v46.33: modes are off
     gayTapCount += 1;
     clearTimeout(gayTapTimer);
     gayTapTimer = setTimeout(() => { gayTapCount = 0; }, 1200);
@@ -1046,6 +1048,7 @@ const App = {
   },
   // Hidden local-only easter egg on the NPCs tab. Manual and refresh-cleared.
   registerFlumphTap() {
+    if (typeof EASTER_EGGS_ON !== 'undefined' && !EASTER_EGGS_ON) return;   // v46.33
     flumphTapCount += 1;
     clearTimeout(flumphTapTimer);
     flumphTapTimer = setTimeout(() => { flumphTapCount = 0; }, 1200);
@@ -1060,6 +1063,7 @@ const App = {
     }
   },
   activateSkuttlesMode() {
+    if (typeof EASTER_EGGS_ON !== 'undefined' && !EASTER_EGGS_ON) return;   // v46.33
     const enabling = activeUiEasterEgg !== UI_EASTER_EGG_SKUTTLES;
     if (enabling) {
       App.playSkuttlesTone('white', 1);
@@ -1088,6 +1092,7 @@ const App = {
     } catch (e) { /* audio is optional */ }
   },
   triggerDaddyProblemMode(previousName, nextName, manual=false) {
+    if (typeof EASTER_EGGS_ON !== 'undefined' && !EASTER_EGGS_ON) return false;   // v46.33
     if (!manual || !previousName) return false;
     if (!App.isFavourOwner(nextName) || App.isFavourOwner(previousName)) return false;
     App.setUiEasterEgg(UI_EASTER_EGG_DADDY);

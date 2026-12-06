@@ -342,7 +342,9 @@
       text = linksSummary(body);
     } else if (key === 'visibility') {
       const box = body.querySelector('input[type="checkbox"][id$="Secret"], .secret-access-panel input[type="checkbox"]');
-      text = box ? (box.checked ? 'secret' : 'not secret') : '';
+      // v46.33: 130's panel words it (Everyone · DM only · N players and the DM).
+      const sum = body.querySelector('.sx-summary')?.textContent;
+      text = sum ? sum.charAt(0).toLowerCase() + sum.slice(1) : box ? (box.checked ? 'secret' : 'not secret') : '';
     } else if (key === 'notes') {
       const words = String(body.querySelector('textarea')?.value || '').trim().split(/\s+/).filter(Boolean).length;
       text = words ? `${words} word${words === 1 ? '' : 's'}` : 'empty';

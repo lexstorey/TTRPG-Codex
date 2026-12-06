@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v46.32**.
+Current version: **web-v46.33**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -1696,6 +1696,21 @@ saved) and `Modal._current` is still that sheet, so a remove that asks first (42
 opens a dialog (`Forms.removeLoot`) is left alone. 69: `.place-list > :is(.mpp-head, .mpp-ghosts)`
 spans the grid (123 inserts the headings inside the list). Alex's "editing an NPC kicked me back
 to the front page" is not reproduced. `tools/v4632-check.py`.
+**v46.33 — one secret system; easter eggs off** (`130-secrets.js`, `assets/css/74-secrets.css`, 08c,
+88, 00c, 05; canvas https://claude.ai/artifact/JFLsJACoExXzgeQJVnvmVj row 1). Data unchanged
+(`secret`, `secretKnownBy`, `secretCreatedBy`, `visible`). 130 reads `CodexEntries` (every type but
+`player`) for `Utils.secretRecords` / `secretRecordFor` / `App.openSecretRecord`; replaces
+`Components.secretAccessFields` with the three-way picker (keeps `#<prefix>Secret`, now a hidden
+`.sx-flag`, and `[data-secret-known-prefix]`, so 13's form/save wrappers still apply it; a player's
+ticked boxes are disabled — only the DM removes); adds the picker and save wrapper to org, god,
+handout, loot, playerItem (prefixes `orgVis`, `godVis`, `hoVis`, `lootVis`, `pitemVis`; the old
+`#orgSecret`/`#godSecret`/`#hoSecret` rows are removed). The sheet's "Known by" strip (`.sx-strip`)
+is injected into `Components.recordSheet`'s markup after `.rs-identity` while a type's opener runs
+(130 wraps each `CodexEntries.types[t].open`), so Modal's Back keeps it. `Secrets.share/shareNow/
+reveal`; reveal is the DM's or `secretCreatedBy`'s. 08c: `.sx-lock` replaces ◆ and the subtitle gains
+`Secrets.whoLine`. **Trap:** a quest's prefix is `q`, so the picker's own flag is `#qSecret`. Eggs:
+`EASTER_EGGS_ON = false` (00c) guards `effectiveUiOverlay`, `setUiEasterEgg` and the four triggers.
+`tools/v4633-check.py`.
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still
 built, but Alex no longer needs its link.
 

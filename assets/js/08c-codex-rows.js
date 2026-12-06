@@ -16,7 +16,7 @@ const CodexRows = (() => {
 
   function render(view) {
     const title = String(view.title || 'Unnamed entry');
-    const subtitle = String(view.subtitle || '');
+    let subtitle = String(view.subtitle || '');
     const attributes = Object.entries(view.data || {}).map(([key, value]) => `data-${key}="${esc(value)}"`).join(' ');
     const badges = (view.badges || []).filter(item => item.text !== '' && item.text != null)
       .map(item => `<span class="chip ${esc(item.tone || '')}" title="${esc(item.description || item.text)}"${item.html ? ` aria-label="${esc(item.description || item.text)}"` : ''}>${item.html || esc(item.text)}</span>`).join('');
@@ -25,12 +25,15 @@ const CodexRows = (() => {
       ? `<button type="button" class="avatar-btn codex-row-portrait" aria-label="View portrait for ${esc(title)}" onclick="${esc(view.imageAction)}">${image}</button>` : '';
     const thumbnail = portrait ? '' : image;
     const pin = view.pinHtml || (view.pinType && view.record ? Components.pinToggle(view.pinType, view.record) : '');
+    // v46.33: a secret row says who knows on its second line (130's Secrets.whoLine).
+    const who = view.secret && view.record && typeof Secrets !== 'undefined' ? Secrets.whoLine(view.record) : '';
+    if (who) subtitle = subtitle ? `${subtitle} · ${who}` : who;
     const label = join([view.secret ? 'Secret' : '', title, view.statusLabel]);
     return `<div class="lrow codex-entry-row ${esc(view.className || '')}${view.secret ? ' secret-record-row' : ''}${view.compact ? ' codex-entry-item' : ''}" ${attributes}>
       ${portrait}
       <button type="button" class="lrow-main lrow-open codex-row-open" ${attributes} aria-label="${esc(label)}" onclick="${esc(view.action)}">
         ${thumbnail}
-        <span class="lrow-text"><span class="lrow-title" title="${esc(title)}">${view.secret ? '◆ ' : ''}${esc(title)}</span>${subtitle ? `<span class="lrow-sub" title="${esc(view.subtitleDescription || subtitle)}">${esc(subtitle)}</span>` : ''}</span>
+        <span class="lrow-text"><span class="lrow-title" title="${esc(title)}">${view.secret ? `<span class="sx-lock" aria-hidden="true">${typeof Secrets !== 'undefined' ? Secrets.LOCK : '◆'}</span>` : ''}${esc(title)}</span>${subtitle ? `<span class="lrow-sub" title="${esc(view.subtitleDescription || subtitle)}">${esc(subtitle)}</span>` : ''}</span>
         <span class="lrow-end">${view.detail ? `<span class="codex-row-detail ${esc(view.detailClass || '')}">${esc(view.detail)}</span>` : ''}${badges}<span class="lrow-chevron" aria-hidden="true">›</span></span>
       </button>
       ${pin}
