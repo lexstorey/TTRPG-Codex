@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v46.33**.
+Current version: **web-v46.34**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -1711,6 +1711,16 @@ reveal`; reveal is the DM's or `secretCreatedBy`'s. 08c: `.sx-lock` replaces ◆
 `Secrets.whoLine`. **Trap:** a quest's prefix is `q`, so the picker's own flag is `#qSecret`. Eggs:
 `EASTER_EGGS_ON = false` (00c) guards `effectiveUiOverlay`, `setUiEasterEgg` and the four triggers.
 `tools/v4633-check.py`.
+**v46.34 — the DM Screen** (`131-dm-screen.js`, `assets/css/75-dm-screen.css`; canvas row 2). 131 wraps
+`Render.dmScreen` for the DM (a player still gets 14's Plot Hooks view) and points
+`TableScreens.dossier` at `DmScreen.player`. Tabs `players · secrets · hooks` (`DmScreen.tab`);
+112's strip keeps the three counts. Rows reuse 73's `.ch-card/.ch-row`, faces 130's `Secrets.face`,
+data 130's `Utils.secretRecords`/`Secrets.known`. `DmScreen.give(id)` shares a picked set with one
+player (log "Shared secrets"); `makeSecret` finds a public entry and opens its form with
+`App.setSecretMode(prefix, 'dm')`. Revealed lately reads `state.log` entries starting "Revealed ".
+From 900px (`matchMedia`) Players is `.dm-desk`, three `.dm-col`s, and `player()` sets `chosen`
+instead of opening the Modal. Plot-hook buttons are brass (`.dm-btn.is-primary`); purple is for
+secrets. `tools/v4634-check.py`; `v4604` retargeted.
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still
 built, but Alex no longer needs its link.
 
