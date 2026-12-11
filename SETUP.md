@@ -1,3 +1,21 @@
+# v46.35 — Sync no longer rolls back
+
+Two reports on 11 December, both traced in the production data (read only):
+
+- **Coins, two completed quests and the battle stage went back to 4 December.** Guy's phone
+  had a cloud save fail on 4 December, so it was marked ahead and opened today with no merge
+  base. With no base, `Store.mergeStates` gave every clash to the device, and Guy's "Set fleet
+  doctrine" at 08:17 wrote his week-old copy over everyone's. The log still holds every change.
+  Now (04): with no base, a value carrying a time (`updatedAt`, or the battle's `at`) goes to the
+  newer side; anything else goes to the cloud; entries only the device has are still kept.
+- **Six people's pictures were broken.** Dave deleted them on 29 November (their pictures went
+  from Storage with them); at 07:55 today a device of his offered them back as "entries only
+  this device has" and they were put back with dead links. Now (101) an entry the cloud's log
+  says was deleted after its last edit (by name, title or id) is not offered.
+
+Checks: `tools/v4635-check.py` (fails on v46.34); `v4184` retargeted (an unstamped clash with
+no base now goes to the cloud; a stamped newer edit still wins).
+
 # v46.34 — The DM Screen
 
 Row 2 of the "Codex+ secrets, DM Screen and modes" canvas. The strip keeps its line and three

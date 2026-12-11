@@ -811,7 +811,21 @@ const Store = {
 
   // One record (or plain object): start from theirs, lay this device's own
   // edits over the top, and honour fields this device removed.
+  isPlainObject(v) { return !!v && typeof v === 'object' && !Array.isArray(v); },
+  // v46.35: when a value carries its own time (records' updatedAt, coins'
+  // updatedAt, the battle's at), the newer one is the truth. '' or missing: unknown.
+  newerOf(local, remote) {
+    const t = v => (Store.isPlainObject(v) && typeof (v.updatedAt || v.at) === 'string') ? (v.updatedAt || v.at) : '';
+    const a = t(local), b = t(remote);
+    if (!a || !b || a === b) return null;
+    return a > b ? 'local' : 'remote';
+  },
+
   mergeRecord(base, local, remote) {
+    if (!base) {
+      const newer = Store.newerOf(local, remote);
+      if (newer) return Utils.clone(newer === 'local' ? local : remote);
+    }
     const out = Utils.clone(remote);
     const keys = new Set([...Object.keys(local || {}), ...Object.keys(remote || {})]);
     const empty = v => v === '' || v === null || v === undefined
@@ -828,9 +842,15 @@ const Store = {
       }
       if (!base) {
         // v41.84: with no base we cannot tell "untouched" from "cleared", so an
-        // empty local field yields to their text rather than wiping it. Local
-        // still wins wherever it actually holds something.
-        out[k] = empty(l) && !empty(r) ? Utils.clone(r) : Utils.clone(l);
+        // empty local field yields to their text rather than wiping it.
+        // v46.35: and a clash goes to the cloud, not to this device. A device
+        // with no base is one whose save failed, possibly a week ago; when it
+        // won every clash, Guy's phone put the whole campaign back to how it was
+        // on 4 December (coins, completed quests, the battle stage). Stamped
+        // values (updatedAt / at) are compared first, so a real edit made here
+        // since still wins.
+        if (Store.isPlainObject(l) && Store.isPlainObject(r)) { out[k] = Store.mergeRecord(null, l, r); return; }
+        out[k] = empty(r) && !empty(l) ? Utils.clone(l) : Utils.clone(r);
         return;
       }
       if (!Store.deepEqual(l, b)) out[k] = Utils.clone(l);
@@ -879,7 +899,9 @@ const Store = {
         out[key] = Store.mergeRecord(b, l, r);
         return;
       }
-      out[key] = Utils.clone(l);                         // clash on a plain value: typing wins
+      // A clash on a plain value: typing wins, when we know this device typed
+      // it (there is a base). Without one, the cloud wins (v46.35, see mergeRecord).
+      out[key] = base ? Utils.clone(l) : Utils.clone(r);
     });
     return out;
   },
