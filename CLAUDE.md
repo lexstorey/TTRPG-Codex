@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v46.34**.
+Current version: **web-v46.35**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -1721,6 +1721,15 @@ player (log "Shared secrets"); `makeSecret` finds a public entry and opens its f
 From 900px (`matchMedia`) Players is `.dm-desk`, three `.dm-col`s, and `player()` sets `chosen`
 instead of opening the Modal. Plot-hook buttons are brass (`.dm-btn.is-primary`); purple is for
 secrets. `tools/v4634-check.py`; `v4604` retargeted.
+**v46.35 — sync no longer rolls back** (04, 101). With no merge base (`Store._syncBase` null:
+the device booted `localAhead` after a failed save), `mergeStates` gave every clash to the device;
+on 2026-12-11 Guy's phone wrote its 4 December copy over the campaign (coins, completed quests,
+battle stage). Now with no base `mergeRecord` returns the side with the newer `updatedAt`/`at`
+(`Store.newerOf`), recurses into nested objects, and otherwise takes the cloud; plain top-level
+clashes take the cloud; device-only entries are still kept. 101's `missing` drops entries the
+incoming log deleted after their `updatedAt` (`StateRecovery.deletions`/`wasDeleted`, matching
+`details.name|title|id`): Dave put back six people deleted on 29 November, pictures already gone
+from Storage. `tools/v4635-check.py`; `v4184` retargeted.
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still
 built, but Alex no longer needs its link.
 

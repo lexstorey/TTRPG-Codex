@@ -86,10 +86,12 @@ def main():
         check("  and the other device's note arrives too",
               result["theirs"] == "DM note from another device", str(result))
         applied = page.evaluate("""() => {
-          state.npcs = [{ id:'n1', name:'Mott', notes:'LOCAL EDIT' }];
+          // v46.35: saving stamps the record (14's stampSave), and with no base
+          // the newer stamp wins; an unstamped clash goes to the cloud.
+          state.npcs = [{ id:'n1', name:'Mott', notes:'LOCAL EDIT', updatedAt:'2026-09-30T00:30:00.000Z' }];
           Store._syncBase = null;                         // base lost again
           const theirs = Utils.clone(Store.cloudPayload());
-          theirs.npcs[0].notes = 'cloud copy';
+          theirs.npcs[0].notes = 'cloud copy'; theirs.npcs[0].updatedAt = '2026-09-29T00:00:00.000Z';
           Store.applyCloudRow({ data: theirs, updated_at: '2026-09-30T01:00:00.000Z' }, { silent: true, source: 'realtime' });
           return state.npcs[0].notes;
         }""")

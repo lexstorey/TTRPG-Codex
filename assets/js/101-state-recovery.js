@@ -15,13 +15,27 @@
  const isIdArray=v=>Array.isArray(v)&&v.length>0&&v.every(x=>x&&typeof x==='object'&&!Array.isArray(x)&&'id' in x);
  const name=r=>String(r.name||r.title||r.label||r.id);
 
+ // v46.35: an entry the campaign's log says was deleted after its last edit was
+ // deleted on purpose, not lost. Dave deleted six people on 29 November; a device
+ // of his with an older copy offered them back on 11 December, he put them back,
+ // and their pictures, removed from Storage with the delete, were broken links.
+ const deletions=log=>{
+  const out=new Map();
+  (Array.isArray(log)?log:[]).forEach(e=>{
+   if(!e||!/^Deleted\b/i.test(String(e.action||'')))return;
+   const at=String(e.at||''),d=e.details||{};
+   [d.name,d.title,d.id].forEach(v=>{const key=String(v||'');if(key&&at>(out.get(key)||''))out.set(key,at);});
+  });
+  return out;
+ };
+ const wasDeleted=(r,del)=>{const at=del.get(String(r.id))||del.get(String(r.name||r.title||''));return !!at&&at>String(r.updatedAt||'');};
  // { key: [records] } in `from` whose id is not in `against`.
  const missing=(from,against)=>{
-  const out={};
+  const out={},del=deletions(against?.log);
   Object.keys(from||{}).forEach(k=>{
    if(SKIP.has(k)||!isIdArray(from[k]))return;
    const have=new Set((Array.isArray(against?.[k])?against[k]:[]).map(r=>String(r?.id)));
-   const gone=from[k].filter(r=>!have.has(String(r.id)));
+   const gone=from[k].filter(r=>!have.has(String(r.id))&&!wasDeleted(r,del));
    if(gone.length)out[k]=gone;
   });
   return out;
@@ -32,7 +46,7 @@
  const write=m=>{try{count(m)?localStorage.setItem(KEY(),JSON.stringify(m)):localStorage.removeItem(KEY());return true;}catch(e){return false;}};
 
  const Recovery=window.StateRecovery={
-  missing,read,
+  missing,read,deletions,wasDeleted,
   pending(){return missing(read(),state);},
   offer(){
    const m=this.pending();write(m);
