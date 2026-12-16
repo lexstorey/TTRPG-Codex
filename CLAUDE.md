@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v46.35**.
+Current version: **web-v46.36**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -1730,6 +1730,14 @@ clashes take the cloud; device-only entries are still kept. 101's `missing` drop
 incoming log deleted after their `updatedAt` (`StateRecovery.deletions`/`wasDeleted`, matching
 `details.name|title|id`): Dave put back six people deleted on 29 November, pictures already gone
 from Storage. `tools/v4635-check.py`; `v4184` retargeted.
+**v46.36 — Dave's fleet list** (39, 124, 125, 70, 71). 39's `Forms.fleetDamage` says what is left
+("Now: X of Y hits · A of B ships afloat", "Every N hits lost sinks a ship") and previews the result
+(`Fleet.previewDamage` → `#fleetDmgAfter`); the "At 0 hits…" note is gone; the heal form reads Repair.
+`Fleet.repaintBattle()` redraws Battle after a hit, before 39's 2.5 s commit. 124's `fleet()` draws
+the flagship with the squadrons' `bar()` (`.sbt-flagship`). 125: table order AV · Damage · DV · Hits;
+the editor's `.fl-hits` row (`FleetScreen.hit(±1)`) keeps the draft in `back`, and a wrapper on
+`Actions.applyFleetDamage` reopens the editor on a phone. **Trap:** `Fleet.hp` reads `hp: null` as 0
+(`Number(null)` is finite), so a fixture flagship needs a number. `tools/v4636-check.py`.
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still
 built, but Alex no longer needs its link.
 

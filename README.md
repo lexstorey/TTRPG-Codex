@@ -4,13 +4,15 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v46.35**
+**Current version: web-v46.36**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v46.36 — Dave's fleet list.** Squadrons take hits and repairs from their editor and sink ships as hits fall;
+  the desktop table reads AV · Damage · DV · Hits; the flagship has a hits bar in Battle › Fleet.
 - **v46.35 — Sync no longer rolls back.** A device whose save had failed days earlier no longer
   wins every clash when it next opens (newer stamps win, otherwise the cloud); deleted entries
   are no longer offered back as "entries only this device has".

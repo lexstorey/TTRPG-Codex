@@ -1,3 +1,27 @@
+# v46.36 — Dave's fleet list
+
+Dave's requests (16 December, as screenshots):
+
+- **Hits from the squadron editor.** Edit squadron has a "Hits now X of Y · A of B afloat" row with
+  Take a hit and Repair. Both open the damage dialog; after it, the editor comes back with what was
+  typed in it kept. Ships already sank as hits fell (afloat = hits ÷ hits per ship, rounded up):
+  3 heavy ships have 60 hits, a 20-hit blow leaves 40 and 2 afloat.
+- **The damage dialog** says what is left ("Now: 60 of 60 hits · 3 of 3 ships afloat", "Every 20
+  hits lost sinks a ship") and, as you type, what the hit leaves ("After: 40 of 60 hits · 2 of 3
+  ships afloat (1 sunk)"). The "At 0 hits the flagship is destroyed…" line is gone.
+- **Desktop table** columns: Squadron · AV · Damage · DV · Hits (was Damage · Hits · DV · AV).
+- **Battle › Fleet** draws the flagship as a row with a hits bar, like the squadrons, plus Repair
+  when hurt; a squadron's sheet has Repair beside Edit. A hit shows on Battle at once (it used to
+  wait for the 2.5 s commit).
+
+Files: `39-fleet.js`, `124-battle.js`, `125-fleet-screen.js`, `70-battle.css`, `71-fleet.css`.
+
+## Gate
+
+- `tools/v4636-check.py`: all pass; on v46.35 it fails (old columns, no flagship bar).
+- v4167, v4173–v4175, v4302, v4601, v4615, v4622, v4623: 0 FAILs on both builds. v4170–v4172 fail
+  identically on both (pre-existing). `globals-check` clean.
+
 # v46.35 — Sync no longer rolls back
 
 Two reports on 11 December, both traced in the production data (read only):

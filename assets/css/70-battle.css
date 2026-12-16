@@ -142,3 +142,8 @@
   .sh-screen button.sbt-stage { font-size: 12px; }
 }
 @media (max-width: 379px) { .sbt-head { padding: 8px 6px; } .sbt-vitals { gap: 3px; } }
+
+/* v46.36: the flagship's hits bar and Repair (Dave). */
+.sbt-links { display: inline-flex; gap: 14px; }
+.sbt-flagship { display: flex; flex-direction: column; }
+.sbt-repair { align-self: flex-end; margin: 6px 12px 4px; }

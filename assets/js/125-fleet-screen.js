@@ -85,7 +85,7 @@ const FleetScreen = (() => {
         ${face(p)}
         <span class="fl-text"><span class="fl-line"><b>${esc(s.name || 'Squadron')}</b><b class="fl-dice">${esc(Fleet.damageText(s))}</b></span>
           <span class="fl-line"><small>${esc(p ? p.name : 'No commodore')}<span class="fl-cfg"> · ${esc(config(s))}</span></small><small class="${unset(s) ? 'is-warn' : ''}">${unset(s) ? 'Set DV, AV' : `DV ${esc(s.dv)} · AV ${esc(s.av)}`}</small></span></span>
-        <span class="fl-cells" aria-hidden="true"><span>${esc(Fleet.damageText(s))}</span><span>${Fleet.hp(s)}${Fleet.hp(s) < Fleet.maxHp(s) ? `/${Fleet.maxHp(s)}` : ''}</span><span class="${unset(s) ? 'is-warn' : ''}">${unset(s) ? 'Set' : `${esc(s.dv)} · ${esc(s.av)}`}</span></span>
+        <span class="fl-cells" aria-hidden="true"><span class="${unset(s) ? 'is-warn' : ''}">${unset(s) ? 'Set' : esc(s.av)}</span><span>${esc(Fleet.damageText(s))}</span><span class="${unset(s) ? 'is-warn' : ''}">${unset(s) ? 'Set' : esc(s.dv)}</span><span>${Fleet.hp(s)}${Fleet.hp(s) < Fleet.maxHp(s) ? `/${Fleet.maxHp(s)}` : ''}</span></span>
         ${icon('chevron-right', 16)}</button>`;
     };
     const vRow = v => {
@@ -110,7 +110,7 @@ const FleetScreen = (() => {
         </div>
         <section class="fl-card" aria-labelledby="flSq">
           <div class="fl-card-head"><h3 id="flSq">Squadrons · ${squads.length}</h3><button type="button" class="fl-add" onclick="FleetScreen.open('new')">+ Add</button></div>
-          <div class="fl-cols" aria-hidden="true"><span>Squadron</span><span>Damage</span><span>Hits</span><span>DV · AV</span></div>
+          <div class="fl-cols" aria-hidden="true"><span>Squadron</span><span>AV</span><span>Damage</span><span>DV</span><span>Hits</span></div>
           ${squads.map(sqRow).join('') || '<div class="fl-empty">No squadrons yet. A squadron is 2 to 6 ships of one kind.</div>'}
         </section>
         <section class="fl-card fl-vessels" aria-labelledby="flVs">
@@ -152,6 +152,7 @@ const FleetScreen = (() => {
         <label class="fl-field"><span>Attack (AV)</span><input id="flAv" value="${esc(d.av)}" maxlength="20" placeholder="+6" oninput="FleetScreen.set('av', this.value, true)"></label></div>
       <div class="fl-worked" id="flWorked"><span><small>Hits</small><b>${Fleet.maxHp(probe)}</b></span><span><small>Damage</small><b>${esc(Fleet.damageText(probe))}</b></span><span><small>Moves</small><b>${esc(Fleet.movement(probe))}</b></span></div>
       <div class="fl-note">Worked out from size, guns${flag ? '' : ' and ships'}. DV and AV are the crew’s averages.${s && Fleet.hp(s) < Fleet.maxHp(s) ? ` Damage taken (${Fleet.maxHp(s) - Fleet.hp(s)}) carries over.` : ''}</div>
+      ${s && (flag ? s.name : d.id) ? `<div class="fl-stepper fl-hits"><span>Hits now <small>${Fleet.hp(s)} of ${Fleet.maxHp(s)}${flag ? '' : ` · ${Fleet.shipsAfloat(s)} of ${Fleet.shipCount(s)} afloat`}</small></span><span class="fl-hit-btns"><button type="button" class="fl-quiet" onclick="FleetScreen.hit(1)" ${Fleet.hp(s) <= 0 ? 'disabled' : ''}>Take a hit</button><button type="button" class="fl-quiet" onclick="FleetScreen.hit(-1)" ${Fleet.hp(s) >= Fleet.maxHp(s) ? 'disabled' : ''}>Repair</button></span></div>` : ''}
       ${!flag && d.id ? `<div class="fl-field"><span>Notable ships</span><span class="fl-ships">${(s.specialShipIds || []).map(id => (state.ships || []).find(x => String(x.id) === String(id))).filter(Boolean).map(x => `<button type="button" class="fl-chip" onclick="Fleet.openShip('${esc(x.id)}')">${esc(x.name)}</button>`).join('')}<button type="button" class="fl-chip is-add" onclick="Forms.fleetSquadronShips('${esc(d.id)}')">${(s.specialShipIds || []).length ? 'Change' : 'Choose from the Codex'}</button></span></div>` : ''}
       <label class="fl-field"><span>Notes</span><textarea id="flNotes" rows="2" maxlength="400" oninput="FleetScreen.set('notes', this.value, true)">${esc(d.notes)}</textarea></label>
       ${i >= 0 ? `<div class="fl-ed-foot">${fs().squadrons.length > 1 ? `<button type="button" class="fl-quiet" onclick="FleetScreen.move(-1)" ${i === 0 ? 'disabled' : ''}>Move up</button><button type="button" class="fl-quiet" onclick="FleetScreen.move(1)" ${i === fs().squadrons.length - 1 ? 'disabled' : ''}>Move down</button>` : ''}${App.isDM && App.isDM() ? `<button type="button" class="fl-quiet is-danger" onclick="FleetScreen.remove()">Delete</button>` : ''}</div>` : ''}
@@ -259,9 +260,32 @@ const FleetScreen = (() => {
     await Actions.commit('Set fleet doctrine', { doctrine: d.name });
   }
 
+  // v46.36 (Dave): hits from the editor. The damage dialog is 39's; on a phone it
+  // replaces the editor's sheet, so the editor (and anything typed) comes back after.
+  let back = null;
+  function hit(sign) {
+    if (!draft) return;
+    back = draft;
+    if (draft.kind === 'flagship') Fleet.promptDamageFlagship(sign);
+    else Fleet.promptDamage(draft.id, sign);
+  }
+  const apply = Actions.applyFleetDamage;
+  Actions.applyFleetDamage = function(...args) {
+    const was = back;
+    const out = apply.apply(this, args);
+    if (document.getElementById('fleetDmgAmount')) return out; // no amount yet: still asking
+    back = null;
+    if (was && !desk()) {
+      draft = was;
+      const id = was.kind === 'flagship' ? 'flagship' : was.id;
+      Modal.open(was.kind === 'flagship' ? 'Edit flagship' : 'Edit squadron', `<div class="sh-sheet fl-sheet">${editorHtml(id, false)}</div>`);
+    }
+    return out;
+  };
+
   Render.fleet = render;
   // a resize across 900px moves the editor between the sheet and the panel
   try { window.matchMedia('(min-width: 900px)').addEventListener('change', () => { if (typeof activeScreen !== 'undefined' && activeScreen === 'fleet') render(); }); } catch (e) { /* old Safari */ }
 
-  return { render, open, set, save, move, remove, openPerson, doctrines, pickDoctrine, saveDoctrine, draft: () => draft, sel: () => sel };
+  return { render, open, set, save, move, remove, openPerson, hit, doctrines, pickDoctrine, saveDoctrine, draft: () => draft, sel: () => sel };
 })();
