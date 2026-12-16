@@ -4,13 +4,15 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v46.37**
+**Current version: web-v46.38**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v46.38 — Days to the next event.** Things to watch reads "Next event in 5 days" (or tomorrow, today)
+  above the date.
 - **v46.37 — Battle's fleet rows.** Each squadron in Battle › Fleet reads like Ship › Fleet's table:
   face, name over commodore · ships · guns, then AV · Damage · DV · Hits under one header.
 - **v46.36 — Dave's fleet list.** Squadrons take hits and repairs from their editor and sink ships as hits fall;

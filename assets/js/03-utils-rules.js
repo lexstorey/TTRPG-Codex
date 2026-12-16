@@ -1002,7 +1002,10 @@ const Rules = {
     if (restDamaged.length) add('warn', `Damaged components: ${restDamaged.map(s => `${s.name} ${s.hp}/${s.maxHp}`).join(', ')}.`, 'Ship');
 
     // --- Schedule (Schedule) ---
-    if (next) add('info', `Next event: ${Calendar.formatARShort(next.day)} (Day ${next.day}) — ${next.secret ? 'Secret event' : next.name}.`, 'Schedule');
+    // v46.38 (Dave): say how many days to go.
+    const until = next ? Math.max(0, Number(next.day) - Number(state.campaign.currentDay)) : 0;
+    const when = until === 0 ? 'today' : until === 1 ? 'tomorrow' : `in ${until} days`;
+    if (next) add('info', `Next event ${when}: ${Calendar.formatARShort(next.day)} (Day ${next.day}) — ${next.secret ? 'Secret event' : next.name}.`, 'Schedule');
 
     return warnings;
   }
