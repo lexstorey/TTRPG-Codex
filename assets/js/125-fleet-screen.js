@@ -287,5 +287,5 @@ const FleetScreen = (() => {
   // a resize across 900px moves the editor between the sheet and the panel
   try { window.matchMedia('(min-width: 900px)').addEventListener('change', () => { if (typeof activeScreen !== 'undefined' && activeScreen === 'fleet') render(); }); } catch (e) { /* old Safari */ }
 
-  return { render, open, set, save, move, remove, openPerson, hit, doctrines, pickDoctrine, saveDoctrine, draft: () => draft, sel: () => sel };
+  return { render, open, set, save, move, remove, openPerson, hit, person, face, config, doctrines, pickDoctrine, saveDoctrine, draft: () => draft, sel: () => sel };
 })();

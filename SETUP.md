@@ -1,3 +1,19 @@
+# v46.37 — Battle's fleet rows
+
+Dave (16 December, with a mock-up): Battle › Fleet's squadron rows should look like Ship ›
+Fleet's table. Each row is now the commodore's face, the name over "commodore · 3 heavy ·
+heavy guns", then AV · Damage · DV · Hits under one header row, then the hits bar and
+"3 of 3 afloat · 60/60". The flagship card has the same header and row ("light · light guns",
+no count). Below 420px a long name wraps to two lines so the four figures keep their place.
+
+Files: `124-battle.js`, `125-fleet-screen.js` (exports `person`, `face`, `config`), `70-battle.css`.
+
+## Gate
+
+- `tools/v4637-check.py` at 360, 390 and 1280px: all pass; fails on v46.35.
+- `v4622` §9 retargeted (figures are cells now). v4636, v4622, v4601, v4623, v4167, v4609:
+  0 FAILs. `globals-check` clean.
+
 # v46.36 — Dave's fleet list
 
 Dave's requests (16 December, as screenshots):

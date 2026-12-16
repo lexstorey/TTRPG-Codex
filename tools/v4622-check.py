@@ -173,7 +173,9 @@ def main():
         ev("() => Battle.setStage('fleet')")
         pg.wait_for_timeout(300)
         rows = ev("() => [...document.querySelectorAll('.sbt-squad')].map(x => x.textContent.replace(/\\s+/g, ' ').trim())")
-        check("9 squadron rows with dice and DV/AV", len(rows) == 2 and "1d8 + 1" in rows[0] and "2 of 3 afloat" in rows[0] and "DV 15 · AV +7" in rows[0] and "Set DV and AV" in rows[1], json.dumps(rows))
+        # v46.37: AV, damage, DV and hits are cells under one header row
+        cells = ev("() => [...document.querySelectorAll('.sbt-squad .sbt-sq-cells')].map(c => [...c.children].map(x => x.textContent))")
+        check("9 squadron rows with dice and DV/AV", len(rows) == 2 and "1d8 + 1" in rows[0] and "2 of 3 afloat" in rows[0] and cells[0] == ["+7", "1d8 + 1", "15", "40"] and cells[1][0] == "Set" and cells[1][2] == "Set", json.dumps([rows, cells]))
         pg.click(".sbt-squad >> nth=0")
         pg.wait_for_timeout(300)
         check("9 its sheet, and it is acting", ev("() => !!document.querySelector('#modal .sbt-stats') && state.battle.fleet.acting === 'sq1'"))

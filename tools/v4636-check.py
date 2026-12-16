@@ -86,7 +86,8 @@ def main():
         fl = pg.evaluate("""() => { const c = document.querySelector('.sbt-flagship'); return c && { bar: !!c.querySelector('.sh-bar .sh-fill'),
           w: c.querySelector('.sh-fill')?.style.width, text: c.textContent.replace(/\\s+/g, ' ').trim() }; }""")
         check("2 the flagship has a hits bar", bool(fl) and fl["bar"] and fl["w"] == "100%", json.dumps(fl))
-        check("2 and its hits and DV · AV", bool(fl) and "10/10" in fl["text"] and "DV 15 · AV +5" in fl["text"], json.dumps(fl))
+        cells = pg.evaluate("() => [...(document.querySelector('.sbt-flagship .sbt-sq-cells') || {children: []}).children].map(x => x.textContent)")
+        check("2 and its hits, AV and DV (v46.37: as cells)", bool(fl) and "10/10" in fl["text"] and cells == ["+5", "1d4 + 1", "15", "10"], json.dumps([fl, cells]))
         shot(pg, "battle-fleet.png")
 
         pg.click(".sbt-flagship .sbt-squad")
