@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v46.36**.
+Current version: **web-v46.37**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -1738,6 +1738,11 @@ the flagship with the squadrons' `bar()` (`.sbt-flagship`). 125: table order AV 
 the editor's `.fl-hits` row (`FleetScreen.hit(±1)`) keeps the draft in `back`, and a wrapper on
 `Actions.applyFleetDamage` reopens the editor on a phone. **Trap:** `Fleet.hp` reads `hp: null` as 0
 (`Number(null)` is finite), so a fixture flagship needs a number. `tools/v4636-check.py`.
+**v46.37 — Battle's fleet rows** (124, 125, 70; Dave's mock-up). 124's `bar()` draws a squadron as
+125's table does: `FleetScreen.face(person(...))`, name over `FleetScreen.config` (the flagship's
+"1 " dropped), `.sbt-sq-cells` AV · Damage · DV · Hits under one `.sbt-sq-cols` header per card, then
+the bar and `.sbt-sq-foot`. The header's right padding equals the row's padding + chevron + gap, so
+the chevron must not shrink (`flex-shrink: 0`). `tools/v4637-check.py`; `v4622` §9 retargeted.
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still
 built, but Alex no longer needs its link.
 

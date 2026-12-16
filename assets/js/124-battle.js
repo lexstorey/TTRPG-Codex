@@ -366,22 +366,29 @@ const Battle = (() => {
     const doctrine = (typeof Fleet !== 'undefined' && Fleet.doctrines ? Fleet.doctrines() : []).find(d => d.id === fs.doctrine);
     const f = fs.flagship || {};
     // v46.36 (Dave): the flagship gets the same hits bar as a squadron.
-    const bar = (s, name, sub, onclick, cls) => {
+    // v46.37 (Dave): rows read like Ship › Fleet's table — face, name over
+    // commodore · ships · guns, then AV · Damage · DV · Hits under one header.
+    const FS = typeof FleetScreen !== 'undefined' && FleetScreen.face ? FleetScreen : null;
+    const bar = (s, name, who, sub, onclick, cls) => {
       const hp = Fleet.hp(s), max = Fleet.maxHp(s);
       const unset = !String(s.dv || '').trim() || !String(s.av || '').trim();
+      const p = FS ? FS.person(who[0], who[1]) : null;
+      const line = [p ? p.name : '', FS ? FS.config(s).replace(s === f ? /^1 / : /^$/, '') : ''].filter(Boolean).join(' · ');
       return `<button type="button" class="sbt-row sbt-squad${cls}${Fleet.destroyed(s) ? ' is-gone' : ''}" onclick="${onclick}">
-        <span class="sbt-row-text"><span class="sbt-line"><b>${name}</b><b>${esc(Fleet.damageText(s))}</b></span>
-          <span class="sh-bar" aria-hidden="true"><span class="sh-fill${hp < max ? ' is-hurt' : ''}" style="width:${max ? Math.round(hp / max * 100) : 0}%"></span></span>
-          <span class="sbt-line"><small>${esc(sub)} · ${hp}/${max}</small><small class="${unset ? 'is-warn' : ''}">${unset ? 'Set DV and AV' : `DV ${esc(s.dv)} · AV ${esc(s.av)}`}</small></span></span>
-        ${icon('chevron-right', 16)}</button>`;
+        <span class="sbt-sq-top">${FS ? FS.face(p) : ''}<span class="sbt-sq-name"><b>${name}</b>${line ? `<small>${esc(line)}</small>` : ''}</span>
+          <span class="sbt-sq-cells" aria-label="AV ${esc(s.av || 'not set')}, damage ${esc(Fleet.damageText(s))}, DV ${esc(s.dv || 'not set')}, ${hp} hits"><span class="${unset ? 'is-warn' : ''}">${unset ? 'Set' : esc(s.av)}</span><b>${esc(Fleet.damageText(s))}</b><span class="${unset ? 'is-warn' : ''}">${unset ? 'Set' : esc(s.dv)}</span><span>${hp}</span></span>
+          ${icon('chevron-right', 16)}</span>
+        <span class="sh-bar" aria-hidden="true"><span class="sh-fill${hp < max ? ' is-hurt' : ''}" style="width:${max ? Math.round(hp / max * 100) : 0}%"></span></span>
+        <small class="sbt-sq-foot">${esc(sub)} · ${hp}/${max}</small></button>`;
     };
-    const sq = s => bar(s, esc(s.name || 'Squadron'), `${Fleet.shipsAfloat(s)} of ${Fleet.shipCount(s)} afloat`, `Battle.squadron('${esc(s.id)}')`, b.fleet.acting === s.id ? ' is-acting' : '');
+    const cols = `<div class="sbt-sq-cols" aria-hidden="true"><span>AV</span><span>Damage</span><span>DV</span><span>Hits</span></div>`;
+    const sq = s => bar(s, esc(s.name || 'Squadron'), [s.commodoreLink, s.commodoreName], `${Fleet.shipsAfloat(s)} of ${Fleet.shipCount(s)} afloat`, `Battle.squadron('${esc(s.id)}')`, b.fleet.acting === s.id ? ' is-acting' : '');
     return `${roundRow('Round', b.fleet.round, 'Battle.fleetRound')}
       ${doctrine ? `<div class="sbt-doctrine"><b>${esc(doctrine.name)}</b> ${esc(doctrine.text)}</div>` : `<button type="button" class="sbt-doctrine is-unset" onclick="Forms.fleetDoctrine()">No doctrine yet · choose one</button>`}
       <section class="sbt-card" aria-labelledby="btSq"><h2 id="btSq" class="sbt-card-title">Squadrons <small>tap one to act</small></h2>
-        ${squads.map(sq).join('') || `<div class="sbt-empty">No squadrons yet. Add them in Ship › Fleet.</div>`}
+        ${squads.length ? cols : ''}${squads.map(sq).join('') || `<div class="sbt-empty">No squadrons yet. Add them in Ship › Fleet.</div>`}
       </section>
-      ${f.name ? `<div class="sbt-card sbt-flagship">${bar(f, `Flagship · ${esc(f.name)}`, Fleet.destroyed(f) ? 'Sunk: the doctrine is lost' : 'Signals one squadron to move', 'Fleet.promptDamageFlagship(1)', '')}
+      ${f.name ? `<div class="sbt-card sbt-flagship">${cols}${bar(f, `Flagship · ${esc(f.name)}`, [f.admiralNpcId, f.admiralName], Fleet.destroyed(f) ? 'Sunk: the doctrine is lost' : 'Signals one squadron to move', 'Fleet.promptDamageFlagship(1)', '')}
         ${Fleet.hp(f) < Fleet.maxHp(f) ? `<button type="button" class="sh-link sbt-repair" onclick="Fleet.promptDamageFlagship(-1)">Repair the flagship</button>` : ''}</div>` : ''}`;
   }
   function fleetRound(d) { const b = B(); const n = Math.max(1, b.fleet.round + d); if (n === b.fleet.round) return; b.fleet.round = n; b.fleet.acting = ''; save(`fleet round ${n}`); }
