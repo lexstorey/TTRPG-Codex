@@ -1,3 +1,15 @@
+# v46.38 — Days to the next event
+
+Dave (16 December): Things to watch's "Next event" didn't say how far off it was. The row now
+reads "Next event in 5 days" (or "tomorrow", "today") in bold, with the date, day and name under
+it. The same warning feeds the Helm banner, so it reads the same there. Secret events still read
+"Secret event". File: `03-utils-rules.js` (`Rules.warnings`).
+
+## Gate
+
+- `tools/v4638-check.py`: all pass; on v46.35 every case fails (the line read only "Next event").
+- v4601, v4605, v4615, v4622: 0 FAILs on both builds. `globals-check` clean.
+
 # v46.37 — Battle's fleet rows
 
 Dave (16 December, with a mock-up): Battle › Fleet's squadron rows should look like Ship ›

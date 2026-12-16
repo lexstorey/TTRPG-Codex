@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v46.37**.
+Current version: **web-v46.38**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -1743,6 +1743,9 @@ the editor's `.fl-hits` row (`FleetScreen.hit(±1)`) keeps the draft in `back`, 
 "1 " dropped), `.sbt-sq-cells` AV · Damage · DV · Hits under one `.sbt-sq-cols` header per card, then
 the bar and `.sbt-sq-foot`. The header's right padding equals the row's padding + chevron + gap, so
 the chevron must not shrink (`flex-shrink: 0`). `tools/v4637-check.py`; `v4622` §9 retargeted.
+**v46.38 — days to the next event** (03). `Rules.warnings`' Schedule line is "Next event in N
+days: <date> (Day N) — <name>" (tomorrow / today), from `next.day − currentDay`; 121's `split` bolds
+the part before the colon. `tools/v4638-check.py`.
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still
 built, but Alex no longer needs its link.
 
