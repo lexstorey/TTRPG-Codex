@@ -365,21 +365,24 @@ const Battle = (() => {
     const squads = fs.squadrons || [];
     const doctrine = (typeof Fleet !== 'undefined' && Fleet.doctrines ? Fleet.doctrines() : []).find(d => d.id === fs.doctrine);
     const f = fs.flagship || {};
-    const sq = s => {
+    // v46.36 (Dave): the flagship gets the same hits bar as a squadron.
+    const bar = (s, name, sub, onclick, cls) => {
       const hp = Fleet.hp(s), max = Fleet.maxHp(s);
       const unset = !String(s.dv || '').trim() || !String(s.av || '').trim();
-      return `<button type="button" class="sbt-row sbt-squad${b.fleet.acting === s.id ? ' is-acting' : ''}${Fleet.destroyed(s) ? ' is-gone' : ''}" onclick="Battle.squadron('${esc(s.id)}')">
-        <span class="sbt-row-text"><span class="sbt-line"><b>${esc(s.name || 'Squadron')}</b><b>${esc(Fleet.damageText(s))}</b></span>
+      return `<button type="button" class="sbt-row sbt-squad${cls}${Fleet.destroyed(s) ? ' is-gone' : ''}" onclick="${onclick}">
+        <span class="sbt-row-text"><span class="sbt-line"><b>${name}</b><b>${esc(Fleet.damageText(s))}</b></span>
           <span class="sh-bar" aria-hidden="true"><span class="sh-fill${hp < max ? ' is-hurt' : ''}" style="width:${max ? Math.round(hp / max * 100) : 0}%"></span></span>
-          <span class="sbt-line"><small>${Fleet.shipsAfloat(s)} of ${Fleet.shipCount(s)} afloat · ${hp}/${max}</small><small class="${unset ? 'is-warn' : ''}">${unset ? 'Set DV and AV' : `DV ${esc(s.dv)} · AV ${esc(s.av)}`}</small></span></span>
+          <span class="sbt-line"><small>${esc(sub)} · ${hp}/${max}</small><small class="${unset ? 'is-warn' : ''}">${unset ? 'Set DV and AV' : `DV ${esc(s.dv)} · AV ${esc(s.av)}`}</small></span></span>
         ${icon('chevron-right', 16)}</button>`;
     };
+    const sq = s => bar(s, esc(s.name || 'Squadron'), `${Fleet.shipsAfloat(s)} of ${Fleet.shipCount(s)} afloat`, `Battle.squadron('${esc(s.id)}')`, b.fleet.acting === s.id ? ' is-acting' : '');
     return `${roundRow('Round', b.fleet.round, 'Battle.fleetRound')}
       ${doctrine ? `<div class="sbt-doctrine"><b>${esc(doctrine.name)}</b> ${esc(doctrine.text)}</div>` : `<button type="button" class="sbt-doctrine is-unset" onclick="Forms.fleetDoctrine()">No doctrine yet · choose one</button>`}
       <section class="sbt-card" aria-labelledby="btSq"><h2 id="btSq" class="sbt-card-title">Squadrons <small>tap one to act</small></h2>
         ${squads.map(sq).join('') || `<div class="sbt-empty">No squadrons yet. Add them in Ship › Fleet.</div>`}
       </section>
-      ${f.name ? `<div class="sbt-card">${row(`Flagship · ${esc(f.name)}`, `${esc(Fleet.damageText(f))} · ${Fleet.hp(f)}/${Fleet.maxHp(f)} · signals one squadron to move`, 'Fleet.promptDamageFlagship(1)')}</div>` : ''}`;
+      ${f.name ? `<div class="sbt-card sbt-flagship">${bar(f, `Flagship · ${esc(f.name)}`, Fleet.destroyed(f) ? 'Sunk: the doctrine is lost' : 'Signals one squadron to move', 'Fleet.promptDamageFlagship(1)', '')}
+        ${Fleet.hp(f) < Fleet.maxHp(f) ? `<button type="button" class="sh-link sbt-repair" onclick="Fleet.promptDamageFlagship(-1)">Repair the flagship</button>` : ''}</div>` : ''}`;
   }
   function fleetRound(d) { const b = B(); const n = Math.max(1, b.fleet.round + d); if (n === b.fleet.round) return; b.fleet.round = n; b.fleet.acting = ''; save(`fleet round ${n}`); }
   function squadron(id) {
@@ -388,7 +391,7 @@ const Battle = (() => {
     const b = B();
     if (b.fleet.acting !== s.id) { b.fleet.acting = s.id; Store.saveLocal?.(); }
     const stat = (l, v) => `<span><small>${esc(l)}</small><b>${esc(v)}</b></span>`;
-    sheet(s.name || 'Squadron', `<div class="sh-sheet-head"><h3>${esc(s.name || 'Squadron')}</h3><button type="button" class="sh-link" onclick="Forms.fleetSquadron('${esc(s.id)}')">Edit</button></div>
+    sheet(s.name || 'Squadron', `<div class="sh-sheet-head"><h3>${esc(s.name || 'Squadron')}</h3><span class="sbt-links">${Fleet.hp(s) < Fleet.maxHp(s) ? `<button type="button" class="sh-link" onclick="Modal.close(); Fleet.promptDamage('${esc(s.id)}', -1)">Repair</button>` : ''}<button type="button" class="sh-link" onclick="Forms.fleetSquadron('${esc(s.id)}')">Edit</button></span></div>
       <div class="sbt-note">${Fleet.shipsAfloat(s)} of ${Fleet.shipCount(s)} ships afloat · ${esc(Fleet.movement(s))}</div>
       <div class="sbt-stats">${stat('Hits', `${Fleet.hp(s)}/${Fleet.maxHp(s)}`)}${stat('Defence', s.dv || '—')}${stat('Attack', s.av || '—')}${stat('Damage', Fleet.damageText(s))}</div>
       <div class="sbt-list">${FLEET_ACTS.map(([n, l]) => `<div class="sbt-row is-static"><span class="sbt-row-text"><b>${esc(n)}</b><small>${esc(l)}</small></span></div>`).join('')}</div>

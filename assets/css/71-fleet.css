@@ -98,9 +98,9 @@ button.fl-quiet[disabled] { opacity: .45; }
 /* The list beside the panel is 500–900px wide: the table and the two cards
    appear only when it has the room (Alex: the battle rows were "squished"). */
 @container (min-width: 520px) {
-  .fl-cols, .fl-squad .fl-cells { display: grid; grid-template-columns: 76px 64px 76px; gap: 8px; flex-shrink: 0; font-size: 13px; color: #5c4a30; font-variant-numeric: tabular-nums; }
-  .fl-cols { grid-template-columns: minmax(0, 1fr) 76px 64px 76px 16px; gap: 8px; padding: 4px 12px 4px 58px; border-top: 1px solid #ddd0ab; font-size: 12px; font-weight: 700; }
-  .fl-squad .fl-cells > :first-child { font-weight: 700; color: #231a10; }
+  .fl-cols, .fl-squad .fl-cells { display: grid; grid-template-columns: 40px 64px 32px 64px; gap: 8px; flex-shrink: 0; font-size: 13px; color: #5c4a30; font-variant-numeric: tabular-nums; }
+  .fl-cols { grid-template-columns: minmax(0, 1fr) 40px 64px 32px 64px 16px; gap: 8px; padding: 4px 12px 4px 58px; border-top: 1px solid #ddd0ab; font-size: 12px; font-weight: 700; }
+  .fl-squad .fl-cells > :nth-child(2) { font-weight: 700; color: #231a10; }
   .fl-squad .fl-line > :last-child { display: none; }
   .fl-vgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
   .fl-vgrid > .fl-row { border-top: 0; border-right: 1px solid #ddd0ab; }
@@ -110,3 +110,7 @@ button.fl-quiet[disabled] { opacity: .45; }
   .fl-top > .fl-card { display: flex; }
   .fl-top .fl-row { height: 100%; }
 }
+
+/* v46.36: hits from the editor (Dave). */
+.fl-hits { flex-wrap: wrap; gap: 8px; }
+.fl-hit-btns { display: flex; gap: 8px; }

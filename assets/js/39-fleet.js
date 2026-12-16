@@ -414,6 +414,7 @@
     const after = Fleet.shipsAfloat(sq);
     Store.saveLocal();
     Render.fleet();
+    Fleet.repaintBattle();
     if (after < before) {
       const lost = before - after;
       App.toast(after === 0
@@ -437,21 +438,36 @@
     const f = sheet().flagship;
     Forms.fleetDamage('flagship', '', f.name || 'the flagship', sign);
   };
+  // v46.36 (Dave): the note said "At 0 hits the flagship is destroyed", which read as if
+  // it would take no more. It now says what is left, and what this hit leaves, as you type.
+  const target = (kind, id) => kind === 'flagship' ? sheet().flagship : sheet().squadrons.find(s => String(s.id) === String(id));
+  const hitsLine = (x, kind, hp) => {
+    const max = Fleet.maxHp(x), probe = { ...x, hp };
+    if (kind === 'flagship') return `${hp} of ${max} hits${hp <= 0 ? ' · sunk, and the fleet loses its doctrine' : ''}`;
+    return `${hp} of ${max} hits · ${Fleet.shipsAfloat(probe)} of ${Fleet.shipCount(x)} ships afloat`;
+  };
+  Fleet.previewDamage = function(kind, id, sign) {
+    const x = target(kind, id), out = document.getElementById('fleetDmgAfter');
+    if (!x || !out) return;
+    const n = Math.abs(Number(document.getElementById('fleetDmgAmount')?.value || 0)) || 0;
+    if (!n) { out.textContent = ''; return; }
+    const hp = Math.max(0, Math.min(Fleet.maxHp(x), Fleet.hp(x) - n * Number(sign)));
+    const lost = kind === 'flagship' ? 0 : Fleet.shipsAfloat(x) - Fleet.shipsAfloat({ ...x, hp });
+    out.textContent = `After: ${hitsLine(x, kind, hp)}${lost > 0 ? ` (${lost} sunk)` : lost < 0 ? ` (${-lost} back in the line)` : ''}`;
+  };
   Forms.fleetDamage = function(kind, id, label, sign = 1) {
     const heal = Number(sign) < 0;
-    const note = heal
-      ? 'Hits come back up to full, and lost ships return to the line as the pool refills.'
-      : (kind === 'flagship'
-        ? 'At 0 hits the flagship is destroyed and the fleet loses its doctrine.'
-        : 'Damage takes ships off the squadron as the pool drops, and the damage dice fall with them.');
-    Modal.open(heal ? 'Heal' : 'Damage', `<div class="form-grid">
-      <div class="row-sub">${heal ? `How many hits does <b>${esc(label)}</b> regain?` : `How much damage did you roll against <b>${esc(label)}</b>?`}</div>
+    const x = target(kind, id);
+    const now = x ? hitsLine(x, kind, Fleet.hp(x)) : '';
+    const per = kind === 'flagship' || !x ? '' : ` Every ${Fleet.perShipHp(x)} hits lost sinks a ship.`;
+    Modal.open(heal ? 'Repair' : 'Damage', `<div class="form-grid">
+      <div class="row-sub">${heal ? `How many hits does <b>${esc(label)}</b> get back?` : `How much damage did you roll against <b>${esc(label)}</b>?`}</div>
       <div><label for="fleetDmgAmount">Amount</label>
-        <input id="fleetDmgAmount" type="number" inputmode="numeric" min="0" value="" autocomplete="off"></div>
-      <div class="rule-note compact-rule">${note}</div>
+        <input id="fleetDmgAmount" type="number" inputmode="numeric" min="0" value="" autocomplete="off" oninput="Fleet.previewDamage('${esc(kind)}','${esc(id)}',${heal ? -1 : 1})"></div>
+      <div class="rule-note compact-rule fleet-dmg-now"><b>Now: ${esc(now)}</b>${heal ? '' : esc(per)}<div id="fleetDmgAfter" aria-live="polite"></div></div>
     </div><div class="form-actions">
-      <button class="button primary" onclick="Actions.applyFleetDamage('${esc(kind)}','${esc(id)}',${heal ? -1 : 1})">${heal ? 'Apply heal' : 'Apply damage'}</button>
-      <button class="button secondary" onclick="Modal.close()">Cancel</button>
+      <button class="button primary" onclick="Actions.applyFleetDamage('${esc(kind)}','${esc(id)}',${heal ? -1 : 1})">${heal ? 'Repair' : 'Apply damage'}</button>
+      <button class="button secondary" onclick="Modal.dismiss()">Cancel</button>
     </div>`);
     setTimeout(() => document.getElementById('fleetDmgAmount')?.focus(), 60);
   };
@@ -469,12 +485,18 @@
     f.hp = Math.max(0, Math.min(Fleet.maxHp(f), before - Number(amount || 0)));
     Store.saveLocal();
     Render.fleet();
+    Fleet.repaintBattle();
     if (f.hp <= 0 && before > 0) App.toast('Flagship destroyed \u2014 the fleet loses its doctrine.');
     Fleet.queueCommit();
   };
   // Hits land in bursts during a round. Committing on every tap would spam the
   // log and the sync queue, so the durable write is debounced; saveLocal above
   // means nothing is lost if the tab closes first.
+  // v46.36: Ship › Battle › Fleet shows the hits too; without this it caught up only
+  // when the debounced commit below re-rendered everything.
+  Fleet.repaintBattle = function() {
+    if (typeof Battle !== 'undefined' && document.querySelector('#screen-overview .sbt-screen')) Battle.render();
+  };
   let commitTimer = null;
   Fleet.queueCommit = function() {
     clearTimeout(commitTimer);
