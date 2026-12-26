@@ -188,6 +188,7 @@ def main():
     check("the first question still finishes", results["first"][0] == 200, results["first"][:2])
     code, body, _ = call(bridge_port, "GET", "/health")
     check("nobody is named once it's free", body.get("asking") == "" and body.get("busy") is False, body)
+    check("health says how long an answer usually takes", isinstance(body.get("usual"), int), body)
     st = bridge.stats()
     check("today counts answered questions and waits, not who asked", st["questions"] == 2 and st["waited"] == 1
           and isinstance(st["usual"], int) and "Tamsin" not in json.dumps(bridge.today), st)

@@ -1,3 +1,33 @@
+# v47.2 — the Ask box, questions only
+
+Phase 4 of `design/structure/AI-ASSISTANT.md` (BUILD-PLAN A2). New files: `assets/js/134-ask-box.js`,
+`assets/css/76-ask-box.css`, `tools/v4702-check.py`. Codex Bridge 2.2.0: `/health` adds
+`usual` (the typical answer time, seconds); 132 reads it and exposes `AskBridge.asking()`
+and `AskBridge.usual()`.
+
+- The sparkle (`#cbAsk`, between Day and sync) shows once this device can reach a bridge;
+  from 900px it is the first row of 113's sidebar (`.dk-ask`). On a phone under 420px the
+  bar's square buttons shrink to 36px and Day drops its hourglass, so the campaign name
+  keeps its width.
+- The box (`#askSheet`): under the bar on a phone, a 420px panel on the right from 900px
+  (`.app` gets `margin-right: 420px`). Views: compose · asking · answer · asleep.
+- What is sent is `AskContext.gather()`; "Name an entry" offers `CodexMentions.targets()`
+  minus secrets, and a chip sends its type and id. Misspelt names still match (MiniSearch
+  fuzzy over the safe view only).
+- Nothing kept: closing clears the question and answer, except a question still being
+  answered, whose answer waits in memory (a brass dot) until the box reopens.
+- Busy: Ask greys to "Free in a moment", the text stays, `/health` every 3 s while open.
+  A 409 puts the question back. Stop waiting drops a late answer.
+- Escape peels a dialog opened from Read from first (capture listener), then the box;
+  device Back closes it (`App.backSteps`).
+
+## Gate
+
+- `python3 tools/v4702-check.py` — 124 ok at 390, 360 and 1280
+- v4700, v47001, v4701, v4507, v4509, v4605, v4258: 0 FAIL
+- v4508: 1 FAIL ("Transition was skipped"), the same on v47.1
+- `node tools/globals-check.js` clean; `python3 -m unittest bridge/test_bridge.py` 84 ok
+
 # v47.1 — the Ask box's safe view
 
 Phase 3 of `design/structure/AI-ASSISTANT.md`: what the AI may read. It is built and proved

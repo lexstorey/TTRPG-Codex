@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v47.1**.
+Current version: **web-v47.2**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -1801,6 +1801,16 @@ and markers come from 16's `codexConnectionData` and 13's `canViewMapPin` run th
 `asNobody` (App.isDM/currentRosterEntry swapped for a player told nothing, restored in
 `finally`) and are filtered again. **A field that holds DM-only text must never be added
 to `FIELDS`.**
+**v47.2 — the Ask box** (`134-ask-box.js`, `assets/css/76-ask-box.css`; AI-ASSISTANT phase 4,
+boards Ready/Running/Busy/Answer/Asleep/Desktop). `AskBox`: `#cbAsk` in the campaign bar (index.html,
+between `#cbAnchor` and `#syncPill`; hidden until `AskBridge.configured()`), `.dk-ask` prepended to
+113's `.dk-scroll` (re-added after each `DesktopShell.render`). `#askSheet` is fixed under the bar
+(z 149) on a phone, a 420px right panel (z 130, `.app` margin) from 900px. Views compose · asking ·
+answer · asleep. Named entries come from `CodexMentions.targets()` minus `secret === true`; what is
+sent is `AskContext.gather()`. Closing clears everything except a question in flight, whose answer
+waits in memory. While someone else is answered, `/health` every 3 s (bridge 2.2.0 adds `usual`).
+**Trap:** `Utils.jsArg` percent-encodes; an inline handler needs `decodeURIComponent(...)` around
+it (134's `arg`). `tools/v4702-check.py`.
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still
 built, but Alex no longer needs its link.
 

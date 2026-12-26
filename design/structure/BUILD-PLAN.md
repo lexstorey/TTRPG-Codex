@@ -79,7 +79,7 @@ Each step is one release with its own `tools/v47NN-check.py`. Phases are as in
 - **Done when:** the check seeds one of every kind of secret and finds none of them in
   `gather` output, for the DM and for a player. This must ship and pass before A2.
 
-### A2 · v47.2 — the Ask box, questions only (phase 4; boards Ready, Your question running, Someone else is asking, An answer, Asleep, Desktop)
+### A2 · v47.2 — the Ask box, questions only (phase 4; boards Ready, Your question running, Someone else is asking, An answer, Asleep, Desktop) — built 26 December
 
 - `134-ask-box.js`, `assets/css/76-ask-box.css`:
   - the sparkle button in the campaign bar (110), between Day and sync, and the first row
