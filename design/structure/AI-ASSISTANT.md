@@ -27,9 +27,19 @@ nothing exists in the app yet.
   graphics memory while it transcribes. Alex: it runs only now and then, so don't plan
   around it. Its lessons taken: keep slow work off the window's thread (the tray reads a
   cached state), and fail the build when a module isn't bundled (`--self-test`).
-- Still open: whether the PC sleeps, Tailscale account, who gets the Ask box first, real
-  example questions, whether Dave's own changes skip the queue (`AI-QUESTIONS.md` 17, 22,
-  25–28).
+- **Alex, later the same day:** keep the PC awake while the bridge runs (bridge 1.2.0
+  defaults `keep_awake` on). **Everyone** gets the Ask box; anyone can ask and request
+  changes, and every change waits in Pending changes for the DM, as planned. The DM's own
+  requests follow the plan too: a setting, off by default.
+- **Shared settings (v47.0.1).** One device sets up the bridge and shares it. The campaign
+  keeps it encrypted with the party password (`state.campaign.askBridge`), because the
+  campaign row is readable with the site's public key.
+- **The Ask button** is Lucide's `sparkles` icon (not the emoji): in the campaign bar on a
+  phone and the sidebar on a desktop, as phase 4 says. While the bridge is answering
+  anyone's question it reads "Answering a question" and nobody else can ask; people can
+  still open the box and type.
+- Still open: Tailscale account (`AI-QUESTIONS.md` 22); real example questions (27). The
+  checks use made-up ones until then.
 
 A plain-English Ask box in Codex+ that answers questions about the campaign and can
 propose changes, using a model that runs on Alex's desktop. It works only while that PC is

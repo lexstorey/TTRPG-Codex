@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v47.0**.
+Current version: **web-v47.0.1**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -1761,6 +1761,15 @@ error`. Settings › This device › Ask box is `AskBridge.section()`, called fr
 `cleanUrl` adds https:// and refuses plain http:// except localhost. **Trap:** 42's
 `:is(.screen) :is(p)` body size beats a one-class rule on a `<p>`; 61 uses `.st-ask .st-ask-hint`.
 `tools/v4700-check.py` (a fake bridge by `ctx.route`).
+**v47.0.1 — shared with the party** (132). `state.campaign.askBridge = {v, iv, ct, by, at}`:
+`{url, secret}` sealed with AES-GCM under PBKDF2-SHA256(party password, `codex-ask:<slug>`,
+250k). The key (raw, base64) is in `Campaign.localKey('codex-ask-key')`, learned by a wrapped
+`App.submitAccess` (preventDefault first: the hashing is async) or `AskBridge.unlock()`;
+the decrypted copy is in memory only (`shared`, `sharedState` none · locked · stale · ok,
+re-read by a `Render.all` wrapper keyed on the ciphertext). `read()` prefers the device's
+own. A wrapped `SettingsPages.savePassword` re-seals it under a new party password. Stop
+sharing: DM, dev or `by`. **Never put the bridge address or secret in state unsealed**: the
+row is readable with the public key. `tools/v47001-check.py`; `v4700` retargeted.
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still
 built, but Alex no longer needs its link.
 

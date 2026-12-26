@@ -77,7 +77,7 @@ def main():
         # 1
         r = pg.evaluate("""() => ({ label: [...document.querySelectorAll('.st-label')].some(l => l.textContent === 'Ask box'),
           url: !!document.getElementById('askUrl'), secret: document.getElementById('askSecret')?.type,
-          buttons: [...document.querySelectorAll('.st-ask .st-btn')].map(b => b.textContent) })""")
+          buttons: [...document.querySelectorAll('.st-ask-fields:not(.st-ask-party) .st-btn')].map(b => b.textContent) })""")
         s = status()
         check("1 the Ask box section is on This device", r["label"] and r["url"] and r["secret"] == "password", json.dumps(r))
         check("1 it starts not set up", s and s["state"] == "unset" and "Not set up" in s["text"], s)
@@ -106,7 +106,7 @@ def main():
         hit = bridge["hits"][-1] if bridge["hits"] else {}
         check("4 the health check carries the secret", hit.get("url") == "https://bridge.test/health" and hit.get("auth") == f"Bearer {SECRET}", hit)
         check("4 the status reads Ready · the model", status()["text"] == "Ready · qwen2.5:14b", status())
-        r = pg.evaluate("() => [...document.querySelectorAll('.st-ask .st-btn')].map(b => b.textContent)")
+        r = pg.evaluate("() => [...document.querySelectorAll('.st-ask-fields:not(.st-ask-party) .st-btn')].map(b => b.textContent)")
         check("4 Check now and Forget appear", r == ["Save", "Check now", "Forget"], r)
 
         # 5
