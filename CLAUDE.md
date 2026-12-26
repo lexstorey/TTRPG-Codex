@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v47.3**.
+Current version: **web-v47.4**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -1819,6 +1819,18 @@ up to four words, a first name or surname alone; never a secret or the DM's rost
 are sent as linked. The editor is redrawn only when the spotted set changes; the caret is kept by
 character count (`caretOf`/`placeCaret`). **Trap:** 42's `button{min-height:44px!important}`
 reaches the boxes; 76 overrides it. `tools/v4703-check.py`.
+**v47.4 — Pending changes** (`135-pending-changes.js`, `assets/css/77-pending-changes.css`; AI-ASSISTANT
+phase 5, board Pending changes). `state.pendingChanges` (id array): `{id, by, byName, at, request,
+status pending · approved · declined, decidedBy, decidedAt, reason, changes: [{type, id, field, before,
+after, mode set · append}]}`. `PendingChanges.add({request, changes: [{type, id, field, value}]})` is
+the only way in and drops a secret entry, a missing one, a field not in 135's `FIELDS` or a value
+that fails `valid()` (the forms' attitude/status lists, a place by name). Only `App.isDM()` decides:
+`page()` (66's `.tb-page`), Approve (stale check first: When asked · Now · Asked for), Edit then
+approve, Turn down (reason). Approval is one `Actions.commit("<DM> approved <name>'s change: …")`.
+Expiry 30 days pending, 7 decided, dropped on the next write. Counts: `App.watchList` (121's
+`openAlerts` now calls it), 111's Menu `dot('dm')`, 131's Players tab row. **A field added to
+`FIELDS` is a field anyone can ask to change; never add one that holds DM-only text.**
+`tools/v4704-check.py`.
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still
 built, but Alex no longer needs its link.
 

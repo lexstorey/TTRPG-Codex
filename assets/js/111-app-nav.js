@@ -215,6 +215,10 @@ const AppNav = (() => {
       const soon = (state.timeEvents || []).filter(e => !e.completed && Utils.n(e.day) >= day && Utils.n(e.day) <= day + 7);
       return soon.length ? `${soon.length} event${soon.length === 1 ? '' : 's'} this week` : '';
     }
+    if (groupId === 'dm' && typeof PendingChanges !== 'undefined') {
+      const n = PendingChanges.count();
+      return n ? `${n} change${n === 1 ? '' : 's'} waiting` : '';
+    }
     if (groupId === 'holdings' && App.bastionTurnDueToday && (state.fleet || []).length) {
       return App.bastionTurnDueToday().alreadyDue ? 'A bastion turn is due' : '';
     }

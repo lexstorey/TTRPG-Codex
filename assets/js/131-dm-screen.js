@@ -206,7 +206,7 @@
     const n = all().length, h = (state.plotHooks || []).length;
     const tabs = [['players', 'Players', ''], ['secrets', 'Every secret', n], ['hooks', 'Plot hooks', h]]
       .map(([id, label, count]) => `<button type="button" role="tab" aria-selected="${tab === id}" class="dm-tab${tab === id ? ' is-on' : ''}" onclick="DmScreen.tab('${id}')">${label}${count !== '' ? ` <span>${count}</span>` : ''}</button>`).join('');
-    const body = tab === 'secrets' ? secretsTab() : tab === 'hooks' ? hooksTab() : playersTab();
+    const body = tab === 'secrets' ? secretsTab() : tab === 'hooks' ? hooksTab() : (typeof PendingChanges !== 'undefined' ? PendingChanges.dmRow() : '') + playersTab();
     screen.innerHTML = `<div class="dm-screen"><div class="dm-tabs" role="tablist" aria-label="DM Screen">${tabs}</div><div class="dm-body">${body}</div></div>`;
     if (typeof Board !== 'undefined' && Board.bind) Board.bind();
   }
