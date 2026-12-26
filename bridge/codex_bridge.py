@@ -4,7 +4,7 @@ It listens on 127.0.0.1 only. Tailscale Funnel (or a Cloudflare Tunnel) puts an
 HTTPS address in front of it, so phones reach it without installing anything.
 
 Routes
-  GET  /health  -> {"ok", "model", "busy", "asking", "ollama", "version"}
+  GET  /health  -> {"ok", "model", "busy", "asking", "usual", "ollama", "version"}
   POST /ask     -> {"question", "asker", "entries": [...]} in,
                    {"answer", "used", "proposals"} out
 
@@ -35,7 +35,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSION = "2.1.0"
+VERSION = "2.2.0"
 
 DEFAULTS = {
     "port": 8765,
@@ -423,7 +423,7 @@ def make_handler(bridge: Bridge):
             bridge.ollama_state = status
             self.send_json(200, {"ok": status == "ready" and not bridge.busy, "model": bridge.cfg["model"],
                                  "busy": bridge.busy, "asking": bridge.asking if bridge.busy else "",
-                                 "ollama": status, "version": VERSION})
+                                 "usual": bridge.stats()["usual"], "ollama": status, "version": VERSION})
 
         def do_POST(self):
             if self.path.split("?")[0] != "/ask":

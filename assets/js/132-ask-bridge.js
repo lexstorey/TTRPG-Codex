@@ -114,8 +114,15 @@ window.AskBridge = (() => {
     return u.origin + u.pathname.replace(/\/+$/, '');
   }
 
+  // v47.2: who the bridge is answering (first name, from /health or a refused /ask) and how
+  // long an answer usually takes today (bridge 2.2+; null before).
+  let asking = '';
+  let usual = null;
+  let shown = '';
   function set(next, nextModel) {
-    const changed = next !== status || (nextModel ?? model) !== model;
+    const key = `${asking}|${usual}`;
+    const changed = next !== status || (nextModel ?? model) !== model || key !== shown;
+    shown = key;
     status = next;
     if (nextModel !== undefined) model = nextModel;
     if (changed) listeners.forEach(fn => { try { fn(status); } catch (e) { /* a listener never breaks the check */ } });
@@ -141,6 +148,8 @@ window.AskBridge = (() => {
         if (!r.ok) return set('off', '');
         const b = await r.json();
         const m = String(b.model || '');
+        asking = b.busy ? String(b.asking || '').slice(0, 40) : '';
+        usual = Number.isFinite(b.usual) && b.usual > 0 ? Math.round(b.usual) : null;
         if (b.ok) return set('ready', m);
         if (b.busy) return set('busy', m);
         set(b.ollama === 'no-model' ? 'nomodel' : 'noollama', m);
@@ -168,7 +177,7 @@ window.AskBridge = (() => {
       set('off', '');
       throw Object.assign(new Error('The PC didn’t answer. It may be asleep.'), { code: 'off' });
     }
-    if (r.status === 409) { set('busy'); throw Object.assign(new Error('Someone else’s question is being answered. Try again in a moment.'), { code: 'busy' }); }
+    if (r.status === 409) { const b = await r.json().catch(() => ({})); asking = String(b.asking || '').slice(0, 40); set('busy'); throw Object.assign(new Error('Someone else’s question is being answered. Try again in a moment.'), { code: 'busy' }); }
     if (r.status === 401) { set('secret', ''); throw Object.assign(new Error('The PC refused this device’s secret.'), { code: 'secret' }); }
     const body = await r.json().catch(() => ({}));
     if (!r.ok) throw Object.assign(new Error(body.error ? 'The PC said: ' + body.error + '.' : 'The PC couldn’t answer.'), { code: 'error' });
@@ -350,7 +359,7 @@ window.AskBridge = (() => {
   return {
     health, ask, save, forget, section, configured, share, unlock, stopSharing, source,
     shared: () => sharedState, refreshShared,
-    status: () => status, model: () => model, ready: () => status === 'ready' || status === 'busy',
+    status: () => status, model: () => model, asking: () => asking, usual: () => usual, ready: () => status === 'ready' || status === 'busy',
     onChange: fn => listeners.push(fn), cleanUrl
   };
 })();
