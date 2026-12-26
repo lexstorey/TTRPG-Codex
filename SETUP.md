@@ -1,3 +1,45 @@
+# v47.6 — bigger changes, and Codex Bridge 2.4.0
+
+AI-ASSISTANT phase 7 (BUILD-PLAN A5). Changed: `assets/js/134-ask-box.js`,
+`assets/js/135-pending-changes.js`, `assets/css/76-ask-box.css`, `assets/css/77-pending-changes.css`,
+`bridge/codex_bridge.py`, `bridge/rules.txt`, `bridge/test_bridge.py`, `tools/v4705-check.py`
+(retargeted: `changeable` now also has relationships); new `tools/v4706-check.py`.
+
+- **Two new kinds of change in 135.** `relate` (`field: 'relation:<role>'`, `target: {type, id}`)
+  and `create` (`type` quest or npc, `id: 'new'`, `fields`). Either stands alone in its request.
+- **Relationships and memberships** use `CodexRelations` (63, with 72's player/pc roles and 77's
+  extra roles): its `definitions` say which roles a type has and what each may point to. Checked
+  before queueing: the source and target exist, neither is secret, the target is not the DM's roster
+  row or the entry itself, the role exists, it is not already recorded, and it doesn't contradict
+  one that is (`CodexRelations.contradiction`). Approval calls `CodexRelations.change(source,
+  role, target, 'add')`, the Manage relationships editor's own path (canonical owner, single-holder
+  roles replaced, `CodexHistory`), with its commit relabelled "<DM> approved <name>'s change: …"
+  and the request marked approved in the same commit. A god's followers are not in
+  `CodexRelations`; they are added to `followerNpcIds` / `followerPlayerIds` as the god editor does.
+- **New quests and people.** Fields: a quest's title, status, location, giver, notes; a person's
+  name, job, race, location, attitude, notes. Lists are spelled as the forms have them, a place must
+  exist (else the field is left out), and a name already taken is refused. The DM's button is
+  **Check and add**: it opens the type's own editor (`Forms.quest` / `Forms.npc`) filled in. Save is
+  the type's own save; a wrapper on `Actions.commit` sees the new record and marks the request
+  approved in that commit, then shows the queue again. Cancel leaves it waiting.
+- **What the model is told.** `changeable` adds one line, `relation:<role>`, listing the roles by
+  what they may point to (an NPC has about 70 roles; one line keeps it near 1 KB an entry, not 6.7 KB).
+- **Bridge 2.4.0.** `rules.txt` explains relationships (value is the `type:id` of a sent entry)
+  and new entries (`id: "new"` with `fields`, quest or npc only). `clean_reply` keeps a new entry's
+  plain string fields, and drops a relationship whose value names an entry that wasn't sent. 134
+  checks the same again. Raising `VERSION` publishes `bridge-v2.4.0`.
+- **One Undo** takes back an approval and puts the request back to waiting (checked for a
+  relationship and a new quest).
+
+## Gate
+
+- `python3 tools/v4706-check.py` — 0 FAIL at 390, 360 and 1280; approved relationship, membership,
+  leader, god's follower and new quest each equal the same thing done by hand
+- v4705, v4704, v4703, v4702, v4701, v4700, v47001, v4258, v4605, v4634: 0 FAIL
+- `cd bridge && CODEX_BRIDGE_NO_CREDSTORE=1 python3 test_bridge.py` — all passed
+- `node tools/globals-check.js` clean
+- Not yet tried against the real model: how well qwen2.5 forms relationships and new entries is unmeasured.
+
 # v47.5 — suggested changes, and Codex Bridge 2.3.0
 
 AI-ASSISTANT phase 6 (BUILD-PLAN A4; board "An answer", the Suggested change card). Changed:

@@ -57,3 +57,9 @@
 .pq-dm { margin-bottom: 12px; }
 .pq-disc { flex: 0 0 auto; display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #f6ead0; color: #845c0f; }
 .pq-dm .dm-pill.is-hook { border: 1.5px solid #845c0f; color: #845c0f; }
+
+/* v47.6: a relationship that adds (no one replaced) and a new entry's fields. */
+.pq-plus { color: #845c0f; font-weight: 700; font-size: 17px; }
+.pq-new-fields { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0; font-size: 15px; }
+.pq-new-fields dt { color: #5c4a30; font-size: 13px; align-self: center; }
+.pq-new-fields dd { margin: 0; color: #231a10; font-weight: 600; overflow-wrap: anywhere; white-space: pre-line; }

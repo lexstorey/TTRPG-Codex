@@ -35,7 +35,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSION = "2.3.0"
+VERSION = "2.4.0"
 
 DEFAULTS = {
     "port": 8765,
@@ -82,6 +82,7 @@ REPLY_SCHEMA = {
                     "field": {"type": "string"},
                     "value": {"type": "string"},
                     "why": {"type": "string"},
+                    "fields": {"type": "object", "additionalProperties": {"type": "string"}},
                 },
                 "required": ["type", "id", "field", "value"],
             },
@@ -245,6 +246,9 @@ def clean_request(body: dict) -> dict:
     return {"question": q.strip(), "asker": str(asker)[:60], "entries": entries}
 
 
+NEW_TYPES = ("quest", "npc")
+
+
 def clean_reply(raw: str, entries: list) -> dict:
     """Parse the model's JSON and keep only what refers to entries that were sent."""
     try:
@@ -263,14 +267,36 @@ def clean_reply(raw: str, entries: list) -> dict:
         if known(u) and (u["type"], u["id"]) not in seen:
             seen.add((u["type"], u["id"]))
             used.append({"type": str(u["type"]), "id": str(u["id"])})
+
+    def sent_ref(value: object) -> bool:
+        # 2.4.0: a relationship's value is "type:id" of another entry that was sent.
+        t, _, i = str(value).partition(":")
+        return (t, i) in sent
+
+    def new_entry(item: object) -> bool:
+        # 2.4.0: a new quest or person, {id: "new", fields: {...}}; nothing else may be new.
+        return (isinstance(item, dict) and str(item.get("id")) == "new"
+                and str(item.get("type")) in NEW_TYPES and isinstance(item.get("fields"), dict))
+
     proposals = []
     for p in data.get("proposals") or []:
-        if known(p) and isinstance(p.get("field"), str) and p.get("value") is not None:
+        if new_entry(p):
+            fields = {str(k)[:30]: str(v)[:2000] for k, v in list(p["fields"].items())[:12]
+                      if isinstance(v, (str, int, float)) and str(v).strip()}
+            if not fields:
+                continue
+            item = {"type": str(p["type"]), "id": "new", "field": "new",
+                    "value": str(p.get("value") or "")[:200], "fields": fields}
+        elif known(p) and isinstance(p.get("field"), str) and p.get("value") is not None:
+            if p["field"].startswith("relation:") and not sent_ref(p["value"]):
+                continue
             item = {"type": str(p["type"]), "id": str(p["id"]),
                     "field": p["field"][:60], "value": str(p["value"])[:2000]}
-            if isinstance(p.get("why"), str) and p["why"].strip():
-                item["why"] = p["why"].strip()[:200]  # 2.3.0: one line for the DM
-            proposals.append(item)
+        else:
+            continue
+        if isinstance(p.get("why"), str) and p["why"].strip():
+            item["why"] = p["why"].strip()[:200]  # 2.3.0: one line for the DM
+        proposals.append(item)
     return {"answer": data["answer"].strip()[:MAX_ANSWER], "used": used, "proposals": proposals[:MAX_PROPOSALS]}
 
 
