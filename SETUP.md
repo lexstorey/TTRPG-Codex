@@ -1,3 +1,38 @@
+# Codex Bridge 2.1.0 — backups of the campaign
+
+Alex: "auto backup the stuff to the bridge in a reasonable system that won't cause too much
+load". The bridge reads the campaign from Supabase itself, with the site's public key and
+read only, so it costs the phones nothing.
+
+- **Load:** every 30 minutes it reads only each campaign's last save time. It downloads a
+  campaign only when that has changed, and at most once an hour. Each picture the
+  campaign uses is downloaded once. A restart doesn't download anything again.
+- **Kept:** every copy from 2 days, then daily for 30 days, then weekly for 26 weeks. The
+  last copy is never deleted, and pictures nothing kept uses are removed.
+- **Restore:** a copy is the app's own backup file (Settings › Backups › import). **Make a
+  restore file** writes the newest copy with its pictures inside, for when Supabase's
+  pictures are gone too.
+- **The window:** a Backups card (last copy, how many kept, Back up now, Make a restore
+  file, Open folder) and a Back up the campaign switch.
+- Only `bridge/` changes. The site stays v47.0.1, and installed 2.0.0 copies update
+  themselves.
+
+## Gate
+
+- `bridge/test_bridge.py`: 83 pass. 23 are new, run against a fake Supabase that counts
+  requests:
+  - a check with nothing changed is one small request;
+  - a change within the hour waits; Back up now doesn't;
+  - pictures are fetched once; a picture that can't be fetched doesn't stop the backup;
+  - trash and deleted rows are skipped, and stay skipped after a restart;
+  - only the public key is sent;
+  - the keep rules hold over 400 days of copies;
+  - the restore file puts pictures where the app's import reads them;
+  - switched off, it asks nothing.
+- `--self-test` passes. Both window screens with the Backups card were rendered and checked.
+- Not tested here: real Supabase, because `supabase.co` is blocked from this sandbox. The
+  requests are the app's own: the same table, columns, bucket and key.
+
 # Codex Bridge 2.0.0 — the window, the installer, updates
 
 Track B1 of `design/structure/BUILD-PLAN.md`, from the "Bridge on the PC" boards and the

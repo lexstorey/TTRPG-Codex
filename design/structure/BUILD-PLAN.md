@@ -51,7 +51,18 @@ From the "Bridge on the PC" boards, plus the LectureWeave+ lessons:
 The workflow covers the first two on a clean Windows. The update path is proved against a
 fake GitHub, and the first real update will be 2.0.1.
 
-### B2 · bridge 2.0.x — after Alex runs it
+### B1.1 · bridge 2.1.0 — backups of the campaign (built 26 December)
+
+Alex: "auto backup the stuff to the bridge in a reasonable system that won't cause too much
+load". `bridge_backup.py` reads Supabase with the site's public key, read only. It checks
+the save time every 30 minutes, downloads the campaign only when that changed (at most
+hourly), and downloads each picture once. It keeps all copies for 2 days, daily for 30,
+weekly for 26 weeks. The files are the app's backup format, and Make a restore file
+embeds the pictures. Backups never reach the model. A history table inside Supabase was
+the alternative. It shares Supabase's failure modes, so it waits unless restores without
+the PC are wanted.
+
+### B2 · bridge 2.x — after Alex runs it
 
 - Fix what the first real run shows (Funnel wording, Ollama paths, SmartScreen).
 - Sign the exe only if SmartScreen becomes a real nuisance. A certificate costs money

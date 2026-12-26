@@ -35,7 +35,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSION = "2.0.0"
+VERSION = "2.1.0"
 
 DEFAULTS = {
     "port": 8765,
@@ -49,6 +49,8 @@ DEFAULTS = {
     "sounds": False,       # a tone when it comes on or goes off
     "auto_update": True,   # download and install new versions when idle
     "setup_done": False,   # the first-run guide shows until this is set
+    "backups": True,       # copies of the campaign on this PC (bridge_backup.py)
+    "backup_folder": "",   # empty: backups\ in the settings folder
 }
 
 MAX_BODY = 256 * 1024
@@ -651,7 +653,9 @@ def self_test() -> int:
     if sparkle_picture("ready").size != (64, 64):
         return 4
     import tkinter  # noqa: F401
-    import bridge_secret, bridge_setup, bridge_update, bridge_window  # noqa: F401,E401
+    import bridge_backup, bridge_secret, bridge_setup, bridge_update, bridge_window  # noqa: F401,E401
+    if not bridge_backup.SUPABASE_KEY.startswith("sb_publishable_"):
+        return 6  # only ever the site's public key
     if bridge_update.parse_version(VERSION) is None:
         return 5
     return 0
@@ -681,6 +685,9 @@ def main(argv: list[str] | None = None) -> None:
     serve(bridge)
     bridge.watch(funnel=not args.no_tray)
     keep_awake(bool(cfg.get("keep_awake")))
+    import bridge_backup
+    backups = bridge_backup.Backups(cfg, base_dir)
+    backups.run()
     if args.no_tray:
         if sys.stdout:  # a windowed exe has no console
             print(f"Codex+ bridge {VERSION} on http://127.0.0.1:{cfg['port']} · model {cfg['model']}", flush=True)
@@ -694,7 +701,7 @@ def main(argv: list[str] | None = None) -> None:
     import bridge_window
     updater = bridge_update.Updater(bridge, VERSION)
     win = bridge_window.Window(bridge, updater, VERSION, save_config, start_with_windows, keep_awake, base_dir,
-                              picture=sparkle_picture)
+                              picture=sparkle_picture, backups=backups)
     icon = run_tray(bridge, open_window=win.show_soon, quit_all=win.quit_soon)
     updater.quit = win.quit_soon
     updater.run()

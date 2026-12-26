@@ -27,7 +27,7 @@ GREEN, AMBER, RED, GREY = "#2f6b3e", "#845c0f", "#8a2f20", "#5c4a30"
 DOT = {"ready": "#3c8f55", "busy": "#e0a43a", "problem": "#a33a2a", "setup": "#845c0f"}
 OLLAMA_URL = "https://ollama.com/download"
 TAILSCALE_URL = "https://tailscale.com/download"
-W, H = 520, 800
+W, H = 520, 900
 
 
 def clock(t) -> str:
@@ -35,7 +35,7 @@ def clock(t) -> str:
 
 
 class Window:
-    def __init__(self, bridge, updater, version, save_config, start_with_windows, keep_awake, base_dir, picture=None):
+    def __init__(self, bridge, updater, version, save_config, start_with_windows, keep_awake, base_dir, picture=None, backups=None):
         self.bridge, self.updater, self.version = bridge, updater, version
         self.save_config, self.start_with_windows = save_config, start_with_windows
         self.keep_awake, self.base_dir, self.picture = keep_awake, base_dir, picture
@@ -45,6 +45,9 @@ class Window:
         self.vars: dict = {}
         self.pull = {"active": False, "done": 0, "total": 0, "error": ""}
         self.busy_action = ""  # "ollama" · "funnel" while a fix runs
+        self.backups = backups
+        if backups:
+            backups.listeners.append(lambda: self.q.put(("refresh",)))
         bridge.listeners.append(lambda _s: self.q.put(("refresh",)))
         updater.listeners.append(lambda: self.q.put(("refresh",)))
 
@@ -257,7 +260,8 @@ class Window:
     def signature(self):
         b, u = self.bridge, self.updater
         return (self.mode(), b.ollama_state, tuple(sorted(b.funnel.items())), self.pull["active"], self.pull["error"],
-                self.busy_action, u.state, bool(b.last_answer_at), bool(b.cfg.get("setup_done")))
+                self.busy_action, u.state, bool(b.last_answer_at), bool(b.cfg.get("setup_done")),
+                (self.backups.state, self.backups.message) if self.backups else None)
 
     def refresh(self, force=False):
         if not self.root:
@@ -391,6 +395,63 @@ class Window:
                     lambda: c.get("auto_update", True), setter("auto_update"))
         self.switch(page, "Play a sound", "When it comes on or goes off",
                     lambda: c.get("sounds"), setter("sounds"))
+        if self.backups:
+            self.switch(page, "Back up the campaign", "Copies on this PC; restore them in Codex+",
+                        lambda: c.get("backups", True), setter("backups", lambda v: self.refresh(force=True)))
+
+    def backup_card(self, page):
+        bk = self.backups
+        if not bk:
+            return
+        c = self.card(page, pad=12)
+        c.pack(fill="x", pady=(10, 0))
+        top = tk.Frame(c, bg=CARD)
+        top.pack(fill="x")
+        self.L(top, "Backups of the campaign", "label", MUTED).pack(side="left")
+        on = self.bridge.cfg.get("backups", True)
+        sm = bk.summary()
+        if not on:
+            line, colour = "Off. Nothing is copied to this PC.", MUTED
+        elif bk.state == "failed":
+            line, colour = bk.message, RED
+        elif bk.state in ("checking", "saving"):
+            line, colour = bk.message + "…", MUTED
+        elif sm["kept"]:
+            line = f"Last copy {clock(time.localtime(sm['latest']))} · {sm['kept']} kept"
+            if bk.message and bk.state == "ok":
+                line += f" · {bk.message.lower()}" if bk.message != "Up to date" else " · up to date"
+            colour = INK
+        else:
+            line, colour = "The first copy is made a minute or two after the bridge starts.", MUTED
+        self.L(c, line, "body", colour, wrap=460).pack(anchor="w", pady=(4, 8))
+        row = tk.Frame(c, bg=CARD)
+        row.pack(fill="x")
+        busy = bk.state in ("checking", "saving")
+        self.B(row, "Back up now", self.backup_now, state="disabled" if busy or not on else "normal").pack(side="left")
+        self.B(row, "Make a restore file", self.restore_file,
+               state="normal" if sm["kept"] and not busy else "disabled").pack(side="left", padx=6)
+        self.B(row, "Open folder", self.open_backups).pack(side="left")
+
+    def backup_now(self):
+        threading.Thread(target=lambda: self.backups.run_once(force=True), daemon=True).start()
+
+    def restore_file(self):
+        def run():
+            try:
+                f = self.backups.restore_file()
+                self.backups._set("ok", f"Restore file made: {f.name}" if f else "No copy to make it from yet")
+                if f:
+                    self.later(lambda: self.open_path(f.parent))
+            except Exception as err:
+                self.backups._set("failed", f"Couldn't make the restore file: {str(err)[:60]}")
+        threading.Thread(target=run, daemon=True).start()
+
+    def open_backups(self):
+        self.open_path(self.backups.folder())
+
+    def open_path(self, path):
+        if sys.platform == "win32":
+            os.startfile(str(path))  # type: ignore[attr-defined]
 
     def footer(self, page, text):
         f = tk.Frame(page, bg=PAGE)
@@ -411,6 +472,7 @@ class Window:
         self.checklist(page)
         self.rule(page)
         self.switches(page)
+        self.backup_card(page)
         last = clock(b.last_answer_at)
         self.footer(page, (f"Last answered {last} · " if last else "") + f"version {self.version}")
 
@@ -465,6 +527,7 @@ class Window:
         self.L(page, "It checks again every 15 seconds and goes back to Ready by itself.", "body", MUTED, wrap=470).pack(anchor="w")
         self.rule(page)
         self.copyrow(page, "Address for Codex+", b.funnel.get("address", ""))
+        self.backup_card(page)
         self.footer(page, f"version {self.version}")
 
     def build_setup(self, page):

@@ -11,6 +11,9 @@ The version lives in three places that always agree: `assets/js/00-config.js`,
 
 ## Recent releases
 
+- **Codex Bridge 2.1.0 — backups.** The bridge keeps dated copies of the campaign on the PC,
+  checking every 30 minutes and downloading only what changed; restore one with the app's
+  import.
 - **Codex Bridge 2.0.0 (the PC side).** A window that walks through setup and shows who is
   waiting, an installer that keeps the bridge up to date by itself, and the secret kept in
   Windows Credential Manager. The site is unchanged.
