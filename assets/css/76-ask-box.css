@@ -231,3 +231,8 @@ body.ask-open { overflow: hidden; }
 #askSheet .ak-mine-tag.is-no { background: #efe0d6; color: #8a2c1f; }
 #askSheet .ak-mine-tag.is-wait { background: #efe4c3; color: #5c4a30; }
 .st-ask-direct { margin-top: 10px; }
+
+/* v47.6: a suggested new quest or person. */
+#askSheet .ak-new-fields { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0; font-size: 15px; }
+#askSheet .ak-new-fields dt { color: #5c4a30; font-size: 13px; align-self: center; }
+#askSheet .ak-new-fields dd { margin: 0; color: #231a10; font-weight: 600; overflow-wrap: anywhere; white-space: pre-line; }

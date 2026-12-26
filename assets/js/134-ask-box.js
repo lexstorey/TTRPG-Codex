@@ -413,29 +413,50 @@ const AskBox = (() => {
     if (typeof PendingChanges === 'undefined' || !Array.isArray(list)) return [];
     const out = [];
     list.slice(0, 10).forEach(p => {
-      if (!p || typeof p !== 'object' || !sent.has(`${p.type}:${p.id}`)) return;
-      const field = FIELD_ALIAS[String(p.field || '').trim().toLowerCase()];
-      const c = field && PendingChanges.prepare({ type: String(p.type), id: String(p.id), field, value: p.value });
-      if (!c || out.some(x => x.c.type === c.type && x.c.id === c.id && x.c.field === c.field)) return;
+      if (!p || typeof p !== 'object') return;
+      const raw = String(p.field || '').trim();
+      let c = null;
+      if (String(p.id) === 'new') {
+        // v47.6: a new quest or person; nothing about it was sent, so it can't name a secret by id.
+        c = PendingChanges.prepare({ type: String(p.type), id: 'new', fields: p.fields });
+      } else {
+        if (!sent.has(`${p.type}:${p.id}`)) return;
+        if (/^relation:/i.test(raw)) {
+          // v47.6: a relationship or membership, to another entry that was sent.
+          if (!sent.has(String(p.value || '').trim())) return;
+          c = PendingChanges.prepare({ type: String(p.type), id: String(p.id), field: `relation:${raw.slice(9).trim()}`, value: String(p.value).trim() });
+        } else {
+          const field = FIELD_ALIAS[raw.toLowerCase()];
+          c = field && PendingChanges.prepare({ type: String(p.type), id: String(p.id), field, value: p.value });
+        }
+      }
+      if (!c || out.some(x => x.c.type === c.type && x.c.id === c.id && x.c.field === c.field && x.c.after === c.after)) return;
       out.push({ c, why: String(p.why || '').trim().slice(0, 200), state: 'new' });
     });
     return out;
   }
   function changeCard(x, i) {
-    const r = CodexEntries.get(x.c.type, x.c.id);
-    if (!r) return '';
-    const label = PendingChanges.spec(x.c.type, x.c.field)?.label || x.c.field;
-    const name = CodexEntries.name(x.c.type, r);
-    const what = x.c.mode === 'append'
+    const isNew = x.c.mode === 'create';
+    const r = isNew ? null : CodexEntries.get(x.c.type, x.c.id);
+    if (!r && !isNew) return '';
+    const label = PendingChanges.labelOf(x.c);
+    const name = isNew ? x.c.after : CodexEntries.name(x.c.type, r);
+    const sp = isNew ? PendingChanges.NEW[x.c.type] : null;
+    const what = isNew
+      ? `<dl class="ak-new-fields">${Object.keys(sp.fields).filter(k => x.c.fields[k] && k !== sp.name).map(k => `<dt>${esc(sp.fields[k][0])}</dt><dd>${esc(x.c.fields[k])}</dd>`).join('')}</dl>`
+      : x.c.mode === 'append'
       ? `<p class="ak-add">${esc(x.c.after)}</p><small class="ak-hint">Added to the end of the notes.</small>`
+      : x.c.mode === 'relate' && !x.c.before
+      ? `<div class="ak-swap"><span class="ak-arrow" aria-label="adds">+</span><span class="ak-new">${esc(x.c.after)}</span></div>`
       : `<div class="ak-swap"><span class="ak-old">${esc(x.c.before || 'not set')}</span><span class="ak-arrow" aria-label="becomes">→</span><span class="ak-new">${esc(x.c.after)}</span></div>`;
     const direct = PendingChanges.directOn();
     const foot = x.state === 'sent' ? `<p class="ak-sent" role="status">${icon('check', 16)}Sent to the DM. It waits in Pending changes until they decide.</p>`
       : x.state === 'done' ? `<p class="ak-sent" role="status">${icon('check', 16)}Changed, like any edit, with Undo.</p>`
+      : x.state === 'opened' ? `<p class="ak-sent" role="status">${icon('check', 16)}The editor is open, filled in. Save it to add the ${esc(sp ? sp.noun : 'entry')}.</p>`
       : x.state === 'gone' ? `<p class="ak-sent is-gone" role="status">That already changed, so there’s nothing to send.</p>`
       : `<div class="ak-change-acts"><button type="button" class="ak-send" onclick="AskBox.sendChange(${i})">${direct ? 'Make the change' : 'Send to the DM'}</button><button type="button" class="ak-quiet" onclick="AskBox.leaveChange(${i})">Leave it</button></div>`;
     return `<section class="ak-change" aria-label="Suggested change"><h3 class="ak-label">Suggested change</h3>
-      <b class="ak-change-what">${esc(name)} · ${esc(label)}</b>${what}
+      <b class="ak-change-what">${isNew ? `${esc(label)}: ${esc(name)}` : `${esc(name)} · ${esc(label)}`}</b>${what}
       ${x.why ? `<p class="ak-why">${esc(x.why)}</p>` : ''}${foot}</section>`;
   }
   function answered() {
@@ -575,11 +596,11 @@ const AskBox = (() => {
   async function sendChange(i) {
     const x = answer && answer.changes && answer.changes[i];
     if (!x || x.state !== 'new' || typeof PendingChanges === 'undefined') return;
-    const req = { request: x.why || answer.question, changes: [{ type: x.c.type, id: x.c.id, field: x.c.field, value: x.c.after }] };
+    const req = { request: x.why || answer.question, changes: [{ type: x.c.type, id: x.c.id, field: x.c.field, value: x.c.after, target: x.c.target, fields: x.c.fields }] };
     const direct = PendingChanges.directOn();
     x.state = 'busy';
     const p = direct ? await PendingChanges.direct(req) : await PendingChanges.add(req);
-    x.state = p ? (direct ? 'done' : 'sent') : 'gone';
+    x.state = p ? (direct ? (x.c.mode === 'create' ? 'opened' : 'done') : 'sent') : 'gone';
     paint();
   }
   function leaveChange(i) {

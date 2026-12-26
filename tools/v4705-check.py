@@ -109,7 +109,7 @@ def run(width, height, first):
         # 1
         mira = ent.get("npc:n1", {})
         ch = mira.get("changeable", {})
-        check(f"1 the entry says what may change {tag}", set(ch) == {"attitude", "status", "job", "location", "notes"} and "Friendly" in ch.get("attitude", ""), ch)
+        check(f"1 the entry says what may change {tag}", {k for k in ch if not k.startswith("relation:")} == {"attitude", "status", "job", "location", "notes"} and "Friendly" in ch.get("attitude", ""), ch)
         check(f"1 a place says only notes {tag}", ent.get("location:l1", {}).get("changeable", {}).keys() == {"notes"} if "location:l1" in ent else True, ent.get("location:l1"))
         check(f"1 no secret is sent {tag}", "npc:n2" not in ent and "Orsolya" not in json.dumps(body))
 

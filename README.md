@@ -4,22 +4,23 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v47.5**
+**Current version: web-v47.6**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v47.6 — Bigger changes.** The Ask box can now suggest a relationship ("Mira is Brin's
+  sister"), a membership (an organisation, a ship's crew, a god's followers) and a new quest or
+  person. Each waits for the DM like any other change; approving does exactly what doing it by
+  hand does. Needs Codex Bridge 2.4.0.
 - **v47.5 — Suggested changes.** When you ask the Ask box for a change, it shows the change
   (old → new, and why) with Send to the DM · Leave it. Only allowed fields and valid values
   get through. You see when the DM approves or turns it down. Needs Codex Bridge 2.3.0 for the "why".
 - **v47.4 — Pending changes.** The DM's queue for changes someone asks for: Approve, Edit
   then approve, or Turn down, with Undo and a line in What changed. A change made since the
   request shows what it is now and asks again. Shown on Things to watch, Menu and the DM Screen.
-- **v47.3 — Names as you type.** The Ask box boxes each name it recognises, with the
-  entry's picture, even misspelt ("smesa farewind" → Smessa Fairwind); tap a box to pick
-  another entry or leave it as words. Secrets are never guessed.
 
 ## Deploying (the zip for Cloudflare)
 

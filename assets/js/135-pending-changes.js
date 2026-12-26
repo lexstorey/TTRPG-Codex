@@ -7,6 +7,15 @@
     { id, by, byName, at, request, status: pending · approved · declined,
       decidedBy, decidedAt, reason,
       changes: [{ type, id, field, before, after, mode }] }   mode 'append' for notes.
+  v47.6 adds two modes (AI-ASSISTANT phase 7):
+    relate  { field: 'relation:<role>', target: {type, id} } — approval calls
+            CodexRelations.change(source, role, target, 'add'), the Manage relationships
+            editor's own path; a god's followers (not in CodexRelations) are added as the
+            god editor stores them (followerNpcIds / followerPlayerIds).
+    create  { type: quest | npc, id: 'new', fields } — approval opens that type's own
+            editor filled in; the DM's Save is the type's own save, and the request is
+            marked approved inside that same commit (one Undo).
+  A relate or create change is always alone in its request.
 
   Nothing here asks the model. PendingChanges.add() is the one way in (the Ask box uses it
   from v47.5); only the DM (or dev mode) approves, edits then approves, or turns down.
@@ -61,6 +70,86 @@
     return hit ? hit.name : '';
   };
 
+  // --- relationships, memberships, new entries (v47.6) -----------------------------------
+  const R = () => (typeof CodexRelations !== 'undefined' ? CodexRelations : null);
+  const RELATE_TYPES = ['npc', 'ship', 'org', 'quest', 'god'];
+  const GOD_FOLLOWER = { label: 'Follower', inverse: 'Follows', targets: ['npc', 'player'] };
+  function roleDef(type, role) {
+    if (type === 'god') return role === 'follower' ? GOD_FOLLOWER : null;
+    const rel = R();
+    return RELATE_TYPES.includes(type) && rel && rel.definitions[type] ? rel.definitions[type][role] || null : null;
+  }
+  const roleOf = field => (/^relation:/.test(str(field)) ? str(field).slice(9) : '');
+  const isDmRow = (type, r) => type === 'player' && r && r.role === 'dm';
+  const keyOf = ref => `${ref.type}:${ref.id}`;
+  // "npc:n3", or a bare id that only one allowed type has.
+  function targetRef(value, types) {
+    const v = str(value).trim();
+    const m = v.match(/^([a-zA-Z]+):(.+)$/);
+    if (m && types.includes(m[1])) return { type: m[1], id: m[2] };
+    const hits = types.map(t => (record(t, v) ? { type: t, id: v } : null)).filter(Boolean);
+    return hits.length === 1 ? hits[0] : null;
+  }
+  // Who holds a single-holder role now (a ship's captain, an org's leader, a quest's giver).
+  function holder(type, r, role) {
+    const d = roleDef(type, role);
+    if (!d || !d.field || d.many) return '';
+    let ref = null;
+    if (d.field === 'captain' || d.field === 'commodore') ref = r[`${d.field}NpcId`] ? { type: 'npc', id: r[`${d.field}NpcId`] } : r[`${d.field}PlayerId`] ? { type: 'player', id: r[`${d.field}PlayerId`] } : null;
+    else if (d.field === 'giverRef') ref = r.giverRef || null;
+    else if (r[d.field]) ref = { type: d.targets[0], id: r[d.field] };
+    const t = ref && record(ref.type, ref.id);
+    return t ? nameOf(ref.type, t) : (d.field === 'giverRef' ? str(r.giver) : '');
+  }
+  function alreadyRelated(src, role, target) {
+    if (src.type === 'god') {
+      const g = record('god', src.id);
+      const key = target.type === 'player' ? 'followerPlayerIds' : 'followerNpcIds';
+      return !!g && (g[key] || []).map(String).includes(String(target.id));
+    }
+    const rel = R();
+    try { return rel.forRef(src).some(f => f.role === role && [keyOf(f.source), keyOf(f.target)].includes(keyOf(target)) && [keyOf(f.source), keyOf(f.target)].includes(keyOf(src))); } catch (e) { return false; }
+  }
+  function prepareRelate(ch) {
+    const role = roleOf(ch.field);
+    const d = roleDef(ch.type, role);
+    const src = record(ch.type, ch.id);
+    if (!d || !src || src.secret === true) return null;
+    const ref = targetRef(ch.target ? keyOf(ch.target) : (ch.value != null ? ch.value : ch.after), d.targets);
+    const t = ref && record(ref.type, ref.id);
+    if (!t || t.secret === true || isDmRow(ref.type, t) || keyOf(ref) === keyOf({ type: ch.type, id: src.id })) return null;
+    if (!CodexEntries.visible(ref.type, t)) return null;
+    const source = { type: ch.type, id: String(src.id) }, target = { type: ref.type, id: String(t.id) };
+    if (alreadyRelated(source, role, target)) return null;
+    const rel = R();
+    if (ch.type !== 'god' && rel && rel.contradiction && rel.contradiction(source, role, target)) return null;
+    return { type: ch.type, id: source.id, field: `relation:${role}`, target, before: holder(ch.type, src, role), after: nameOf(ref.type, t), mode: 'relate' };
+  }
+
+  const NEW = {
+    quest: { form: 'quest', name: 'title', noun: 'quest', fields: { title: ['Title', 'text', 'qTitle'], status: ['Status', 'questStatus', 'qStatus'], location: ['Location', 'place', 'qLocation'], giver: ['Given by', 'text', 'qGiver'], notes: ['Notes', 'text', 'qNotes'] } },
+    npc: { form: 'npc', name: 'name', noun: 'person', fields: { name: ['Name', 'text', 'nName'], job: ['Role', 'text', 'nJob'], race: ['Race', 'text', 'nRace'], location: ['Location', 'place', 'nLocation'], attitude: ['Attitude', 'attitude', 'nAttitude'], notes: ['Notes', 'text', 'nNotes'] } }
+  };
+  const taken = (type, name) => CodexEntries.records(type).some(r => str(nameOf(type, r)).trim().toLowerCase() === str(name).trim().toLowerCase());
+  function prepareCreate(ch) {
+    const spec = NEW[ch.type];
+    if (!spec || !ch.fields || typeof ch.fields !== 'object') return null;
+    const fields = {};
+    Object.keys(spec.fields).forEach(k => {
+      const [, kind] = spec.fields[k];
+      const v = str(ch.fields[k]).trim();
+      if (!v) return;
+      if (kind === 'text') fields[k] = v.slice(0, k === 'notes' ? 2000 : 120);
+      else if (kind === 'place') { const pl = placeName(v); if (pl) fields[k] = pl; }
+      else { const hit = (listFor(kind) || []).find(o => o.toLowerCase() === v.toLowerCase()); if (hit) fields[k] = hit; }
+    });
+    const name = fields[spec.name];
+    if (!name || taken(ch.type, name)) return null;
+    return { type: ch.type, id: 'new', field: 'new', fields, before: '', after: name, mode: 'create' };
+  }
+  const labelOf = c => c.mode === 'relate' ? (roleDef(c.type, roleOf(c.field))?.label || 'Relationship')
+    : c.mode === 'create' ? `New ${NEW[c.type]?.noun || 'entry'}` : (spec(c.type, c.field)?.label || c.field);
+
   // A value checked against its field: the canonical spelling, or null when it can't be used.
   function valid(type, field, value) {
     const s = spec(type, field);
@@ -72,7 +161,7 @@
     const hit = (listFor(s.kind) || []).find(o => o.toLowerCase() === v.toLowerCase());
     return hit || null;
   }
-  const current = (r, c) => str(r ? r[c.field] : '');
+  const current = (r, c) => c.mode === 'relate' ? holder(c.type, r, roleOf(c.field)) : str(r ? r[c.field] : '');
   const isStale = (r, c) => current(r, c).trim() !== str(c.before).trim();
   const appended = (now, add) => (str(now).trim() ? `${str(now).replace(/\s+$/, '')}\n\n${add}` : add);
 
@@ -82,6 +171,8 @@
   // valid and not what it already is. Returns {type, id, field, before, after, mode} or null.
   function prepare(ch) {
     if (!ch) return null;
+    if (str(ch.id) === 'new' || ch.mode === 'create') return prepareCreate(ch);
+    if (roleOf(ch.field) || ch.mode === 'relate') return prepareRelate(ch);
     const r = record(ch.type, ch.id);
     if (!r || r.secret === true) return null;
     const s = spec(ch.type, ch.field);
@@ -95,9 +186,11 @@
     const clean = [];
     (changes || []).forEach(ch => {
       const c = prepare(ch);
-      if (c && !clean.some(x => x.type === c.type && x.id === c.id && x.field === c.field)) clean.push(c);
+      if (c && !clean.some(x => x.type === c.type && x.id === c.id && x.field === c.field && keyOf(x.target || {}) === keyOf(c.target || {}))) clean.push(c);
     });
-    return clean;
+    // A relationship or a new entry is saved by its own path, so it stands alone.
+    const own = clean.find(c => c.mode === 'relate' || c.mode === 'create');
+    return own ? [own] : clean;
   }
   // What the model is told it may change on an entry (sent with the entry; the lists are public).
   function changeable(type) {
@@ -108,6 +201,14 @@
       const kind = f[k][1] || 'text';
       out[k] = kind === 'append' ? 'a line to add to the end' : kind === 'place' ? 'the name of a place' : kind === 'text' ? 'short text' : `one of ${(listFor(kind) || []).join(', ')}`;
     });
+    // v47.6: relationships and memberships, as "relation:<role>" with a sent entry's type:id.
+    const rel = R();
+    const roles = type === 'god' ? { follower: GOD_FOLLOWER } : (RELATE_TYPES.includes(type) && rel ? rel.definitions[type] || {} : {});
+    // One compact line (an NPC has some 70 roles): roles grouped by what they may point to.
+    const groups = {};
+    Object.keys(roles).forEach(role => { const t = roles[role].targets.join(', '); (groups[t] = groups[t] || []).push(role); });
+    const lines = Object.keys(groups).map(t => `${groups[t].join(', ')} → the type:id of a sent ${t.replace(/, ([^,]*)$/, ' or $1')}`);
+    if (lines.length) out['relation:<role>'] = `<role> is one of: ${lines.join('; ')}`;
     return out;
   }
   // The DM may let their own requests skip the queue (state.campaign.askDirect, off by default).
@@ -128,7 +229,9 @@
   function summary(p) {
     const c = p.changes[0];
     if (!c) return 'nothing';
+    if (c.mode === 'create') return `New ${NEW[c.type]?.noun || 'entry'}: ${c.after}`;
     const r = record(c.type, c.id);
+    if (c.mode === 'relate') return `${r ? nameOf(c.type, r) : 'an entry'} · ${labelOf(c)}: ${c.after}`;
     const s = spec(c.type, c.field);
     const head = `${r ? nameOf(c.type, r) : 'an entry'} · ${s ? s.label : c.field}`;
     return p.changes.length > 1 ? `${head} and ${p.changes.length - 1} more` : head;
@@ -149,6 +252,14 @@
     return `<span class="pq-face" aria-hidden="true">${esc(str(p.byName).slice(0, 1).toUpperCase() || '?')}</span>`;
   }
   function changeHtml(c, r, named = true) {
+    if (c.mode === 'create') {
+      const sp = NEW[c.type];
+      return `<dl class="pq-new-fields">${Object.keys(sp.fields).filter(k => c.fields[k]).map(k => `<dt>${esc(sp.fields[k][0])}</dt><dd>${esc(c.fields[k])}</dd>`).join('')}</dl><small class="pq-hint">Approving opens the ${esc(sp.noun)} editor filled in, to check and save.</small>`;
+    }
+    if (c.mode === 'relate') {
+      const head = !named ? '' : `<b class="pq-what">${esc(r ? nameOf(c.type, r) : 'An entry that is gone')} · ${esc(labelOf(c))}</b>`;
+      return `${head}<div class="pq-swap">${c.before ? `<span class="pq-old">${esc(c.before)}</span><span class="pq-arrow" aria-label="becomes">→</span>` : '<span class="pq-plus" aria-label="adds">+</span>'}<span class="pq-new">${esc(c.after)}</span></div>`;
+    }
     const s = spec(c.type, c.field) || { label: c.field };
     const head = !named ? '' : `<b class="pq-what">${esc(r ? nameOf(c.type, r) : 'An entry that is gone')} · ${esc(s.label)}</b>`;
     if (c.mode === 'append') return `${head}<p class="pq-add">${esc(c.after)}</p><small class="pq-hint">Added to the end of the notes.</small>`;
@@ -156,13 +267,15 @@
   }
   function card(p) {
     const rows = p.changes.map(c => `<div class="pq-change">${changeHtml(c, record(c.type, c.id), p.changes.length > 1)}</div>`).join('');
-    const gone = p.changes.some(c => !record(c.type, c.id));
+    const gone = p.changes.some(c => c.mode !== 'create' && (!record(c.type, c.id) || (c.target && !record(c.target.type, c.target.id))));
+    const own = p.changes[0] && ['relate', 'create'].includes(p.changes[0].mode) ? p.changes[0].mode : '';
     return `<article class="pq-card" data-pending="${esc(p.id)}">
       <div class="pq-top">${face(p)}<span class="pq-who"><b>${esc(summary(p))}</b><small>Asked by ${esc(firstName(p.byName))} · ${esc(when(p.at))}</small></span></div>
       ${rows}
       ${p.request ? `<p class="pq-why">${esc(p.request)}</p>` : ''}
       <div class="pq-actions">
-        ${gone ? '' : `<button type="button" class="pq-btn is-primary" onclick="PendingChanges.approve('${esc(p.id)}')">Approve</button><button type="button" class="pq-btn" onclick="PendingChanges.edit('${esc(p.id)}')">Edit</button>`}
+        ${gone ? '' : own === 'create' ? `<button type="button" class="pq-btn is-primary" onclick="PendingChanges.approve('${esc(p.id)}')">Check and add</button>`
+          : `<button type="button" class="pq-btn is-primary" onclick="PendingChanges.approve('${esc(p.id)}')">Approve</button>${own ? '' : `<button type="button" class="pq-btn" onclick="PendingChanges.edit('${esc(p.id)}')">Edit</button>`}`}
         <button type="button" class="pq-btn is-quiet" onclick="PendingChanges.decline('${esc(p.id)}')">Turn down</button>
       </div></article>`;
   }
@@ -185,6 +298,9 @@
   const find = id => all().find(p => String(p.id) === String(id) && p.status === 'pending');
 
   async function apply(p, values) {
+    const own = p.changes[0];
+    if (own && own.mode === 'relate') return relate(p, own, `${firstName(myName())} approved ${firstName(p.byName)}'s change: ${summary(p)}`, true);
+    if (own && own.mode === 'create') return create(p, own, true);
     const parts = [];
     p.changes.forEach((c, i) => {
       const r = record(c.type, c.id);
@@ -207,11 +323,88 @@
     page({ replace: true });
   }
 
+  // Status words set inside the commit that saves the change, so one Undo takes both back.
+  function decide(p) { p.status = 'approved'; p.decidedBy = myName(); p.decidedAt = new Date().toISOString(); }
+  function undecide(p) { p.status = 'pending'; p.decidedBy = ''; p.decidedAt = ''; }
+  const top = () => (typeof UndoHistory !== 'undefined' && UndoHistory.stack ? UndoHistory.stack[0] : null);
+
+  // A relationship or membership, through the editor's own path, under our log line.
+  async function relate(p, c, label, reopen) {
+    const role = roleOf(c.field);
+    const source = { type: c.type, id: c.id };
+    if (c.type === 'god') {
+      const g = record('god', c.id);
+      const t = record(c.target.type, c.target.id);
+      if (!g || !t) return App.toast('That entry is gone, so there is nothing to change.');
+      const key = c.target.type === 'player' ? 'followerPlayerIds' : 'followerNpcIds';
+      g[key] = [...new Set([...(g[key] || []).map(String), String(c.target.id)])];
+      g.updatedAt = new Date().toISOString();
+      if (p) decide(p);
+      prune();
+      await Actions.commit(label, { request: p ? p.request : '' });
+      if (reopen) page({ replace: true });
+      return true;
+    }
+    const rel = R();
+    if (!rel) return false;
+    const before = top();
+    if (p) decide(p);
+    const commit = Actions.commit;
+    Actions.commit = function(_l, details, ...rest) { Actions.commit = commit; prune(); return commit.call(Actions, label, { ...(details || {}), request: p ? p.request : '' }, ...rest); };
+    try { await rel.change(source, role, { ...c.target }, 'add'); }
+    finally { Actions.commit = commit; }
+    const saved = top() !== before;
+    if (!saved && p) undecide(p);
+    if (reopen) page({ replace: true });
+    return saved;
+  }
+
+  // A new entry: its own editor, filled in; the DM's Save is the type's own save.
+  let creating = null;
+  function create(p, c, asDm) {
+    const sp = NEW[c.type];
+    const form = sp && Forms[sp.form];
+    if (!form) return App.toast('That kind of entry can’t be added from here.');
+    const ids = new Set(CodexEntries.records(c.type).map(r => String(r.id)));
+    form.call(Forms);
+    // After the form's own open (which may close the page underneath, clearing a marker).
+    setTimeout(() => {
+      creating = { p, type: c.type, ids };
+      Object.keys(sp.fields).forEach(k => {
+        const el = document.getElementById(sp.fields[k][2]);
+        if (!el || !c.fields[k]) return;
+        el.value = c.fields[k];
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+    }, 0);
+    return true;
+  }
+  // The save that follows: a new record in that collection marks the request approved in the
+  // same commit. Closing the editor without saving forgets it (the save calls Modal.close
+  // first, then commits in the same tick, so the forget runs after).
+  {
+    const commit = Actions.commit;
+    Actions.commit = function(...args) {
+      const c = creating;
+      if (c && CodexEntries.records(c.type).some(r => !c.ids.has(String(r.id)))) {
+        creating = null;
+        if (c.p) { decide(c.p); prune(); }
+        const out = commit.apply(this, args);
+        if (c.p) Promise.resolve(out).then(() => setTimeout(() => page(), 0));
+        return out;
+      }
+      return commit.apply(this, args);
+    };
+    const close = Modal.close.bind(Modal);
+    Modal.close = function(...args) { if (creating) setTimeout(() => { creating = null; }, 0); return close(...args); };
+  }
+
   function staleCheck(p, values) {
-    const moved = p.changes.map((c, i) => ({ c, i, r: record(c.type, c.id) })).filter(x => x.r && isStale(x.r, x.c));
+    const moved = p.changes.map((c, i) => ({ c, i, r: record(c.type, c.id) })).filter(x => x.c.mode !== 'create' && x.r && isStale(x.r, x.c));
     if (!moved.length) return apply(p, values);
     const rows = moved.map(({ c, r, i }) => {
-      const s = spec(c.type, c.field);
+      const s = { label: labelOf(c) };
       const v = values && values[i] != null ? values[i] : c.after;
       return c.mode === 'append'
         ? `<div class="pq-change"><b class="pq-what">${esc(nameOf(c.type, r))} · ${esc(s.label)}</b><small class="pq-hint">The notes were edited after ${esc(firstName(p.byName))} asked. The new line is still added to the end.</small></div>`
@@ -290,6 +483,8 @@
     const clean = prepareAll(changes);
     if (!clean.length) return null;
     const p = { id: Utils.uid('pend'), by: me() ? String(me().id) : '', byName: myName(), at: new Date().toISOString(), request: str(request).trim().slice(0, 600), status: 'pending', decidedBy: '', decidedAt: '', reason: '', changes: clean };
+    if (clean[0].mode === 'relate') return (await relate(null, clean[0], `${firstName(myName())} changed from the Ask box: ${summary(p)}`, false)) ? p : null;
+    if (clean[0].mode === 'create') { create(null, clean[0], true); return p; }
     const parts = [];
     clean.forEach(c => {
       const r = record(c.type, c.id);
@@ -319,7 +514,7 @@
     };
   }
   window.PendingChanges = {
-    add, direct, directOn, setDirect, prepare, changeable, spec, nameOf: (type, r) => nameOf(type, r), when, firstName,
+    add, direct, directOn, setDirect, prepare, changeable, spec, labelOf, NEW, nameOf: (type, r) => nameOf(type, r), when, firstName,
     page, dmRow, waiting, all, valid, summary,
     count: () => (canDecide() ? waiting().length : 0),
     mine: () => { const r = me(); return r ? all().filter(p => String(p.by) === String(r.id) && alive(p)) : []; },

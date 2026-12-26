@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v47.5**.
+Current version: **web-v47.6**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -1841,6 +1841,19 @@ asked for" reads `PendingChanges.mine()`. `state.campaign.askDirect` (DM only, S
 Ask box, a wrapper on `AskBridge.section`) makes the DM's card "Make the change" → `PendingChanges.direct`.
 Bridge 2.3.0: `rules.txt` limits proposals to `changeable`, and the schema and `clean_reply` keep an
 optional `why`. `tools/v4705-check.py`.
+**v47.6 — bigger changes** (135, 134, 76, 77; bridge 2.4.0; AI-ASSISTANT phase 7). 135 gains two
+modes, each alone in its request: `relate` (`field: 'relation:<role>'`, `target`) and `create`
+(quest/npc, `id: 'new'`, `fields`; 135's `NEW` table). `prepareRelate` reads
+`CodexRelations.definitions` (63 + 72 + 77) and refuses a secret, the DM's row, itself, an
+unknown role, one already recorded and one `CodexRelations.contradiction` finds; approval is
+`CodexRelations.change(…, 'add')` with its commit relabelled (a temporary `Actions.commit` swap)
+and the request decided inside that commit. A god's `follower` is 135's own (`GOD_FOLLOWER`),
+written to `followerNpcIds`/`followerPlayerIds`. `create` opens `Forms.quest`/`Forms.npc` filled
+in (Check and add); a load-time wrapper on `Actions.commit` marks the request approved when the
+type's own save adds a record, and `Modal.close` forgets it. `changeable` sends one compact
+`relation:<role>` line (roles grouped by target types; ~1 KB an NPC). 134 accepts `relation:`
+proposals only to a sent entry and `id: 'new'` ones; bridge 2.4.0's `clean_reply` does the same.
+`tools/v4706-check.py` compares each approval with the same change made by hand.
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still
 built, but Alex no longer needs its link.
 

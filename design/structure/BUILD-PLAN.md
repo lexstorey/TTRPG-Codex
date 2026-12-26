@@ -122,6 +122,10 @@ Each step is one release with its own `tools/v47NN-check.py`. Phases are as in
 
 ### A5 · v47.6 and on — phases 7 and 8.
 
+- **v47.6 (phase 7) built 26 December:** relationships, memberships, a god's followers and new
+  quests or people, each through Pending changes and each saved by the path a person uses by
+  hand. Bridge 2.4.0. Phase 8 (tuning) waits for real use on Alex's PC.
+
 ## Order
 
 B1 now. Then A1 → A2, which is the first thing the table sees; it needs B1's `asking` and

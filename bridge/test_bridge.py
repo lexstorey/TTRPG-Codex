@@ -133,13 +133,19 @@ def main():
         "proposals": [
             {"type": "npc", "id": "n1", "field": "location", "value": "Rickety's Squibs", "why": "  She moved after the fire.  "},
             {"type": "npc", "id": "secret-npc", "field": "location", "value": "somewhere"},
+            {"type": "npc", "id": "n1", "field": "relation:sibling", "value": "npc:secret-npc"},
+            {"type": "quest", "id": "new", "field": "new", "value": "Find the keeper", "fields": {"title": "Find the keeper", "status": "Active", "bad": {"x": 1}}},
+            {"type": "location", "id": "new", "field": "new", "value": "Nowhere", "fields": {"name": "Nowhere"}},
         ],
     })
     code, body, _ = call(bridge_port, "POST", "/ask", {"question": "Where is Mara?", "asker": "Alex", "entries": ENTRIES})
     check("a question gets an answer", code == 200 and body.get("answer") == "Mara Vell is in Port Peril.", f"{code} {body}")
     check("'used' keeps only entries that were sent", body.get("used") == [{"type": "npc", "id": "n1"}], body.get("used"))
-    check("a proposal for an entry not sent is dropped",
-          [p["id"] for p in body.get("proposals", [])] == ["n1"], body.get("proposals"))
+    check("a proposal for an entry not sent is dropped, and so is a relationship to one",
+          [p["id"] for p in body.get("proposals", [])] == ["n1", "new"], body.get("proposals"))
+    newq = (body.get("proposals") or [{}, {}])[-1]
+    check("a new quest keeps its plain fields; a new place is refused",
+          newq.get("fields") == {"title": "Find the keeper", "status": "Active"} and newq.get("type") == "quest", newq)
     check("a proposal keeps its why, trimmed", (body.get("proposals") or [{}])[0].get("why") == "She moved after the fire.", body.get("proposals"))
     sent = FAKE.get("last", {})
     check("Ollama is asked for the reply shape (structured output)", isinstance(sent.get("format"), dict) and sent.get("stream") is False)
