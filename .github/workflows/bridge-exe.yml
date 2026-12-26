@@ -49,7 +49,7 @@ jobs:
           pyinstaller --onefile --noconsole --name CodexBridge --icon ../favicon.ico `
             --add-data "rules.txt:." --add-data "sounds:sounds" `
             --hidden-import pystray._win32 --hidden-import bridge_secret --hidden-import bridge_setup `
-            --hidden-import bridge_update --hidden-import bridge_window codex_bridge.py
+            --hidden-import bridge_update --hidden-import bridge_window --hidden-import bridge_backup codex_bridge.py
           Get-Item dist/CodexBridge.exe | Select-Object Name, Length
 
       - name: Check everything is bundled

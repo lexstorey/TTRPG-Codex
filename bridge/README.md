@@ -16,7 +16,9 @@ CodexBridge.exe   ── 127.0.0.1:8765   (checks the secret and the site, one q
 Ollama            ── 127.0.0.1:11434  (qwen2.5:14b on the RTX 4070)
 ```
 
-The bridge never talks to Supabase and holds no campaign data. It keeps no logs. Its
+The Ask box side never talks to Supabase: the AI sees only the entries a question sends,
+and keeps nothing. Separately, the bridge keeps **backups of the campaign** (below), read
+from Supabase with the site's public key. The two never meet. It keeps no logs. Its
 settings are `config.json` in `%LOCALAPPDATA%\CodexBridge`. The secret is kept in Windows
 Credential Manager (as "CodexBridge/Secret"), not in the file. Questions are counted for
 the window ("14 questions today") and never kept.
@@ -74,6 +76,23 @@ It is not signed, so Windows shows "Windows protected your PC" the first time. C
    Ask box and nobody else types anything. The campaign keeps it encrypted with the
    party password, never in plain text.
 
+## Backups
+
+The bridge keeps copies of the campaign in `backups\` in the settings folder. It reads
+Supabase the way the site does, with the site's public key, and only reads.
+- **Load:** every 30 minutes it asks for the time of the last save, which is a few bytes.
+  Only when that has changed, and at most once an hour, does it download the campaign
+  (under 1 MB). Pictures the campaign uses are downloaded once each.
+- **Kept:** every copy from the last 2 days, then one a day for 30 days, then one a week
+  for 26 weeks. The newest copy is never deleted. Pictures no kept copy uses are removed.
+- **Restore:** each copy is the app's own backup format. In Codex+, Settings › Backups ›
+  import it. Its pictures are links to Supabase. If those are gone too, press **Make a
+  restore file** in the window: it writes the newest copy with the pictures inside, as the
+  app's own export does.
+- **Privacy:** the copies hold everything, the DM's secrets included, in plain files on this
+  PC. Anyone with the site's public key can already read the campaign, but keep the folder
+  private. Switch backups off in the window if you'd rather not keep them.
+
 ## Sleep
 
 Nothing answers while the PC sleeps; the Ask box hides itself until the bridge is
@@ -98,6 +117,8 @@ The first answer after the PC wakes takes 10–20 seconds while the model loads.
 | `auto_update` | `true` | Installs new versions by itself, only while nobody is asking |
 | `sounds` | `false` | A short tone when it comes on or goes off |
 | `setup_done` | `false` | The first-run guide shows until you press Done |
+| `backups` | `true` | Keep copies of the campaign on this PC |
+| `backup_folder` | empty | Where to keep them; empty is `backups\` in the settings folder |
 
 The secret is not in this file. To make a new one, delete "CodexBridge/Secret" in Windows
 Credential Manager (Windows credentials) and restart the bridge; every device then needs
@@ -124,6 +145,7 @@ python bridge/make_sounds.py                # remake sounds/*.wav
 | `bridge_setup.py` | Ollama and Tailscale checks and fixes |
 | `bridge_update.py` | silent updates |
 | `bridge_secret.py` | Windows Credential Manager |
+| `bridge_backup.py` | backups of the campaign |
 | `installer/CodexBridge.iss` | the Inno Setup installer |
 
 The server is the Python standard library only; the tray icon needs `pystray` and

@@ -822,7 +822,15 @@ installed copies only: `install.ini`), `bridge_secret.py` (Credential Manager), 
 `%LOCALAPPDATA%\CodexBridge`, `/health` gains `asking` (first name), counts-only stats,
 sounds off by default, `--self-test`. `bridge-exe.yml` installs the built installer
 silently and self-tests the installed copy before publishing; raising `VERSION` publishes
-a new `bridge-v` release. The tests set `CODEX_BRIDGE_NO_CREDSTORE`. Open questions for Alex:
+a new `bridge-v` release. The tests set `CODEX_BRIDGE_NO_CREDSTORE`.
+**Bridge 2.1.0** (`bridge_backup.py`): backups of every readable campaign row (not
+`__trash:`, not `__deleted`) to `backups\<id>\<save time>.json` in the app's backup format
+(`{app, kind: 'backup', data}`), pictures linked from the state to `backups\pictures\<path>`.
+Load: one `select=id,updated_at` every 30 min, the row only when changed and at most hourly,
+each picture once; `seen.json` remembers skipped rows. Kept: all 48 h, daily 30 d, weekly 26 w,
+never the last. "Make a restore file" embeds pictures in the same fields as 10's
+`exportBackup`, which `restoreBackupData` reads back. It sends the publishable key as
+`apikey` only; `--self-test` refuses any other key. Open questions for Alex:
 `design/structure/AI-QUESTIONS.md`.
 
 ### Location views — reported, not reproduced

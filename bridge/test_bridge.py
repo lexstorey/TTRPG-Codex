@@ -8,6 +8,7 @@ real Ollama or the real config.json.
 from __future__ import annotations
 
 import json
+import urllib.parse
 import os
 import sys
 import tempfile
@@ -365,6 +366,8 @@ def more_checks(cb, home):
     check("the model download reports progress and success", ok and (5, 10) in seen and Pull.body.get("model") == "qwen2.5:14b", seen)
     ps.shutdown()
 
+    backup_checks()
+
     # sounds and the tray picture
     check("both sounds are in the bridge folder", all(cb.resource(f"sounds/{n}.wav").exists() for n in ("online", "offline")))
     try:
@@ -372,6 +375,141 @@ def more_checks(cb, home):
         check("the tray picture draws", img.size == (64, 64) and img.getpixel((52, 52))[3] > 0)
     except ImportError:
         print("SKIP the tray picture (Pillow is not installed here)")
+
+
+class FakeSupabase(BaseHTTPRequestHandler):
+    """The campaign table and the pictures bucket, read only, counting every request."""
+    rows: dict = {}
+    pictures: dict = {}
+    log: list = []
+
+    def log_message(self, *a):
+        pass
+
+    def do_GET(self):
+        FakeSupabase.log.append((self.path, self.headers.get("apikey"), self.headers.get("Authorization")))
+        u = urllib.parse.urlparse(self.path)
+        q = urllib.parse.parse_qs(u.query)
+        if u.path == "/rest/v1/shackles_campaign_state":
+            rows = list(self.rows.values())
+            if "id" in q:
+                want = q["id"][0].removeprefix("eq.")
+                rows = [r for r in rows if r["id"] == want]
+            cols = q["select"][0].split(",")
+            body = json.dumps([{k: r[k] for k in cols} for r in rows]).encode()
+        elif u.path.startswith("/storage/v1/object/public/shackles-images/"):
+            body = self.pictures.get(urllib.parse.unquote(u.path.split("/shackles-images/", 1)[1]))
+            if body is None:
+                self.send_response(404)
+                self.end_headers()
+                return
+        else:
+            self.send_response(404)
+            self.end_headers()
+            return
+        self.send_response(200)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+
+def backup_checks():
+    import base64
+    from datetime import datetime, timedelta, timezone
+    import bridge_backup as bb
+    port = free_port()
+    srv = ThreadingHTTPServer(("127.0.0.1", port), FakeSupabase)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{port}"
+    pic = f"{base}/storage/v1/object/public/shackles-images/the-eternal/npcs/n1.webp?t=5"
+
+    def state(gold, picture=pic):
+        return {"ship": {"gold": gold}, "campaign": {"name": "Test"},
+                "npcs": [{"id": "n1", "name": "Mara Vell", "imageUrl": picture,
+                          "photos": [{"id": "p1", "imageUrl": picture}]}]}
+    FakeSupabase.rows = {
+        "the-eternal": {"id": "the-eternal", "updated_at": "2026-12-26T09:40:12.123+00:00", "data": state(10)},
+        "__trash:old": {"id": "__trash:old", "updated_at": "2026-12-20T09:00:00+00:00", "data": {"kind": "trash"}},
+        "gone": {"id": "gone", "updated_at": "2026-12-21T09:00:00+00:00", "data": {"__deleted": True}},
+    }
+    FakeSupabase.pictures = {"the-eternal/npcs/n1.webp": b"RIFF-fake-webp"}
+    home = Path(tempfile.mkdtemp(prefix="bridge-backups-"))
+    bk = bb.Backups({"backups": True}, lambda: home, url=base, key="sb_publishable_test")
+
+    FakeSupabase.log.clear()
+    saved = bk.run_once()
+    files = sorted((home / "backups" / "the-eternal").glob("*.json"))
+    check("the first check saves a copy", saved == 1 and [f.name for f in files] == ["2026-12-26_09-40-12.json"], files)
+    payload = json.loads(files[0].read_text())
+    check("in the app's own backup format", payload["kind"] == "backup" and payload["data"]["ship"]["gold"] == 10
+          and payload["data"]["campaign"]["name"] == "Test")
+    check("deleted campaigns and trash rows aren't copied",
+          not (home / "backups" / "gone").exists() and not any("trash" in p.name for p in (home / "backups").iterdir()))
+    check("the picture it uses is copied", (home / "backups" / "pictures" / "the-eternal" / "npcs" / "n1.webp").read_bytes() == b"RIFF-fake-webp")
+    check("only the public key is sent, as apikey", all(k == "sb_publishable_test" and a is None for _, k, a in FakeSupabase.log))
+    check("the first check is the times, each campaign once (a deleted one too, to learn it is) and one picture",
+          len(FakeSupabase.log) == 4, FakeSupabase.log)
+
+    FakeSupabase.log.clear()
+    bk2 = bb.Backups({"backups": True}, lambda: home, url=base, key="sb_publishable_test")  # as after a restart
+    check("with nothing changed a check is one small request", bk2.run_once() == 0 and len(FakeSupabase.log) == 1
+          and "data" not in FakeSupabase.log[0][0], FakeSupabase.log)
+    check("and says it is up to date", bk2.message == "Up to date", bk2.message)
+
+    FakeSupabase.rows["the-eternal"].update(updated_at="2026-12-26T09:55:00+00:00", data=state(20))
+    FakeSupabase.log.clear()
+    check("a change within the hour waits for the next check", bk.run_once() == 0 and len(FakeSupabase.log) == 1)
+    check("Back up now doesn't wait", bk.run_once(force=True) == 1)
+    check("and the picture isn't fetched again", not any("storage" in p for p, _, _ in FakeSupabase.log), FakeSupabase.log)
+    check("two copies are kept", len(list((home / "backups" / "the-eternal").glob("*.json"))) == 2)
+
+    FakeSupabase.pictures = {}
+    FakeSupabase.rows["the-eternal"].update(updated_at="2026-12-26T11:00:00+00:00",
+                                            data=state(30, pic.replace("n1.webp", "n2.webp")))
+    bk.last_saved = 0
+    bk.run_once()
+    check("a picture that can't be fetched is said, not fatal", bk.state == "ok" and "couldn't be fetched" in bk.message, bk.message)
+
+    restore = bk.restore_file()
+    data = json.loads(restore.read_text())["data"]
+    check("a restore file is made from the newest copy", data["ship"]["gold"] == 30)
+    FakeSupabase.pictures = {"the-eternal/npcs/n2.webp": b"second-picture"}
+    bk.last_saved = 0
+    FakeSupabase.rows["the-eternal"].update(updated_at="2026-12-26T12:00:00+00:00")
+    bk.run_once()
+    data = json.loads(bk.restore_file().read_text())["data"]
+    want = "data:image/webp;base64," + base64.b64encode(b"second-picture").decode()
+    check("with the pictures inside, where the app's import reads them",
+          data["npcs"][0]["imageUrl"] == want and data["npcs"][0]["photos"][0]["imageUrl"] == want)
+    check("the copies themselves keep links, not pictures", "base64" not in max((home / "backups" / "the-eternal").glob("*.json")).read_text())
+
+    now = datetime(2026, 12, 26, 12, tzinfo=timezone.utc)
+    names = []
+    for h in range(0, 24 * 400, 5):  # a copy every five hours for 400 days
+        names.append((now - timedelta(hours=h)).strftime("%Y-%m-%d_%H-%M-%S"))
+    keep = bb.to_keep(names, now)
+    recent = [n for n in names if now - datetime.strptime(n, "%Y-%m-%d_%H-%M-%S").replace(tzinfo=timezone.utc) <= timedelta(hours=48)]
+    check("every copy from the last two days is kept", set(recent) <= keep)
+    check("then about one a day and one a week, and nothing past 26 weeks",
+          len(recent) + 25 <= len(keep) <= len(recent) + 30 + 26 and min(keep) >= (now - timedelta(weeks=27)).strftime("%Y-%m-%d"), len(keep))
+    check("the last copy is never deleted, however old", bb.to_keep(["2020-01-01_00-00-00"], now) == {"2020-01-01_00-00-00"})
+    old = home / "backups" / "the-eternal" / "2025-01-01_00-00-00.json"
+    old.write_text(json.dumps({"data": state(1, pic.replace("n1.webp", "old.webp"))}))
+    oldpic = home / "backups" / "pictures" / "the-eternal" / "npcs" / "old.webp"
+    oldpic.write_bytes(b"x")
+    bk.prune()
+    check("pruning drops copies past their time, and pictures nothing kept uses", not old.exists() and not oldpic.exists()
+          and (home / "backups" / "pictures" / "the-eternal" / "npcs" / "n2.webp").exists())
+
+    bk.cfg["backups"] = False
+    FakeSupabase.log.clear()
+    check("switched off, it asks nothing", bk.run_once() == 0 and not FakeSupabase.log and bk.state == "off")
+    FakeSupabase.rows = {}
+    bk3 = bb.Backups({"backups": True}, lambda: home, url=f"http://127.0.0.1:{free_port()}", key="k")
+    bk3.run_once()
+    check("no connection is a quiet failure", bk3.state == "failed" and "Couldn't reach" in bk3.message, bk3.message)
+    check("the built-in key is the site's public one", bb.SUPABASE_KEY.startswith("sb_publishable_"))
+    srv.shutdown()
 
 
 if __name__ == "__main__":
