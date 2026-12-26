@@ -16,15 +16,25 @@ CodexBridge.exe   ── 127.0.0.1:8765   (checks the secret and the site, one q
 Ollama            ── 127.0.0.1:11434  (qwen2.5:14b on the RTX 4070)
 ```
 
-The bridge never talks to Supabase and holds no campaign data. It keeps no logs. The
-only file it writes is `config.json` (port, model, secret) beside the exe.
+The bridge never talks to Supabase and holds no campaign data. It keeps no logs. Its
+settings are `config.json` in `%LOCALAPPDATA%\CodexBridge`. The secret is kept in Windows
+Credential Manager (as "CodexBridge/Secret"), not in the file. Questions are counted for
+the window ("14 questions today") and never kept.
 
 The plan this belongs to is `design/structure/AI-ASSISTANT.md`.
 
 ## Download
 
-`CodexBridge.exe` is built by GitHub on every change to this folder:
-<https://github.com/lexstorey/TTRPG-Codex/releases/download/bridge/CodexBridge.exe>
+**Install it** (recommended): <https://github.com/lexstorey/TTRPG-Codex/releases/download/bridge/CodexBridge-Setup.exe>
+It installs for your Windows account only (no admin prompt), adds a Start menu entry,
+and can start with Windows. An installed copy **updates itself**: every 6 hours it looks
+for a newer `bridge-v…` release, checks the download against the release's
+`SHA256SUMS.txt`, and installs it silently once nobody has asked anything for two
+minutes. Switch that off in the window if you'd rather not.
+
+Or run it without installing: `CodexBridge.exe` from the same release, or
+`CodexBridge-Portable.zip` from a `bridge-v…` release. A portable copy only tells you when
+a newer version is out.
 
 It is not signed, so Windows shows "Windows protected your PC" the first time. Choose
 **More info**, then **Run anyway**.
@@ -38,13 +48,16 @@ It is not signed, so Windows shows "Windows protected your PC" the first time. C
    ```
    The model is about 9 GB and uses about 10 GB of the 4070's 12 GB. Ollama starts with
    Windows on its own.
-2. **The bridge.** Put `CodexBridge.exe` in a folder of its own, for example
-   `C:\CodexBridge\`, and run it. A round icon appears by the clock:
+2. **The bridge.** Run `CodexBridge-Setup.exe`. A brass sparkle appears by the clock,
+   with a dot:
    - green: ready;
-   - amber: thinking;
-   - grey: Ollama isn't running or the model isn't downloaded.
+   - amber: answering a question;
+   - grey: not answering.
 
-   Right-click it and tick **Start with Windows**.
+   Click it to open the window. The first time, it opens on **Set up the Ask box** and
+   walks through these steps: it starts Ollama, downloads the model with a progress bar,
+   and turns on Tailscale Funnel. Closing the window keeps the bridge running in the
+   tray.
 3. **The address.** Install Tailscale on the PC (tailscale.com, a free personal
    account) and sign in. Then, in a terminal:
    ```
@@ -55,8 +68,8 @@ It is not signed, so Windows shows "Windows protected your PC" the first time. C
    `https://alex-pc.tail1234.ts.net`. Funnel stays on after a restart.
 
    Players install nothing; only the PC runs Tailscale.
-4. **Codex+.** On one device: Settings › This device › Ask box. Paste the address, and
-   the secret (right-click the tray icon › **Copy the secret**). The status line should
+4. **Codex+.** On one device: Settings › This device › Ask box. Paste the address and
+   the secret: the window has a Copy button for each, and so does the tray menu. The status line should
    read "Ready · qwen2.5:14b". Then **Share with the party**: everyone signed in gets the
    Ask box and nobody else types anything. The campaign keeps it encrypted with the
    party password, never in plain text.
@@ -68,7 +81,7 @@ back. Two choices:
 
 - **Keep this PC awake** is on from the start (Alex's choice): the screen still turns
   off, but the PC doesn't sleep while the bridge runs.
-- Untick it in the tray menu to let the PC sleep; the Ask box then works only while it's
+- Untick it in the window or the tray menu to let the PC sleep; the Ask box then works only while it's
   awake.
 
 The first answer after the PC wakes takes 10–20 seconds while the model loads.
@@ -81,21 +94,46 @@ The first answer after the PC wakes takes 10–20 seconds while the model loads.
 | `model` | `qwen2.5:14b` | Any model `ollama list` shows, e.g. `llama3.1:8b` for speed |
 | `allowed_origins` | the Codex+ site | Sites allowed to ask |
 | `timeout_seconds` | `60` | Longest wait for one answer |
-| `keep_awake` | `true` | Stops Windows sleeping while the bridge runs (the screen still turns off); untick in the tray menu |
-| `secret` | made on first run | Delete it and restart to make a new one; every device then needs the new one |
+| `keep_awake` | `true` | Stops Windows sleeping while the bridge runs (the screen still turns off) |
+| `auto_update` | `true` | Installs new versions by itself, only while nobody is asking |
+| `sounds` | `false` | A short tone when it comes on or goes off |
+| `setup_done` | `false` | The first-run guide shows until you press Done |
 
-`rules.txt` beside the exe overrides the built-in hidden rules, for trying new wording.
+The secret is not in this file. To make a new one, delete "CodexBridge/Secret" in Windows
+Credential Manager (Windows credentials) and restart the bridge; every device then needs
+the new one (share it again from Codex+). A 1.x `config.json` is moved here, and its secret
+moved to Credential Manager, the first time 2.0 starts.
+
+`rules.txt` in the settings folder overrides the built-in hidden rules, for trying new
+wording.
 
 ## For developers
 
 ```
-python bridge/codex_bridge.py --no-tray     # run without the tray icon
+python bridge/codex_bridge.py --no-tray     # run without the tray icon or window
 python bridge/codex_bridge.py --show-secret
-python bridge/test_bridge.py                # checks against a fake Ollama
+python bridge/codex_bridge.py --self-test   # check every part is there
+python bridge/test_bridge.py                # checks against a fake Ollama and a fake GitHub
+python bridge/make_sounds.py                # remake sounds/*.wav
 ```
 
-The bridge itself is the Python standard library only; the tray icon needs `pystray`
-and `pillow` (`requirements.txt`). `.github/workflows/bridge-exe.yml` runs the checks,
-builds the exe with PyInstaller, starts it and asks `/health`, then publishes it.
+| File | What |
+|---|---|
+| `codex_bridge.py` | the server, the tray, start-up |
+| `bridge_window.py` | the window (Tkinter, part of Python) |
+| `bridge_setup.py` | Ollama and Tailscale checks and fixes |
+| `bridge_update.py` | silent updates |
+| `bridge_secret.py` | Windows Credential Manager |
+| `installer/CodexBridge.iss` | the Inno Setup installer |
+
+The server is the Python standard library only; the tray icon needs `pystray` and
+`pillow` (`requirements.txt`). `.github/workflows/bridge-exe.yml` runs the checks, then:
+- builds the exe with PyInstaller and runs its self-test;
+- builds the installer, installs it silently, and self-tests and starts the installed
+  copy;
+- makes the portable zip and checksums;
+- publishes `bridge-v<VERSION>` (new versions only) and refreshes the `bridge` release.
+
+To release a new version, raise `VERSION` in `codex_bridge.py` and merge.
 
 `bridge/` is left out of the site zip.

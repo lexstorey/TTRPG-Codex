@@ -11,6 +11,9 @@ The version lives in three places that always agree: `assets/js/00-config.js`,
 
 ## Recent releases
 
+- **Codex Bridge 2.0.0 (the PC side).** A window that walks through setup and shows who is
+  waiting, an installer that keeps the bridge up to date by itself, and the secret kept in
+  Windows Credential Manager. The site is unchanged.
 - **v47.0.1 — Share the Ask box with the party.** One device sets up the bridge and shares it;
   the campaign keeps it encrypted with the party password, and everyone signed in gets it.
 - **v47.0 — The Ask box finds the bridge.** Settings › This device › Ask box takes the address

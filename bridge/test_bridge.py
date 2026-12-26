@@ -96,6 +96,7 @@ def check(name, ok, detail=""):
 def main():
     home = tempfile.mkdtemp(prefix="codex-bridge-test-")
     os.environ["CODEX_BRIDGE_HOME"] = home
+    os.environ["CODEX_BRIDGE_NO_CREDSTORE"] = "1"  # never touch the real Credential Manager
     ollama_port, bridge_port = free_port(), free_port()
     Path(home, "config.json").write_text(json.dumps({
         "secret": SECRET, "port": bridge_port, "ollama": f"http://127.0.0.1:{ollama_port}",
@@ -173,15 +174,22 @@ def main():
     FAKE["reply"] = json.dumps({"answer": "ok", "used": [], "proposals": []})
     FAKE["delay"] = 1.0
     results = {}
-    t = threading.Thread(target=lambda: results.setdefault("first", call(bridge_port, "POST", "/ask", {"question": "slow", "entries": []})))
+    t = threading.Thread(target=lambda: results.setdefault("first", call(bridge_port, "POST", "/ask", {"question": "slow", "asker": "Tamsin Reed", "entries": []})))
     t.start()
     time.sleep(0.3)
     code, body, _ = call(bridge_port, "GET", "/health")
     check("health says busy while thinking", body.get("busy") is True and body.get("ok") is False, body)
+    check("health names who is asking, first name only", body.get("asking") == "Tamsin", body)
     code, body, _ = call(bridge_port, "POST", "/ask", {"question": "second", "entries": []})
     check("a second question while busy gets 'busy'", code == 409 and body.get("error") == "busy", f"{code} {body}")
+    check("and is told who is asking", body.get("asking") == "Tamsin", body)
     t.join()
     check("the first question still finishes", results["first"][0] == 200, results["first"][:2])
+    code, body, _ = call(bridge_port, "GET", "/health")
+    check("nobody is named once it's free", body.get("asking") == "" and body.get("busy") is False, body)
+    st = bridge.stats()
+    check("today counts answered questions and waits, not who asked", st["questions"] == 2 and st["waited"] == 1
+          and isinstance(st["usual"], int) and "Tamsin" not in json.dumps(bridge.today), st)
 
     # 6. too slow
     FAKE["delay"] = 4.0
@@ -202,8 +210,168 @@ def main():
     code, body, _ = call(bridge_port, "POST", "/ask", {"question": "anyone there?", "entries": []})
     check("a question with Ollama stopped gets 502", code == 502, f"{code} {body}")
 
+    more_checks(cb, home)
     print(f"\n{len(FAILS)} failed" if FAILS else "\nAll passed")
     sys.exit(1 if FAILS else 0)
+
+
+# ------------------------------------------------------------- 2.0 parts ----
+
+class FakeGitHub(BaseHTTPRequestHandler):
+    """Serves a release list, its SHA256SUMS.txt and the installer."""
+    files: dict = {}
+
+    def log_message(self, *a):
+        pass
+
+    def do_GET(self):
+        data = self.files.get(self.path.split("?")[0])
+        if data is None:
+            self.send_response(404)
+            self.end_headers()
+            return
+        self.send_response(200)
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+
+def more_checks(cb, home):
+    import hashlib
+    import bridge_setup
+    import bridge_update as up
+    import bridge_secret
+
+    # the secret store and config.json
+    check("the secret store is off in the checks", not bridge_secret.available())
+    cfg = dict(cb.DEFAULTS, secret="kept-in-store", _secret_in_store=True)
+    cb.save_config(cfg)
+    saved = json.loads(Path(home, "config.json").read_text())
+    check("config.json leaves the secret out while the store holds it", "secret" not in saved and "_secret_in_store" not in saved, saved)
+    written = {}
+    real_read, real_write = bridge_secret.read, bridge_secret.write
+    bridge_secret.read = lambda: written.get("s", "")
+    bridge_secret.write = lambda v: bool(written.update(s=v)) or True
+    try:
+        Path(home, "config.json").write_text(json.dumps({"secret": "old-plain-secret", "port": 1}))
+        cfg = cb.load_config()
+        saved = json.loads(Path(home, "config.json").read_text())
+        check("a secret in config.json moves to the store and leaves the file",
+              written.get("s") == "old-plain-secret" and cfg["secret"] == "old-plain-secret" and "secret" not in saved, saved)
+        cfg = cb.load_config()
+        check("the next start reads it back from the store", cfg["secret"] == "old-plain-secret")
+    finally:
+        bridge_secret.read, bridge_secret.write = real_read, real_write
+
+    # the settings folder moves
+    old = Path(tempfile.mkdtemp(prefix="bridge-old-"))
+    new = Path(tempfile.mkdtemp(prefix="bridge-new-"))
+    (old / "config.json").write_text('{"model": "llama3.1:8b"}')
+    (old / "rules.txt").write_text("custom rules")
+    moved = cb.move_old_settings([old], new)
+    check("1.x settings move to the new folder", moved and json.loads((new / "config.json").read_text())["model"] == "llama3.1:8b"
+          and (new / "rules.txt").read_text() == "custom rules")
+    check("and leave no copy behind", not (old / "config.json").exists())
+    check("new settings are on by default", cb.DEFAULTS["keep_awake"] and cb.DEFAULTS["auto_update"] and not cb.DEFAULTS["sounds"])
+
+    # the update chooser
+    rel = lambda tag, *names, **kw: {"tag_name": tag, "assets": [{"name": n, "browser_download_url": f"/{tag}/{n}"} for n in names], **kw}
+    both = ("CodexBridge-Setup.exe", "SHA256SUMS.txt")
+    pick = up.choose([rel("site", *both), rel("bridge-v1.9.0", *both), rel("bridge-v2.1.0", *both),
+                      rel("bridge-v2.3.0", *both, prerelease=True), rel("bridge-v2.2.0", "CodexBridge.exe"),
+                      rel("bridge-v2.0.5", *both, draft=True)], "2.0.0")
+    check("the newest published bridge release with an installer is chosen", pick and pick["tag"] == "bridge-v2.1.0", pick)
+    check("nothing newer means no update", up.choose([rel("bridge-v2.0.0", *both)], "2.0.0") is None)
+    check("versions compare as numbers", up.parse_version("bridge-v2.10.0") > up.parse_version("bridge-v2.9.9"))
+    sums = "a" * 64 + "  CodexBridge-Portable.zip\n" + "b" * 64 + "  CodexBridge-Setup.exe\n"
+    check("the checksum is read for the installer", up.sha_from_sums(sums, "CodexBridge-Setup.exe") == "b" * 64)
+
+    payload = b"pretend installer " * 1000
+    good = hashlib.sha256(payload).hexdigest()
+    FakeGitHub.files = {"/bridge-v2.1.0/CodexBridge-Setup.exe": payload,
+                        "/bridge-v2.1.0/SHA256SUMS.txt": f"{good}  CodexBridge-Setup.exe\n".encode()}
+    port = free_port()
+    gh = ThreadingHTTPServer(("127.0.0.1", port), FakeGitHub)
+    threading.Thread(target=gh.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{port}"
+    dest = Path(tempfile.mkdtemp()) / "setup.exe"
+    up.download(base + "/bridge-v2.1.0/CodexBridge-Setup.exe", good, dest)
+    check("a download that matches its checksum is kept", dest.read_bytes() == payload)
+    bad = Path(tempfile.mkdtemp()) / "setup.exe"
+    try:
+        up.download(base + "/bridge-v2.1.0/CodexBridge-Setup.exe", "c" * 64, bad)
+        refused = False
+    except ValueError:
+        refused = True
+    check("a download that doesn't match is refused and nothing is kept",
+          refused and not bad.exists() and not list(bad.parent.iterdir()))
+
+    FakeGitHub.files["/releases"] = json.dumps([
+        {"tag_name": "bridge-v2.1.0", "assets": [
+            {"name": "CodexBridge-Setup.exe", "browser_download_url": base + "/bridge-v2.1.0/CodexBridge-Setup.exe"},
+            {"name": "SHA256SUMS.txt", "browser_download_url": base + "/bridge-v2.1.0/SHA256SUMS.txt"}]}]).encode()
+
+    class Quiet:
+        busy, cfg, last_question = False, {"auto_update": True}, 0.0
+    u = up.Updater(Quiet(), "2.0.0", url=base + "/releases")
+    u.check()
+    check("a portable copy only says a newer version is out", u.state == "newer" and "2.1.0" in u.message, (u.state, u.message))
+    real_installed = up.installed
+    up.installed = lambda: True
+    try:
+        u2 = up.Updater(Quiet(), "2.0.0", url=base + "/releases")
+        u2.check()
+        check("an installed copy downloads and checks the update", u2.state == "ready" and u2.file and u2.file.read_bytes() == payload, (u2.state, u2.message))
+        Quiet.busy = True
+        check("it never installs while someone is asking", u2.install() is False)
+        Quiet.busy = False
+    finally:
+        up.installed = real_installed
+    u3 = up.Updater(Quiet(), "2.0.0", url=base + "/nothing-here")
+    u3.check()
+    check("an unreachable release list fails quietly", u3.state == "failed")
+    check("the silent installer starts the bridge again", "/VERYSILENT" in up.installer_args() and "/RELAUNCH=1" in up.installer_args())
+    gh.shutdown()
+
+    # Tailscale and Ollama helpers
+    status = json.dumps({"Self": {"DNSName": "alex-pc.tail3f2a.ts.net."}})
+    check("the address comes from tailscale status", bridge_setup.address_from_status(status) == "https://alex-pc.tail3f2a.ts.net")
+    fs = {"TCP": {"443": {"HTTPS": True}}, "AllowFunnel": {"alex-pc.tail3f2a.ts.net:443": True},
+          "Web": {"alex-pc.tail3f2a.ts.net:443": {"Handlers": {"/": {"Proxy": "http://127.0.0.1:8765"}}}}}
+    check("Funnel on and pointing at the bridge is seen", bridge_setup.funnel_on(json.dumps(fs), 8765))
+    check("Funnel pointing at another port is not", not bridge_setup.funnel_on(json.dumps(fs), 9000))
+    fs["AllowFunnel"]["alex-pc.tail3f2a.ts.net:443"] = False
+    check("Funnel turned off is not", not bridge_setup.funnel_on(json.dumps(fs), 8765))
+    check("tailscale saying nothing is not", not bridge_setup.funnel_on("", 8765) and bridge_setup.address_from_status("") == "")
+
+    class Pull(BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def do_POST(self):
+            Pull.body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            lines = [{"status": "pulling manifest"}, {"status": "downloading", "completed": 5, "total": 10},
+                     {"status": "downloading", "completed": 10, "total": 10}, {"status": "success"}]
+            data = b"".join(json.dumps(x).encode() + b"\n" for x in lines)
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+    port = free_port()
+    ps = ThreadingHTTPServer(("127.0.0.1", port), Pull)
+    threading.Thread(target=ps.serve_forever, daemon=True).start()
+    seen = []
+    ok = bridge_setup.pull_model({"ollama": f"http://127.0.0.1:{port}", "model": "qwen2.5:14b"}, lambda d, t, s: seen.append((d, t)))
+    check("the model download reports progress and success", ok and (5, 10) in seen and Pull.body.get("model") == "qwen2.5:14b", seen)
+    ps.shutdown()
+
+    # sounds and the tray picture
+    check("both sounds are in the bridge folder", all(cb.resource(f"sounds/{n}.wav").exists() for n in ("online", "offline")))
+    try:
+        img = cb.sparkle_picture("busy")
+        check("the tray picture draws", img.size == (64, 64) and img.getpixel((52, 52))[3] > 0)
+    except ImportError:
+        print("SKIP the tray picture (Pillow is not installed here)")
 
 
 if __name__ == "__main__":

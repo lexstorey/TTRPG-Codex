@@ -812,7 +812,17 @@ Alex started it on 2026-12-26. **`bridge/`** is `codex_bridge.py` (stdlib HTTP o
 no logs), `rules.txt`, `test_bridge.py` (fake Ollama) and a README; `bridge-exe.yml`
 builds `CodexBridge.exe` on Windows into the `bridge` release, and `site-zip.yml`
 excludes `bridge/`. Connection: Tailscale Funnel (players install nothing). The app's
-files are 132–135 and CSS 76 (130/131 are taken); 132 is v47.0. Open questions for Alex:
+files are 132–135 and CSS 76 (130/131 are taken); 132 is v47.0. The order from here is
+`design/structure/BUILD-PLAN.md` (B1 bridge 2.0 → A1 v47.1 safe view → A2 Ask box → A3 queue).
+**Bridge 2.0.0** (B1): `bridge_window.py` (Tkinter, the "Bridge on the PC" boards: setup ·
+ready · answering · not answering; other threads reach Tk only through its queue),
+`bridge_setup.py` (start Ollama, pull the model, Tailscale Funnel), `bridge_update.py`
+(newest `bridge-vX.Y.Z` release, SHA256SUMS, silent Inno install after 2 quiet minutes,
+installed copies only: `install.ini`), `bridge_secret.py` (Credential Manager), settings in
+`%LOCALAPPDATA%\CodexBridge`, `/health` gains `asking` (first name), counts-only stats,
+sounds off by default, `--self-test`. `bridge-exe.yml` installs the built installer
+silently and self-tests the installed copy before publishing; raising `VERSION` publishes
+a new `bridge-v` release. The tests set `CODEX_BRIDGE_NO_CREDSTORE`. Open questions for Alex:
 `design/structure/AI-QUESTIONS.md`.
 
 ### Location views — reported, not reproduced
