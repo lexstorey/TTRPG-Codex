@@ -4,26 +4,21 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v47.0.1**
+**Current version: web-v47.1**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v47.1 — The Ask box's safe view.** What the AI may read, built and proved before anyone
+  can ask: no secrets for anyone, the DM included. Nothing visible changes yet.
 - **Codex Bridge 2.1.0 — backups.** The bridge keeps dated copies of the campaign on the PC,
   checking every 30 minutes and downloading only what changed; restore one with the app's
   import.
 - **Codex Bridge 2.0.0 (the PC side).** A window that walks through setup and shows who is
   waiting, an installer that keeps the bridge up to date by itself, and the secret kept in
   Windows Credential Manager. The site is unchanged.
-- **v47.0.1 — Share the Ask box with the party.** One device sets up the bridge and shares it;
-  the campaign keeps it encrypted with the party password, and everyone signed in gets it.
-- **v47.0 — The Ask box finds the bridge.** Settings › This device › Ask box takes the address
-  and secret of the Codex+ bridge (`bridge/`, `CodexBridge.exe`) and shows whether it answers.
-  Nothing else changes yet.
-- **v46.38 — Days to the next event.** Things to watch reads "Next event in 5 days" (or tomorrow, today)
-  above the date.
 
 ## Deploying (the zip for Cloudflare)
 

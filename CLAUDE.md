@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v47.0.1**.
+Current version: **web-v47.1**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -1788,6 +1788,19 @@ re-read by a `Render.all` wrapper keyed on the ciphertext). `read()` prefers the
 own. A wrapped `SettingsPages.savePassword` re-seals it under a new party password. Stop
 sharing: DM, dev or `by`. **Never put the bridge address or secret in state unsealed**: the
 row is readable with the public key. `tools/v47001-check.py`; `v4700` retargeted.
+**v47.1 — the safe view** (`133-ask-context.js`; AI-ASSISTANT phase 3, no visible change).
+`AskContext.safeView()` (every entry the model may read), `gather(question, linked)` →
+`{question, entries}` (linked first with `why: 'linked'`, then their connections, then a
+MiniSearch over the safe view only, stop words dropped; ≤ 20 entries, ≤ 60 KB, notes ≤ 600),
+`scrub(text)`. Five layers, each caught alone by `tools/v4701-check.py` when broken:
+`secret === true` drops the entry (every type, events, charts, borders, borders on a secret
+chart; plot hooks and the DM row never read); only `FIELDS`/`PROSE` names are read, so a
+new field is out until listed; `[[codex:type:id]]` → name or "someone"; every secret's
+name and aliases, as whole words, → "someone" in all text and the question; connections
+and markers come from 16's `codexConnectionData` and 13's `canViewMapPin` run through
+`asNobody` (App.isDM/currentRosterEntry swapped for a player told nothing, restored in
+`finally`) and are filtered again. **A field that holds DM-only text must never be added
+to `FIELDS`.**
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still
 built, but Alex no longer needs its link.
 

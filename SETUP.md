@@ -1,3 +1,35 @@
+# v47.1 — the Ask box's safe view
+
+Phase 3 of `design/structure/AI-ASSISTANT.md`: what the AI may read. It is built and proved
+before anyone can ask anything (v47.2). Nothing visible changes.
+
+`133-ask-context.js` (`AskContext`) gives the campaign as a player who knows no secrets
+would see it, for everyone, the DM included. Five protections, each on its own enough for
+the usual case:
+
+1. Any entry marked secret is left out: people, quests, places, ships, organisations,
+   gods, handouts, items, past characters, DM-only events, charts, borders, and borders on
+   a secret chart. Plot hooks and the DM's own profile are never read.
+2. Only a fixed list of fields is read (name, role, location, status, notes and the
+   like). A password, the known-by list or any field added later stays out unless someone
+   adds it to the list.
+3. A link to a secret entry inside public text reads "someone".
+4. A secret's name or alias written in plain text reads "someone", in the notes and in the
+   question itself.
+5. Connections and chart markers are worked out as that player, then filtered again.
+
+For one question it sends the linked entries first, then what they're connected to, then
+what a search of the safe view finds. That's at most 20 entries and 60 KB.
+
+## Gate
+
+- `tools/v4701-check.py`: all pass. It seeds one of every kind of secret, each with its own
+  made-up word, and finds none of them in the safe view or in a wide question. It runs as
+  the DM and as a player who has been told a secret. Each of the five protections was
+  switched off in turn, and the check failed each time.
+- v4700, v47001, v4633, v4634, v4635, v4605, v4600 and v4258: 0 FAILs on both builds.
+  `globals-check` is clean.
+
 # Codex Bridge 2.1.0 — backups of the campaign
 
 Alex: "auto backup the stuff to the bridge in a reasonable system that won't cause too much
