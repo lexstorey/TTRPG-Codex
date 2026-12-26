@@ -20,7 +20,16 @@ nothing exists in the app yet.
   74/75 stylesheets with them. The Ask box files are now `132-ask-bridge.js`,
   `133-ask-context.js`, `134-ask-box.js`, `135-pending-changes.js` and
   `assets/css/76-ask-box.css`.
-- **Open questions** for Alex's PC and his other AI app: `AI-QUESTIONS.md`.
+- **Answers (2026-12-26)**, from the chat that builds LectureWeave+, Alex's other app:
+  the PC is an i7-12700F, 32 GB DDR4-3600, RTX 4070 12 GB (CUDA 12.8 works), a 2 TB NVMe,
+  Windows 11 Home, Ethernet and Wi-Fi both available. LectureWeave+ is not an AI chat app and
+  not a server (faster-whisper speech-to-text, no ports, no Ollama), so nothing clashes but
+  graphics memory while it transcribes. Alex: it runs only now and then, so don't plan
+  around it. Its lessons taken: keep slow work off the window's thread (the tray reads a
+  cached state), and fail the build when a module isn't bundled (`--self-test`).
+- Still open: whether the PC sleeps, Tailscale account, who gets the Ask box first, real
+  example questions, whether Dave's own changes skip the queue (`AI-QUESTIONS.md` 17, 22,
+  25–28).
 
 A plain-English Ask box in Codex+ that answers questions about the campaign and can
 propose changes, using a model that runs on Alex's desktop. It works only while that PC is
@@ -154,11 +163,11 @@ against the previous build like every release. Phases 0–1 happen on Alex's PC 
   entries, 256 KB body, 10 proposals. Replies use Ollama's structured outputs (a JSON
   schema in `format`), temperature 0.2, `keep_alive` 15 minutes.
 
-### Phase 2 — Codex+ finds the bridge (v47.0; no visible change for anyone else)
+### Phase 2 — Codex+ finds the bridge (v47.0; built 2026-12-26)
 
 - Settings › This device › **Ask box**: the bridge address and the shared secret, kept
   on this device only (localStorage, never campaign data, never the cloud).
-- `132-ask-bridge.js` (`AskBridge`): `health()` with a 3-second limit, re-checked on load,
+- `132-ask-bridge.js` (`AskBridge`; as built, also `ask()`, Forget, and `online` re-checks): `health()` with a 3-second limit, re-checked on load,
   on resume and every 5 minutes; `ask(payload)` with the 60-second limit; status `ready ·
   busy · off`.
 - A small status line in that settings page: "Ready · qwen2.5:14b" or "Not reachable".

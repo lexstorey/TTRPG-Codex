@@ -143,6 +143,9 @@ def main():
     check("the hidden rules go as the system message",
           sent.get("messages", [{}])[0].get("role") == "system" and "I don't know" in sent["messages"][0]["content"])
     check("the entries reach the model", "Mara Vell" in sent.get("messages", [{}, {}])[1].get("content", ""))
+    check("the model stays loaded 15 minutes between questions", sent.get("keep_alive") == "15m", sent.get("keep_alive"))
+    bridge.tick()
+    check("the tray's state is cached by the background check", bridge.state() == "ready", bridge.state())
 
     # 3. bad model output
     FAKE["reply"] = "not json at all"

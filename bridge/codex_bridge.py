@@ -31,7 +31,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 
 DEFAULTS = {
     "port": 8765,
@@ -40,6 +40,8 @@ DEFAULTS = {
     "allowed_origins": ["https://the-shackles-campaign.pages.dev"],
     "timeout_seconds": 60,
     "keep_awake": False,
+    # How long Ollama keeps the model in graphics memory after an answer.
+    "keep_alive": "15m",
 }
 
 MAX_BODY = 256 * 1024
@@ -160,7 +162,7 @@ class Ollama:
                 "model": self.cfg["model"],
                 "stream": False,
                 "format": REPLY_SCHEMA,
-                "keep_alive": "15m",
+                "keep_alive": self.cfg.get("keep_alive", "15m"),
                 "options": {"temperature": 0.2},
                 "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
             },
@@ -230,11 +232,27 @@ class Bridge:
         self.busy = False
         self.bad_auth: list[float] = []
         self.listeners: list = []  # tray callbacks: fn(state)
+        self.ollama_state = "off"  # cached by tick(), so the tray never waits on the network
+
+    def tick(self) -> None:
+        """Re-check Ollama (every 15 s, off the tray's thread)."""
+        self.ollama_state = self.ollama.status()
+        self.notify()
+
+    def watch(self) -> None:
+        def loop():
+            while True:
+                try:
+                    self.tick()
+                except Exception:
+                    pass
+                time.sleep(15)
+        threading.Thread(target=loop, daemon=True).start()
 
     def state(self) -> str:
         if self.busy:
             return "busy"
-        return "ready" if self.ollama.status() == "ready" else "off"
+        return "ready" if self.ollama_state == "ready" else "off"
 
     def notify(self) -> None:
         for fn in self.listeners:
@@ -315,6 +333,7 @@ def make_handler(bridge: Bridge):
             if not self.gate():
                 return
             status = bridge.ollama.status()
+            bridge.ollama_state = status
             self.send_json(200, {"ok": status == "ready" and not bridge.busy, "model": bridge.cfg["model"],
                                  "busy": bridge.busy, "ollama": status, "version": VERSION})
 
@@ -458,12 +477,7 @@ def run_tray(bridge: Bridge) -> None:
 
     bridge.listeners.append(show)
 
-    def poll():  # Ollama can start or stop on its own; re-check every 15 s
-        while True:
-            show(bridge.state())
-            time.sleep(15)
-
-    threading.Thread(target=poll, daemon=True).start()
+    show(bridge.state())
     icon.run()
 
 
@@ -474,8 +488,16 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--no-tray", action="store_true", help="run without the tray icon")
     ap.add_argument("--show-secret", action="store_true", help="print the shared secret and exit")
     ap.add_argument("--port", type=int, help="override the port for this run")
+    ap.add_argument("--self-test", action="store_true", help="check everything is bundled, then exit")
     args = ap.parse_args(argv)
 
+    if args.self_test:  # used by the build: a missing module fails here, not on Alex's PC
+        load_rules()
+        import PIL.Image  # noqa: F401
+        import pystray  # noqa: F401
+        if sys.platform == "win32":
+            import pystray._win32  # noqa: F401
+        sys.exit(0)
     cfg = load_config()
     if args.show_secret:
         if sys.stdout:
@@ -485,6 +507,7 @@ def main(argv: list[str] | None = None) -> None:
         cfg["port"] = args.port
     bridge = Bridge(cfg)
     serve(bridge)
+    bridge.watch()
     keep_awake(bool(cfg.get("keep_awake")))
     if args.no_tray:
         if sys.stdout:  # a windowed exe has no console
