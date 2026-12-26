@@ -1,0 +1,12 @@
+Codex Bridge includes, inside CodexBridge.exe:
+
+- Python 3.12 and its standard library, including Tkinter and Tcl/Tk
+  (Python Software Foundation License; Tcl/Tk: BSD-style licence).
+- Pillow 11.0.0 (MIT-CMU licence). https://github.com/python-pillow/Pillow
+- pystray 0.19.5 (GNU LGPL 3.0). Source: https://github.com/moses-palmer/pystray
+  It is used unchanged. To use a different build of pystray, run codex_bridge.py
+  from source (bridge/ in https://github.com/lexstorey/TTRPG-Codex) with your own copy.
+- six (MIT), a dependency of pystray.
+
+The two sounds (sounds/*.wav) are made by bridge/make_sounds.py, written for this
+project. The tray picture is drawn by the bridge itself.

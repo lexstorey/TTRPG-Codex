@@ -1,7 +1,14 @@
-# Builds CodexBridge.exe (the Ask box's bridge) on Windows and publishes it to
-# the "bridge" release:
-#   https://github.com/lexstorey/TTRPG-Codex/releases/download/bridge/CodexBridge.exe
-# Runs the bridge's checks first; a failing check publishes nothing.
+# Builds Codex Bridge (the Ask box's bridge) on Windows, after LectureWeave+'s release
+# workflow. A failing check publishes nothing.
+#
+# Every push to main that changes bridge/:
+#   - runs bridge/test_bridge.py;
+#   - builds CodexBridge.exe and runs its --self-test;
+#   - builds CodexBridge-Setup.exe (Inno Setup), installs it silently, runs the installed
+#     copy's --self-test, starts it and asks /health;
+#   - makes CodexBridge-Portable.zip and SHA256SUMS.txt;
+#   - publishes release bridge-v<VERSION> if it doesn't exist yet (the updater reads
+#     these), and refreshes the rolling "bridge" release the README links to.
 name: Bridge exe
 
 on:
@@ -23,6 +30,14 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Read the version
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path bridge/codex_bridge.py -Pattern '^VERSION = "([^"]+)"').Matches[0].Groups[1].Value
+          if (-not $v) { throw "no VERSION in codex_bridge.py" }
+          "BRIDGE_VERSION=$v" >> $env:GITHUB_ENV
+          "Version $v"
+
       - name: Check the bridge
         run: python bridge/test_bridge.py
 
@@ -32,7 +47,9 @@ jobs:
           python -m pip install -r bridge/requirements.txt pyinstaller==6.11.1
           cd bridge
           pyinstaller --onefile --noconsole --name CodexBridge --icon ../favicon.ico `
-            --add-data "rules.txt:." --hidden-import pystray._win32 codex_bridge.py
+            --add-data "rules.txt:." --add-data "sounds:sounds" `
+            --hidden-import pystray._win32 --hidden-import bridge_secret --hidden-import bridge_setup `
+            --hidden-import bridge_update --hidden-import bridge_window codex_bridge.py
           Get-Item dist/CodexBridge.exe | Select-Object Name, Length
 
       - name: Check everything is bundled
@@ -42,28 +59,64 @@ jobs:
           if ($p.ExitCode -ne 0) { throw "self-test failed: $($p.ExitCode)" }
           "Self-test passed"
 
-      - name: Check the exe starts and answers
+      - name: Build the installer
         shell: pwsh
         run: |
+          choco install innosetup --no-progress -y
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          & $iscc "/DMyAppVersion=$env:BRIDGE_VERSION" "bridge\installer\CodexBridge.iss"
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
+          Get-Item bridge/release/CodexBridge-Setup.exe | Select-Object Name, Length
+
+      - name: Install it silently and check the installed copy
+        shell: pwsh
+        run: |
+          $p = Start-Process bridge/release/CodexBridge-Setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/RELAUNCH=0' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "the installer failed: $($p.ExitCode)" }
+          $app = "$env:LOCALAPPDATA\Programs\CodexBridge"
+          if (-not (Test-Path "$app\install.ini")) { throw "install.ini is missing" }
+          $p = Start-Process "$app\CodexBridge.exe" -ArgumentList '--self-test' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "installed self-test failed: $($p.ExitCode)" }
           $env:CODEX_BRIDGE_HOME = "$env:RUNNER_TEMP\bridge-home"
+          $env:CODEX_BRIDGE_NO_CREDSTORE = "1"
           New-Item -ItemType Directory -Force $env:CODEX_BRIDGE_HOME | Out-Null
           '{"secret":"ci-secret","port":8765}' | Set-Content "$env:CODEX_BRIDGE_HOME\config.json"
-          $p = Start-Process bridge/dist/CodexBridge.exe -ArgumentList '--no-tray' -PassThru
+          $p = Start-Process "$app\CodexBridge.exe" -ArgumentList '--no-tray' -PassThru
           Start-Sleep -Seconds 8
           $h = @{ Authorization = 'Bearer ci-secret'; Origin = 'https://the-shackles-campaign.pages.dev' }
           $r = Invoke-RestMethod -Uri http://127.0.0.1:8765/health -Headers $h
           Stop-Process $p.Id
-          if ($r.version -eq $null) { throw "the exe did not answer /health" }
+          if ($r.version -ne $env:BRIDGE_VERSION) { throw "the installed exe answered $($r.version)" }
           "Health: $($r | ConvertTo-Json -Compress)"
 
-      - name: Publish to the "bridge" release
+      - name: Portable zip and checksums
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force bridge/portable/CodexBridge | Out-Null
+          Copy-Item bridge/dist/CodexBridge.exe, bridge/README.md, bridge/THIRD_PARTY_NOTICES.txt bridge/portable/CodexBridge
+          Compress-Archive -Path bridge/portable/CodexBridge -DestinationPath bridge/release/CodexBridge-Portable.zip -Force
+          Copy-Item bridge/dist/CodexBridge.exe bridge/release/
+          Get-FileHash -Algorithm SHA256 bridge/release/CodexBridge-Setup.exe, bridge/release/CodexBridge-Portable.zip, bridge/release/CodexBridge.exe |
+            ForEach-Object { "$($_.Hash.ToLower())  $([IO.Path]::GetFileName($_.Path))" } |
+            Set-Content -Encoding ascii bridge/release/SHA256SUMS.txt
+          Get-Content bridge/release/SHA256SUMS.txt
+
+      - name: Publish
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
-          VERSION=$(grep -o '^VERSION = "[^"]*"' bridge/codex_bridge.py | cut -d'"' -f2)
+          set -e
+          TAG="bridge-v${BRIDGE_VERSION}"
+          cd bridge/release
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "$TAG already exists; versioned assets left as they are"
+          else
+            gh release create "$TAG" CodexBridge-Setup.exe CodexBridge-Portable.zip SHA256SUMS.txt \
+              --title "Codex Bridge ${BRIDGE_VERSION}" --latest=false \
+              --notes "Codex Bridge ${BRIDGE_VERSION} (${GITHUB_SHA::7}). Install with CodexBridge-Setup.exe; installed copies update themselves. Setup: bridge/README.md."
+          fi
           gh release view bridge >/dev/null 2>&1 || \
-            gh release create bridge --title "Codex+ bridge (Windows)" \
-              --notes "CodexBridge.exe for the Ask box. See bridge/README.md."
-          gh release upload bridge bridge/dist/CodexBridge.exe --clobber
-          gh release edit bridge --notes "CodexBridge.exe ${VERSION} for the Ask box (${GITHUB_SHA::7}). Setup: bridge/README.md. Windows will warn that it is unsigned: More info, then Run anyway."
+            gh release create bridge --title "Codex+ bridge (Windows)" --latest=false --notes "See bridge/README.md."
+          gh release upload bridge CodexBridge.exe CodexBridge-Setup.exe SHA256SUMS.txt --clobber
+          gh release edit bridge --notes "Codex Bridge ${BRIDGE_VERSION} (${GITHUB_SHA::7}). CodexBridge-Setup.exe installs it and keeps it up to date; CodexBridge.exe runs without installing. Setup: bridge/README.md. Windows will warn that it is unsigned: More info, then Run anyway."

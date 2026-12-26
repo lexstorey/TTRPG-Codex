@@ -4,15 +4,19 @@ It listens on 127.0.0.1 only. Tailscale Funnel (or a Cloudflare Tunnel) puts an
 HTTPS address in front of it, so phones reach it without installing anything.
 
 Routes
-  GET  /health  -> {"ok", "model", "busy", "ollama", "version"}
+  GET  /health  -> {"ok", "model", "busy", "asking", "ollama", "version"}
   POST /ask     -> {"question", "asker", "entries": [...]} in,
                    {"answer", "used", "proposals"} out
 
 Every request needs  Authorization: Bearer <secret>  and an allowed Origin.
-One question at a time; a second gets 409 "busy". Nothing is logged or written
-to disk except config.json (the address settings and the secret) on first run.
+One question at a time; a second gets 409 "busy". Nothing is logged. On disk there
+is only config.json in %LOCALAPPDATA%\\CodexBridge; the secret is in Windows
+Credential Manager (bridge_secret.py). Questions are counted, never kept.
 
-Run:   CodexBridge.exe            (tray icon)
+2.0: a window (bridge_window.py), first-run checks (bridge_setup.py), silent
+updates (bridge_update.py), optional sounds, and an installer.
+
+Run:   CodexBridge.exe            (tray icon and window)
        python codex_bridge.py --no-tray
        python codex_bridge.py --show-secret
 """
@@ -31,7 +35,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSION = "1.2.0"
+VERSION = "2.0.0"
 
 DEFAULTS = {
     "port": 8765,
@@ -42,6 +46,9 @@ DEFAULTS = {
     "keep_awake": True,  # Alex: keep the PC awake while the bridge runs
     # How long Ollama keeps the model in graphics memory after an answer.
     "keep_alive": "15m",
+    "sounds": False,       # a tone when it comes on or goes off
+    "auto_update": True,   # download and install new versions when idle
+    "setup_done": False,   # the first-run guide shows until this is set
 }
 
 MAX_BODY = 256 * 1024
@@ -84,20 +91,42 @@ REPLY_SCHEMA = {
 # ---------------------------------------------------------------- config ----
 
 def base_dir() -> Path:
-    """Folder for config.json: beside the exe, or %APPDATA%/CodexBridge if that is read-only."""
-    here = Path(sys.executable).parent if getattr(sys, "frozen", False) else Path(__file__).parent
+    """Folder for config.json: %LOCALAPPDATA%\\CodexBridge (2.0; LectureWeave+ keeps its own there).
+
+    1.x kept it beside the exe or in %APPDATA%\\CodexBridge; the first 2.0 start moves it.
+    CODEX_BRIDGE_HOME overrides (the checks). Off Windows: ~/.codex-bridge.
+    """
     override = os.environ.get("CODEX_BRIDGE_HOME")
     if override:
         return Path(override)
-    try:
-        probe = here / ".write-test"
-        probe.write_text("")
-        probe.unlink()
-        return here
-    except OSError:
-        appdata = Path(os.environ.get("APPDATA", Path.home())) / "CodexBridge"
-        appdata.mkdir(parents=True, exist_ok=True)
-        return appdata
+    if sys.platform == "win32":
+        home = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local")) / "CodexBridge"
+    else:
+        home = Path.home() / ".codex-bridge"
+    home.mkdir(parents=True, exist_ok=True)
+    if not (home / "config.json").exists():
+        old_places = [Path(os.environ.get("APPDATA", Path.home())) / "CodexBridge"]
+        if getattr(sys, "frozen", False):
+            old_places.insert(0, Path(sys.executable).parent)
+        move_old_settings(old_places, home)
+    return home
+
+
+def move_old_settings(old_places: list, home: Path) -> bool:
+    """Move a 1.x config.json (and a rules.txt beside it) into the new folder."""
+    for old in old_places:
+        cfg = Path(old) / "config.json"
+        if Path(old).resolve() == home.resolve() or not cfg.exists():
+            continue
+        try:
+            (home / "config.json").write_text(cfg.read_text(encoding="utf-8"), encoding="utf-8")
+            if (Path(old) / "rules.txt").exists() and not (home / "rules.txt").exists():
+                (home / "rules.txt").write_text((Path(old) / "rules.txt").read_text(encoding="utf-8"), encoding="utf-8")
+            cfg.unlink()  # don't leave a second copy of the secret behind
+            return True
+        except OSError:
+            continue
+    return False
 
 
 def resource(name: str) -> Path:
@@ -107,6 +136,12 @@ def resource(name: str) -> Path:
 
 
 def load_config() -> dict:
+    """Settings from config.json; the secret from Credential Manager.
+
+    A secret still in config.json (1.x, or typed in by hand) moves to the store and
+    leaves the file. Without a store (off Windows, or it refuses) it stays in the file.
+    """
+    import bridge_secret
     path = base_dir() / "config.json"
     cfg = dict(DEFAULTS)
     if path.exists():
@@ -114,15 +149,27 @@ def load_config() -> dict:
             cfg.update(json.loads(path.read_text(encoding="utf-8")))
         except (OSError, ValueError):
             pass
-    if not cfg.get("secret"):
+    in_file = cfg.get("secret") or ""
+    stored = bridge_secret.read()
+    if in_file and in_file != stored and bridge_secret.write(in_file):
+        stored = in_file
+    cfg["secret"] = stored or in_file
+    cfg["_secret_in_store"] = bool(stored)
+    if not cfg["secret"]:
         cfg["secret"] = secrets.token_urlsafe(32)
+        cfg["_secret_in_store"] = bridge_secret.write(cfg["secret"])
+    if not path.exists() or (in_file and cfg["_secret_in_store"]):
         save_config(cfg)
     return cfg
 
 
 def save_config(cfg: dict) -> None:
+    """Write config.json: never the secret while Credential Manager holds it, never _keys."""
     path = base_dir() / "config.json"
-    path.write_text(json.dumps(cfg, indent=2), encoding="utf-8")
+    out = {k: v for k, v in cfg.items() if not k.startswith("_")}
+    if cfg.get("_secret_in_store"):
+        out.pop("secret", None)
+    path.write_text(json.dumps(out, indent=2), encoding="utf-8")
 
 
 def load_rules() -> str:
@@ -231,21 +278,59 @@ class Bridge:
         self.lock = threading.Lock()
         self.busy = False
         self.bad_auth: list[float] = []
-        self.listeners: list = []  # tray callbacks: fn(state)
+        self.listeners: list = []  # tray and window callbacks: fn(state)
         self.ollama_state = "off"  # cached by tick(), so the tray never waits on the network
+        self.funnel = {"installed": False, "address": "", "on": False, "checked": False}
+        self.asking = ""           # the asker's first name while busy
+        self.busy_since = 0.0
+        self.last_question = 0.0   # monotonic; the updater waits for quiet
+        self.last_answer_at = None  # datetime of the last answer, for the window
+        self.today = {"day": "", "questions": 0, "seconds": [], "waited": 0}
+        self._was_online = None
+
+    def _roll(self) -> dict:
+        day = time.strftime("%Y-%m-%d")
+        if self.today["day"] != day:
+            self.today = {"day": day, "questions": 0, "seconds": [], "waited": 0}
+        return self.today
+
+    def stats(self) -> dict:
+        """Today's counts: never who asked what, gone at midnight and on quit."""
+        t = self._roll()
+        secs = sorted(t["seconds"])
+        usual = round(secs[len(secs) // 2]) if secs else None
+        return {"questions": t["questions"], "usual": usual, "waited": t["waited"]}
 
     def tick(self) -> None:
-        """Re-check Ollama (every 15 s, off the tray's thread)."""
+        """Re-check Ollama (every 15 s, off the tray's thread), and play a tone on a change."""
         self.ollama_state = self.ollama.status()
+        online = self.ollama_state == "ready"
+        if self._was_online is not None and online != self._was_online and self.cfg.get("sounds"):
+            play_sound("online" if online else "offline")
+        self._was_online = online
         self.notify()
 
-    def watch(self) -> None:
+    def check_funnel(self) -> dict:
+        """Ask the tailscale command (every 60 s, off the window's thread)."""
+        try:
+            import bridge_setup
+            self.funnel = {**bridge_setup.funnel(int(self.cfg["port"])), "checked": True}
+        except Exception:
+            self.funnel = {"installed": False, "address": "", "on": False, "checked": True}
+        self.notify()
+        return self.funnel
+
+    def watch(self, funnel: bool = True) -> None:
         def loop():
+            n = 0
             while True:
                 try:
                     self.tick()
+                    if funnel and n % 4 == 0:
+                        self.check_funnel()
                 except Exception:
                     pass
+                n += 1
                 time.sleep(15)
         threading.Thread(target=loop, daemon=True).start()
 
@@ -335,7 +420,8 @@ def make_handler(bridge: Bridge):
             status = bridge.ollama.status()
             bridge.ollama_state = status
             self.send_json(200, {"ok": status == "ready" and not bridge.busy, "model": bridge.cfg["model"],
-                                 "busy": bridge.busy, "ollama": status, "version": VERSION})
+                                 "busy": bridge.busy, "asking": bridge.asking if bridge.busy else "",
+                                 "ollama": status, "version": VERSION})
 
         def do_POST(self):
             if self.path.split("?")[0] != "/ask":
@@ -353,11 +439,20 @@ def make_handler(bridge: Bridge):
             except (ValueError, UnicodeDecodeError):
                 return self.send_json(400, {"error": "the request is not JSON"})
             if not bridge.lock.acquire(blocking=False):
-                return self.send_json(409, {"error": "busy"})
+                bridge._roll()["waited"] += 1
+                return self.send_json(409, {"error": "busy", "asking": bridge.asking})
+            asker = str(body.get("asker", "")).strip() if isinstance(body, dict) else ""
+            bridge.asking = (asker.split() or [""])[0][:30]
             bridge.busy = True
+            bridge.busy_since = bridge.last_question = time.monotonic()
             bridge.notify()
             try:
-                self.send_json(200, bridge.ask(body))
+                reply = bridge.ask(body)
+                t = bridge._roll()
+                t["questions"] += 1
+                t["seconds"].append(time.monotonic() - bridge.busy_since)
+                bridge.last_answer_at = time.localtime()
+                self.send_json(200, reply)
             except BadRequest as err:
                 self.send_json(400, {"error": str(err)})
             except (TimeoutError, urllib.error.URLError, OSError) as err:
@@ -368,6 +463,7 @@ def make_handler(bridge: Bridge):
                 self.send_json(502, {"error": str(err)})
             finally:
                 bridge.busy = False
+                bridge.asking = ""
                 bridge.lock.release()
                 bridge.notify()
 
@@ -409,7 +505,7 @@ def start_with_windows(on: bool | None = None) -> bool:
             except FileNotFoundError:
                 return False
         if on:
-            winreg.SetValueEx(key, "CodexBridge", 0, winreg.REG_SZ, f'"{sys.executable}"')
+            winreg.SetValueEx(key, "CodexBridge", 0, winreg.REG_SZ, f'"{sys.executable}" --hidden')
         else:
             try:
                 winreg.DeleteValue(key, "CodexBridge")
@@ -418,86 +514,162 @@ def start_with_windows(on: bool | None = None) -> bool:
         return on
 
 
-def run_tray(bridge: Bridge) -> None:
-    import pystray
+def play_sound(name: str) -> bool:
+    """Start one of the two tones without waiting (Windows only). False if it can't."""
+    path = resource(f"sounds/{name}.wav")
+    if sys.platform != "win32" or not path.exists():
+        return False
+    try:
+        import winsound
+        winsound.PlaySound(str(path), winsound.SND_FILENAME | winsound.SND_ASYNC | winsound.SND_NODEFAULT)
+        return True
+    except (ImportError, RuntimeError):
+        return False
+
+
+STATE_COLOURS = {"ready": (79, 176, 107), "busy": (224, 164, 58), "off": (143, 125, 95)}
+STATE_WORDS = {"ready": "Ready", "busy": "Answering a question", "off": "Not answering"}
+
+
+def sparkle_picture(state: str, size: int = 64):
+    """The tray icon: Codex+'s brass sparkle with a status dot (drawn, so nothing to bundle)."""
     from PIL import Image, ImageDraw
+    import math
+    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    k = size / 64
+    cx, cy, outer, inner = 28 * k, 30 * k, 25 * k, 6.5 * k
+    pts = []
+    for i in range(8):
+        r = outer if i % 2 == 0 else inner
+        a = math.pi / 2 - i * math.pi / 4
+        pts.append((cx + r * math.cos(a), cy - r * math.sin(a)))
+    d.polygon(pts, fill=(232, 192, 105), outline=(92, 63, 8))
+    d.line([(52 * k, 6 * k), (52 * k, 16 * k)], fill=(232, 192, 105), width=max(1, int(3 * k)))
+    d.line([(47 * k, 11 * k), (57 * k, 11 * k)], fill=(232, 192, 105), width=max(1, int(3 * k)))
+    r = 9 * k
+    d.ellipse((size - 2 * r - 2 * k, size - 2 * r - 2 * k, size - 2 * k, size - 2 * k),
+              fill=STATE_COLOURS.get(state, STATE_COLOURS["off"]), outline=(31, 23, 18), width=max(1, int(2 * k)))
+    return img
 
-    colours = {"ready": (46, 160, 67), "busy": (214, 150, 30), "off": (130, 130, 130)}
-    words = {"ready": "Ready", "busy": "Thinking", "off": "Ollama is not running"}
 
-    def picture(state: str):
-        img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-        d = ImageDraw.Draw(img)
-        d.ellipse((4, 4, 60, 60), fill=colours[state])
-        d.text((24, 18), "C", fill=(255, 255, 255))
-        return img
+def copy_text(text: str) -> bool:
+    if sys.platform != "win32":
+        return False
+    try:
+        import subprocess
+        subprocess.run("clip", input=text.encode("utf-16-le"), check=True, shell=True, creationflags=0x08000000)
+        return True
+    except Exception:
+        return False
 
-    def copy_settings(icon, _item):
-        text = f"Secret: {bridge.cfg['secret']}"
-        try:
-            import subprocess
-            subprocess.run("clip", input=text.encode("utf-16-le"), check=True, shell=True)
+
+def run_tray(bridge: Bridge, open_window=None, quit_all=None):
+    """The tray icon and menu (board "In the tray"). Runs detached when a window owns the main thread."""
+    import pystray
+
+    def status_line(_item=None):
+        stamp = time.strftime("%I:%M %p", bridge.last_answer_at).lstrip("0").lower() if bridge.last_answer_at else ""
+        tail = f" · last answer {stamp}" if stamp else ""
+        return f"{STATE_WORDS[bridge.state()]} · {bridge.cfg['model']}{tail}"
+
+    def copy_address(icon, _item):
+        addr = bridge.funnel.get("address") or ""
+        if addr and copy_text(addr):
+            icon.notify("The address is copied.")
+        else:
+            icon.notify("No address yet: turn on Tailscale Funnel (open Codex Bridge).")
+
+    def copy_secret(icon, _item):
+        if copy_text(bridge.cfg["secret"]):
             icon.notify("The secret is copied. Paste it into Codex+ › Settings › This device › Ask box.")
-        except Exception:
-            icon.notify(text)
-
-    def open_folder(_icon, _item):
-        if sys.platform == "win32":
-            os.startfile(base_dir())  # type: ignore[attr-defined]
 
     def toggle_awake(_icon, _item):
         bridge.cfg["keep_awake"] = not bridge.cfg.get("keep_awake")
         save_config(bridge.cfg)
         keep_awake(bridge.cfg["keep_awake"])
+        bridge.notify()
 
     def toggle_start(_icon, _item):
         start_with_windows(not start_with_windows())
+        bridge.notify()
+
+    def open_(_icon, _item):
+        if open_window:
+            open_window()
 
     def quit_(icon, _item):
         keep_awake(False)
         icon.stop()
+        if quit_all:
+            quit_all()
 
     icon = pystray.Icon(
         "CodexBridge",
-        picture("off"),
-        "Codex+ bridge",
+        sparkle_picture(bridge.state()),
+        "Codex Bridge",
         menu=pystray.Menu(
-            pystray.MenuItem(lambda _i: f"{words[bridge.state()]} · {bridge.cfg['model']}", None, enabled=False),
-            pystray.MenuItem("Copy the secret", copy_settings),
+            pystray.MenuItem(status_line, None, enabled=False),
+            pystray.Menu.SEPARATOR,
+            pystray.MenuItem("Open Codex Bridge", open_, default=True, visible=bool(open_window)),
+            pystray.MenuItem("Copy the address", copy_address),
+            pystray.MenuItem("Copy the secret", copy_secret),
+            pystray.Menu.SEPARATOR,
             pystray.MenuItem("Keep this PC awake", toggle_awake, checked=lambda _i: bool(bridge.cfg.get("keep_awake"))),
             pystray.MenuItem("Start with Windows", toggle_start, checked=lambda _i: start_with_windows()),
-            pystray.MenuItem("Open the settings folder", open_folder),
+            pystray.Menu.SEPARATOR,
             pystray.MenuItem("Quit", quit_),
         ),
     )
+    last = {"state": None}
 
     def show(state: str) -> None:
-        icon.icon = picture(state)
-        icon.title = f"Codex+ bridge · {words[state]}"
+        if state != last["state"]:
+            icon.icon = sparkle_picture(state)
+            last["state"] = state
+        icon.title = f"Codex Bridge · {STATE_WORDS[state]}"
+        try:
+            icon.update_menu()
+        except Exception:
+            pass
 
     bridge.listeners.append(show)
-
     show(bridge.state())
-    icon.run()
+    return icon
+
+
+def self_test() -> int:
+    """Used by the build on the exe and on the installed copy: a missing piece fails here."""
+    load_rules()
+    for name in ("online", "offline"):
+        if not resource(f"sounds/{name}.wav").exists():
+            return 3
+    import PIL.Image  # noqa: F401
+    import pystray  # noqa: F401
+    if sys.platform == "win32":
+        import pystray._win32  # noqa: F401
+    if sparkle_picture("ready").size != (64, 64):
+        return 4
+    import tkinter  # noqa: F401
+    import bridge_secret, bridge_setup, bridge_update, bridge_window  # noqa: F401,E401
+    if bridge_update.parse_version(VERSION) is None:
+        return 5
+    return 0
 
 
 # ------------------------------------------------------------------ main ----
 
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description="Codex+ bridge to Ollama")
-    ap.add_argument("--no-tray", action="store_true", help="run without the tray icon")
+    ap.add_argument("--no-tray", action="store_true", help="run without the tray icon or window")
     ap.add_argument("--show-secret", action="store_true", help="print the shared secret and exit")
     ap.add_argument("--port", type=int, help="override the port for this run")
     ap.add_argument("--self-test", action="store_true", help="check everything is bundled, then exit")
+    ap.add_argument("--hidden", action="store_true", help="start in the tray without opening the window")
     args = ap.parse_args(argv)
 
-    if args.self_test:  # used by the build: a missing module fails here, not on Alex's PC
-        load_rules()
-        import PIL.Image  # noqa: F401
-        import pystray  # noqa: F401
-        if sys.platform == "win32":
-            import pystray._win32  # noqa: F401
-        sys.exit(0)
+    if args.self_test:
+        sys.exit(self_test())
     cfg = load_config()
     if args.show_secret:
         if sys.stdout:
@@ -507,7 +679,7 @@ def main(argv: list[str] | None = None) -> None:
         cfg["port"] = args.port
     bridge = Bridge(cfg)
     serve(bridge)
-    bridge.watch()
+    bridge.watch(funnel=not args.no_tray)
     keep_awake(bool(cfg.get("keep_awake")))
     if args.no_tray:
         if sys.stdout:  # a windowed exe has no console
@@ -517,8 +689,24 @@ def main(argv: list[str] | None = None) -> None:
                 time.sleep(3600)
         except KeyboardInterrupt:
             pass
-    else:
-        run_tray(bridge)
+        return
+    import bridge_update
+    import bridge_window
+    updater = bridge_update.Updater(bridge, VERSION)
+    win = bridge_window.Window(bridge, updater, VERSION, save_config, start_with_windows, keep_awake, base_dir,
+                              picture=sparkle_picture)
+    icon = run_tray(bridge, open_window=win.show_soon, quit_all=win.quit_soon)
+    updater.quit = win.quit_soon
+    updater.run()
+    # pystray runs in its own thread on Windows; Tk keeps the main thread.
+    threading.Thread(target=icon.run, daemon=True).start()
+    # Open the window on the first run, or when something needs fixing; otherwise stay in the tray.
+    win.run(start_shown=not args.hidden and not cfg.get("setup_done"))
+    try:
+        icon.stop()
+    except Exception:
+        pass
+    keep_awake(False)
 
 
 if __name__ == "__main__":

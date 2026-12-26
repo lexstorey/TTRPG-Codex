@@ -1,3 +1,39 @@
+# Codex Bridge 2.0.0 — the window, the installer, updates
+
+Track B1 of `design/structure/BUILD-PLAN.md`, from the "Bridge on the PC" boards and the
+LectureWeave+ lessons. Only `bridge/` and its workflow change; the site stays v47.0.1.
+
+- **A window** (`bridge_window.py`, Tkinter): first-run setup (start Ollama, download the
+  model with progress, turn on Tailscale Funnel, copy the address and secret), Ready,
+  Answering a question (who, how long, today's counts), Not answering (what to fix, with a
+  button each). Closing it leaves the bridge in the tray.
+- **The tray**: a brass sparkle with a status dot; Open, Copy the address, Copy the secret,
+  Keep this PC awake, Start with Windows, Quit.
+- **`/health` says who is asking** (first name only), for the Ask box's "Tamsin is asking"
+  (A2). A refused second question counts as "waited their turn". Counts only, cleared at
+  midnight.
+- **Installer** (`installer/CodexBridge.iss`, Inno Setup): for this user, no admin prompt,
+  Start menu, optional start with Windows.
+- **Silent updates** for installed copies: every 6 hours, checked against `SHA256SUMS.txt`,
+  installed only after two minutes with no question. A portable copy only says one is out.
+- **The secret moves to Windows Credential Manager**, settings to `%LOCALAPPDATA%\CodexBridge`;
+  a 1.x `config.json` moves there by itself.
+- **Sounds** when it comes on or goes off (written here; off by default).
+- **Releases**: `bridge-v2.0.0` with the installer, a portable zip and checksums; the rolling
+  `bridge` release keeps `CodexBridge.exe` and gains the installer.
+
+## Gate
+
+- `bridge/test_bridge.py`: 60 pass (the 30 from 1.x, plus asking, today's counts, the
+  secret store, the settings move, the update chooser and checksums against a fake GitHub,
+  the Funnel parser, the model download, sounds, the tray picture).
+- `--self-test` passes, and fails with a sound missing (exit 3).
+- The whole program run under a virtual screen: `/health` answers with `asking` and 2.0.0,
+  and the window opens on setup. All four window states and the update banner were
+  rendered and compared with the boards.
+- Not tested here: the Windows-only parts (Credential Manager, the tray, the installer,
+  winsound). The build workflow runs them on Windows; nothing has run on Alex's PC yet.
+
 # v47.0.1 — Share the Ask box with the party
 
 Alex (26 December): save the bridge settings in the cloud, "just not on anything that can be
