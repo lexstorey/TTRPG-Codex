@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v46.38**.
+Current version: **web-v47.0**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -812,7 +812,7 @@ Alex started it on 2026-12-26. **`bridge/`** is `codex_bridge.py` (stdlib HTTP o
 no logs), `rules.txt`, `test_bridge.py` (fake Ollama) and a README; `bridge-exe.yml`
 builds `CodexBridge.exe` on Windows into the `bridge` release, and `site-zip.yml`
 excludes `bridge/`. Connection: Tailscale Funnel (players install nothing). The app's
-files will be 132–135 and CSS 76 (130/131 are taken). Open questions for Alex:
+files are 132–135 and CSS 76 (130/131 are taken); 132 is v47.0. Open questions for Alex:
 `design/structure/AI-QUESTIONS.md`.
 
 ### Location views — reported, not reproduced
@@ -1752,6 +1752,15 @@ the chevron must not shrink (`flex-shrink: 0`). `tools/v4637-check.py`; `v4622` 
 **v46.38 — days to the next event** (03). `Rules.warnings`' Schedule line is "Next event in N
 days: <date> (Day N) — <name>" (tomorrow / today), from `next.day − currentDay`; 121's `split` bolds
 the part before the colon. `tools/v4638-check.py`.
+**v47.0 — the Ask box finds the bridge** (`132-ask-bridge.js`, 115, 61; AI-ASSISTANT phase 2).
+`AskBridge` keeps the bridge's `{url, secret}` in localStorage `codex-ask-bridge` (device only,
+never state). `health()` (3 s, `AbortSignal.timeout`) on load, `visibilitychange`, `online` and
+every 5 minutes, only once an address is set; `status()` is `unset · checking · ready · busy ·
+nomodel · noollama · secret · off`; `ask(payload)` (65 s) throws with `code` `busy/secret/off/
+error`. Settings › This device › Ask box is `AskBridge.section()`, called from 115's `device()`;
+`cleanUrl` adds https:// and refuses plain http:// except localhost. **Trap:** 42's
+`:is(.screen) :is(p)` body size beats a one-class rule on a `<p>`; 61 uses `.st-ask .st-ask-hint`.
+`tools/v4700-check.py` (a fake bridge by `ctx.route`).
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still
 built, but Alex no longer needs its link.
 

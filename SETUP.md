@@ -1,3 +1,27 @@
+# v47.0 — The Ask box finds the bridge (phase 2)
+
+The Ask box (`design/structure/AI-ASSISTANT.md`) starts. Phase 1, the bridge on Alex's PC,
+is `bridge/` and `CodexBridge.exe` (the `bridge` release). This release lets a device find it:
+Settings › This device › Ask box has the bridge's address and secret, a status line (Ready ·
+the model, busy, model not downloaded, Ollama not running, secret refused, not reachable), and
+Save · Check now · Forget. The address and secret are kept in this device's localStorage
+(`codex-ask-bridge`), never in campaign state or the cloud, and nothing is sent anywhere until
+an address is saved. A plain `http://` address is refused (the site is HTTPS). Health is
+checked with a 3 s limit on load, when the tab returns and every 5 minutes. `AskBridge.ask()`
+exists for phase 4; nothing calls it yet. Files: `132-ask-bridge.js` (new), `115-settings.js`
+(one line), `61-settings.css`.
+
+The bridge (1.1.0): the tray menu reads a cached state rather than asking Ollama while the menu
+opens (LectureWeave+'s lesson: slow work off the window's thread), and the build runs the exe's
+`--self-test` so a module missing from the bundle fails the build, not Alex's PC.
+
+## Gate
+
+- `tools/v4700-check.py`: all pass, against a fake bridge; v46.38 has no `AskBridge`.
+- `bridge/test_bridge.py`: 30 checks pass.
+- v4600, v46001, v4605, v4625, v4258: 0 FAILs on both builds. `spacing-check`: nothing cramped
+  or cut off. `globals-check` clean.
+
 # v46.38 — Days to the next event
 
 Dave (16 December): Things to watch's "Next event" didn't say how far off it was. The row now

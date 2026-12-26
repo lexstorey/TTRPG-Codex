@@ -35,6 +35,13 @@ jobs:
             --add-data "rules.txt:." --hidden-import pystray._win32 codex_bridge.py
           Get-Item dist/CodexBridge.exe | Select-Object Name, Length
 
+      - name: Check everything is bundled
+        shell: pwsh
+        run: |
+          $p = Start-Process bridge/dist/CodexBridge.exe -ArgumentList '--self-test' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "self-test failed: $($p.ExitCode)" }
+          "Self-test passed"
+
       - name: Check the exe starts and answers
         shell: pwsh
         run: |

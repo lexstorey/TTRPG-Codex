@@ -229,6 +229,7 @@ const SettingsPages = (() => {
     const mode = manual ? `${esc(App.uiOverlayName(manual))} is on for this tab; refreshing clears it.`
       : overlay ? `${esc(App.uiOverlayName ? App.uiOverlayName(overlay) : overlay)} is on.` : 'None. Hidden modes clear when the tab refreshes.';
     return `${deviceRows()}
+      ${typeof AskBridge !== 'undefined' ? AskBridge.section() : ''}
       ${openingRows()}
       ${install.available() || install.ios() ? '<button type="button" class="st-btn st-wide" onclick="SettingsPages.install()">Put Codex+ on the home screen</button>' : ''}
       ${section('Look', info('Special mode', mode, manual ? '<button type="button" class="button small secondary" onclick="App.clearUiEasterEgg(true); Render.more()">Turn off</button>' : ''))}
