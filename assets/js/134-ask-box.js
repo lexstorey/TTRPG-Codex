@@ -17,7 +17,13 @@
      secrets left out.
    - Nothing is kept: closing clears the question and the answer. The one exception is a
      question still being answered, whose answer waits in memory until the box opens again;
-     a reload loses it. Only the time of this device's last answer is stored. */
+     a reload loses it. Only the time of this device's last answer is stored.
+   v47.3 (the "Names as you type" boards): the question box is a one-line editor
+   (contenteditable, plain text). Each name it recognises once the word is finished is
+   drawn as a box with the entry's picture (`.ak-tag`; dashed = a close match to a
+   misspelling) and sent like a "Name an entry" chip. Tap a box for the other likely
+   entries or "Not an entry, leave it as words". Matching (`spot`) runs over `targets()`
+   only, so a secret is never boxed or guessed. */
 const AskBox = (() => {
   'use strict';
   const esc = s => Utils.esc(s == null ? '' : String(s));
@@ -27,7 +33,9 @@ const AskBox = (() => {
   const BUSY_POLL_MS = 3000;
 
   let open = false;
-  let draft = { text: '', chips: [] };
+  const blank = () => ({ text: '', chips: [], ignore: [], chosen: {} });
+  let draft = blank();
+  let picking = null;        // the index of the box whose "which one?" list is open
   let finding = null;        // the "Name an entry" search text, or null when closed
   let mine = null;           // { token, question, chips, count, linked, at }
   let answer = null;         // { question, chips, text, used }
@@ -48,12 +56,176 @@ const AskBox = (() => {
     if (typeof CodexMentions === 'undefined') return [];
     return CodexMentions.targets().filter(t => {
       const r = CodexEntries.get(t.type, t.id);
-      return r && r.secret !== true && t.name;
+      return r && r.secret !== true && t.name && !(t.type === 'player' && r.role === 'dm');
     });
+  }
+
+  // --- names spotted as you type (v47.3) ------------------------------------------------
+  const fold = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’']/g, '');
+  const bare = w => w.replace(/s$/, '');   // "miras" (from "Mira's") still reads as Mira
+  // Words that never match an entry on their own (they still count inside a whole name,
+  // like "Port" in Port Peril).
+  const COMMON = new Set(('the a an and of in on at to for with from by is are was were be been who what where when why how which '
+    + 'do does did done we us our ours they them their he she him her his hers it its this that these those there here still know '
+    + 'about any some all can could would should will has have had not no yes me my you your i just than then so but or if as up '
+    + 'out into over under after before again also very much many more most last next first ship ships town city port island isle '
+    + 'quest quests captain lord lady sir old new big little great red black white day days night sea bay cove house hall inn '
+    + 'king queen guild crew party').split(' '));
+  const allow = n => (n >= 8 ? 2 : n >= 5 ? 1 : 0);
+  function dist(a, b, max) {
+    if (a === b) return 0;
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i]; let low = i;
+      for (let j = 1; j <= b.length; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        low = Math.min(low, cur[j]);
+      }
+      if (low > max) return max + 1;
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+  let index = null;
+  function nameIndex() {
+    if (index) return index;
+    const out = [];
+    for (const t of targets()) {
+      const seen = new Set();
+      for (const phrase of [t.name, ...(t.aliases || [])]) {
+        const words = (fold(phrase).match(/[\p{L}\p{N}][\p{L}\p{N}-]*/gu) || []);
+        const key = words.join(' ');
+        if (!words.length || seen.has(key)) continue;
+        seen.add(key);
+        out.push({ ref: { type: t.type, id: t.id, name: t.name, kind: t.kind }, words });
+      }
+    }
+    return (index = out);
+  }
+  // Every span of the question that names an entry: [{start, end, typed, cands, pick}].
+  // A word still being typed (touching the end, unless `done`) is left alone.
+  function spot(text, done) {
+    const toks = [];
+    const re = /[\p{L}\p{N}][\p{L}\p{N}’'-]*/gu;
+    for (let m; (m = re.exec(text));) {
+      if (!done && m.index + m[0].length >= text.length) break;
+      toks.push({ start: m.index, end: m.index + m[0].length, w: bare(fold(m[0]).replace(/-+$/, '')) });
+    }
+    const idx = nameIndex();
+    const spans = [];
+    for (let i = 0; i < toks.length;) {
+      let found = null;
+      for (let L = Math.min(4, toks.length - i); L >= 1 && !found; L--) {
+        const typed = toks.slice(i, i + L).map(t => t.w);
+        const cands = [];
+        for (const e of idx) {
+          if (e.words.length === L) {
+            let d = 0;
+            for (let k = 0; k < L && d <= 9; k++) {
+              const want = bare(e.words[k]), got = typed[k];
+              const lim = COMMON.has(want) || COMMON.has(got) ? 0 : allow(want.length);
+              const x = dist(got, want, lim);
+              d += x > lim ? 99 : x;
+            }
+            if (L === 1 && (COMMON.has(typed[0]) || typed[0].length < 4)) d = 99;
+            if (d < 99) cands.push({ ref: e.ref, d, part: false });
+          } else if (L === 1 && e.words.length > 1 && typed[0].length >= 4 && !COMMON.has(typed[0])) {
+            // One word of a longer name: a first name or a surname.
+            let best = 99;
+            for (const w of e.words) {
+              const want = bare(w);
+              if (want.length < 4 || COMMON.has(want)) continue;
+              const x = dist(typed[0], want, allow(want.length));
+              if (x <= allow(want.length)) best = Math.min(best, x);
+            }
+            if (best < 99) cands.push({ ref: e.ref, d: best + 0.5, part: true });
+          }
+        }
+        if (!cands.length) continue;
+        const byRef = new Map();
+        cands.sort((a, b) => a.d - b.d).forEach(c => { const k = c.ref.type + ':' + c.ref.id; if (!byRef.has(k)) byRef.set(k, c); });
+        found = { L, cands: [...byRef.values()].slice(0, 4) };
+      }
+      if (!found) { i++; continue; }
+      const start = toks[i].start, end = toks[i + found.L - 1].end;
+      const typedText = text.slice(start, end);
+      const key = fold(typedText);
+      if (!draft.ignore.includes(key)) {
+        const chosen = draft.chosen[key];
+        let pick = 0;
+        if (chosen) {
+          pick = found.cands.findIndex(c => c.ref.type === chosen.type && c.ref.id === chosen.id);
+          if (pick < 0) { found.cands.unshift({ ref: chosen, d: 0, part: false }); pick = 0; }
+        }
+        const c = found.cands[pick];
+        spans.push({ start, end, typed: typedText, cands: found.cands, pick, exact: c.d < 1 || !!chosen });
+      }
+      i += found.L;
+    }
+    return spans;
+  }
+  const spanRef = s => s.cands[s.pick].ref;
+  function picture(ref, size) {
+    const r = CodexEntries.get(ref.type, ref.id);
+    const media = CodexEntries.types[ref.type]?.media;
+    let src = '';
+    try { src = (media && r ? ImageCache.resolve(media, r) : '') || (ref.type === 'player' && App.rosterPrimarySrc ? App.rosterPrimarySrc(r) || '' : ''); } catch (e) { src = ''; }
+    const safe = src && Utils.safeImageUrl ? Utils.safeImageUrl(src) : src;
+    return safe
+      ? `<img class="ak-face" src="${esc(safe)}" alt="" width="${size}" height="${size}" decoding="async">`
+      : `<span class="ak-face" aria-hidden="true" data-letter="${initial(ref.name)}"></span>`;
+  }
+  // The question as editor markup: plain text with each spotted name boxed.
+  function rich(text, spans) {
+    let out = '', at = 0;
+    spans.forEach((sp, k) => {
+      const ref = spanRef(sp);
+      out += esc(text.slice(at, sp.start));
+      out += `<button type="button" contenteditable="false" class="ak-tag${sp.exact ? '' : ' is-close'}" data-k="${k}" aria-label="${esc(sp.typed)}, read as ${esc(ref.name)}. Change" onmousedown="event.preventDefault()" onclick="AskBox.pick(${k})">${picture(ref, 20)}<span class="ak-tag-text">${esc(sp.typed)}</span></button>`;
+      at = sp.end;
+    });
+    return out + esc(text.slice(at));
+  }
+  const sig = spans => spans.map(sp => `${sp.start}-${sp.end}-${spanRef(sp).type}:${spanRef(sp).id}-${sp.exact}`).join('|');
+  // Caret position as a count of question characters (a box counts as its typed words).
+  function caretOf(el) {
+    const sel = window.getSelection();
+    if (!sel || !sel.rangeCount || !el.contains(sel.anchorNode)) return null;
+    const r = document.createRange();
+    r.selectNodeContents(el);
+    try { r.setEnd(sel.anchorNode, sel.anchorOffset); } catch (e) { return null; }
+    return r.toString().length;
+  }
+  function placeCaret(el, off) {
+    const sel = window.getSelection();
+    const r = document.createRange();
+    let left = off;
+    for (const n of el.childNodes) {
+      const len = n.textContent.length;
+      if (n.nodeType === 3 && left <= len) { r.setStart(n, left); r.collapse(true); sel.removeAllRanges(); sel.addRange(r); return; }
+      if (n.nodeType !== 3 && left <= len) { r.setStartAfter(n); r.collapse(true); sel.removeAllRanges(); sel.addRange(r); return; }
+      left -= len;
+    }
+    r.selectNodeContents(el); r.collapse(false); sel.removeAllRanges(); sel.addRange(r);
+  }
+  const readQ = el => el.textContent.replace(/\u00a0/g, ' ').replace(/[\r\n]+/g, ' ');
+  function linkedRefs(spans) {
+    const out = [];
+    const add = c => { if (!out.some(x => x.type === c.type && x.id === c.id)) out.push({ type: c.type, id: c.id, name: c.name }); };
+    spans.forEach(sp => add(spanRef(sp)));
+    draft.chips.forEach(add);
+    return out;
+  }
+  function seenLine(spans) {
+    const names = [...new Set(spans.map(sp => spanRef(sp).name))];
+    if (!names.length) return '';
+    const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+    return `${icon('eye', 15)}<span>It will read ${list.split(/(, | and )/).map(x => (x === ', ' || x === ' and ' ? x : `<b>${esc(x)}</b>`)).join('')}. Tap a name to change it.</span>`;
   }
   const initial = name => esc(String(name || '?').trim().charAt(0).toUpperCase() || '?');
   function chip(c, removable) {
-    return `<span class="ak-chip" data-type="${esc(c.type)}" data-id="${esc(c.id)}"><span class="ak-chip-face" aria-hidden="true">${initial(c.name)}</span><span class="ak-chip-name">${esc(c.name)}</span>${removable
+    return `<span class="ak-chip" data-type="${esc(c.type)}" data-id="${esc(c.id)}">${picture(c, 22)}<span class="ak-chip-name">${esc(c.name)}</span>${removable
       ? `<button type="button" class="ak-chip-x" aria-label="Remove ${esc(c.name)}" onclick="AskBox.unlink(${arg(c.type)}, ${arg(c.id)})">${icon('x', 14)}</button>` : ''}</span>`;
   }
 
@@ -143,14 +315,19 @@ const AskBox = (() => {
     const busy = st === 'busy';
     const who = firstName(AskBridge.asking());
     const text = draft.text;
+    const focused = document.activeElement?.id === 'askQ';
+    const spans = spot(text, !focused);
+    if (picking !== null && !spans[picking]) picking = null;
     const canAsk = !busy && st === 'ready' && text.trim().length > 0;
     const found = finding === null ? '' : finder();
     const tries = !busy && !text.trim() && !draft.chips.length ? suggestions() : [];
     return `${head()}
       ${busy ? `<div class="ak-busy"><span class="ak-busy-face" aria-hidden="true">${initial(who || '?')}</span><p><b>${esc(who || 'Someone')}</b> is asking a question. The Ask box answers one at a time.</p></div>` : ''}
-      <div class="ak-field"><label for="askQ" class="ak-label">Your question</label>
+      <div class="ak-field"><span id="askQLabel" class="ak-label">Your question</span>
         <div class="ak-box">
-          <textarea id="askQ" rows="3" maxlength="1000" placeholder="Who in ${esc(placeholderPlace())} still owes us money?" oninput="AskBox.type(this.value)" onkeydown="AskBox.key(event)">${esc(text)}</textarea>
+          <div id="askQ" class="ak-q-edit" contenteditable="true" role="textbox" aria-multiline="false" aria-labelledby="askQLabel" aria-describedby="askSeen" spellcheck="true" data-placeholder="Who in ${esc(placeholderPlace())} still owes us money?" oninput="AskBox.edit(event)" onkeydown="AskBox.key(event)" onpaste="AskBox.paste(event)" onblur="AskBox.blurQ()" data-sig="${esc(sig(spans))}">${rich(text, spans)}</div>
+          ${picking !== null ? pickList(spans[picking]) : ''}
+          <p id="askSeen" class="ak-seen"${spans.length ? '' : ' hidden'}>${seenLine(spans)}</p>
           <div class="ak-chips">${draft.chips.map(c => chip(c, true)).join('')}
             ${draft.chips.length < 6 ? `<button type="button" class="ak-name" aria-expanded="${finding !== null}" onclick="AskBox.find()">${icon('plus', 15)}Name an entry</button>` : ''}</div>
           ${found}
@@ -160,6 +337,20 @@ const AskBox = (() => {
       ${busy ? `<p class="ak-hint">Keep typing. Ask lights up as soon as ${esc(who ? possessive(who) : 'that')} answer is back, and your question stays here.</p>` : ''}
       ${tries.length ? `<section class="ak-tries" aria-label="Try asking"><h3 class="ak-label">Try asking</h3>${tries.map((t, i) => `<button type="button" class="ak-try" onclick="AskBox.tryAsk(${i})"><span>${esc(t.text)}</span>${icon('chevron-right', 16)}</button>`).join('')}</section>` : ''}
       <div class="ak-grow"></div>${LOCK()}`;
+  }
+  function pickList(sp) {
+    const cur = spanRef(sp);
+    return `<div class="ak-pick" role="dialog" aria-label="Which entry is ${esc(sp.typed)}">
+      <span class="ak-pick-head">“${esc(sp.typed)}” is…</span>
+      ${sp.cands.map((c, j) => {
+        const on = c.ref.type === cur.type && c.ref.id === cur.id;
+        const r = CodexEntries.get(c.ref.type, c.ref.id) || {};
+        const sub = [c.ref.kind, r.job || r.role && r.role !== 'player' && r.role || r.region || r.kind || ''].filter(Boolean).join(' · ');
+        return `<button type="button" class="ak-pick-row${on ? ' is-on' : ''}" aria-pressed="${on}" onclick="AskBox.choose(${picking}, ${j})">${picture(c.ref, 36)}<span class="ak-pick-text"><b>${esc(c.ref.name)}</b><small>${esc(sub)}</small></span>${on ? icon('check', 18) : ''}</button>`;
+      }).join('')}
+      <span class="ak-pick-rule" aria-hidden="true"></span>
+      <button type="button" class="ak-pick-leave" onclick="AskBox.leave(${picking})">${icon('x', 16)}Not an entry, leave it as words</button>
+    </div>`;
   }
   function placeholderPlace() {
     const l = CodexEntries.records('location').find(r => r.secret !== true && r.name);
@@ -172,7 +363,7 @@ const AskBox = (() => {
     const rows = words.length ? targets().filter(t => !have.has(`${t.type}:${t.id}`)
       && words.every(w => (Utils.codexMentionKey ? Utils.codexMentionKey(`${t.name} ${t.kind} ${(t.aliases || []).join(' ')}`) : t.name.toLowerCase()).includes(w))).slice(0, 6) : [];
     return `<div class="ak-find"><input id="askFind" type="search" autocomplete="off" placeholder="Type a name" aria-label="Find an entry to name" value="${esc(finding)}" oninput="AskBox.search(this.value)" onkeydown="AskBox.findKey(event)">
-      <div class="ak-find-list" role="listbox" aria-label="Entries">${rows.map(t => `<button type="button" role="option" class="ak-find-row" onclick="AskBox.link(${arg(t.type)}, ${arg(t.id)})"><span class="ak-chip-face" aria-hidden="true">${initial(t.name)}</span><span class="ak-find-name">${esc(t.name)}</span><span class="ak-find-kind">${esc(t.kind)}</span></button>`).join('')
+      <div class="ak-find-list" role="listbox" aria-label="Entries">${rows.map(t => `<button type="button" role="option" class="ak-find-row" onclick="AskBox.link(${arg(t.type)}, ${arg(t.id)})">${picture(t, 22)}<span class="ak-find-name">${esc(t.name)}</span><span class="ak-find-kind">${esc(t.kind)}</span></button>`).join('')
         || (words.length ? '<p class="ak-find-none">Nothing you can see is called that.</p>' : '')}</div></div>`;
   }
   function asking() {
@@ -197,7 +388,7 @@ const AskBox = (() => {
       if (r && r.secret !== true) { name = CodexEntries.name(u.type, r); openable = true; }
     }
     if (!name) return '';
-    const inner = `<span class="ak-chip-face" aria-hidden="true">${initial(name)}</span><span class="ak-chip-name">${esc(name)}</span>`;
+    const inner = `${openable ? picture({ type: u.type, id: u.id, name }, 22) : `<span class="ak-face" aria-hidden="true" data-letter="${initial(name)}"></span>`}<span class="ak-chip-name">${esc(name)}</span>`;
     return openable
       ? `<button type="button" class="ak-chip ak-src" onclick="AskBox.openEntry(${arg(u.type)}, ${arg(u.id)})">${inner}${icon('chevron-right', 14)}</button>`
       : `<span class="ak-chip ak-src">${inner}</span>`;
@@ -243,7 +434,8 @@ const AskBox = (() => {
     const el = sheet();
     if (!open) { el.hidden = true; document.body.classList.remove('ask-open'); return; }
     const focusId = document.activeElement && el.contains(document.activeElement) ? document.activeElement.id : '';
-    const caret = focusId === 'askQ' || focusId === 'askFind' ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
+    const caret = focusId === 'askFind' ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
+    const qCaret = focusId === 'askQ' ? caretOf(document.activeElement) : null;
     const view = mine ? 'asking' : answer ? 'answer' : asleep() ? 'asleep' : 'compose';
     el.dataset.view = view;
     el.innerHTML = `<div class="ak-inner">${{ asking, answer: answered, asleep: sleeping, compose }[view]()}</div>`;
@@ -251,7 +443,11 @@ const AskBox = (() => {
     document.body.classList.add('ask-open');
     if (focusId) {
       const f = document.getElementById(focusId);
-      if (f) { f.focus(); if (caret && f.setSelectionRange) try { f.setSelectionRange(caret[0], caret[1]); } catch (e) { /* search inputs */ } }
+      if (f) {
+        f.focus();
+        if (caret && f.setSelectionRange) try { f.setSelectionRange(caret[0], caret[1]); } catch (e) { /* search inputs */ }
+        if (focusId === 'askQ') placeCaret(f, qCaret == null ? draft.text.length : qCaret);
+      }
     }
     watchBusy();
   }
@@ -281,7 +477,8 @@ const AskBox = (() => {
     open = false;
     finding = null;
     error = '';
-    if (!mine) { draft = { text: '', chips: [] }; answer = null; }
+    picking = null;
+    if (!mine) { draft = blank(); answer = null; }
     paint();
     const b = wide() ? document.querySelector('#deskNav .dk-ask') : document.getElementById('cbAsk');
     if (b && !b.hidden) b.focus({ preventScroll: true });
@@ -294,10 +491,12 @@ const AskBox = (() => {
     error = '';
     finding = null;
     let ctx;
-    try { ctx = AskContext.gather(q, draft.chips.map(c => ({ type: c.type, id: c.id }))); }
+    picking = null;
+    const linked = linkedRefs(spot(draft.text, true));
+    try { ctx = AskContext.gather(q, linked.map(c => ({ type: c.type, id: c.id }))); }
     catch (e) { error = 'Codex+ couldn’t gather the entries for that question.'; return paint(); }
     const t = ++token;
-    mine = { token: t, question: q, chips: draft.chips.slice(), count: ctx.entries.length, at: Date.now() };
+    mine = { token: t, question: q, chips: linked, draft: { ...draft, chips: draft.chips.slice() }, count: ctx.entries.length, at: Date.now() };
     paint();
     const asker = firstName(me()?.name || '');
     try {
@@ -305,7 +504,7 @@ const AskBox = (() => {
       if (t !== token) return;
       answer = { question: q, chips: mine.chips, text: String(res.answer || ''), used: Array.isArray(res.used) ? res.used : [] };
       mine = null;
-      draft = { text: '', chips: [] };
+      draft = blank();
       try { localStorage.setItem(LAST_KEY, String(Date.now())); } catch (e) { /* private mode */ }
     } catch (e) {
       if (t !== token) return;
@@ -317,20 +516,72 @@ const AskBox = (() => {
   }
   function stop() {
     token++;
-    if (mine) draft = { text: mine.question, chips: mine.chips };
+    if (mine) draft = mine.draft;
     mine = null;
     paint();
   }
-  function again() { answer = null; draft = { text: '', chips: [] }; paint(); focusQ(); }
-  function focusQ() { setTimeout(() => document.getElementById('askQ')?.focus(), 0); }
-  function type(v) {
-    const was = !!draft.text.trim();
-    draft.text = String(v || '').slice(0, 1000);
-    const go = document.getElementById('askGo');
-    if (go && status() === 'ready') go.disabled = !draft.text.trim();
-    if (was !== !!draft.text.trim()) paint();   // Try asking comes and goes
+  function again() { answer = null; draft = blank(); paint(); focusQ(); }
+  function focusQ() {
+    setTimeout(() => {
+      const q = document.getElementById('askQ');
+      if (!q) return;
+      q.focus();
+      placeCaret(q, draft.text.length);
+    }, 0);
   }
-  function key(e) { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); ask(); } }
+  // The editor changed: keep the text, and redraw the boxes only when what is spotted changes,
+  // so typing inside ordinary words never moves the caret.
+  function edit(e) {
+    const q = document.getElementById('askQ');
+    if (!q) return;
+    const was = !!draft.text.trim();
+    let text = readQ(q);
+    if (text.length > 1000) text = text.slice(0, 1000);
+    draft.text = text;
+    if (picking !== null) { picking = null; paint(); return; }
+    if (was !== !!text.trim()) { paint(); return; }   // Try asking comes and goes
+    const go = document.getElementById('askGo');
+    if (go && status() === 'ready') go.disabled = !text.trim();
+    if (e && e.isComposing) return;                  // a phone keyboard mid-word
+    repaintQ(false);
+  }
+  function repaintQ(done) {
+    const q = document.getElementById('askQ');
+    if (!q) return;
+    const spans = spot(draft.text, done);
+    const now = sig(spans);
+    const shown = q.dataset.sig || '';
+    const seen = document.getElementById('askSeen');
+    if (seen) { seen.innerHTML = seenLine(spans); seen.hidden = !spans.length; }
+    if (now === shown && readQ(q) === draft.text) return;
+    const off = document.activeElement === q ? caretOf(q) : null;
+    q.innerHTML = rich(draft.text, spans);
+    q.dataset.sig = now;
+    if (off != null) placeCaret(q, off);
+  }
+  function blurQ() { setTimeout(() => { if (document.activeElement?.id !== 'askQ') repaintQ(true); }, 0); }
+  function paste(e) {
+    e.preventDefault();
+    const text = (e.clipboardData || window.clipboardData)?.getData('text/plain') || '';
+    document.execCommand('insertText', false, text.replace(/[\r\n]+/g, ' '));
+  }
+  function key(e) {
+    if (e.key === 'Enter') { e.preventDefault(); ask(); }
+  }
+  function pick(k) { picking = picking === k ? null : k; paint(); }
+  function choose(k, j) {
+    const sp = spot(draft.text, document.activeElement?.id !== 'askQ')[k] || spot(draft.text, true)[k];
+    if (!sp || !sp.cands[j]) return;
+    draft.chosen[fold(sp.typed)] = sp.cands[j].ref;
+    picking = null;
+    paint();
+  }
+  function leave(k) {
+    const sp = spot(draft.text, true)[k];
+    if (sp) draft.ignore.push(fold(sp.typed));
+    picking = null;
+    paint();
+  }
   function find() { finding = finding === null ? '' : null; paint(); if (finding !== null) setTimeout(() => document.getElementById('askFind')?.focus(), 0); }
   function search(v) { finding = String(v || ''); paint(); }
   function findKey(e) {
@@ -349,7 +600,7 @@ const AskBox = (() => {
   function tryAsk(i) {
     const t = suggestions()[i];
     if (!t) return;
-    draft = { text: t.text, chips: t.chip ? [t.chip] : [] };
+    draft = { ...blank(), text: t.text };
     paint();
     focusQ();
   }
@@ -364,6 +615,7 @@ const AskBox = (() => {
     if (e.key !== 'Escape' || !open || e.defaultPrevented) return;
     if (document.getElementById('modalBackdrop')?.classList.contains('active')) return;
     if (typeof AppImageViewer !== 'undefined' && AppImageViewer.active) return;
+    if (picking !== null) { e.stopPropagation(); picking = null; paint(); focusQ(); return; }
     close();
   }, true);
   if (Array.isArray(App.backSteps)) App.backSteps.unshift(() => { if (!open) return false; close(); return true; });
@@ -378,11 +630,12 @@ const AskBox = (() => {
   }
   if (typeof Render !== 'undefined' && typeof Render.all === 'function') {
     const all = Render.all.bind(Render);
-    Render.all = function(...a) { const out = all(...a); paintButtons(); return out; };
+    Render.all = function(...a) { const out = all(...a); index = null; paintButtons(); return out; };
   }
   window.addEventListener('resize', () => { if (open) document.body.classList.toggle('ask-open', true); });
   setTimeout(paintButtons, 0);
 
-  return { toggle, show, close, ask, stop, again, type, key, find, search, findKey, link, unlink, tryAsk, openEntry, recheck,
-    isOpen: () => open, view: () => sheet().dataset.view || '', _targets: targets };
+  return { toggle, show, close, ask, stop, again, edit, blurQ, paste, pick, choose, leave, key, find, search, findKey, link, unlink, tryAsk, openEntry, recheck,
+    isOpen: () => open, view: () => sheet().dataset.view || '', _targets: targets,
+    _spot: (text, done = true) => { index = null; return spot(text, done).map(sp => ({ typed: sp.typed, exact: sp.exact, entry: spanRef(sp).name, others: sp.cands.length - 1 })); } };
 })();

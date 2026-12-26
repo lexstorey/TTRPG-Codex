@@ -67,18 +67,59 @@ body.ask-open { overflow: hidden; }
 #askSheet .ak-field { display: flex; flex-direction: column; gap: 8px; }
 #askSheet .ak-box { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 16px; border: 1.5px solid #b9a77f; background: #fffdf6; }
 #askSheet .ak-box:focus-within { border-color: #845c0f; box-shadow: 0 0 0 3px rgba(132,92,15,.18); }
-#askSheet textarea#askQ {
-  width: 100%; box-sizing: border-box; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none;
-  resize: none; background: transparent; font: inherit; font-size: 17px; line-height: 1.4; color: #231a10; outline: none;
+/* v47.3: the question is a contenteditable line; spotted names are .ak-tag boxes. */
+#askSheet #askQ.ak-q-edit {
+  min-height: 72px; margin: 0; padding: 0; outline: none; white-space: pre-wrap; overflow-wrap: anywhere;
+  font-size: 17px; line-height: 1.9; color: #231a10; cursor: text;
 }
-#askSheet textarea#askQ::placeholder { color: #7a6a4f; }
+#askSheet #askQ.ak-q-edit:empty::before { content: attr(data-placeholder); color: #7a6a4f; pointer-events: none; }
+#askSheet .ak-tag {
+  display: inline-flex; align-items: center; gap: 5px; margin: 0 1px; padding: 1px 7px 1px 2px; vertical-align: baseline;
+  border-radius: 999px; border: 1.5px solid #c9a04a; background: #f6ead0; color: #231a10;
+  font: inherit; line-height: 1.35; min-height: 0 !important; height: auto; min-width: 0; box-shadow: none; text-transform: none; letter-spacing: inherit; white-space: nowrap; cursor: pointer; user-select: none; -webkit-user-select: none;
+}
+/* 42 gives every button 44px with !important; a box sits inside a sentence (an inline
+   target, exempt from the size rule), so it is the line's height. */
+#askSheet .ak-tag.is-close { border-style: dashed; border-color: #a0701a; }
+#askSheet .ak-tag:focus-visible { outline: 2px solid #845c0f; outline-offset: 1px; }
+#askSheet .ak-face {
+  display: inline-grid; place-items: center; flex-shrink: 0; width: 22px; height: 22px; border-radius: 999px;
+  object-fit: cover; object-position: top center; background: #845c0f; color: #fbf7ec; font-size: 11px; font-weight: 700;
+  box-shadow: 0 0 0 1.5px #fffdf6;
+}
+#askSheet .ak-tag .ak-face { width: 20px; height: 20px; font-size: 10px; }
+#askSheet span.ak-face::before { content: attr(data-letter); }
+#askSheet .ak-seen { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: 13px; line-height: 1.45; color: #5c4a30; }
+#askSheet .ak-seen[hidden] { display: none; }
+#askSheet .ak-seen .cx-icon { flex-shrink: 0; margin-top: 1px; color: #845c0f; }
+#askSheet .ak-seen b { color: #231a10; }
+#askSheet .ak-pick {
+  display: flex; flex-direction: column; gap: 2px; padding: 8px; border-radius: 16px; border: 1px solid #ddd0ab;
+  background: #fffdf6; box-shadow: 0 12px 28px rgba(31,23,18,.18);
+}
+#askSheet .ak-pick-head { padding: 6px 10px 4px; font-size: 13px; font-weight: 700; color: #5c4a30; }
+#askSheet .ak-pick-row {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 0 12px; border: 0; border-radius: 12px;
+  background: transparent; color: #231a10; text-align: left; cursor: pointer;
+}
+#askSheet .ak-pick-row.is-on { background: #f4ecd8; }
+#askSheet .ak-pick-row .ak-face { width: 36px; height: 36px; font-size: 15px; }
+#askSheet .ak-pick-row .cx-icon { color: #2f6b3e; flex-shrink: 0; }
+#askSheet .ak-pick-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+#askSheet .ak-pick-text b { font-size: 15px; }
+#askSheet .ak-pick-text small { font-size: 13px; color: #5c4a30; }
+#askSheet .ak-pick-rule { height: 1px; margin: 4px 8px; background: #ece3cc; }
+#askSheet .ak-pick-leave {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px;
+  background: transparent; color: #845c0f; font-size: 15px; font-weight: 700; text-align: left; cursor: pointer;
+}
 #askSheet .ak-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 #askSheet .ak-chip {
   display: inline-flex; align-items: center; gap: 6px; min-height: 32px; max-width: 100%; box-sizing: border-box;
   padding: 0 6px 0 4px; border-radius: 999px; border: 1px solid #ddd0ab; background: #f4ecd8; color: #231a10;
   font-size: 14px; font-weight: 600;
 }
-#askSheet .ak-chip-face { display: grid; place-items: center; width: 22px; height: 22px; flex-shrink: 0; border-radius: 999px; background: #845c0f; color: #fbf7ec; font-size: 11px; font-weight: 700; }
+#askSheet .ak-chip-face, #askSheet .ak-chip > .ak-face { display: grid; place-items: center; width: 22px; height: 22px; flex-shrink: 0; border-radius: 999px; background: #845c0f; color: #fbf7ec; font-size: 11px; font-weight: 700; }
 #askSheet .ak-chip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 4px; }
 #askSheet .ak-chip-x { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: #5c4a30; cursor: pointer; }
 #askSheet button.ak-src { cursor: pointer; padding-right: 8px; }
