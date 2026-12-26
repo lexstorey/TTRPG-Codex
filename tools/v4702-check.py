@@ -112,6 +112,7 @@ def run(width, height, first):
         visible = lambda: pg.evaluate(f"() => {{ const e = document.querySelector('{btn}'); return !!e && !e.hidden && e.offsetWidth > 0; }}")
         view = lambda: pg.evaluate("() => AskBox.isOpen() ? AskBox.view() : 'closed'")
         text = lambda: pg.evaluate("() => document.getElementById('askSheet').innerText")
+        qtext = lambda: pg.evaluate("() => document.getElementById('askQ').textContent")  # v47.3: an editor, not a textarea
 
         def layout(state_name):
             r = pg.evaluate(LAYOUT)
@@ -179,7 +180,7 @@ def run(width, height, first):
         pg.click(".ak-close")
         pg.click(btn)
         pg.wait_for_timeout(150)
-        check(f"5 after reading, nothing survives closing {tag}", view() == "compose" and pg.input_value("#askQ") == "" and pg.locator(".ak-box .ak-chip").count() == 0)
+        check(f"5 after reading, nothing survives closing {tag}", view() == "compose" and qtext() == "" and pg.locator(".ak-box .ak-chip").count() == 0)
 
         # 6
         fake["health"] = dict(fake["health"], ok=False, busy=True, asking="Tamsin")
@@ -196,7 +197,7 @@ def run(width, height, first):
         check(f"6 Codex+ checks about every 3 seconds while open {tag}", 2 <= hits <= 3, hits)
         fake["health"] = dict(fake["health"], ok=True, busy=False, asking="")
         pg.wait_for_function("() => !document.getElementById('askGo').disabled", timeout=5000)
-        check(f"6 Ask lights up when they're done, the question kept {tag}", pg.input_value("#askQ") == "What did we promise the Harbour Guild?")
+        check(f"6 Ask lights up when they're done, the question kept {tag}", qtext() == "What did we promise the Harbour Guild?")
 
         # 7
         pg.click("#askGo")
@@ -205,7 +206,7 @@ def run(width, height, first):
         release(409, {"error": "busy", "asking": "Rook"})
         pg.wait_for_function("() => AskBox.view() === 'compose'", timeout=5000)
         t = text()
-        check(f"7 a refused question waits its turn, kept {tag}", "Rook is asking" in t and pg.input_value("#askQ") == "What did we promise the Harbour Guild?", t[:160])
+        check(f"7 a refused question waits its turn, kept {tag}", "Rook is asking" in t and qtext() == "What did we promise the Harbour Guild?", t[:160])
         fake["health"] = dict(fake["health"], ok=True, busy=False, asking="")
         pg.evaluate("() => AskBridge.health()")
         pg.wait_for_function("() => !document.getElementById('askGo').disabled", timeout=5000)
@@ -214,7 +215,7 @@ def run(width, height, first):
         pg.click("#askGo")
         pg.wait_for_function("() => AskBox.view() === 'asking'", timeout=5000)
         pg.click(".ak-quiet:has-text('Stop waiting')")
-        check(f"8 Stop waiting gives the question back {tag}", view() == "compose" and pg.input_value("#askQ") == "What did we promise the Harbour Guild?")
+        check(f"8 Stop waiting gives the question back {tag}", view() == "compose" and qtext() == "What did we promise the Harbour Guild?")
         release()
         pg.wait_for_timeout(200)
         check(f"8 and the late answer is dropped {tag}", view() == "compose")

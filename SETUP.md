@@ -1,3 +1,107 @@
+# v47.3 — names as you type
+
+The Ask box's "Names as you type" boards (canvas page ). Changed: ,
+; new ;  reads the
+question from the new editor.
+
+- The question box is a contenteditable line (, , plain text,
+  pasting strips formatting, Enter asks).  is .
+- : windows of up to four words against every visible entry's name and
+  aliases (: secrets and the DM's roster row left out), edit distance per word
+  (none under 5 letters, 1 from 5, 2 from 8), a first name or surname alone from 4 letters,
+   words never alone. The longest window wins; up to four candidates each. A word
+  touching the end is left until it is finished (or the box loses focus).
+- A spotted name is a  (;  dashed for a
+  close match) with the entry's picture (, else its initial). The editor
+  is redrawn only when what is spotted changes, and the caret is restored by character count.
+-  says "It will read …". Tapping a box opens : the candidates, then
+  "Not an entry, leave it as words" (); a choice is kept in  by
+  the typed words. Escape closes the list before the box.
+- Boxed entries go to  as linked, ahead of the "Name an entry" chips.
+- 42 forces 44px on every button with ; the boxes override it (inline targets).
+
+## Gate
+
+-   ok   1 'what about smessa fairwind' finds Smessa Fairwind
+  ok   1 'what about smesa farewind' finds Smessa Fairwind
+  ok   1 'what about smasha fairwind' finds Smessa Fairwind
+  ok   1 'what about smessa fairwnd' finds Smessa Fairwind
+  ok   1 'smessa's ship' finds Smessa Fairwind
+  ok   1 a whole name spelled right is a solid box
+  ok   1 a first name spelled right is a solid box
+  ok   1 a misspelling is a dashed box
+  ok   1 a surname two people share offers both
+  ok   1 common words alone never match
+  ok   1 Port Peril as a whole name matches
+  ok   2 a secret is never matched: 'what about Orsolya Darkwater'
+  ok   2 a secret is never matched: 'what about orsolya'
+  ok   2 a secret is never matched: 'is darkwater lying'
+  ok   2 the DM's roster row is never matched
+  ok   3 a word still being typed is not boxed @390
+  ok   3 the text is exactly what was typed @390
+  ok   3 both names boxed, the misspelling dashed, each with a face @390
+  ok   3 the caret stayed at the end @390
+  ok   3 backspace edits the words after a box @390
+  ok   4 it says what it will read @390
+  ok   8 boxes @390: inside the box, readable
+  ok   5 tapping a box lists the likely entries @390
+  ok   5 and never a secret @390
+  ok   8 the list @390: inside the box, readable
+  ok   5 the chosen entry is what it will read @390
+  ok   5 the words stay as typed @390
+  ok   7 the boxed entry is sent first, as linked @390
+  ok   7 nothing secret is sent @390
+  ok   7 Stop waiting keeps the choice @390
+  ok   6 Not an entry: the words stay, unboxed @390
+  ok   6 and nothing is said to be read @390
+  ok   6 and nothing linked is sent @390
+  ok   5 Escape closes the list first @390
+  ok   8 no script errors @390
+  ok   3 a word still being typed is not boxed @360
+  ok   3 the text is exactly what was typed @360
+  ok   3 both names boxed, the misspelling dashed, each with a face @360
+  ok   3 the caret stayed at the end @360
+  ok   3 backspace edits the words after a box @360
+  ok   4 it says what it will read @360
+  ok   8 boxes @360: inside the box, readable
+  ok   5 tapping a box lists the likely entries @360
+  ok   5 and never a secret @360
+  ok   8 the list @360: inside the box, readable
+  ok   5 the chosen entry is what it will read @360
+  ok   5 the words stay as typed @360
+  ok   7 the boxed entry is sent first, as linked @360
+  ok   7 nothing secret is sent @360
+  ok   7 Stop waiting keeps the choice @360
+  ok   6 Not an entry: the words stay, unboxed @360
+  ok   6 and nothing is said to be read @360
+  ok   6 and nothing linked is sent @360
+  ok   5 Escape closes the list first @360
+  ok   8 no script errors @360
+  ok   3 a word still being typed is not boxed @1280
+  ok   3 the text is exactly what was typed @1280
+  ok   3 both names boxed, the misspelling dashed, each with a face @1280
+  ok   3 the caret stayed at the end @1280
+  ok   3 backspace edits the words after a box @1280
+  ok   4 it says what it will read @1280
+  ok   8 boxes @1280: inside the box, readable
+  ok   5 tapping a box lists the likely entries @1280
+  ok   5 and never a secret @1280
+  ok   8 the list @1280: inside the box, readable
+  ok   5 the chosen entry is what it will read @1280
+  ok   5 the words stay as typed @1280
+  ok   7 the boxed entry is sent first, as linked @1280
+  ok   7 nothing secret is sent @1280
+  ok   7 Stop waiting keeps the choice @1280
+  ok   6 Not an entry: the words stay, unboxed @1280
+  ok   6 and nothing is said to be read @1280
+  ok   6 and nothing linked is sent @1280
+  ok   5 Escape closes the list first @1280
+  ok   8 no script errors @1280
+
+all passed — 75 ok at 390, 360 and 1280
+- v4702, v4701, v4700, v47001, v4507, v4509, v4258: 0 FAIL
+- globals-check: clean (181 lexical globals across 144 files) clean
+
 # v47.2 — the Ask box, questions only
 
 Phase 4 of `design/structure/AI-ASSISTANT.md` (BUILD-PLAN A2). New files: `assets/js/134-ask-box.js`,

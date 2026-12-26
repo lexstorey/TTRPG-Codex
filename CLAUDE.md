@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v47.2**.
+Current version: **web-v47.3**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -1811,6 +1811,14 @@ sent is `AskContext.gather()`. Closing clears everything except a question in fl
 waits in memory. While someone else is answered, `/health` every 3 s (bridge 2.2.0 adds `usual`).
 **Trap:** `Utils.jsArg` percent-encodes; an inline handler needs `decodeURIComponent(...)` around
 it (134's `arg`). `tools/v4702-check.py`.
+**v47.3 — names as you type** (134, 76; the canvas's "Names as you type" page).  is a
+contenteditable line;  boxes each visible entry it recognises (fuzzy per word,
+up to four words, a first name or surname alone; never a secret or the DM's roster row) as a
+ with the entry's picture, dashed () for a close match. Tap → 
+(other candidates, "Not an entry"); choices live in /. Boxed entries
+are sent as linked. The editor is redrawn only when the spotted set changes; the caret is kept by
+character count (/). **Trap:** 42's 
+reaches the boxes; 76 overrides it. .
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still
 built, but Alex no longer needs its link.
 
