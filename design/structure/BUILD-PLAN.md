@@ -73,7 +73,7 @@ the PC are wanted.
 Each step is one release with its own `tools/v47NN-check.py`. Phases are as in
 `AI-ASSISTANT.md`; the boards add the details.
 
-### A1 · v47.1 — the safe view (phase 3; no visible change)
+### A1 · v47.1 — the safe view (phase 3; no visible change) — built 26 December
 
 - `133-ask-context.js`: `AskContext.safeView()` and `gather(question, linked)`.
 - **Done when:** the check seeds one of every kind of secret and finds none of them in

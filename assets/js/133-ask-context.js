@@ -1,0 +1,237 @@
+/* web-v47.1: the Ask box's safe view (AI-ASSISTANT.md phase 3; no visible change).
+
+   What the model may read, for everyone, the DM included: the campaign as a player who
+   knows no secrets would see it. Built here, proved by tools/v4701-check.py, before any
+   question is asked (v47.2).
+
+   AskContext.safeView()          every entry the model may read, as plain objects
+   AskContext.gather(q, linked)   the ~20 entries for one question, linked chips first
+   AskContext.scrub(text)         a text with secret names and secret links taken out
+
+   How it keeps secrets out (belt and braces, each on its own enough for the common case):
+   1. Whole entries: anything with `secret === true` is dropped (every Codex type, events,
+      charts, borders); so are plot hooks, dossiers and the DM's own roster row. Markers go
+      through 13's Utils.canViewMapPin as a player.
+   2. Fields: only the names in FIELDS are read. A field nobody listed (a password, the
+      known-by list, a future DM-only note) never leaves, so a new field is safe by default.
+   3. Links: [[codex:type:id]] to a visible entry becomes its name, to anything else
+      "someone"; 13/64 never resolve them for the model.
+   4. Names: every secret entry's name and aliases, as whole words, become "someone" in
+      every text, the question included.
+   5. Connections come from 16's Utils.codexConnectionData run as that no-secrets player,
+      then filtered again by (1).
+   Nothing here is stored or sent; v47.2's Ask box sends gather()'s result to the bridge. */
+const AskContext = (() => {
+  'use strict';
+  const LIMIT_ENTRIES = 20;
+  const LIMIT_NOTES = 600;
+  const LIMIT_BYTES = 60 * 1024;
+  const SOMEONE = 'someone';
+  // Field → label for the model. Anything not here is never read.
+  const FIELDS = {
+    title: 'Title', job: 'Role', role: 'Role', race: 'Race', status: 'Status', attitude: 'Attitude',
+    location: 'Location', region: 'Region', kind: 'Kind', chartType: 'Kind', homePort: 'Home port',
+    relation: 'Relation', giver: 'Given by', reward: 'Reward', outcome: 'Outcome', reason: 'Reason',
+    rarity: 'Rarity', qty: 'Quantity', price: 'Price', type: 'Kind', owner: 'Held by',
+    favour: 'Favour', domains: 'Domains', character: 'Character', pirateLord: 'Pirate lord',
+    councilAllegiance: 'Council allegiance', ruler: 'Ruler', controller: 'Controlled by',
+    completed: 'Done', day: 'Day', createdDay: 'Started on day', completedDay: 'Finished on day'
+  };
+  const PROSE = ['notes', 'note', 'summary', 'description', 'text', 'body'];
+  const TYPES = ['npc', 'quest', 'location', 'ship', 'org', 'god', 'loot', 'playerItem', 'handout', 'pc', 'event', 'player', 'map'];
+
+  const str = v => (v == null ? '' : String(v)).trim();
+  const isSecret = r => !!r && r.secret === true;
+  const records = type => (typeof CodexEntries !== 'undefined' ? CodexEntries.records(type) : []);
+  const nameOf = (type, r) => (typeof CodexEntries !== 'undefined' ? CodexEntries.name(type, r) : str(r?.name)) || str(r?.title) || 'Untitled';
+
+  // --- as a player who knows nothing ------------------------------------------------------
+  // 13's checks read App.isDM and App.currentRosterEntry; for the length of fn they say
+  // "a player nobody has told anything".
+  const NOBODY = Object.freeze({ id: '__ask-nobody__', role: 'player', name: '', character: '' });
+  function asNobody(fn) {
+    const isDM = App.isDM, cur = App.currentRosterEntry;
+    App.isDM = () => false;
+    App.currentRosterEntry = () => NOBODY;
+    try { return fn(); } finally { App.isDM = isDM; App.currentRosterEntry = cur; }
+  }
+
+  // --- secret names --------------------------------------------------------------------
+  const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  function secretNames() {
+    const names = new Set();
+    const add = n => { n = str(n); if (n.length >= 2) names.add(n); };
+    TYPES.forEach(type => records(type).forEach(r => {
+      if (!isSecret(r)) return;
+      add(nameOf(type, r)); add(r.name); add(r.title);
+      (Array.isArray(r.aliases) ? r.aliases : []).forEach(add);
+    }));
+    (state.territories || []).forEach(t => { if (isSecret(t)) add(t.name); });
+    (state.plotHooks || []).forEach(h => { add(h.title); add(h.name); });
+    // Longest first, so "Mara Vell" goes before "Mara".
+    return [...names].sort((a, b) => b.length - a.length);
+  }
+  let cache = { key: '', re: null };
+  function secretRe() {
+    const names = secretNames();
+    const key = names.join('\u0001');
+    if (cache.key !== key) {
+      cache = { key, re: names.length ? new RegExp(`(^|[^\\p{L}\\p{N}])(${names.map(escRe).join('|')})(?=$|[^\\p{L}\\p{N}])`, 'giu') : null };
+    }
+    return cache.re;
+  }
+
+  // --- text ----------------------------------------------------------------------------
+  function linkName(type, id) {
+    const r = typeof CodexEntries !== 'undefined' ? CodexEntries.get(type, decodeURIComponent(id)) : null;
+    return r && !isSecret(r) ? nameOf(type, r) : SOMEONE;
+  }
+  function scrub(text) {
+    let s = str(text);
+    if (!s) return '';
+    s = s.replace(/\[\[codex:([a-zA-Z]+):([^\]]*)\]\]/g, (_m, type, id) => linkName(type, id));
+    const re = secretRe();
+    if (re) s = s.replace(re, (_m, pre) => pre + SOMEONE);
+    return s;
+  }
+  const short = (text, n = LIMIT_NOTES) => {
+    const s = scrub(text).replace(/\s+/g, ' ').trim();
+    return s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s;
+  };
+
+  // --- one entry -----------------------------------------------------------------------
+  function facts(r) {
+    const out = {};
+    Object.entries(FIELDS).forEach(([key, label]) => {
+      let v = r[key];
+      if (Array.isArray(v)) v = v.filter(x => typeof x === 'string' || typeof x === 'number').join(', ');
+      if (typeof v === 'boolean') v = v ? 'yes' : '';
+      if (typeof v !== 'string' && typeof v !== 'number') return;
+      v = short(v, 160);
+      if (v && !(label in out)) out[label] = v;
+    });
+    return out;
+  }
+  function connections(type, id) {
+    if (typeof Utils.codexConnectionData !== 'function' || type === 'map' || type === 'territory') return [];
+    let data;
+    try { data = asNobody(() => Utils.codexConnectionData({ type, id })); } catch (e) { return []; }
+    const seen = new Set();
+    const out = [];
+    (data?.categories || []).forEach(c => (c.items || []).forEach(item => {
+      if (item.alias || !item.type) return;
+      const rec = item.record || (typeof CodexEntries !== 'undefined' ? CodexEntries.get(item.type, item.id) : null);
+      if (rec && isSecret(rec)) return;
+      const name = short(item.name || (rec && nameOf(item.type, rec)) || '', 80);
+      if (!name || name === SOMEONE) return;
+      const k = `${item.type}:${item.id || name}`;
+      if (seen.has(k)) return;
+      seen.add(k);
+      out.push({ type: item.type, id: item.id == null ? '' : String(item.id), name, how: str(c.label) });
+    }));
+    return out.slice(0, 12);
+  }
+  function entry(type, r) {
+    const e = { type, id: String(r.id), name: short(nameOf(type, r), 120) };
+    const aliases = (Array.isArray(r.aliases) ? r.aliases : []).map(a => short(a, 60)).filter(a => a && a !== SOMEONE);
+    if (aliases.length) e.aliases = aliases;
+    Object.assign(e, facts(type === 'player' ? { character: r.character } : r));
+    if (type === 'event' && typeof Calendar !== 'undefined' && Number.isFinite(Number(r.day))) {
+      try { e.Date = Calendar.formatAR(Number(r.day)); } catch (err) { /* simple calendars */ }
+    }
+    if (type !== 'player') {
+      const prose = PROSE.map(k => r[k]).filter(v => typeof v === 'string' && v.trim()).join('\n');
+      const notes = short(prose);
+      if (notes) e.notes = notes;
+    }
+    return e;
+  }
+
+  // --- the whole view -------------------------------------------------------------------
+  function safeView() {
+    const out = [];
+    TYPES.forEach(type => records(type).forEach(r => {
+      if (!r || isSecret(r) || r.id == null) return;
+      if (type === 'player' && r.role === 'dm') return;
+      const e = entry(type, r);
+      if (type === 'map') {
+        const pins = asNobody(() => (r.pins || []).filter(p => p && p.secret !== true
+          && (typeof Utils.canViewMapPin !== 'function' || Utils.canViewMapPin(r, p))));
+        const labels = [...new Set(pins.map(p => short(p.label, 60)).filter(l => l && l !== SOMEONE))];
+        if (labels.length) e.Markers = labels.slice(0, 40).join(', ');
+      }
+      out.push(e);
+    }));
+    const charts = new Map(records('map').map(m => [String(m.id), m]));
+    (state.territories || []).forEach(t => {
+      const chart = charts.get(String(t.chartId));
+      if (!t || isSecret(t) || (chart && isSecret(chart))) return;
+      const e = { type: 'territory', id: String(t.id), name: short(t.name || 'Territory', 120) };
+      Object.assign(e, facts({ status: t.status, ruler: refName(t.ruler), controller: refName(t.controller) }));
+      if (chart) e.Chart = short(chart.name, 80);
+      const notes = short(t.notes);
+      if (notes) e.notes = notes;
+      out.push(e);
+    });
+    return out;
+  }
+  // A border's ruler/controller is a ref like "npc:id" or a name.
+  function refName(ref) {
+    const s = str(ref);
+    if (!s) return '';
+    const m = s.match(/^([a-zA-Z]+):(.+)$/);
+    if (m && typeof CodexEntries !== 'undefined' && CodexEntries.types[m[1]]) return linkName(m[1], encodeURIComponent(m[2]));
+    return s;
+  }
+
+  // --- one question ---------------------------------------------------------------------
+  // Words that say nothing about which entry is meant.
+  const STOP = new Set(('a an and are as at be by can could did do does for from had has have he her his how i if in into is it its '
+    + 'me my of on or our she so tell than that the their them then there these they this to us was we were what when where which '
+    + 'who whom whose why will with would you your about any anyone everything every all know knows').split(' '));
+  function search(view, question, skip) {
+    if (typeof MiniSearch === 'undefined' || !str(question)) return [];
+    const ms = new MiniSearch({ fields: ['name', 'aliases', 'facts', 'notes'], idField: 'key',
+      searchOptions: { prefix: t => t.length >= 3, fuzzy: t => t.length >= 5 ? 0.2 : false, boost: { name: 6, aliases: 4, facts: 2, notes: 1 }, combineWith: 'OR' } });
+    const docs = view.filter(e => !skip.has(`${e.type}:${e.id}`)).map(e => ({
+      key: `${e.type}:${e.id}`, name: e.name, aliases: (e.aliases || []).join(' '),
+      facts: Object.entries(e).filter(([k]) => /^[A-Z]/.test(k)).map(([, v]) => v).join(' '), notes: e.notes || '' }));
+    ms.addAll(docs);
+    const byKey = new Map(view.map(e => [`${e.type}:${e.id}`, e]));
+    const words = scrub(question).toLowerCase().split(/[^\p{L}\p{N}']+/u).filter(w => w.length >= 2 && !STOP.has(w));
+    if (!words.length) return [];
+    return ms.search(words.join(' ')).map(hit => byKey.get(hit.id)).filter(Boolean);
+  }
+  function gather(question, linked = []) {
+    const view = safeView();
+    const byKey = new Map(view.map(e => [`${e.type}:${e.id}`, e]));
+    const chosen = [];
+    const have = new Set();
+    const take = (e, why) => {
+      if (!e) return;
+      const k = `${e.type}:${e.id}`;
+      if (have.has(k) || chosen.length >= LIMIT_ENTRIES) return;
+      have.add(k);
+      chosen.push(why ? { ...e, why } : e);
+    };
+    const linkedRows = (Array.isArray(linked) ? linked : []).map(l => byKey.get(`${l?.type}:${l?.id}`)).filter(Boolean);
+    linkedRows.forEach(e => take(e, 'linked'));
+    linkedRows.forEach(e => connections(e.type, e.id).forEach(c => { const x = byKey.get(`${c.type}:${c.id}`); if (x) take(x, `connected to ${e.name}`); }));
+    search(view, question, have).forEach(e => take(e));
+    let entries = chosen.map(e => {
+      const conns = connections(e.type, e.id).map(c => c.how ? `${c.name} (${c.how.toLowerCase()})` : c.name);
+      return conns.length ? { ...e, connections: conns } : e;
+    });
+    // Keep under the size limit: drop from the end, never the linked ones.
+    const size = list => new Blob([JSON.stringify(list)]).size;
+    while (entries.length > linkedRows.length && size(entries) > LIMIT_BYTES) entries.pop();
+    while (size(entries) > LIMIT_BYTES && entries.some(e => e.notes)) {
+      const e = [...entries].reverse().find(x => x.notes);
+      e.notes = e.notes.length > 80 ? e.notes.slice(0, Math.floor(e.notes.length / 2)) + '…' : '';
+      if (!e.notes) delete e.notes;
+    }
+    return { question: scrub(question).slice(0, 1000), entries };
+  }
+
+  return { safeView, gather, scrub, LIMIT_ENTRIES, LIMIT_BYTES, _asNobody: asNobody };
+})();
