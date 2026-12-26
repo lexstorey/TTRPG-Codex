@@ -1,3 +1,33 @@
+# v47.0.1 — Share the Ask box with the party
+
+Alex (26 December): save the bridge settings in the cloud, "just not on anything that can be
+scraped". The campaign row can be read with the site's public key, so the settings never go
+there in plain text. Settings › This device › Ask box › **Share with the party** stores them
+in `state.campaign.askBridge` sealed with AES-GCM, under a key made from the party password
+(PBKDF2-SHA256, 250,000 rounds, salt `codex-ask:<slug>`). A device gets the key when
+someone types the party password at the gate, or once in the Ask box section
+("Type the party password once to use it on this device"). Only the key is kept on the
+device, and the decrypted settings stay in memory. A device's own settings win over the
+party's. Changing the party password from a device that can read the copy shares it again
+under the new one; elsewhere the section says the password changed. The DM, dev mode or the
+person who shared it can stop sharing. This is as strong as the party password, which already
+guards the campaign; it keeps the bridge's address and secret out of anything a scraper reads
+in plain text.
+
+Also: the bridge (1.2.0) keeps the PC awake by default (Alex), and the remaining open
+questions are answered (AI-ASSISTANT.md: everyone gets the Ask box, anyone can request
+changes, which wait for the DM).
+
+## Gate
+
+- `tools/v47001-check.py`: all pass. It covers sealing, a reload, wrong and right passwords,
+  the gate, a device's own settings winning, a new party password, and stop sharing. The
+  address and secret are never in campaign state.
+- `tools/v4700-check.py` is retargeted: the device's buttons are counted apart from the
+  party's. It passes.
+- v4600, v46001, v4605, v4625, v4411, v4635, v4258: 0 FAILs on both builds.
+  `bridge/test_bridge.py` passes. `globals-check` is clean.
+
 # v47.0 — The Ask box finds the bridge (phase 2)
 
 The Ask box (`design/structure/AI-ASSISTANT.md`) starts. Phase 1, the bridge on Alex's PC,

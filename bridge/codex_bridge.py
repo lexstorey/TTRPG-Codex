@@ -31,7 +31,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 
 DEFAULTS = {
     "port": 8765,
@@ -39,7 +39,7 @@ DEFAULTS = {
     "model": "qwen2.5:14b",
     "allowed_origins": ["https://the-shackles-campaign.pages.dev"],
     "timeout_seconds": 60,
-    "keep_awake": False,
+    "keep_awake": True,  # Alex: keep the PC awake while the bridge runs
     # How long Ollama keeps the model in graphics memory after an answer.
     "keep_alive": "15m",
 }

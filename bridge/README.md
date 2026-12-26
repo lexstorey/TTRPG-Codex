@@ -55,19 +55,21 @@ It is not signed, so Windows shows "Windows protected your PC" the first time. C
    `https://alex-pc.tail1234.ts.net`. Funnel stays on after a restart.
 
    Players install nothing; only the PC runs Tailscale.
-4. **Codex+.** On each device that should have the Ask box: Settings › This device ›
-   Ask box. Paste the address, and the secret (right-click the tray icon › **Copy the
-   secret**). The status line should read "Ready · qwen2.5:14b".
-   (This setting arrives in v47.0.)
+4. **Codex+.** On one device: Settings › This device › Ask box. Paste the address, and
+   the secret (right-click the tray icon › **Copy the secret**). The status line should
+   read "Ready · qwen2.5:14b". Then **Share with the party**: everyone signed in gets the
+   Ask box and nobody else types anything. The campaign keeps it encrypted with the
+   party password, never in plain text.
 
 ## Sleep
 
 Nothing answers while the PC sleeps; the Ask box hides itself until the bridge is
 back. Two choices:
 
-- Right-click the icon › **Keep this PC awake**. The screen still turns off, but the PC
-  doesn't sleep while the bridge runs.
-- Or leave sleep on, and the Ask box works only while the PC is awake.
+- **Keep this PC awake** is on from the start (Alex's choice): the screen still turns
+  off, but the PC doesn't sleep while the bridge runs.
+- Untick it in the tray menu to let the PC sleep; the Ask box then works only while it's
+  awake.
 
 The first answer after the PC wakes takes 10–20 seconds while the model loads.
 
@@ -79,7 +81,7 @@ The first answer after the PC wakes takes 10–20 seconds while the model loads.
 | `model` | `qwen2.5:14b` | Any model `ollama list` shows, e.g. `llama3.1:8b` for speed |
 | `allowed_origins` | the Codex+ site | Sites allowed to ask |
 | `timeout_seconds` | `60` | Longest wait for one answer |
-| `keep_awake` | `false` | Set from the tray menu |
+| `keep_awake` | `true` | Stops Windows sleeping while the bridge runs (the screen still turns off); untick in the tray menu |
 | `secret` | made on first run | Delete it and restart to make a new one; every device then needs the new one |
 
 `rules.txt` beside the exe overrides the built-in hidden rules, for trying new wording.

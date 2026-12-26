@@ -4,20 +4,20 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v47.0**
+**Current version: web-v47.0.1**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v47.0.1 — Share the Ask box with the party.** One device sets up the bridge and shares it;
+  the campaign keeps it encrypted with the party password, and everyone signed in gets it.
 - **v47.0 — The Ask box finds the bridge.** Settings › This device › Ask box takes the address
   and secret of the Codex+ bridge (`bridge/`, `CodexBridge.exe`) and shows whether it answers.
   Nothing else changes yet.
 - **v46.38 — Days to the next event.** Things to watch reads "Next event in 5 days" (or tomorrow, today)
   above the date.
-- **v46.37 — Battle's fleet rows.** Each squadron in Battle › Fleet reads like Ship › Fleet's table:
-  face, name over commodore · ships · guns, then AV · Damage · DV · Hits under one header.
 
 ## Deploying (the zip for Cloudflare)
 

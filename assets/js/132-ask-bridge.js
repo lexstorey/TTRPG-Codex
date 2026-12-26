@@ -14,6 +14,17 @@
   - status(): unset · checking · ready · busy · nomodel · noollama · secret · off
   - ask(payload): POST <address>/ask, 65 s limit (the bridge's own is 60 s).
   - Settings › This device › Ask box (115 calls AskBridge.section()).
+
+  v47.0.1 — shared with the party. "Share with the party" puts the address and
+  secret in the campaign (state.campaign.askBridge) **encrypted** with a key made
+  from the party password (PBKDF2-SHA256, 250,000 rounds, salt "codex-ask:<slug>",
+  AES-GCM). The campaign row is readable with the site's public key, so it must
+  never hold them in plain text. A device learns the key when someone types the
+  party password at the gate (submitAccess is wrapped) or in the Ask box section,
+  and keeps it in localStorage (Campaign.localKey('codex-ask-key')). Changing the
+  party password from a device that can read the shared copy shares it again under
+  the new one. Only as strong as the party password, which is the campaign's own
+  lock anyway. A device's own settings win over the party's.
 */
 window.AskBridge = (() => {
   'use strict';
@@ -22,13 +33,74 @@ window.AskBridge = (() => {
   let status = 'unset', model = '', checking = null, timer = null;
   const listeners = [];
 
-  const read = () => {
+  const readLocal = () => {
     try {
       const v = JSON.parse(localStorage.getItem(KEY) || '{}');
       return { url: String(v.url || ''), secret: String(v.secret || '') };
     } catch (e) { return { url: '', secret: '' }; }
   };
+  // The party's copy, decrypted into memory only.
+  let shared = null, sharedState = 'none', sharedFor = '';
+  const read = () => { const own = readLocal(); return own.url ? own : (shared || { url: '', secret: '' }); };
+  const source = () => readLocal().url ? 'device' : shared ? 'party' : '';
   const configured = () => !!read().url;
+
+  // --- the party's encrypted copy -------------------------------------------------------
+  const enc = t => new TextEncoder().encode(t);
+  const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+  const unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+  const keyName = () => Campaign.localKey('codex-ask-key');
+  const blob = () => (typeof state !== 'undefined' && state && state.campaign && state.campaign.askBridge) || null;
+
+  async function deriveKey(password) {
+    const base = await crypto.subtle.importKey('raw', enc(password), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: enc('codex-ask:' + Campaign.slug), iterations: 250000, hash: 'SHA-256' },
+      base, { name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
+  }
+  async function rememberPassword(password) {
+    const key = await deriveKey(password);
+    try { localStorage.setItem(keyName(), b64(await crypto.subtle.exportKey('raw', key))); } catch (e) { /* this device can't keep it */ }
+    return key;
+  }
+  async function deviceKey() {
+    let raw = null;
+    try { raw = localStorage.getItem(keyName()); } catch (e) { raw = null; }
+    if (!raw) return null;
+    try { return await crypto.subtle.importKey('raw', unb64(raw), 'AES-GCM', false, ['encrypt', 'decrypt']); } catch (e) { return null; }
+  }
+  async function seal(cfg, key) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc(JSON.stringify({ url: cfg.url, secret: cfg.secret })));
+    return { v: 1, iv: b64(iv), ct: b64(ct) };
+  }
+  async function unseal(b, key) {
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(b.iv) }, key, unb64(b.ct));
+    const v = JSON.parse(new TextDecoder().decode(pt));
+    return { url: String(v.url || ''), secret: String(v.secret || '') };
+  }
+  // Re-read the party's copy when the campaign's changes (cheap: keyed on the ciphertext).
+  async function refreshShared(force) {
+    const b = blob();
+    const id = b && b.ct ? b.ct + '|' + (localStorageGet(keyName()) || '') : '';
+    if (!force && id === sharedFor) return;
+    sharedFor = id;
+    const before = JSON.stringify(read());
+    if (!b || !b.ct) { shared = null; sharedState = 'none'; }
+    else {
+      const key = await deviceKey();
+      if (!key) { shared = null; sharedState = 'locked'; }
+      else {
+        try { shared = await unseal(b, key); sharedState = 'ok'; } catch (e) { shared = null; sharedState = 'stale'; }
+      }
+    }
+    if (JSON.stringify(read()) !== before) { status = configured() ? 'checking' : 'unset'; model = ''; schedule(); if (configured()) health(); }
+    repaintSection();
+  }
+  function localStorageGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  const sharedBy = () => { const b = blob(); return b && b.by ? Utils.esc(App.displayName ? App.displayName(b.by) : b.by) : 'someone'; };
+  const canStop = () => { const b = blob(); return !!(App.isDM && App.isDM()) || (typeof devMode !== 'undefined' && devMode) || (b && b.by && b.by === state.settings.playerName); };
+  const onDevice = () => typeof SettingsPages !== 'undefined' && SettingsPages.current() === 'device' && typeof activeScreen !== 'undefined' && activeScreen === 'more';
+  function repaintSection() { if (onDevice() && document.getElementById('askStatus') && typeof Render !== 'undefined' && Render.more) Render.more(); }
 
   // The site is HTTPS, so browsers refuse a plain http:// bridge; localhost is the exception.
   function cleanUrl(raw) {
@@ -140,7 +212,70 @@ window.AskBridge = (() => {
         <p class="st-ask-error" id="askError" role="alert" hidden></p>
         <div class="st-actions"><button type="button" class="st-btn st-primary" onclick="AskBridge.save()">Save</button>${url ? '<button type="button" class="st-btn" onclick="AskBridge.health()">Check now</button><button type="button" class="st-btn" onclick="AskBridge.forget()">Forget</button>' : ''}</div>
       </div>
+      ${partyRows(url)}
     </div>`;
+  }
+
+  // The party's copy, under the device's own fields.
+  function partyRows(ownUrl) {
+    const pwField = (label) => `<div class="st-field"><label for="askPartyPw">${label}</label><input id="askPartyPw" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></div>`;
+    const stop = canStop() ? '<button type="button" class="st-btn st-danger" onclick="AskBridge.stopSharing()">Stop sharing</button>' : '';
+    let body = '';
+    if (sharedState === 'ok') {
+      const same = ownUrl && shared && shared.url === ownUrl && shared.secret === readLocal().secret;
+      body = `<p class="st-ask-hint" id="askParty">Shared with the party by ${sharedBy()}. Everyone signed in gets the Ask box.${ownUrl && !same ? ' This device uses its own settings above.' : ''}</p>
+        <div class="st-actions">${ownUrl && !same ? '<button type="button" class="st-btn" onclick="AskBridge.share()">Share these instead</button>' : ''}${!ownUrl ? '<button type="button" class="st-btn" onclick="AskBridge.health()">Check now</button>' : ''}${stop}</div>`;
+    } else if (sharedState === 'locked') {
+      body = `<p class="st-ask-hint" id="askParty">${sharedBy()} shared the Ask box with the party. Type the party password once to use it on this device.</p>
+        ${pwField('Party password')}<div class="st-actions"><button type="button" class="st-btn st-primary" onclick="AskBridge.unlock()">Use it here</button>${stop}</div>`;
+    } else if (sharedState === 'stale') {
+      body = `<p class="st-ask-hint" id="askParty">The party password changed after the Ask box was shared, so this device can't read it. ${ownUrl ? 'Share it again below.' : 'Ask whoever shared it to share it again, or type the new party password.'}</p>
+        ${ownUrl ? '' : pwField('Party password')}<div class="st-actions">${ownUrl ? '<button type="button" class="st-btn st-primary" onclick="AskBridge.share()">Share it again</button>' : '<button type="button" class="st-btn st-primary" onclick="AskBridge.unlock()">Use it here</button>'}${stop}</div>`;
+    } else if (ownUrl) {
+      body = `<p class="st-ask-hint" id="askParty">Share it, and everyone signed in gets the Ask box without typing anything. It's kept in the campaign encrypted with the party password.</p>
+        ${deviceKeyKnown() ? '' : pwField('Party password, to lock it with')}<div class="st-actions"><button type="button" class="st-btn" onclick="AskBridge.share()">Share with the party</button></div>`;
+    }
+    return body ? `<div class="st-ask-fields st-ask-party">${body}<p class="st-ask-error" id="askPartyError" role="alert" hidden></p></div>` : '';
+  }
+  const deviceKeyKnown = () => !!localStorageGet(keyName());
+  const partyFail = msg => { const e = document.getElementById('askPartyError'); if (e) { e.textContent = msg; e.hidden = false; } return false; };
+
+  // The typed party password, checked against the campaign's own lock first.
+  async function typedPassword() {
+    const pw = String(document.getElementById('askPartyPw')?.value || '');
+    if (!pw) return partyFail('Type the party password.') && null;
+    const expected = Campaign.accessHash();
+    if (expected && await App.sha256(pw) !== expected) return partyFail('That isn’t the party password.') && null;
+    return rememberPassword(pw);
+  }
+
+  async function share() {
+    const own = readLocal();
+    if (!own.url) return partyFail('Save an address and secret on this device first.');
+    const key = (await deviceKey()) || (await typedPassword());
+    if (!key) return false;
+    const sealed = await seal(own, key);
+    state.campaign.askBridge = { ...sealed, by: state.settings.playerName || '', at: new Date().toISOString() };
+    await Actions.commit('Shared the Ask box with the party');
+    await refreshShared(true);
+    App.toast('The Ask box is shared with the party. Everyone signed in can use it.');
+    return true;
+  }
+  async function unlock() {
+    const key = await typedPassword();
+    if (!key) return false;
+    await refreshShared(true);
+    if (sharedState !== 'ok') return partyFail('That password can’t read it. It was shared under an older password; ask for it to be shared again.');
+    App.toast('This device can use the party’s Ask box now.');
+    return true;
+  }
+  async function stopSharing() {
+    if (!canStop()) return;
+    const ok = !App.confirmSheet || await App.confirmSheet({ title: 'Stop sharing the Ask box?', body: 'Devices that use the party’s copy lose the Ask box. Devices with their own settings keep it.', confirmLabel: 'Stop sharing' });
+    if (!ok) return;
+    delete state.campaign.askBridge;
+    await Actions.commit('Stopped sharing the Ask box');
+    await refreshShared(true);
   }
 
   function save() {
@@ -168,13 +303,53 @@ window.AskBridge = (() => {
     App.toast('Ask box forgotten on this device.');
   }
 
+  // --- learning the key ------------------------------------------------------------------
+  // The gate: remember the key when the party password is right. preventDefault comes
+  // first, because the hashing below is async and the form would submit meanwhile.
+  if (typeof App !== 'undefined' && typeof App.submitAccess === 'function') {
+    const submitInner = App.submitAccess.bind(App);
+    App.submitAccess = async function(e, ...rest) {
+      if (e && e.preventDefault) e.preventDefault();
+      const pw = String(document.getElementById('accessPassword')?.value || '');
+      try { if (pw && await App.sha256(pw) === Campaign.accessHash()) await rememberPassword(pw); } catch (err) { /* the gate still works */ }
+      const out = await submitInner(e, ...rest);
+      refreshShared(true);
+      return out;
+    };
+  }
+  // A new party password: share again under it, if this device could read the old copy.
+  if (typeof SettingsPages !== 'undefined' && typeof SettingsPages.savePassword === 'function') {
+    const saveInner = SettingsPages.savePassword;
+    SettingsPages.savePassword = async function(...args) {
+      const pw = String(document.getElementById('stPw1')?.value || '');
+      const before = Campaign.accessHash(), readable = sharedState === 'ok' ? shared : null;
+      const out = await saveInner.apply(this, args);
+      if (pw && Campaign.accessHash() !== before && await App.sha256(pw) === Campaign.accessHash()) {
+        const key = await rememberPassword(pw);
+        if (readable) {
+          state.campaign.askBridge = { ...(await seal(readable, key)), by: blob()?.by || state.settings.playerName || '', at: new Date().toISOString() };
+          await Actions.commit('Shared the Ask box again under the new party password');
+        }
+        refreshShared(true);
+      }
+      return out;
+    };
+  }
+  // Someone else shares or stops sharing: the campaign changes under us.
+  if (typeof Render !== 'undefined' && typeof Render.all === 'function') {
+    const allInner = Render.all.bind(Render);
+    Render.all = function(...args) { const out = allInner(...args); refreshShared(false); return out; };
+  }
+
   // --- when to check ------------------------------------------------------------------
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && configured()) health(); });
   window.addEventListener('online', () => { if (configured()) health(); });
   if (configured()) { setTimeout(health, 1500); schedule(); }
+  setTimeout(() => refreshShared(true), 0);
 
   return {
-    health, ask, save, forget, section, configured,
+    health, ask, save, forget, section, configured, share, unlock, stopSharing, source,
+    shared: () => sharedState, refreshShared,
     status: () => status, model: () => model, ready: () => status === 'ready' || status === 'busy',
     onChange: fn => listeners.push(fn), cleanUrl
   };
