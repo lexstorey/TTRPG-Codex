@@ -4,21 +4,22 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v47.3**
+**Current version: web-v47.4**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v47.4 — Pending changes.** The DM's queue for changes someone asks for: Approve, Edit
+  then approve, or Turn down, with Undo and a line in What changed. A change made since the
+  request shows what it is now and asks again. Shown on Things to watch, Menu and the DM Screen.
 - **v47.3 — Names as you type.** The Ask box boxes each name it recognises, with the
   entry's picture, even misspelt ("smesa farewind" → Smessa Fairwind); tap a box to pick
   another entry or leave it as words. Secrets are never guessed.
 - **v47.2 — The Ask box.** A sparkle in the top bar (a panel on a desktop) asks the PC's AI
   about the campaign: one question at a time, never a secret, nothing kept. Needs Codex
   Bridge 2.2.0, which says how long an answer usually takes.
-- **v47.1 — The Ask box's safe view.** What the AI may read, built and proved before anyone
-  can ask: no secrets for anyone, the DM included. Nothing visible changes yet.
 
 ## Deploying (the zip for Cloudflare)
 

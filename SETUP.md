@@ -1,3 +1,39 @@
+# v47.4 — Pending changes
+
+AI-ASSISTANT phase 5 (BUILD-PLAN A3; the Ask box canvas's "Pending changes" board). New
+`assets/js/135-pending-changes.js`, `assets/css/77-pending-changes.css`, `tools/v4704-check.py`;
+small hooks in 101, 111, 121 and 131.
+
+- `state.pendingChanges` (id array, merged by id): `{id, by, byName, at, request, status,
+  decidedBy, decidedAt, reason, changes: [{type, id, field, before, after, mode}]}`. 135's
+  `upgradeState` wrapper adds the list; until then every read tolerates it missing. 101's
+  `SKIP` leaves it out of the recovery offer.
+- `PendingChanges.add({request, changes: [{type, id, field, value}]})` is the only way in.
+  It keeps a change only if the entry exists and is not secret, the field is in `FIELDS`
+  (NPC attitude, status, role, location, notes; quest status, location, notes; notes on
+  places, ships and organisations; a god's favour and notes), and the value is valid
+  (attitude and status from the forms' own lists, a location matched to a non-secret place).
+  Notes are added to the end (`mode: 'append'`). Nothing asks the model yet; the Ask box
+  uses `add` in v47.5.
+- The DM (or dev mode) gets `PendingChanges.page()`: oldest first, before → after, the
+  asker's words, Approve · Edit · Turn down, then Decided lately. Approve writes through
+  `Actions.commit("<DM> approved <name>'s change: …")`, so Undo and What changed work.
+  Edit then approve checks the edited value the same way. Turn down keeps an optional reason.
+- Stale: if the field no longer matches `before`, a sheet shows When asked · Now · Asked for,
+  with Approve anyway · Leave it.
+- Pending requests are hidden after 30 days and decided ones a week after the decision;
+  both are dropped on the next write to the list.
+- Counts: a row at the top of Things to watch (121's `openAlerts` now reads `App.watchList`,
+  so wrappers reach it), a dot on Menu's DM group (111's `dot`), and a row on the DM Screen's
+  Players tab (131).
+
+## Gate
+
+- `python3 tools/v4704-check.py` — 0 FAIL at 390, 360 and 1280
+- v4258, v4605, v4634, v4411, v4604, v4702, v4703, v4635: 0 FAIL
+- v4508: 1 FAIL ("Transition was skipped"), the same on v47.3
+- `node tools/globals-check.js` clean
+
 # v47.3 — names as you type
 
 The Ask box's "Names as you type" boards (canvas page `names`). Changed: `assets/js/134-ask-box.js`,

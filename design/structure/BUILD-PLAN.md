@@ -108,19 +108,19 @@ Each step is one release with its own `tools/v47NN-check.py`. Phases are as in
   after the answer is read; a secret is never suggested; the spacing and contrast checks
   pass.
 
-### A3 · v47.3 — Pending changes (phase 5; board Pending changes)
+### A3 · v47.4 — Pending changes (phase 5; board Pending changes) — built 26 December
 
 - `135-pending-changes.js`: `state.pendingChanges`, the DM's queue (Approve · Edit · Turn
   down), the stale check, counts on Things to watch and the DM Screen.
 - **Done when:** as in phase 5.
 
-### A4 · v47.4 — suggested changes (phase 6; board An answer, Suggested change card)
+### A4 · v47.5 — suggested changes (phase 6; board An answer, Suggested change card)
 
 - The card: entry · field, old → new, why, then Send to the DM · Leave it. Only allowed
   fields and valid values are shown.
 - The DM's own requests may skip the queue (a setting, off by default).
 
-### A5 · v47.5 and on — phases 7 and 8.
+### A5 · v47.6 and on — phases 7 and 8.
 
 ## Order
 
