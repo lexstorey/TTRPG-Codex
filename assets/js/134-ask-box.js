@@ -38,7 +38,7 @@ const AskBox = (() => {
   let picking = null;        // the index of the box whose "which one?" list is open
   let finding = null;        // the "Name an entry" search text, or null when closed
   let mine = null;           // { token, question, chips, count, linked, at }
-  let answer = null;         // { question, chips, text, used }
+  let answer = null;         // { question, chips, text, used, changes }
   let error = '';
   let poll = null;
   let token = 0;
@@ -335,8 +335,20 @@ const AskBox = (() => {
       ${error ? `<p class="ak-error" role="alert">${esc(error)}</p>` : ''}
       <button type="button" class="ak-ask" id="askGo" ${canAsk ? '' : 'disabled'} onclick="AskBox.ask()">${icon(busy ? 'clock' : 'sparkles', 18)}${busy ? 'Free in a moment' : 'Ask'}</button>
       ${busy ? `<p class="ak-hint">Keep typing. Ask lights up as soon as ${esc(who ? possessive(who) : 'that')} answer is back, and your question stays here.</p>` : ''}
+      ${yourRequests()}
       ${tries.length ? `<section class="ak-tries" aria-label="Try asking"><h3 class="ak-label">Try asking</h3>${tries.map((t, i) => `<button type="button" class="ak-try" onclick="AskBox.tryAsk(${i})"><span>${esc(t.text)}</span>${icon('chevron-right', 16)}</button>`).join('')}</section>` : ''}
       <div class="ak-grow"></div>${LOCK()}`;
+  }
+  // What happened to what you asked for (v47.5): the last three, newest first.
+  function yourRequests() {
+    if (typeof PendingChanges === 'undefined') return '';
+    const list = PendingChanges.mine().slice().sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, 3);
+    if (!list.length) return '';
+    const word = p => p.status === 'approved' ? ['ok', 'Approved'] : p.status === 'declined' ? ['no', 'Turned down'] : ['wait', 'Waiting for the DM'];
+    return `<section class="ak-mine" aria-label="What you asked for"><h3 class="ak-label">What you asked for</h3>${list.map(p => {
+      const [k, w] = word(p);
+      return `<div class="ak-mine-row"><span class="ak-mine-what"><b>${esc(PendingChanges.summary(p))}</b><small>${esc(PendingChanges.when(p.decidedAt || p.at))}${p.status === 'declined' && p.reason ? ` · ${esc(p.reason)}` : ''}</small></span><span class="ak-mine-tag is-${k}">${w}</span></div>`;
+    }).join('')}</section>`;
   }
   function pickList(sp) {
     const cur = spanRef(sp);
@@ -393,13 +405,49 @@ const AskBox = (() => {
       ? `<button type="button" class="ak-chip ak-src" onclick="AskBox.openEntry(${arg(u.type)}, ${arg(u.id)})">${inner}${icon('chevron-right', 14)}</button>`
       : `<span class="ak-chip ak-src">${inner}</span>`;
   }
+  // --- suggested changes (v47.5) ------------------------------------------------------
+  // Only a proposal for an entry that was sent, a field PendingChanges allows and a valid
+  // value is shown; everything else is dropped without a word.
+  const FIELD_ALIAS = { role: 'job', job: 'job', note: 'notes', notes: 'notes', attitude: 'attitude', status: 'status', location: 'location', favour: 'favour', favor: 'favour' };
+  function suggested(list, sent) {
+    if (typeof PendingChanges === 'undefined' || !Array.isArray(list)) return [];
+    const out = [];
+    list.slice(0, 10).forEach(p => {
+      if (!p || typeof p !== 'object' || !sent.has(`${p.type}:${p.id}`)) return;
+      const field = FIELD_ALIAS[String(p.field || '').trim().toLowerCase()];
+      const c = field && PendingChanges.prepare({ type: String(p.type), id: String(p.id), field, value: p.value });
+      if (!c || out.some(x => x.c.type === c.type && x.c.id === c.id && x.c.field === c.field)) return;
+      out.push({ c, why: String(p.why || '').trim().slice(0, 200), state: 'new' });
+    });
+    return out;
+  }
+  function changeCard(x, i) {
+    const r = CodexEntries.get(x.c.type, x.c.id);
+    if (!r) return '';
+    const label = PendingChanges.spec(x.c.type, x.c.field)?.label || x.c.field;
+    const name = CodexEntries.name(x.c.type, r);
+    const what = x.c.mode === 'append'
+      ? `<p class="ak-add">${esc(x.c.after)}</p><small class="ak-hint">Added to the end of the notes.</small>`
+      : `<div class="ak-swap"><span class="ak-old">${esc(x.c.before || 'not set')}</span><span class="ak-arrow" aria-label="becomes">→</span><span class="ak-new">${esc(x.c.after)}</span></div>`;
+    const direct = PendingChanges.directOn();
+    const foot = x.state === 'sent' ? `<p class="ak-sent" role="status">${icon('check', 16)}Sent to the DM. It waits in Pending changes until they decide.</p>`
+      : x.state === 'done' ? `<p class="ak-sent" role="status">${icon('check', 16)}Changed, like any edit, with Undo.</p>`
+      : x.state === 'gone' ? `<p class="ak-sent is-gone" role="status">That already changed, so there’s nothing to send.</p>`
+      : `<div class="ak-change-acts"><button type="button" class="ak-send" onclick="AskBox.sendChange(${i})">${direct ? 'Make the change' : 'Send to the DM'}</button><button type="button" class="ak-quiet" onclick="AskBox.leaveChange(${i})">Leave it</button></div>`;
+    return `<section class="ak-change" aria-label="Suggested change"><h3 class="ak-label">Suggested change</h3>
+      <b class="ak-change-what">${esc(name)} · ${esc(label)}</b>${what}
+      ${x.why ? `<p class="ak-why">${esc(x.why)}</p>` : ''}${foot}</section>`;
+  }
   function answered() {
     const src = (answer.used || []).map(usedChip).filter(Boolean);
+    const changes = (answer.changes || []).map((x, i) => (x.state === 'left' ? '' : changeCard(x, i))).join('');
+    const changed = (answer.changes || []).some(x => x.state === 'done');
     return `${head()}
       <div class="ak-asked"><span class="ak-label">You asked</span><p class="ak-q">${esc(answer.question)}</p></div>
       <div class="ak-answer">${String(answer.text || '').split(/\n{2,}/).map(p => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('')}</div>
       ${src.length ? `<section class="ak-from" aria-label="Read from"><h3 class="ak-label">Read from</h3><div class="ak-chips">${src.join('')}</div></section>` : ''}
-      <p class="ak-note">Answers can be wrong. Tap an entry to check it. Nothing has been changed.</p>
+      ${changes}
+      <p class="ak-note">Answers can be wrong. Tap an entry to check it.${changed ? '' : ' Nothing has been changed.'}</p>
       <div class="ak-grow"></div>
       <button type="button" class="ak-ask" onclick="AskBox.again()">${icon('sparkles', 18)}Ask something else</button>`;
   }
@@ -495,6 +543,9 @@ const AskBox = (() => {
     const linked = linkedRefs(spot(draft.text, true));
     try { ctx = AskContext.gather(q, linked.map(c => ({ type: c.type, id: c.id }))); }
     catch (e) { error = 'Codex+ couldn’t gather the entries for that question.'; return paint(); }
+    // v47.5: each entry says what may be asked of it; the reply's proposals are checked against it.
+    const sent = new Set(ctx.entries.map(e => `${e.type}:${e.id}`));
+    if (typeof PendingChanges !== 'undefined') ctx.entries.forEach(e => { const c = PendingChanges.changeable(e.type); if (c) e.changeable = c; });
     const t = ++token;
     mine = { token: t, question: q, chips: linked, draft: { ...draft, chips: draft.chips.slice() }, count: ctx.entries.length, at: Date.now() };
     paint();
@@ -502,7 +553,7 @@ const AskBox = (() => {
     try {
       const res = await AskBridge.ask({ question: ctx.question, asker, entries: ctx.entries });
       if (t !== token) return;
-      answer = { question: q, chips: mine.chips, text: String(res.answer || ''), used: Array.isArray(res.used) ? res.used : [] };
+      answer = { question: q, chips: mine.chips, text: String(res.answer || ''), used: Array.isArray(res.used) ? res.used : [], changes: suggested(res.proposals, sent) };
       mine = null;
       draft = blank();
       try { localStorage.setItem(LAST_KEY, String(Date.now())); } catch (e) { /* private mode */ }
@@ -521,6 +572,20 @@ const AskBox = (() => {
     paint();
   }
   function again() { answer = null; draft = blank(); paint(); focusQ(); }
+  async function sendChange(i) {
+    const x = answer && answer.changes && answer.changes[i];
+    if (!x || x.state !== 'new' || typeof PendingChanges === 'undefined') return;
+    const req = { request: x.why || answer.question, changes: [{ type: x.c.type, id: x.c.id, field: x.c.field, value: x.c.after }] };
+    const direct = PendingChanges.directOn();
+    x.state = 'busy';
+    const p = direct ? await PendingChanges.direct(req) : await PendingChanges.add(req);
+    x.state = p ? (direct ? 'done' : 'sent') : 'gone';
+    paint();
+  }
+  function leaveChange(i) {
+    const x = answer && answer.changes && answer.changes[i];
+    if (x && x.state === 'new') { x.state = 'left'; paint(); }
+  }
   function focusQ() {
     setTimeout(() => {
       const q = document.getElementById('askQ');
@@ -635,7 +700,7 @@ const AskBox = (() => {
   window.addEventListener('resize', () => { if (open) document.body.classList.toggle('ask-open', true); });
   setTimeout(paintButtons, 0);
 
-  return { toggle, show, close, ask, stop, again, edit, blurQ, paste, pick, choose, leave, key, find, search, findKey, link, unlink, tryAsk, openEntry, recheck,
+  return { toggle, show, close, ask, stop, again, sendChange, leaveChange, edit, blurQ, paste, pick, choose, leave, key, find, search, findKey, link, unlink, tryAsk, openEntry, recheck,
     isOpen: () => open, view: () => sheet().dataset.view || '', _targets: targets,
     _spot: (text, done = true) => { index = null; return spot(text, done).map(sp => ({ typed: sp.typed, exact: sp.exact, entry: spanRef(sp).name, others: sp.cands.length - 1 })); } };
 })();

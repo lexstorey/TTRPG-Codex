@@ -202,3 +202,32 @@ body.ask-open { overflow: hidden; }
   .campaign-bar:has(#cbAsk:not([hidden])) .cb-day { padding: 0 9px; }
   .campaign-bar:has(#cbAsk:not([hidden])) .cb-day-icon { display: none; }
 }
+
+/* v47.5 — a suggested change (board "An answer", the Suggested change card) */
+#askSheet .ak-change { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 16px; border: 1.5px solid #c9a04a; background: #f6ead0; }
+#askSheet .ak-change-what { font-size: 16px; color: #231a10; overflow-wrap: anywhere; }
+#askSheet .ak-swap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#askSheet :is(.ak-old, .ak-new) { padding: 5px 12px; border-radius: 999px; font-size: 15px; overflow-wrap: anywhere; }
+#askSheet .ak-old { border: 1px solid #ddd0ab; background: #fbf7ec; color: #5c4a30; text-decoration: line-through; text-decoration-color: rgba(92, 74, 48, .55); }
+#askSheet .ak-new { border: 1px solid #845c0f; background: #fbf7ec; color: #231a10; font-weight: 700; }
+#askSheet .ak-arrow { color: #845c0f; font-weight: 700; }
+#askSheet .ak-add { margin: 0; padding: 8px 12px; border-left: 3px solid #845c0f; border-radius: 0 10px 10px 0; background: #fbf7ec; font-size: 15px; line-height: 1.45; color: #231a10; white-space: pre-wrap; overflow-wrap: anywhere; }
+#askSheet .ak-change .ak-hint { margin: 0; font-size: 12px; color: #5c4a30; }
+#askSheet .ak-why { margin: 0; font-size: 14px; line-height: 1.45; font-style: italic; color: #3d2f1d; overflow-wrap: anywhere; }
+#askSheet .ak-change-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#askSheet .ak-send { min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: #845c0f; color: #fff; font: inherit; font-size: 15px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+#askSheet .ak-send:focus-visible { outline: 3px solid #e8c069; outline-offset: 2px; }
+#askSheet .ak-sent { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 14px; font-weight: 700; color: #2f6b3e; }
+#askSheet .ak-sent.is-gone { font-weight: 400; color: #5c4a30; }
+
+/* What you asked for */
+#askSheet .ak-mine { display: flex; flex-direction: column; gap: 8px; }
+#askSheet .ak-mine-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid #ddd0ab; background: #fbf7ec; }
+#askSheet .ak-mine-what { flex: 1 1 auto; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+#askSheet .ak-mine-what b { font-size: 14px; color: #231a10; overflow-wrap: anywhere; }
+#askSheet .ak-mine-what small { font-size: 12px; color: #5c4a30; overflow-wrap: anywhere; }
+#askSheet .ak-mine-tag { flex: 0 0 auto; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+#askSheet .ak-mine-tag.is-ok { background: #dcebd9; color: #2f6b3e; }
+#askSheet .ak-mine-tag.is-no { background: #efe0d6; color: #8a2c1f; }
+#askSheet .ak-mine-tag.is-wait { background: #efe4c3; color: #5c4a30; }
+.st-ask-direct { margin-top: 10px; }

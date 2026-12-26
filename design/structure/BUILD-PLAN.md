@@ -114,7 +114,7 @@ Each step is one release with its own `tools/v47NN-check.py`. Phases are as in
   down), the stale check, counts on Things to watch and the DM Screen.
 - **Done when:** as in phase 5.
 
-### A4 · v47.5 — suggested changes (phase 6; board An answer, Suggested change card)
+### A4 · v47.5 — suggested changes (phase 6; board An answer, Suggested change card) — built 26 December
 
 - The card: entry · field, old → new, why, then Send to the DM · Leave it. Only allowed
   fields and valid values are shown.

@@ -1,3 +1,40 @@
+# v47.5 — suggested changes, and Codex Bridge 2.3.0
+
+AI-ASSISTANT phase 6 (BUILD-PLAN A4; board "An answer", the Suggested change card). Changed:
+`assets/js/134-ask-box.js`, `assets/js/135-pending-changes.js`, `assets/css/76-ask-box.css`,
+`bridge/codex_bridge.py`, `bridge/rules.txt`, `bridge/test_bridge.py`; new `tools/v4705-check.py`.
+
+- **What the model is told.** Before a question goes, 134 adds `changeable` to each entry from
+  `PendingChanges.changeable(type)` (135's `FIELDS`: the field names and, for lists, the allowed
+  values). The bridge passes entries to the model as they are, so this needed no bridge change.
+- **Bridge 2.3.0.** `rules.txt`: propose only a field in the entry's `changeable`, notes are the
+  line to add, give each proposal a short `why`. The reply schema gains an optional `why`, and
+  `clean_reply` keeps it (trimmed, 200 characters). A 2.2.0 bridge still works: no why on the card,
+  and the question becomes the request. Raising `VERSION` publishes `bridge-v2.3.0`, and installed
+  bridges update themselves.
+- **Before a card shows** (`suggested()` in 134): the entry was one that was sent; the field, after
+  `FIELD_ALIAS` (`role` → `job`, `note` → `notes`, `favor` → `favour`), passes
+  `PendingChanges.prepare` (exists, not secret, allowed field, valid value, not already so). Anything
+  else is dropped without a word. At most ten are read, one card per entry and field.
+- **The card**, after Read from: Suggested change · entry · field · old → new (or the line added
+  to notes) · why · Send to the DM · Leave it. Send is one `PendingChanges.add` per card, with the
+  why (else the question) as the request; the card then says it waits in Pending changes. If the
+  entry changed meanwhile, it says there's nothing to send.
+- **What you asked for**: the compose view lists your last three requests (`PendingChanges.mine()`)
+  as Waiting for the DM · Approved · Turned down (with the reason).
+- **The DM's switch** (Settings › This device › Ask box, DM only): "Your own changes skip the
+  queue", `state.campaign.askDirect`, off by default. On, the DM's card reads Make the change and
+  `PendingChanges.direct` saves it in one commit ("<DM> changed from the Ask box: …").
+  Everyone else's still waits.
+
+## Gate
+
+- `python3 tools/v4705-check.py` — 0 FAIL at 390, 360 and 1280
+- v4704, v4702, v4703, v4701, v4700, v47001, v46001, v4258: 0 FAIL
+- `cd bridge && CODEX_BRIDGE_NO_CREDSTORE=1 python3 test_bridge.py` — all passed
+- `node tools/globals-check.js` clean
+- Not yet tried against the real model on Alex's PC: how often qwen2.5 proposes a usable change is unmeasured.
+
 # v47.4 — Pending changes
 
 AI-ASSISTANT phase 5 (BUILD-PLAN A3; the Ask box canvas's "Pending changes" board). New

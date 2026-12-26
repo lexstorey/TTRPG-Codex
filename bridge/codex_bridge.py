@@ -35,7 +35,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSION = "2.2.0"
+VERSION = "2.3.0"
 
 DEFAULTS = {
     "port": 8765,
@@ -81,6 +81,7 @@ REPLY_SCHEMA = {
                     "id": {"type": "string"},
                     "field": {"type": "string"},
                     "value": {"type": "string"},
+                    "why": {"type": "string"},
                 },
                 "required": ["type", "id", "field", "value"],
             },
@@ -265,8 +266,11 @@ def clean_reply(raw: str, entries: list) -> dict:
     proposals = []
     for p in data.get("proposals") or []:
         if known(p) and isinstance(p.get("field"), str) and p.get("value") is not None:
-            proposals.append({"type": str(p["type"]), "id": str(p["id"]),
-                              "field": p["field"][:60], "value": str(p["value"])[:2000]})
+            item = {"type": str(p["type"]), "id": str(p["id"]),
+                    "field": p["field"][:60], "value": str(p["value"])[:2000]}
+            if isinstance(p.get("why"), str) and p["why"].strip():
+                item["why"] = p["why"].strip()[:200]  # 2.3.0: one line for the DM
+            proposals.append(item)
     return {"answer": data["answer"].strip()[:MAX_ANSWER], "used": used, "proposals": proposals[:MAX_PROPOSALS]}
 
 

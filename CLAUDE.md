@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v47.4**.
+Current version: **web-v47.5**.
 
 > **Live is behind.** On 2026-10-08 https://the-shackles-campaign.pages.dev/ was
 > serving **web-v42.46**, older than this repo's v42.56 baseline. Check what is
@@ -1831,6 +1831,16 @@ Expiry 30 days pending, 7 decided, dropped on the next write. Counts: `App.watch
 `openAlerts` now calls it), 111's Menu `dot('dm')`, 131's Players tab row. **A field added to
 `FIELDS` is a field anyone can ask to change; never add one that holds DM-only text.**
 `tools/v4704-check.py`.
+**v47.5 — suggested changes** (134, 135, 76; bridge 2.3.0; AI-ASSISTANT phase 6, board An answer).
+134's `ask()` adds `changeable` (from `PendingChanges.changeable(type)`) to each sent entry; the bridge
+passes entries through, so the model sees it. The reply's `proposals` go through `suggested()`: sent
+entry only, `FIELD_ALIAS`, then `PendingChanges.prepare` (the same check as `add`); the rest are dropped
+silently. Cards (`.ak-change`): old → new or the notes line, `why`, Send to the DM · Leave it; Send is
+`PendingChanges.add` with the why (else the question) as the request. The compose view's "What you
+asked for" reads `PendingChanges.mine()`. `state.campaign.askDirect` (DM only, Settings › This device ›
+Ask box, a wrapper on `AskBridge.section`) makes the DM's card "Make the change" → `PendingChanges.direct`.
+Bridge 2.3.0: `rules.txt` limits proposals to `changeable`, and the schema and `clean_reply` keep an
+optional `why`. `tools/v4705-check.py`.
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still
 built, but Alex no longer needs its link.
 

@@ -131,7 +131,7 @@ def main():
         "answer": "Mara Vell is in Port Peril.",
         "used": [{"type": "npc", "id": "n1"}, {"type": "npc", "id": "made-up"}],
         "proposals": [
-            {"type": "npc", "id": "n1", "field": "location", "value": "Rickety's Squibs"},
+            {"type": "npc", "id": "n1", "field": "location", "value": "Rickety's Squibs", "why": "  She moved after the fire.  "},
             {"type": "npc", "id": "secret-npc", "field": "location", "value": "somewhere"},
         ],
     })
@@ -140,6 +140,7 @@ def main():
     check("'used' keeps only entries that were sent", body.get("used") == [{"type": "npc", "id": "n1"}], body.get("used"))
     check("a proposal for an entry not sent is dropped",
           [p["id"] for p in body.get("proposals", [])] == ["n1"], body.get("proposals"))
+    check("a proposal keeps its why, trimmed", (body.get("proposals") or [{}])[0].get("why") == "She moved after the fire.", body.get("proposals"))
     sent = FAKE.get("last", {})
     check("Ollama is asked for the reply shape (structured output)", isinstance(sent.get("format"), dict) and sent.get("stream") is False)
     check("the hidden rules go as the system message",
