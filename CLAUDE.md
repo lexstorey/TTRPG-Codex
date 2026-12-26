@@ -1811,14 +1811,14 @@ sent is `AskContext.gather()`. Closing clears everything except a question in fl
 waits in memory. While someone else is answered, `/health` every 3 s (bridge 2.2.0 adds `usual`).
 **Trap:** `Utils.jsArg` percent-encodes; an inline handler needs `decodeURIComponent(...)` around
 it (134's `arg`). `tools/v4702-check.py`.
-**v47.3 — names as you type** (134, 76; the canvas's "Names as you type" page).  is a
-contenteditable line;  boxes each visible entry it recognises (fuzzy per word,
+**v47.3 — names as you type** (134, 76; the canvas's "Names as you type" page). `#askQ` is a
+contenteditable line; `spot(text, done)` boxes each visible entry it recognises (fuzzy per word,
 up to four words, a first name or surname alone; never a secret or the DM's roster row) as a
- with the entry's picture, dashed () for a close match. Tap → 
-(other candidates, "Not an entry"); choices live in /. Boxed entries
+`button.ak-tag` with the entry's picture, dashed (`.is-close`) for a close match. Tap → `.ak-pick`
+(other candidates, "Not an entry"); choices live in `draft.chosen`/`draft.ignore`. Boxed entries
 are sent as linked. The editor is redrawn only when the spotted set changes; the caret is kept by
-character count (/). **Trap:** 42's 
-reaches the boxes; 76 overrides it. .
+character count (`caretOf`/`placeCaret`). **Trap:** 42's `button{min-height:44px!important}`
+reaches the boxes; 76 overrides it. `tools/v4703-check.py`.
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still
 built, but Alex no longer needs its link.
 
