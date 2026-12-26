@@ -1,0 +1,62 @@
+# Builds CodexBridge.exe (the Ask box's bridge) on Windows and publishes it to
+# the "bridge" release:
+#   https://github.com/lexstorey/TTRPG-Codex/releases/download/bridge/CodexBridge.exe
+# Runs the bridge's checks first; a failing check publishes nothing.
+name: Bridge exe
+
+on:
+  push:
+    branches: [main]
+    paths: ['bridge/**', '.github/workflows/bridge-exe.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Check the bridge
+        run: python bridge/test_bridge.py
+
+      - name: Build CodexBridge.exe
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r bridge/requirements.txt pyinstaller==6.11.1
+          cd bridge
+          pyinstaller --onefile --noconsole --name CodexBridge --icon ../favicon.ico `
+            --add-data "rules.txt:." --hidden-import pystray._win32 codex_bridge.py
+          Get-Item dist/CodexBridge.exe | Select-Object Name, Length
+
+      - name: Check the exe starts and answers
+        shell: pwsh
+        run: |
+          $env:CODEX_BRIDGE_HOME = "$env:RUNNER_TEMP\bridge-home"
+          New-Item -ItemType Directory -Force $env:CODEX_BRIDGE_HOME | Out-Null
+          '{"secret":"ci-secret","port":8765}' | Set-Content "$env:CODEX_BRIDGE_HOME\config.json"
+          $p = Start-Process bridge/dist/CodexBridge.exe -ArgumentList '--no-tray' -PassThru
+          Start-Sleep -Seconds 8
+          $h = @{ Authorization = 'Bearer ci-secret'; Origin = 'https://the-shackles-campaign.pages.dev' }
+          $r = Invoke-RestMethod -Uri http://127.0.0.1:8765/health -Headers $h
+          Stop-Process $p.Id
+          if ($r.version -eq $null) { throw "the exe did not answer /health" }
+          "Health: $($r | ConvertTo-Json -Compress)"
+
+      - name: Publish to the "bridge" release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          VERSION=$(grep -o '^VERSION = "[^"]*"' bridge/codex_bridge.py | cut -d'"' -f2)
+          gh release view bridge >/dev/null 2>&1 || \
+            gh release create bridge --title "Codex+ bridge (Windows)" \
+              --notes "CodexBridge.exe for the Ask box. See bridge/README.md."
+          gh release upload bridge bridge/dist/CodexBridge.exe --clobber
+          gh release edit bridge --notes "CodexBridge.exe ${VERSION} for the Ask box (${GITHUB_SHA::7}). Setup: bridge/README.md. Windows will warn that it is unsigned: More info, then Run anyway."

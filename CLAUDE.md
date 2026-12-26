@@ -801,13 +801,19 @@ place's Codex sheet; territory names drawn across the territory itself.
   (`@geoman-io/leaflet-geoman-free@2.20.2/dist/leaflet-geoman.d.ts` is the
   API reference).
 
-### The Ask box — planned, not built
+### The Ask box — phase 1 built (the bridge), app not started
 
 A local-AI assistant agreed with Alex on 2026-11-27: `design/structure/AI-ASSISTANT.md`.
 Secrets never reach the model (for anyone), no history, exact entries by chip, and every
 change goes through a DM-approved Pending changes queue before `Actions.commit`. Its
-"Build map" is nine phases (0–1 on Alex's PC and in `bridge/`, which must be added to the
-zip workflow's exclude list; 2–8 are v47.0–v47.6). Nothing is built until Alex says so.
+"Build map" is nine phases (0–1 on Alex's PC and in `bridge/`; 2–8 are v47.0–v47.6).
+Alex started it on 2026-12-26. **`bridge/`** is `codex_bridge.py` (stdlib HTTP on
+127.0.0.1:8765, Bearer secret, origin check, one at a time, Ollama structured outputs,
+no logs), `rules.txt`, `test_bridge.py` (fake Ollama) and a README; `bridge-exe.yml`
+builds `CodexBridge.exe` on Windows into the `bridge` release, and `site-zip.yml`
+excludes `bridge/`. Connection: Tailscale Funnel (players install nothing). The app's
+files will be 132–135 and CSS 76 (130/131 are taken). Open questions for Alex:
+`design/structure/AI-QUESTIONS.md`.
 
 ### Location views — reported, not reproduced
 

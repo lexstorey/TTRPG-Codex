@@ -1,6 +1,26 @@
 # The Ask box — a local AI assistant for Codex+
 
-Agreed with Alex, 2026-11-27. **Planned, not built.** Nothing here exists in the app yet.
+Agreed with Alex, 2026-11-27. **Phase 1 (the bridge) built 2026-12-26** in `bridge/`;
+nothing exists in the app yet.
+
+## Decisions since (2026-12-26)
+
+- **Connection: Tailscale Funnel.** Alex wants players to install nothing. Funnel gives
+  the PC a fixed public HTTPS address (`https://<pc>.<tailnet>.ts.net`) with Tailscale on
+  the PC only, no domain needed. The shared secret is what keeps strangers out. A
+  Cloudflare named tunnel works the same way but needs a domain; a quick tunnel's
+  address changes on every restart.
+- **Sleep.** A sleeping PC answers nothing. The bridge's tray menu has **Keep this PC
+  awake** (Windows `SetThreadExecutionState`; the screen still turns off). Otherwise the
+  Ask box simply hides while the PC is asleep.
+- **The exe.** `CodexBridge.exe`, built by `.github/workflows/bridge-exe.yml` on Windows
+  (checks, PyInstaller, a start-and-`/health` test) and published to the `bridge`
+  release. Unsigned: Windows asks once ("More info", "Run anyway").
+- **File numbers.** 130 and 131 went to secrets and the DM Screen (v46.33–34), and the
+  74/75 stylesheets with them. The Ask box files are now `132-ask-bridge.js`,
+  `133-ask-context.js`, `134-ask-box.js`, `135-pending-changes.js` and
+  `assets/css/76-ask-box.css`.
+- **Open questions** for Alex's PC and his other AI app: `AI-QUESTIONS.md`.
 
 A plain-English Ask box in Codex+ that answers questions about the campaign and can
 propose changes, using a model that runs on Alex's desktop. It works only while that PC is
@@ -34,8 +54,8 @@ on and the bridge is running.
 - **The bridge**: a small Python program with a tray icon (green while ready). It checks
   a shared secret on every request, adds the hidden rules, asks the model for a reply in
   a fixed JSON format, returns it, and keeps no logs.
-- **The connection**: Tailscale (an HTTPS address only your own devices reach; each phone
-  installs it) or a Cloudflare Tunnel (no install on phones; relies on the shared secret).
+- **The connection**: Tailscale Funnel on the PC (a public HTTPS address; nothing on the
+  phones; relies on the shared secret). See Decisions.
   A plain `http://` address on the home network won't do: the site is HTTPS and browsers
   block it.
 
@@ -105,12 +125,12 @@ against the previous build like every release. Phases 0–1 happen on Alex's PC 
 
 - Install Ollama for Windows; `ollama pull qwen2.5:14b` (about 9 GB).
 - Try it in a terminal: answers a question in a few seconds on the 4070.
-- Install Tailscale on the PC and one phone, or set up a Cloudflare account for a tunnel.
-- **Done when:** Ollama answers locally, and the phone can reach the PC's Tailscale name.
-- **Decide here:** Tailscale (install on each phone, nothing public) or Cloudflare Tunnel
-  (no installs, protected by the shared secret).
+- Install Tailscale on the PC only; `tailscale funnel --bg 8765`.
+- **Done when:** Ollama answers locally, and a phone on mobile data opens the Funnel
+  address's `/health` (it answers 403 without the secret, which proves it is reachable).
+- Steps: `bridge/README.md`.
 
-### Phase 1 — the bridge (`bridge/`, about 150 lines of Python; not in the app)
+### Phase 1 — the bridge (`bridge/`; built 2026-12-26, not in the app)
 
 - `bridge/codex_bridge.py`: an HTTPS endpoint with three routes:
   - `GET /health` → `{ok, model, busy}`;
@@ -125,12 +145,20 @@ against the previous build like every release. Phases 0–1 happen on Alex's PC 
 - `bridge/README.md`: the setup steps from phase 0 plus running the bridge.
 - **Done when:** a test script posts a question with three made-up entries and gets a
   valid answer, a wrong secret is refused, and a second request while busy is turned away.
+  **Done:** `bridge/test_bridge.py` (28 checks against a fake Ollama: secret, origin,
+  preflight, reply shape, `used`/`proposals` limited to entries sent, size limits, busy,
+  the time limit, Ollama stopped, nothing written but `config.json`). Still to do on the
+  PC: run it against the real Ollama and model.
+- As built: the bridge listens on 127.0.0.1:8765 over plain HTTP; Funnel supplies the
+  HTTPS. Origins allowed: the Codex+ site only. Limits: 1,000-character question, 40
+  entries, 256 KB body, 10 proposals. Replies use Ollama's structured outputs (a JSON
+  schema in `format`), temperature 0.2, `keep_alive` 15 minutes.
 
 ### Phase 2 — Codex+ finds the bridge (v47.0; no visible change for anyone else)
 
 - Settings › This device › **Ask box**: the bridge address and the shared secret, kept
   on this device only (localStorage, never campaign data, never the cloud).
-- `130-ask-bridge.js` (`AskBridge`): `health()` with a 3-second limit, re-checked on load,
+- `132-ask-bridge.js` (`AskBridge`): `health()` with a 3-second limit, re-checked on load,
   on resume and every 5 minutes; `ask(payload)` with the 60-second limit; status `ready ·
   busy · off`.
 - A small status line in that settings page: "Ready · qwen2.5:14b" or "Not reachable".
@@ -158,7 +186,7 @@ The part that keeps secrets out. Built and proved before any question is asked.
 
 ### Phase 4 — the Ask box, questions only (v47.2; the first thing people see)
 
-- `131-ask-box.js`, `assets/css/74-ask-box.css`: an Ask button (in the campaign bar on a
+- `134-ask-box.js`, `assets/css/76-ask-box.css`: an Ask button (in the campaign bar on a
   phone, the sidebar on a desktop), shown only while the bridge is ready.
 - The sheet: a text box with **linked names** — typing suggests Codex entries from 64's
   `CodexMentions.targets()` (aliases included, secrets never offered); a tap inserts the
@@ -239,4 +267,6 @@ Phases 0–1 and 2–3 can run in parallel; 4 needs 1–3; 6 needs 4 and 5.
   every change is approved by a person.
 - Broad questions ("what's everyone up to?") are the hardest to gather entries for.
 - The first answer after the PC wakes takes 10–20 s while the model loads.
-- Tailscale needs installing on each phone; the tunnel instead rests on the shared secret.
+- Funnel's address is public; the shared secret, the origin check and the rate limit on
+  wrong secrets are what keep it closed. Anyone with the secret can ask questions (never
+  secrets, never writes). Change it by deleting it from `config.json`.
