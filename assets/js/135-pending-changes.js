@@ -78,18 +78,43 @@
 
   // --- in --------------------------------------------------------------------------------
   // changes: [{type, id, field, value}]; whatever fails a check is dropped. Returns the request or null.
-  async function add({ request = '', changes = [] } = {}) {
+  // One change checked: the entry is there and not secret, the field is allowed, the value is
+  // valid and not what it already is. Returns {type, id, field, before, after, mode} or null.
+  function prepare(ch) {
+    if (!ch) return null;
+    const r = record(ch.type, ch.id);
+    if (!r || r.secret === true) return null;
+    const s = spec(ch.type, ch.field);
+    const v = valid(ch.type, ch.field, ch.value != null ? ch.value : ch.after);
+    if (!s || v == null) return null;
+    const c = { type: ch.type, id: String(r.id), field: ch.field, before: current(r, { field: ch.field }), after: v, mode: s.kind === 'append' ? 'append' : 'set' };
+    if (c.mode === 'set' && c.after === c.before) return null;
+    return c;
+  }
+  function prepareAll(changes) {
     const clean = [];
     (changes || []).forEach(ch => {
-      const r = record(ch.type, ch.id);
-      if (!r || r.secret === true) return;
-      const s = spec(ch.type, ch.field);
-      const v = valid(ch.type, ch.field, ch.value != null ? ch.value : ch.after);
-      if (!s || v == null) return;
-      const c = { type: ch.type, id: String(r.id), field: ch.field, before: current(r, { field: ch.field }), after: v, mode: s.kind === 'append' ? 'append' : 'set' };
-      if (c.mode === 'set' && c.after === c.before) return;
-      if (!clean.some(x => x.type === c.type && x.id === c.id && x.field === c.field)) clean.push(c);
+      const c = prepare(ch);
+      if (c && !clean.some(x => x.type === c.type && x.id === c.id && x.field === c.field)) clean.push(c);
     });
+    return clean;
+  }
+  // What the model is told it may change on an entry (sent with the entry; the lists are public).
+  function changeable(type) {
+    const f = FIELDS[type];
+    if (!f) return null;
+    const out = {};
+    Object.keys(f).forEach(k => {
+      const kind = f[k][1] || 'text';
+      out[k] = kind === 'append' ? 'a line to add to the end' : kind === 'place' ? 'the name of a place' : kind === 'text' ? 'short text' : `one of ${(listFor(kind) || []).join(', ')}`;
+    });
+    return out;
+  }
+  // The DM may let their own requests skip the queue (state.campaign.askDirect, off by default).
+  const directOn = () => canDecide() && state.campaign && state.campaign.askDirect === true;
+
+  async function add({ request = '', changes = [] } = {}) {
+    const clean = prepareAll(changes);
     if (!clean.length) return null;
     const who = me();
     const p = { id: Utils.uid('pend'), by: who ? String(who.id) : '', byName: myName(), at: new Date().toISOString(), request: str(request).trim().slice(0, 600), status: 'pending', decidedBy: '', decidedAt: '', reason: '', changes: clean };
@@ -259,8 +284,43 @@
     };
   }
 
+  // The DM's own request with askDirect on: saved at once, logged as theirs.
+  async function direct({ request = '', changes = [] } = {}) {
+    if (!directOn()) return null;
+    const clean = prepareAll(changes);
+    if (!clean.length) return null;
+    const p = { id: Utils.uid('pend'), by: me() ? String(me().id) : '', byName: myName(), at: new Date().toISOString(), request: str(request).trim().slice(0, 600), status: 'pending', decidedBy: '', decidedAt: '', reason: '', changes: clean };
+    const parts = [];
+    clean.forEach(c => {
+      const r = record(c.type, c.id);
+      r[c.field] = c.mode === 'append' ? appended(r[c.field], c.after) : c.after;
+      if (c.type === 'quest' && c.field === 'status') r.completedDay = c.after === 'Completed' ? (r.completedDay || state.campaign.currentDay) : '';
+      r.updatedAt = new Date().toISOString();
+      r.updatedBy = myName();
+      parts.push(c.mode === 'append' ? `${nameOf(c.type, r)} · ${spec(c.type, c.field).label} added to` : `${nameOf(c.type, r)} · ${spec(c.type, c.field).label} ${c.before || 'not set'} → ${c.after}`);
+    });
+    await Actions.commit(`${firstName(myName())} changed from the Ask box: ${parts.join('; ')}`, { request: p.request });
+    return p;
+  }
+  async function setDirect(on) {
+    if (!canDecide()) return;
+    state.campaign.askDirect = !!on;
+    await Actions.commit(on ? 'The DM\'s Ask box changes skip the queue' : 'The DM\'s Ask box changes wait in Pending changes');
+  }
+
+  // Settings › This device › Ask box: the DM's own switch (state.campaign.askDirect).
+  if (typeof AskBridge !== 'undefined' && AskBridge.section) {
+    const section = AskBridge.section;
+    AskBridge.section = function(...args) {
+      const out = section.apply(this, args);
+      if (!canDecide()) return out;
+      const on = state.campaign && state.campaign.askDirect === true;
+      return `${out}<div class="st-card st-ask-direct"><div class="st-row st-row-static"><span class="st-row-text"><span class="st-row-title">Your own changes skip the queue</span><span class="st-row-sub">When you ask the Ask box for a change, it is made at once instead of waiting in Pending changes. Everyone else's still waits.</span></span><button type="button" class="st-switch" id="askDirect" role="switch" aria-checked="${on}" aria-label="Your own changes skip the queue" onclick="PendingChanges.setDirect(${!on})"><span></span></button></div></div>`;
+    };
+  }
   window.PendingChanges = {
-    add, page, dmRow, waiting, all, valid, summary,
+    add, direct, directOn, setDirect, prepare, changeable, spec, nameOf: (type, r) => nameOf(type, r), when, firstName,
+    page, dmRow, waiting, all, valid, summary,
     count: () => (canDecide() ? waiting().length : 0),
     mine: () => { const r = me(); return r ? all().filter(p => String(p.by) === String(r.id) && alive(p)) : []; },
     approve(id) { if (!canDecide()) return; const p = find(id); if (p) staleCheck(p, null); },
