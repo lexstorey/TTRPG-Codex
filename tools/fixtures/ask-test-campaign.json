@@ -1,0 +1,2399 @@
+{
+ "app": "ask-box-test",
+ "kind": "backup",
+ "version": "web-v47.6",
+ "exportedAt": "2026-12-27T14:17:28.510Z",
+ "data": {
+  "meta": {
+   "version": "web-v47.6",
+   "updatedAt": "2026-12-27T14:17:28.287Z",
+   "cloudUpdatedAt": ""
+  },
+  "settings": {
+   "autoPull": true,
+   "scavengeMode": false
+  },
+  "campaign": {
+   "id": "ask-box-test",
+   "name": "Ask box test",
+   "currentDay": 12,
+   "currentHour": 9,
+   "dayLimit": 90,
+   "favourOwnerId": "",
+   "features": {
+    "ship": true,
+    "codex": true,
+    "fleet": true,
+    "bastions": true,
+    "calendar": true,
+    "favour": true,
+    "crafting": true,
+    "admin": true
+   },
+   "gold": 0,
+   "navResetStamp": "v41.22-nav-default",
+   "craftNavStamp": "v41.82-crafting-slot",
+   "codexCategories": {},
+   "featuresVersion": 2,
+   "calendar": "golarion",
+   "setupCard": false
+  },
+  "ship": {
+   "name": "Second Chance",
+   "stats": {
+    "STR": 20,
+    "DEX": 7,
+    "CON": 20,
+    "INT": 0,
+    "WIS": 0,
+    "CHA": 0
+   },
+   "speedWaterFt": 60,
+   "speedIntoWindFt": 30,
+   "speedWithWindFt": 90,
+   "squareFeet": 30,
+   "baseTurnDegrees": 45,
+   "maxCrew": 80,
+   "currentCrew": 72,
+   "operatingCrewRequired": 30,
+   "morale": 20,
+   "moraleMax": 20,
+   "exhaustion": 0,
+   "exhaustionMax": 5,
+   "infamy": 36,
+   "impositionUsedDay": null,
+   "impositionUsedId": "",
+   "maxCargoTons": 100,
+   "leviathansFangUsedDay": null,
+   "helmBurstUsedDay": null
+  },
+  "shipSystems": [
+   {
+    "id": "ram",
+    "name": "Ram",
+    "ac": 0,
+    "maxHp": 0,
+    "hp": 0,
+    "order": 1
+   },
+   {
+    "id": "hull",
+    "name": "Hull",
+    "ac": 15,
+    "maxHp": 300,
+    "hp": 223,
+    "order": 2
+   },
+   {
+    "id": "helm",
+    "name": "Helm",
+    "ac": 18,
+    "maxHp": 50,
+    "hp": 50,
+    "order": 3
+   },
+   {
+    "id": "sails",
+    "name": "Sails",
+    "ac": 12,
+    "maxHp": 100,
+    "hp": 100,
+    "order": 4
+   },
+   {
+    "id": "weapons",
+    "name": "Weapons",
+    "ac": 15,
+    "maxHp": 50,
+    "hp": 50,
+    "order": 5
+   }
+  ],
+  "resources": [
+   {
+    "id": "lumber",
+    "name": "Lumber",
+    "qty": 190,
+    "weightPerUnit": 0.02,
+    "category": "store",
+    "note": "50 lumber = 1 ton. 1 lumber repairs 1 Ship HP."
+   },
+   {
+    "id": "supplies",
+    "name": "Supplies",
+    "qty": 143,
+    "weightPerUnit": 0.1,
+    "category": "store",
+    "note": "10 Supplies = 1 ton. Burn is 1 Supply per 10 crew per day."
+   },
+   {
+    "id": "plunder",
+    "name": "Plunder",
+    "qty": -4,
+    "weightPerUnit": 1,
+    "category": "store",
+    "note": "1 plunder = 1 ton."
+   },
+   {
+    "id": "shipGold",
+    "name": "Ship Gold",
+    "qty": 0,
+    "weightPerUnit": 0,
+    "category": "money",
+    "note": "No cargo weight in this tracker."
+   },
+   {
+    "id": "ammo1",
+    "name": "Stones (Catapult/Treb)",
+    "qty": 35,
+    "weightPerUnit": 0.02,
+    "category": "ammo",
+    "note": "Ammo slot 1: 50 stones = 1 ton."
+   },
+   {
+    "id": "ammo2",
+    "name": "Bolts (Ballista)",
+    "qty": 77,
+    "weightPerUnit": 0,
+    "category": "ammo",
+    "note": "Ammo slot 2: no tracked cargo weight."
+   },
+   {
+    "id": "ammo3",
+    "name": "Magic Bolts (Ballista) x2 Range",
+    "qty": 10,
+    "weightPerUnit": 0,
+    "category": "ammo",
+    "note": "Ammo slot 3: no tracked cargo weight."
+   },
+   {
+    "id": "ammo4",
+    "name": "Ammo Slot 4",
+    "qty": 0,
+    "weightPerUnit": 0,
+    "category": "ammo",
+    "note": "Ammo slot 4: no tracked cargo weight."
+   },
+   {
+    "id": "ammo5",
+    "name": "Ammo Slot 5",
+    "qty": 0,
+    "weightPerUnit": 0,
+    "category": "ammo",
+    "note": "Ammo slot 5: no tracked cargo weight."
+   },
+   {
+    "id": "ammo6",
+    "name": "Ammo Slot 6",
+    "qty": 0,
+    "weightPerUnit": 0,
+    "category": "ammo",
+    "note": "Ammo slot 6: no tracked cargo weight."
+   }
+  ],
+  "fittings": [
+   {
+    "id": "churning-hull",
+    "category": "Hull Upgrade",
+    "name": "Churning Hull",
+    "cost": "8,000gp",
+    "uses": "",
+    "effect": "Water within 120 feet is difficult terrain for everything except this ship.",
+    "description": "Rune-etched iron storm chains lash the sea around the hull.",
+    "owned": false,
+    "equipped": false
+   },
+   {
+    "id": "death-vessel",
+    "category": "Hull Upgrade",
+    "name": "Death Vessel",
+    "cost": "10,000gp",
+    "uses": "1d4 hour recharge",
+    "effect": "Action: enemies aboard or within 200 feet make DC 14 Wisdom save or frightened for 1 minute.",
+    "description": "Shadowfell materials create an aura of dread around the ship.",
+    "owned": false,
+    "equipped": false
+   },
+   {
+    "id": "frost-locked-hull",
+    "category": "Hull Upgrade",
+    "name": "Frost-Locked Hull",
+    "cost": "10,000gp",
+    "uses": "",
+    "effect": "Hull and components are immune to cold, vulnerable to fire, and can move normally over ice.",
+    "description": "Supernatural ice replaces the ship hull.",
+    "owned": false,
+    "equipped": false
+   },
+   {
+    "id": "living-vessel",
+    "category": "Hull Upgrade",
+    "name": "Living Vessel",
+    "cost": "20,000gp",
+    "uses": "passive",
+    "effect": "+2 to ship Constitution checks/saves. If above 0 HP, regains 10 HP each minute out of combat.",
+    "description": "A living Feywild plant hull drawing sustenance from sun and water.",
+    "owned": false,
+    "equipped": false
+   },
+   {
+    "id": "reinforced-hull",
+    "category": "Hull Upgrade",
+    "name": "Reinforced Hull",
+    "cost": "10,000gp",
+    "uses": "passive",
+    "effect": "Hull hit point maximum should be 50% higher.",
+    "description": "Superior materials and clever design make the hull more resilient.",
+    "owned": false,
+    "equipped": false
+   },
+   {
+    "id": "vigilant-watch",
+    "category": "Hull Upgrade",
+    "name": "Vigilant Watch",
+    "cost": "10,000gp",
+    "uses": "passive",
+    "effect": "Invisible creatures are visible while aboard or within 120 feet of the ship.",
+    "description": "Crystal orbs mounted along the hull contain beholder eyes.",
+    "owned": false,
+    "equipped": false
+   },
+   {
+    "id": "clockwork-oars",
+    "category": "Movement Upgrade",
+    "name": "Clockwork Oars",
+    "cost": "8,000gp",
+    "uses": "passive",
+    "effect": "Oars require only one crew member to operate.",
+    "description": "Magic and clockwork reduce the crew needed to row.",
+    "owned": false,
+    "equipped": false
+   },
+   {
+    "id": "everfull-sails",
+    "category": "Movement Upgrade",
+    "name": "Ever-full Sails",
+    "cost": "15,000gp",
+    "uses": "passive",
+    "effect": "Ship moves at full speed regardless of wind direction.",
+    "description": "Cloud-stuff sails catch wind from the Elemental Plane of Air.",
+    "owned": true,
+    "equipped": true
+   },
+   {
+    "id": "dragon-sails",
+    "category": "Movement Upgrade",
+    "name": "Dragon Sails",
+    "cost": "10,000gp",
+    "uses": "passive",
+    "effect": "Sails gain +3 AC and resistance based on the dragon scales used.",
+    "description": "Dragon scales reinforce the sails.",
+    "owned": false,
+    "equipped": false
+   },
+   {
+    "id": "broad-rudder",
+    "category": "Movement Upgrade",
+    "name": "Broad Rudder",
+    "cost": "8,000gp",
+    "uses": "passive",
+    "effect": "Ship may turn up to 90 degrees per turn instead of 45 degrees.",
+    "description": "A larger engineered rudder improves maneuverability.",
+    "owned": false,
+    "equipped": false
+   },
+   {
+    "id": "quick-release-sails",
+    "category": "Movement Upgrade",
+    "name": "Quick-Release Sails",
+    "cost": "8,000gp",
+    "uses": "passive",
+    "effect": "Ship can start or stop movement within the same turn when using sails.",
+    "description": "Pulleys and rigging rapidly deploy or stow sails.",
+    "owned": false,
+    "equipped": false
+   },
+   {
+    "id": "screaming-sails",
+    "category": "Movement Upgrade",
+    "name": "Screaming Sails",
+    "cost": "15,000gp",
+    "uses": "1/day",
+    "effect": "Action near sails: hostile creatures aboard or within 300 feet make DC 14 Wisdom save or take 4d6 psychic and become frightened.",
+    "description": "Wraith and banshee energy howls through the sails.",
+    "owned": false,
+    "equipped": false
+   },
+   {
+    "id": "scything-oars",
+    "category": "Movement Upgrade",
+    "name": "Scything Oars",
+    "cost": "8,000gp",
+    "uses": "passive",
+    "effect": "When the ship moves with oars, nearby creatures/objects in water take 2d6 slashing on failed DC 10 Dex save, half on success.",
+    "description": "Sharpened magically reinforced oars punish close approach.",
+    "owned": false,
+    "equipped": false
+   },
+   {
+    "id": "magically-treated-sails",
+    "category": "Movement Upgrade",
+    "name": "Magically Treated Sails",
+    "cost": "5,000gp",
+    "uses": "passive",
+    "effect": "Sails hit point maximum should be doubled.",
+    "description": "Arcane fibers and elemental stitching make sails far more durable.",
+    "owned": false,
+    "equipped": false
+   },
+   {
+    "id": "arcane-artillery",
+    "category": "Weapon Upgrade",
+    "name": "Arcane Artillery",
+    "cost": "5,000gp",
+    "uses": "passive",
+    "effect": "Selected ship weapon gains +2 attack/damage and counts as magical.",
+    "description": "A weapon is imbued with destructive magical energy.",
+    "owned": false,
+    "equipped": false
+   },
+   {
+    "id": "concussive-rounds",
+    "category": "Weapon Upgrade",
+    "name": "Concussive Rounds",
+    "cost": "5,000gp",
+    "uses": "passive",
+    "effect": "If this weapon hits a hull, target vehicle speed decreases by 2d10 feet until attacker\u2019s next turn.",
+    "description": "Abjuration-enhanced shots disorient enemy crews.",
+    "owned": false,
+    "equipped": false
+   },
+   {
+    "id": "explosive-rounds",
+    "category": "Weapon Upgrade",
+    "name": "Explosive Rounds",
+    "cost": "5,000gp",
+    "uses": "passive",
+    "effect": "When this weapon hits, it deals an extra 2d6 fire damage.",
+    "description": "Evocation energy makes the shot explode.",
+    "owned": false,
+    "equipped": false
+   },
+   {
+    "id": "grasping-rounds",
+    "category": "Weapon Upgrade",
+    "name": "Grasping Rounds",
+    "cost": "5,000gp",
+    "uses": "passive",
+    "effect": "On hit, target ship makes DC 14 Strength save or cannot move away until effect is ended.",
+    "description": "Spectral chains trail from the shot and restrain vessels.",
+    "owned": false,
+    "equipped": false
+   },
+   {
+    "id": "guardian-figurehead",
+    "category": "Figurehead Upgrade",
+    "name": "Guardian Figurehead",
+    "cost": "15,000gp",
+    "uses": "1/24h",
+    "effect": "Action: figurehead animates as an iron golem for 1 minute.",
+    "description": "An armored knight figurehead teleports back after its animation ends.",
+    "owned": false,
+    "equipped": false
+   },
+   {
+    "id": "red-dragon-figurehead",
+    "category": "Figurehead Upgrade",
+    "name": "Red Dragon Figurehead",
+    "cost": "10,000gp",
+    "uses": "1/minute",
+    "effect": "Action: 60-foot cone, DC 12 Dex, 21 (6d6) fire damage, half on success.",
+    "description": "A red dragon figurehead breathes flame.",
+    "owned": false,
+    "equipped": false
+   },
+   {
+    "id": "storm-giant-figurehead",
+    "category": "Figurehead Upgrade",
+    "name": "Storm Giant Figurehead",
+    "cost": "10,000gp",
+    "uses": "1/minute",
+    "effect": "Action: 60-foot cone, DC 12 Con, 14 (4d6) thunder and push 10 feet on failed save.",
+    "description": "A storm giant figurehead releases thunder.",
+    "owned": false,
+    "equipped": false
+   },
+   {
+    "id": "leviathan-figurehead",
+    "category": "Figurehead Upgrade",
+    "name": "Leviathan Figurehead",
+    "cost": "10,000gp",
+    "uses": "1/minute",
+    "effect": "Action: wave within 120 feet travels 60 feet; deals 3d8 bludgeoning and can halve enemy ship speed.",
+    "description": "A coiled sea monster figurehead commands a crushing wave.",
+    "owned": false,
+    "equipped": false
+   },
+   {
+    "id": "dead-mans-helm",
+    "category": "Miscellaneous Upgrade",
+    "name": "Dead Man\u2019s Helm",
+    "cost": "\u2014",
+    "uses": "1/day",
+    "effect": "+45 degrees turning, +1 ship Dexterity saves, and once/day double combat speed for a turn.",
+    "description": "A grim skull-decorated helm whispers dead-captain guidance.",
+    "owned": true,
+    "equipped": true
+   },
+   {
+    "id": "bones-endless-toil",
+    "category": "Miscellaneous Upgrade",
+    "name": "Bones of Endless Toil",
+    "cost": "10,000gp",
+    "uses": "passive",
+    "effect": "Humanoids dying aboard may rise as crew zombies on failed DC 12 Wisdom save, up to creature capacity.",
+    "description": "Runed bones emit sickly green radiance.",
+    "owned": false,
+    "equipped": false
+   },
+   {
+    "id": "concealed-weapon-port",
+    "category": "Miscellaneous Upgrade",
+    "name": "Concealed Weapon Port",
+    "cost": "200gp per port",
+    "uses": "passive",
+    "effect": "Hidden ports require DC 20 Perception to identify. Port must open to fire.",
+    "description": "False planks or panels hide ship weaponry.",
+    "owned": false,
+    "equipped": false
+   },
+   {
+    "id": "smugglers-banner",
+    "category": "Miscellaneous Upgrade",
+    "name": "Smuggler\u2019s Banner",
+    "cost": "15,000gp",
+    "uses": "2d6 day recharge",
+    "effect": "Action: ship and friendly creatures teleport up to 3 miles to a known destination.",
+    "description": "Appears differently to viewers and enables a sudden escape.",
+    "owned": false,
+    "equipped": false
+   },
+   {
+    "id": "smuggling-compartments",
+    "category": "Miscellaneous Upgrade",
+    "name": "Smuggling Compartments",
+    "cost": "500gp per 5-foot compartment",
+    "uses": "passive",
+    "effect": "Hidden 5-foot cargo compartments. DC 20 Perception to locate. Two compartments hold 1 plunder.",
+    "description": "Modified bulkheads hide cargo without changing official capacity.",
+    "owned": false,
+    "equipped": false
+   },
+   {
+    "id": "taskmasters-drum",
+    "category": "Miscellaneous Upgrade",
+    "name": "Taskmaster\u2019s Drum",
+    "cost": "10,000gp",
+    "uses": "1/day",
+    "effect": "Action: for 1 minute, the ship gains one additional action if it already has at least one action.",
+    "description": "Floating hammers beat a bronze drum with a thundering rhythm.",
+    "owned": false,
+    "equipped": false
+   },
+   {
+    "id": "binding-anchor",
+    "category": "Miscellaneous Upgrade",
+    "name": "Binding Anchor",
+    "cost": "5,000gp",
+    "uses": "1/long rest",
+    "effect": "When dropped, the ship becomes immovable until the anchor is raised.",
+    "description": "Binding runes prevent displacement, magical or physical.",
+    "owned": false,
+    "equipped": false
+   },
+   {
+    "id": "hold-endless-salt",
+    "category": "Miscellaneous Upgrade",
+    "name": "Hold of Endless Salt",
+    "cost": "5,000gp",
+    "uses": "passive",
+    "effect": "Organic matter does not spoil. Supplies last twice as long.",
+    "description": "A pocket dimension preserves food, plants and corpses.",
+    "owned": false,
+    "equipped": false
+   },
+   {
+    "id": "false-flag-upgrade",
+    "category": "Miscellaneous Upgrade",
+    "name": "A False Flag",
+    "cost": "1,000gp",
+    "uses": "1/encounter",
+    "effect": "Bonus action: Deception plus morale bonus against DC 20 to pass as another faction.",
+    "description": "Dangerously crafted faction flag for naval deception.",
+    "owned": false,
+    "equipped": false
+   },
+   {
+    "id": "black-flag",
+    "category": "Miscellaneous Upgrade",
+    "name": "The Black Flag",
+    "cost": "200gp",
+    "uses": "1/chase",
+    "effect": "Bonus action in chase: Intimidation DC 20 may force outmatched ship to surrender, flee or parley.",
+    "description": "A feared pirate flag unique to the ship.",
+    "owned": false,
+    "equipped": false
+   },
+   {
+    "id": "leviathans-fang",
+    "category": "Miscellaneous Upgrade",
+    "name": "Leviathan\u2019s Fang",
+    "cost": "8,000gp",
+    "uses": "1/day",
+    "effect": "Supplements the ship\u2019s naval ram: once/day a successful ram deals an additional 6d10 force damage.",
+    "description": "Fossilized leviathan tooth ram with crushing tide runes.",
+    "owned": true,
+    "equipped": true
+   }
+  ],
+  "consumables": [
+   {
+    "id": "sea-anchor",
+    "name": "Sea Anchor",
+    "qty": 6,
+    "tag": "Travel",
+    "description": "Parachute."
+   },
+   {
+    "id": "explosive-barrels",
+    "name": "Explosive Barrels",
+    "qty": 1,
+    "tag": "Combat",
+    "description": "7d6 fire damage trap."
+   },
+   {
+    "id": "burnt-bodies",
+    "name": "Dead Bodies (burnt)",
+    "qty": 9,
+    "tag": "Corpse",
+    "description": "For Za Doctor raise dead."
+   },
+   {
+    "id": "dead-bodies",
+    "name": "Dead Bodies",
+    "qty": 27,
+    "tag": "Corpse",
+    "description": "Our dead crew."
+   }
+  ],
+  "falseFlags": [
+   {
+    "id": "taldore",
+    "name": "Taldore",
+    "current": false,
+    "notes": ""
+   },
+   {
+    "id": "rahadami",
+    "name": "Rahadami",
+    "current": false,
+    "notes": ""
+   },
+   {
+    "id": "absalom",
+    "name": "Absalom",
+    "current": false,
+    "notes": ""
+   },
+   {
+    "id": "chellish",
+    "name": "Chellish",
+    "current": false,
+    "notes": ""
+   }
+  ],
+  "weaponCatalogue": [
+   {
+    "id": "none",
+    "name": "None",
+    "crew": 0,
+    "damage": "-",
+    "range": "-",
+    "type": "-",
+    "size": "",
+    "cost": "",
+    "ammoCost": "",
+    "special": ""
+   },
+   {
+    "id": "ballista-gate-breaker",
+    "name": "Ballista, gate breaker",
+    "crew": 6,
+    "damage": "30 (6d10)",
+    "range": "210/780 (7/26)",
+    "type": "B",
+    "size": "G",
+    "cost": "5000",
+    "ammoCost": "40",
+    "special": ""
+   },
+   {
+    "id": "ballista-heavy",
+    "name": "Ballista, heavy",
+    "crew": 4,
+    "damage": "20 (4d10)",
+    "range": "210/780 (7/26)",
+    "type": "P",
+    "size": "H",
+    "cost": "2000",
+    "ammoCost": "30",
+    "special": ""
+   },
+   {
+    "id": "ballista-light",
+    "name": "Ballista, light",
+    "crew": 3,
+    "damage": "10 (2d10)",
+    "range": "120/480 (4/16)",
+    "type": "P",
+    "size": "M",
+    "cost": "500",
+    "ammoCost": "5",
+    "special": "Deals half damage when using Fire Broadside."
+   },
+   {
+    "id": "ballista-standard",
+    "name": "Ballista, standard",
+    "crew": 3,
+    "damage": "15 (3d10)",
+    "range": "120/480 (4/16)",
+    "type": "P",
+    "size": "L",
+    "cost": "1500",
+    "ammoCost": "10",
+    "special": ""
+   },
+   {
+    "id": "bombard-heavy",
+    "name": "Bombard, heavy",
+    "crew": 6,
+    "damage": "40 (8d10)",
+    "range": "990/3990 (33/133)",
+    "type": "B & P",
+    "size": "G",
+    "cost": "20000",
+    "ammoCost": "20",
+    "special": "Can't hit targets within 60 feet of it. Can hit targets behind full cover."
+   },
+   {
+    "id": "bombard-light",
+    "name": "Bombard, light",
+    "crew": 4,
+    "damage": "20 (4d10)",
+    "range": "600/2400 (20/80)",
+    "type": "B & P",
+    "size": "L",
+    "cost": "7000",
+    "ammoCost": "20",
+    "special": "Can't hit targets within 60 feet of it. Can hit targets behind full cover."
+   },
+   {
+    "id": "bombard-standard",
+    "name": "Bombard, standard",
+    "crew": 5,
+    "damage": "30 (6d10)",
+    "range": "800/3200 (27/100)",
+    "type": "B & P",
+    "size": "H",
+    "cost": "10000",
+    "ammoCost": "20",
+    "special": "Can't hit targets within 60 feet of it. Can hit targets behind full cover."
+   },
+   {
+    "id": "cannon-12-pounder",
+    "name": "Cannon, 12 pounder",
+    "crew": 3,
+    "damage": "18 (6d6)",
+    "range": "300/1200 (10/40)",
+    "type": "B",
+    "size": "L",
+    "cost": "7000",
+    "ammoCost": "10",
+    "special": ""
+   },
+   {
+    "id": "cannon-2-pounder",
+    "name": "Cannon, 2 pounder",
+    "crew": 3,
+    "damage": "9 (3d6)",
+    "range": "300/1200 (10/40)",
+    "type": "B",
+    "size": "M",
+    "cost": "1500",
+    "ammoCost": "5",
+    "special": "Deals half damage when using Fire Broadside."
+   },
+   {
+    "id": "cannon-long-9",
+    "name": "Cannon, long 9",
+    "crew": 3,
+    "damage": "30 (6d10)",
+    "range": "810/3000 (27/100)",
+    "type": "B",
+    "size": "L",
+    "cost": "7000",
+    "ammoCost": "15",
+    "special": ""
+   },
+   {
+    "id": "cannon-24-pounder",
+    "name": "Cannon, 24 pounder",
+    "crew": 3,
+    "damage": "40 (8d10)",
+    "range": "600/2400 (20/80)",
+    "type": "B",
+    "size": "L",
+    "cost": "10000",
+    "ammoCost": "20",
+    "special": ""
+   },
+   {
+    "id": "cannon-fiends-mouth",
+    "name": "Cannon, fiend\u2019s mouth",
+    "crew": 4,
+    "damage": "60 (12d10)",
+    "range": "810/3000 (27/100)",
+    "type": "B",
+    "size": "L",
+    "cost": "18000",
+    "ammoCost": "30",
+    "special": ""
+   },
+   {
+    "id": "catapult-heavy",
+    "name": "Catapult, heavy",
+    "crew": 6,
+    "damage": "40 (8d10)",
+    "range": "210/780 (7/26)",
+    "type": "B",
+    "size": "H",
+    "cost": "6000",
+    "ammoCost": "25",
+    "special": "Can't hit targets within 60 feet of it"
+   },
+   {
+    "id": "catapult-light",
+    "name": "Catapult, light",
+    "crew": 4,
+    "damage": "20 (4d10)",
+    "range": "120/480 (4/16)",
+    "type": "B",
+    "size": "L",
+    "cost": "2000",
+    "ammoCost": "10",
+    "special": "Can't hit targets within 60 feet of it"
+   },
+   {
+    "id": "catapult-standard",
+    "name": "Catapult, standard",
+    "crew": 5,
+    "damage": "25 (5d10)",
+    "range": "210/780 (7/26)",
+    "type": "B",
+    "size": "H",
+    "cost": "3000",
+    "ammoCost": "15",
+    "special": "Can't hit targets within 60 feet of it"
+   },
+   {
+    "id": "firedrake",
+    "name": "Firedrake",
+    "crew": 4,
+    "damage": "18 (6d6)",
+    "range": "60 (2)",
+    "type": "fire",
+    "size": "H",
+    "cost": "4000",
+    "ammoCost": "200",
+    "special": "Can catch ship on fire."
+   },
+   {
+    "id": "firewyrm",
+    "name": "Firewyrm",
+    "crew": 4,
+    "damage": "24 (8d6)",
+    "range": "120 (4)",
+    "type": "fire",
+    "size": "G",
+    "cost": "6000",
+    "ammoCost": "400",
+    "special": "Can catch ship on fire."
+   },
+   {
+    "id": "springal-arrow",
+    "name": "Springal, arrow",
+    "crew": 4,
+    "damage": "12 (3d8)",
+    "range": "150/600 (5/10)",
+    "type": "P",
+    "size": "H",
+    "cost": "1000",
+    "ammoCost": "20",
+    "special": "Double damage to crew."
+   },
+   {
+    "id": "springal-rocket",
+    "name": "Springal, rocket",
+    "crew": 4,
+    "damage": "15 (3d10)",
+    "range": "150/600 (5/10)",
+    "type": "fire",
+    "size": "H",
+    "cost": "6000",
+    "ammoCost": "500",
+    "special": "Double damage to crew. Can catch ship on fire."
+   },
+   {
+    "id": "trebuchet-heavy",
+    "name": "Trebuchet, heavy",
+    "crew": 6,
+    "damage": "40 (8d10)",
+    "range": "300/1200 (10/40)",
+    "type": "B",
+    "size": "G",
+    "cost": "7000",
+    "ammoCost": "40",
+    "special": "Can't hit targets within 60 feet of it"
+   },
+   {
+    "id": "trebuchet-light",
+    "name": "Trebuchet, light",
+    "crew": 4,
+    "damage": "12 (4d6)",
+    "range": "210/780 (7/26)",
+    "type": "B",
+    "size": "L",
+    "cost": "2500",
+    "ammoCost": "15",
+    "special": "Can't hit targets within 60 feet of it"
+   },
+   {
+    "id": "trebuchet-standard",
+    "name": "Trebuchet, standard",
+    "crew": 5,
+    "damage": "30 (6d10)",
+    "range": "210/780 (7/26)",
+    "type": "B",
+    "size": "H",
+    "cost": "4000",
+    "ammoCost": "30",
+    "special": "Can't hit targets within 60 feet of it"
+   }
+  ],
+  "weaponSlots": [
+   {
+    "id": "front-1",
+    "arc": "Front",
+    "position": "Slot 1",
+    "label": "Front 1",
+    "weaponId": "catapult-standard",
+    "manned": true,
+    "order": 1
+   },
+   {
+    "id": "front-2",
+    "arc": "Front",
+    "position": "Slot 2",
+    "label": "Front 2",
+    "weaponId": "none",
+    "manned": false,
+    "order": 2
+   },
+   {
+    "id": "left-top-1",
+    "arc": "Left",
+    "position": "Top 1",
+    "label": "T1",
+    "weaponId": "ballista-light",
+    "manned": true,
+    "order": 10
+   },
+   {
+    "id": "left-l1-1",
+    "arc": "Left",
+    "position": "Level 1 1",
+    "label": "1-1",
+    "weaponId": "none",
+    "manned": false,
+    "order": 11
+   },
+   {
+    "id": "left-l2-1",
+    "arc": "Left",
+    "position": "Level 2 1",
+    "label": "2-1",
+    "weaponId": "none",
+    "manned": false,
+    "order": 12
+   },
+   {
+    "id": "left-brig-1",
+    "arc": "Left",
+    "position": "Brig 1",
+    "label": "B1",
+    "weaponId": "none",
+    "manned": false,
+    "order": 13
+   },
+   {
+    "id": "left-top-2",
+    "arc": "Left",
+    "position": "Top 2",
+    "label": "T2",
+    "weaponId": "ballista-light",
+    "manned": true,
+    "order": 14
+   },
+   {
+    "id": "left-l1-2",
+    "arc": "Left",
+    "position": "Level 1 2",
+    "label": "1-2",
+    "weaponId": "none",
+    "manned": false,
+    "order": 15
+   },
+   {
+    "id": "left-l2-2",
+    "arc": "Left",
+    "position": "Level 2 2",
+    "label": "2-2",
+    "weaponId": "none",
+    "manned": false,
+    "order": 16
+   },
+   {
+    "id": "left-brig-2",
+    "arc": "Left",
+    "position": "Brig 2",
+    "label": "B2",
+    "weaponId": "none",
+    "manned": false,
+    "order": 17
+   },
+   {
+    "id": "left-top-3",
+    "arc": "Left",
+    "position": "Top 3",
+    "label": "T3",
+    "weaponId": "ballista-light",
+    "manned": true,
+    "order": 18
+   },
+   {
+    "id": "left-l1-3",
+    "arc": "Left",
+    "position": "Level 1 3",
+    "label": "1-3",
+    "weaponId": "none",
+    "manned": false,
+    "order": 19
+   },
+   {
+    "id": "left-l2-3",
+    "arc": "Left",
+    "position": "Level 2 3",
+    "label": "2-3",
+    "weaponId": "none",
+    "manned": false,
+    "order": 20
+   },
+   {
+    "id": "left-brig-3",
+    "arc": "Left",
+    "position": "Brig 3",
+    "label": "B3",
+    "weaponId": "none",
+    "manned": false,
+    "order": 21
+   },
+   {
+    "id": "left-top-4",
+    "arc": "Left",
+    "position": "Top 4",
+    "label": "T4",
+    "weaponId": "ballista-light",
+    "manned": true,
+    "order": 22
+   },
+   {
+    "id": "left-l1-4",
+    "arc": "Left",
+    "position": "Level 1 4",
+    "label": "1-4",
+    "weaponId": "none",
+    "manned": false,
+    "order": 23
+   },
+   {
+    "id": "left-l2-4",
+    "arc": "Left",
+    "position": "Level 2 4",
+    "label": "2-4",
+    "weaponId": "none",
+    "manned": false,
+    "order": 24
+   },
+   {
+    "id": "left-brig-4",
+    "arc": "Left",
+    "position": "Brig 4",
+    "label": "B4",
+    "weaponId": "none",
+    "manned": false,
+    "order": 25
+   },
+   {
+    "id": "left-top-5",
+    "arc": "Left",
+    "position": "Top 5",
+    "label": "T5",
+    "weaponId": "ballista-light",
+    "manned": true,
+    "order": 26
+   },
+   {
+    "id": "left-l1-5",
+    "arc": "Left",
+    "position": "Level 1 5",
+    "label": "1-5",
+    "weaponId": "none",
+    "manned": false,
+    "order": 27
+   },
+   {
+    "id": "left-l2-5",
+    "arc": "Left",
+    "position": "Level 2 5",
+    "label": "2-5",
+    "weaponId": "none",
+    "manned": false,
+    "order": 28
+   },
+   {
+    "id": "left-brig-5",
+    "arc": "Left",
+    "position": "Brig 5",
+    "label": "B5",
+    "weaponId": "none",
+    "manned": false,
+    "order": 29
+   },
+   {
+    "id": "left-top-6",
+    "arc": "Left",
+    "position": "Top 6",
+    "label": "T6",
+    "weaponId": "ballista-light",
+    "manned": true,
+    "order": 30
+   },
+   {
+    "id": "left-l1-6",
+    "arc": "Left",
+    "position": "Level 1 6",
+    "label": "1-6",
+    "weaponId": "none",
+    "manned": false,
+    "order": 31
+   },
+   {
+    "id": "left-l2-6",
+    "arc": "Left",
+    "position": "Level 2 6",
+    "label": "2-6",
+    "weaponId": "none",
+    "manned": false,
+    "order": 32
+   },
+   {
+    "id": "left-brig-6",
+    "arc": "Left",
+    "position": "Brig 6",
+    "label": "B6",
+    "weaponId": "none",
+    "manned": false,
+    "order": 33
+   },
+   {
+    "id": "left-top-7",
+    "arc": "Left",
+    "position": "Top 7",
+    "label": "T7",
+    "weaponId": "none",
+    "manned": false,
+    "order": 34
+   },
+   {
+    "id": "left-l1-7",
+    "arc": "Left",
+    "position": "Level 1 7",
+    "label": "1-7",
+    "weaponId": "none",
+    "manned": false,
+    "order": 35
+   },
+   {
+    "id": "left-l2-7",
+    "arc": "Left",
+    "position": "Level 2 7",
+    "label": "2-7",
+    "weaponId": "none",
+    "manned": false,
+    "order": 36
+   },
+   {
+    "id": "left-brig-7",
+    "arc": "Left",
+    "position": "Brig 7",
+    "label": "B7",
+    "weaponId": "none",
+    "manned": false,
+    "order": 37
+   },
+   {
+    "id": "left-top-8",
+    "arc": "Left",
+    "position": "Top 8",
+    "label": "T8",
+    "weaponId": "none",
+    "manned": false,
+    "order": 38
+   },
+   {
+    "id": "left-l1-8",
+    "arc": "Left",
+    "position": "Level 1 8",
+    "label": "1-8",
+    "weaponId": "none",
+    "manned": false,
+    "order": 39
+   },
+   {
+    "id": "left-l2-8",
+    "arc": "Left",
+    "position": "Level 2 8",
+    "label": "2-8",
+    "weaponId": "none",
+    "manned": false,
+    "order": 40
+   },
+   {
+    "id": "left-brig-8",
+    "arc": "Left",
+    "position": "Brig 8",
+    "label": "B8",
+    "weaponId": "none",
+    "manned": false,
+    "order": 41
+   },
+   {
+    "id": "left-top-9",
+    "arc": "Left",
+    "position": "Top 9",
+    "label": "T9",
+    "weaponId": "none",
+    "manned": false,
+    "order": 42
+   },
+   {
+    "id": "left-l1-9",
+    "arc": "Left",
+    "position": "Level 1 9",
+    "label": "1-9",
+    "weaponId": "none",
+    "manned": false,
+    "order": 43
+   },
+   {
+    "id": "left-l2-9",
+    "arc": "Left",
+    "position": "Level 2 9",
+    "label": "2-9",
+    "weaponId": "none",
+    "manned": false,
+    "order": 44
+   },
+   {
+    "id": "left-brig-9",
+    "arc": "Left",
+    "position": "Brig 9",
+    "label": "B9",
+    "weaponId": "none",
+    "manned": false,
+    "order": 45
+   },
+   {
+    "id": "left-top-10",
+    "arc": "Left",
+    "position": "Top 10",
+    "label": "T10",
+    "weaponId": "none",
+    "manned": false,
+    "order": 46
+   },
+   {
+    "id": "left-l1-10",
+    "arc": "Left",
+    "position": "Level 1 10",
+    "label": "1-10",
+    "weaponId": "none",
+    "manned": false,
+    "order": 47
+   },
+   {
+    "id": "left-l2-10",
+    "arc": "Left",
+    "position": "Level 2 10",
+    "label": "2-10",
+    "weaponId": "none",
+    "manned": false,
+    "order": 48
+   },
+   {
+    "id": "left-brig-10",
+    "arc": "Left",
+    "position": "Brig 10",
+    "label": "B10",
+    "weaponId": "none",
+    "manned": false,
+    "order": 49
+   },
+   {
+    "id": "right-top-1",
+    "arc": "Right",
+    "position": "Top 1",
+    "label": "T1",
+    "weaponId": "ballista-light",
+    "manned": true,
+    "order": 50
+   },
+   {
+    "id": "right-l1-1",
+    "arc": "Right",
+    "position": "Level 1 1",
+    "label": "1-1",
+    "weaponId": "none",
+    "manned": false,
+    "order": 51
+   },
+   {
+    "id": "right-l2-1",
+    "arc": "Right",
+    "position": "Level 2 1",
+    "label": "2-1",
+    "weaponId": "none",
+    "manned": false,
+    "order": 52
+   },
+   {
+    "id": "right-brig-1",
+    "arc": "Right",
+    "position": "Brig 1",
+    "label": "B1",
+    "weaponId": "none",
+    "manned": false,
+    "order": 53
+   },
+   {
+    "id": "right-top-2",
+    "arc": "Right",
+    "position": "Top 2",
+    "label": "T2",
+    "weaponId": "ballista-light",
+    "manned": true,
+    "order": 54
+   },
+   {
+    "id": "right-l1-2",
+    "arc": "Right",
+    "position": "Level 1 2",
+    "label": "1-2",
+    "weaponId": "none",
+    "manned": false,
+    "order": 55
+   },
+   {
+    "id": "right-l2-2",
+    "arc": "Right",
+    "position": "Level 2 2",
+    "label": "2-2",
+    "weaponId": "none",
+    "manned": false,
+    "order": 56
+   },
+   {
+    "id": "right-brig-2",
+    "arc": "Right",
+    "position": "Brig 2",
+    "label": "B2",
+    "weaponId": "none",
+    "manned": false,
+    "order": 57
+   },
+   {
+    "id": "right-top-3",
+    "arc": "Right",
+    "position": "Top 3",
+    "label": "T3",
+    "weaponId": "ballista-light",
+    "manned": true,
+    "order": 58
+   },
+   {
+    "id": "right-l1-3",
+    "arc": "Right",
+    "position": "Level 1 3",
+    "label": "1-3",
+    "weaponId": "none",
+    "manned": false,
+    "order": 59
+   },
+   {
+    "id": "right-l2-3",
+    "arc": "Right",
+    "position": "Level 2 3",
+    "label": "2-3",
+    "weaponId": "none",
+    "manned": false,
+    "order": 60
+   },
+   {
+    "id": "right-brig-3",
+    "arc": "Right",
+    "position": "Brig 3",
+    "label": "B3",
+    "weaponId": "none",
+    "manned": false,
+    "order": 61
+   },
+   {
+    "id": "right-top-4",
+    "arc": "Right",
+    "position": "Top 4",
+    "label": "T4",
+    "weaponId": "ballista-light",
+    "manned": true,
+    "order": 62
+   },
+   {
+    "id": "right-l1-4",
+    "arc": "Right",
+    "position": "Level 1 4",
+    "label": "1-4",
+    "weaponId": "none",
+    "manned": false,
+    "order": 63
+   },
+   {
+    "id": "right-l2-4",
+    "arc": "Right",
+    "position": "Level 2 4",
+    "label": "2-4",
+    "weaponId": "none",
+    "manned": false,
+    "order": 64
+   },
+   {
+    "id": "right-brig-4",
+    "arc": "Right",
+    "position": "Brig 4",
+    "label": "B4",
+    "weaponId": "none",
+    "manned": false,
+    "order": 65
+   },
+   {
+    "id": "right-top-5",
+    "arc": "Right",
+    "position": "Top 5",
+    "label": "T5",
+    "weaponId": "ballista-light",
+    "manned": true,
+    "order": 66
+   },
+   {
+    "id": "right-l1-5",
+    "arc": "Right",
+    "position": "Level 1 5",
+    "label": "1-5",
+    "weaponId": "none",
+    "manned": false,
+    "order": 67
+   },
+   {
+    "id": "right-l2-5",
+    "arc": "Right",
+    "position": "Level 2 5",
+    "label": "2-5",
+    "weaponId": "none",
+    "manned": false,
+    "order": 68
+   },
+   {
+    "id": "right-brig-5",
+    "arc": "Right",
+    "position": "Brig 5",
+    "label": "B5",
+    "weaponId": "none",
+    "manned": false,
+    "order": 69
+   },
+   {
+    "id": "right-top-6",
+    "arc": "Right",
+    "position": "Top 6",
+    "label": "T6",
+    "weaponId": "ballista-light",
+    "manned": false,
+    "order": 70
+   },
+   {
+    "id": "right-l1-6",
+    "arc": "Right",
+    "position": "Level 1 6",
+    "label": "1-6",
+    "weaponId": "none",
+    "manned": false,
+    "order": 71
+   },
+   {
+    "id": "right-l2-6",
+    "arc": "Right",
+    "position": "Level 2 6",
+    "label": "2-6",
+    "weaponId": "none",
+    "manned": false,
+    "order": 72
+   },
+   {
+    "id": "right-brig-6",
+    "arc": "Right",
+    "position": "Brig 6",
+    "label": "B6",
+    "weaponId": "none",
+    "manned": false,
+    "order": 73
+   },
+   {
+    "id": "right-top-7",
+    "arc": "Right",
+    "position": "Top 7",
+    "label": "T7",
+    "weaponId": "none",
+    "manned": false,
+    "order": 74
+   },
+   {
+    "id": "right-l1-7",
+    "arc": "Right",
+    "position": "Level 1 7",
+    "label": "1-7",
+    "weaponId": "none",
+    "manned": false,
+    "order": 75
+   },
+   {
+    "id": "right-l2-7",
+    "arc": "Right",
+    "position": "Level 2 7",
+    "label": "2-7",
+    "weaponId": "none",
+    "manned": false,
+    "order": 76
+   },
+   {
+    "id": "right-brig-7",
+    "arc": "Right",
+    "position": "Brig 7",
+    "label": "B7",
+    "weaponId": "none",
+    "manned": false,
+    "order": 77
+   },
+   {
+    "id": "right-top-8",
+    "arc": "Right",
+    "position": "Top 8",
+    "label": "T8",
+    "weaponId": "none",
+    "manned": false,
+    "order": 78
+   },
+   {
+    "id": "right-l1-8",
+    "arc": "Right",
+    "position": "Level 1 8",
+    "label": "1-8",
+    "weaponId": "none",
+    "manned": false,
+    "order": 79
+   },
+   {
+    "id": "right-l2-8",
+    "arc": "Right",
+    "position": "Level 2 8",
+    "label": "2-8",
+    "weaponId": "none",
+    "manned": false,
+    "order": 80
+   },
+   {
+    "id": "right-brig-8",
+    "arc": "Right",
+    "position": "Brig 8",
+    "label": "B8",
+    "weaponId": "none",
+    "manned": false,
+    "order": 81
+   },
+   {
+    "id": "right-top-9",
+    "arc": "Right",
+    "position": "Top 9",
+    "label": "T9",
+    "weaponId": "none",
+    "manned": false,
+    "order": 82
+   },
+   {
+    "id": "right-l1-9",
+    "arc": "Right",
+    "position": "Level 1 9",
+    "label": "1-9",
+    "weaponId": "none",
+    "manned": false,
+    "order": 83
+   },
+   {
+    "id": "right-l2-9",
+    "arc": "Right",
+    "position": "Level 2 9",
+    "label": "2-9",
+    "weaponId": "none",
+    "manned": false,
+    "order": 84
+   },
+   {
+    "id": "right-brig-9",
+    "arc": "Right",
+    "position": "Brig 9",
+    "label": "B9",
+    "weaponId": "none",
+    "manned": false,
+    "order": 85
+   },
+   {
+    "id": "right-top-10",
+    "arc": "Right",
+    "position": "Top 10",
+    "label": "T10",
+    "weaponId": "none",
+    "manned": false,
+    "order": 86
+   },
+   {
+    "id": "right-l1-10",
+    "arc": "Right",
+    "position": "Level 1 10",
+    "label": "1-10",
+    "weaponId": "none",
+    "manned": false,
+    "order": 87
+   },
+   {
+    "id": "right-l2-10",
+    "arc": "Right",
+    "position": "Level 2 10",
+    "label": "2-10",
+    "weaponId": "none",
+    "manned": false,
+    "order": 88
+   },
+   {
+    "id": "right-brig-10",
+    "arc": "Right",
+    "position": "Brig 10",
+    "label": "B10",
+    "weaponId": "none",
+    "manned": false,
+    "order": 89
+   },
+   {
+    "id": "back-1",
+    "arc": "Back",
+    "position": "Slot 1",
+    "label": "Back 1",
+    "weaponId": "catapult-light",
+    "manned": true,
+    "order": 200
+   },
+   {
+    "id": "back-2",
+    "arc": "Back",
+    "position": "Slot 2",
+    "label": "Back 2",
+    "weaponId": "none",
+    "manned": false,
+    "order": 201
+   }
+  ],
+  "weaponInventory": [],
+  "timeEvents": [
+   {
+    "id": "ev-market",
+    "name": "Market day in Saltmere",
+    "day": 14,
+    "hour": 8,
+    "completed": false,
+    "notes": "Pell sells what he found on the beach.",
+    "secret": false,
+    "visible": true,
+    "secretKnownBy": [],
+    "secretCreatedBy": "",
+    "updatedAt": "2026-12-27T14:17:28.510Z"
+   },
+   {
+    "id": "ev-tide",
+    "name": "The spring tide",
+    "day": 18,
+    "hour": 21,
+    "completed": false,
+    "notes": "The lowest tide of the month: the bell will be in reach.",
+    "secret": false,
+    "visible": true,
+    "secretKnownBy": [],
+    "secretCreatedBy": "",
+    "updatedAt": "2026-12-27T14:17:28.510Z"
+   }
+  ],
+  "quests": [
+   {
+    "id": "q-bell",
+    "title": "The drowned bell",
+    "giver": "Mira Saltwind",
+    "giverRef": {
+     "type": "npc",
+     "id": "npc-mira"
+    },
+    "status": "Active",
+    "location": "Saltmere",
+    "notes": "Raise the harbour bell from the bay before Ysolde does.",
+    "createdDay": 4,
+    "completedDay": "",
+    "handoutIds": [
+     "ho-letter"
+    ],
+    "secret": false,
+    "visible": true,
+    "secretKnownBy": [],
+    "secretCreatedBy": "",
+    "updatedAt": "2026-12-27T14:17:28.510Z"
+   },
+   {
+    "id": "q-ledger",
+    "title": "The smuggler's ledger",
+    "giver": "Pell the Fence",
+    "giverRef": {
+     "type": "npc",
+     "id": "npc-pell"
+    },
+    "status": "Lead",
+    "location": "The Brass Lantern",
+    "notes": "Pell says the Red Tide keeps its accounts in a ledger at Cinder Cove.",
+    "createdDay": 8,
+    "completedDay": "",
+    "handoutIds": [],
+    "secret": false,
+    "visible": true,
+    "secretKnownBy": [],
+    "secretCreatedBy": "",
+    "updatedAt": "2026-12-27T14:17:28.510Z"
+   },
+   {
+    "id": "q-debts",
+    "title": "Old debts",
+    "giver": "Brin Saltwind",
+    "giverRef": {
+     "type": "npc",
+     "id": "npc-brin"
+    },
+    "status": "Completed",
+    "location": "Saltmere",
+    "notes": "Paid off Brin's boat. Brin now owes the party a favour.",
+    "createdDay": 2,
+    "completedDay": 6,
+    "handoutIds": [],
+    "secret": false,
+    "visible": true,
+    "secretKnownBy": [],
+    "secretCreatedBy": "",
+    "updatedAt": "2026-12-27T14:17:28.510Z"
+   },
+   {
+    "id": "q-widow",
+    "title": "Beneath the lighthouse",
+    "giver": "",
+    "status": "Hidden",
+    "location": "Gull Rock",
+    "notes": "The Grey Widow's lair is under Gull Rock. Ysolde was born Ysolde Marrow, the widow's daughter.",
+    "createdDay": 1,
+    "completedDay": "",
+    "handoutIds": [],
+    "secret": true,
+    "visible": false,
+    "secretKnownBy": [],
+    "secretCreatedBy": "alex",
+    "updatedAt": "2026-12-27T14:17:28.510Z"
+   }
+  ],
+  "npcs": [
+   {
+    "id": "npc-mira",
+    "name": "Mira Saltwind",
+    "attitude": "Suspicious",
+    "status": "Alive",
+    "location": "Saltmere",
+    "job": "Harbourmaster",
+    "race": "Human",
+    "notes": "Keeps the harbour ledger. Thinks the party brought the storm with them. Grew up on the same boat as Brin.",
+    "imageUrl": "",
+    "council": false,
+    "councilAllegiance": "undecided",
+    "pirateLord": false,
+    "photos": [],
+    "primaryPhotoId": "",
+    "aliases": [],
+    "secret": false,
+    "visible": true,
+    "secretKnownBy": [],
+    "secretCreatedBy": "",
+    "updatedAt": "2026-12-27T14:17:28.510Z",
+    "imagePath": "",
+    "imageUploadedFrom": ""
+   },
+   {
+    "id": "npc-brin",
+    "name": "Brin Saltwind",
+    "attitude": "Friendly",
+    "status": "Alive",
+    "location": "Saltmere",
+    "job": "Fisher",
+    "race": "Human",
+    "notes": "Took the party out to Gull Rock on day 10. Shares a family name and a boat with Mira.",
+    "imageUrl": "",
+    "council": false,
+    "councilAllegiance": "undecided",
+    "pirateLord": false,
+    "photos": [],
+    "primaryPhotoId": "",
+    "aliases": [],
+    "secret": false,
+    "visible": true,
+    "secretKnownBy": [],
+    "secretCreatedBy": "",
+    "updatedAt": "2026-12-27T14:17:28.510Z",
+    "imagePath": "",
+    "imageUploadedFrom": ""
+   },
+   {
+    "id": "npc-tam",
+    "name": "Old Tam",
+    "attitude": "Helpful",
+    "status": "Missing",
+    "location": "Gull Rock",
+    "job": "Lighthouse keeper",
+    "race": "Human",
+    "notes": "Not seen since the light went out. Left his pipe on the stairs.",
+    "imageUrl": "",
+    "council": false,
+    "councilAllegiance": "undecided",
+    "pirateLord": false,
+    "photos": [],
+    "primaryPhotoId": "",
+    "aliases": [],
+    "secret": false,
+    "visible": true,
+    "secretKnownBy": [],
+    "secretCreatedBy": "",
+    "updatedAt": "2026-12-27T14:17:28.510Z",
+    "imagePath": "",
+    "imageUploadedFrom": ""
+   },
+   {
+    "id": "npc-ysolde",
+    "name": "Captain Ysolde Vane",
+    "attitude": "Hostile",
+    "status": "Alive",
+    "location": "Cinder Cove",
+    "job": "Pirate captain",
+    "race": "Half-elf",
+    "notes": "Captain of the Gull's Wager. Wants the bell for herself.",
+    "imageUrl": "",
+    "council": false,
+    "councilAllegiance": "undecided",
+    "pirateLord": false,
+    "photos": [],
+    "primaryPhotoId": "",
+    "aliases": [
+     "Ysolde"
+    ],
+    "secret": false,
+    "visible": true,
+    "secretKnownBy": [],
+    "secretCreatedBy": "",
+    "updatedAt": "2026-12-27T14:17:28.510Z",
+    "codexRelations": [
+     {
+      "id": "rel-1",
+      "kind": "rival",
+      "target": {
+       "type": "npc",
+       "id": "npc-mira"
+      },
+      "createdAt": "2026-12-27T14:17:28.510Z"
+     }
+    ],
+    "imagePath": "",
+    "imageUploadedFrom": ""
+   },
+   {
+    "id": "npc-pell",
+    "name": "Pell the Fence",
+    "attitude": "Indifferent",
+    "status": "Alive",
+    "location": "The Brass Lantern",
+    "job": "Fence",
+    "race": "Halfling",
+    "notes": "Buys anything, asks nothing. Owes Ysolde money.",
+    "imageUrl": "",
+    "council": false,
+    "councilAllegiance": "undecided",
+    "pirateLord": false,
+    "photos": [],
+    "primaryPhotoId": "",
+    "aliases": [],
+    "secret": false,
+    "visible": true,
+    "secretKnownBy": [],
+    "secretCreatedBy": "",
+    "updatedAt": "2026-12-27T14:17:28.510Z",
+    "imagePath": "",
+    "imageUploadedFrom": ""
+   },
+   {
+    "id": "npc-harlan",
+    "name": "Harlan Moss",
+    "attitude": "Indifferent",
+    "status": "Dead",
+    "location": "Saltmere",
+    "job": "Bell-ringer",
+    "race": "Human",
+    "notes": "Drowned in the storm while ringing the harbour bell.",
+    "imageUrl": "",
+    "council": false,
+    "councilAllegiance": "undecided",
+    "pirateLord": false,
+    "photos": [],
+    "primaryPhotoId": "",
+    "aliases": [],
+    "secret": false,
+    "visible": true,
+    "secretKnownBy": [],
+    "secretCreatedBy": "",
+    "updatedAt": "2026-12-27T14:17:28.510Z",
+    "imagePath": "",
+    "imageUploadedFrom": ""
+   },
+   {
+    "id": "npc-widow",
+    "name": "The Grey Widow",
+    "attitude": "Enemy",
+    "status": "Alive",
+    "location": "Gull Rock",
+    "job": "Sea witch",
+    "race": "Human",
+    "notes": "She put out the lighthouse and holds Old Tam below it.",
+    "imageUrl": "",
+    "council": false,
+    "councilAllegiance": "undecided",
+    "pirateLord": false,
+    "photos": [],
+    "primaryPhotoId": "",
+    "aliases": [],
+    "secret": true,
+    "visible": false,
+    "secretKnownBy": [],
+    "secretCreatedBy": "alex",
+    "updatedAt": "2026-12-27T14:17:28.510Z",
+    "imagePath": "",
+    "imageUploadedFrom": ""
+   }
+  ],
+  "councilHeadNpcId": "",
+  "ships": [
+   {
+    "id": "ship-wager",
+    "name": "The Gull's Wager",
+    "status": "Active",
+    "relation": "Hostile",
+    "captainNpcId": "npc-ysolde",
+    "captainPlayerId": "",
+    "commodoreNpcId": "",
+    "commodorePlayerId": "",
+    "squibbedIntoShipId": "",
+    "homePort": "Cinder Cove",
+    "notes": "A fast sloop with red sails.",
+    "imageUrl": "",
+    "imagePath": "",
+    "flagImageUrl": "",
+    "flagImagePath": "",
+    "secret": false,
+    "visible": true,
+    "secretKnownBy": [],
+    "secretCreatedBy": "",
+    "updatedAt": "2026-12-27T14:17:28.510Z",
+    "flagImageUploadedFrom": ""
+   }
+  ],
+  "pcs": [
+   {
+    "id": "pc-rook",
+    "name": "Rook Ashby",
+    "aliases": [],
+    "level": "3",
+    "charClass": "Rogue",
+    "outcome": "Dead",
+    "reason": "Fell from the Gull Rock cliffs on day 9.",
+    "imageUrl": "",
+    "secret": false,
+    "visible": true,
+    "secretKnownBy": [],
+    "secretCreatedBy": "",
+    "updatedAt": "2026-12-27T14:17:28.510Z"
+   }
+  ],
+  "fleet": [],
+  "handouts": [
+   {
+    "id": "ho-letter",
+    "name": "A water-stained letter",
+    "notes": "From Harlan Moss: \"If the bell falls, ring it from below.\"",
+    "imageUrl": "",
+    "imagePath": "",
+    "imageUploadedFrom": "",
+    "secret": false,
+    "visible": true,
+    "secretKnownBy": [],
+    "secretCreatedBy": "",
+    "updatedAt": "2026-12-27T14:17:28.510Z"
+   }
+  ],
+  "orgs": [
+   {
+    "id": "org-watch",
+    "name": "Harbour Watch",
+    "aliases": [],
+    "leaderNpcId": "npc-mira",
+    "location": "Saltmere",
+    "notes": "Six tired volunteers who guard the piers.",
+    "memberNpcIds": [
+     "npc-harlan"
+    ],
+    "memberPlayerIds": [],
+    "memberShipIds": [],
+    "imageUrl": "",
+    "imagePath": "",
+    "imageUploadedFrom": "",
+    "secret": false,
+    "visible": true,
+    "secretKnownBy": [],
+    "secretCreatedBy": "",
+    "updatedAt": "2026-12-27T14:17:28.510Z"
+   },
+   {
+    "id": "org-redtide",
+    "name": "The Red Tide Company",
+    "aliases": [
+     "Red Tide"
+    ],
+    "leaderNpcId": "npc-ysolde",
+    "location": "Cinder Cove",
+    "notes": "Smugglers who sail with Ysolde.",
+    "memberNpcIds": [],
+    "memberPlayerIds": [],
+    "memberShipIds": [
+     "ship-wager"
+    ],
+    "imageUrl": "",
+    "imagePath": "",
+    "imageUploadedFrom": "",
+    "secret": false,
+    "visible": true,
+    "secretKnownBy": [],
+    "secretCreatedBy": "",
+    "updatedAt": "2026-12-27T14:17:28.510Z"
+   }
+  ],
+  "gods": [
+   {
+    "id": "god-tide",
+    "name": "The Tide Mother",
+    "aliases": [
+     "the Mother"
+    ],
+    "domains": [
+     "Sea",
+     "Mercy"
+    ],
+    "favour": "Watchful",
+    "notes": "The fishers of Saltmere pray to her before every launch.",
+    "followerNpcIds": [
+     "npc-mira"
+    ],
+    "followerPlayerIds": [],
+    "imageUrl": "",
+    "imagePath": "",
+    "imageUploadedFrom": "",
+    "photos": [],
+    "primaryPhotoId": "",
+    "secret": false,
+    "visible": true,
+    "secretKnownBy": [],
+    "secretCreatedBy": "",
+    "updatedAt": "2026-12-27T14:17:28.510Z"
+   },
+   {
+    "id": "god-salt",
+    "name": "The Lord of Salt",
+    "aliases": [],
+    "domains": [
+     "Storms"
+    ],
+    "favour": "Displeased",
+    "notes": "Blamed for the storm.",
+    "followerNpcIds": [],
+    "followerPlayerIds": [],
+    "imageUrl": "",
+    "imagePath": "",
+    "imageUploadedFrom": "",
+    "photos": [],
+    "primaryPhotoId": "",
+    "secret": false,
+    "visible": true,
+    "secretKnownBy": [],
+    "secretCreatedBy": "",
+    "updatedAt": "2026-12-27T14:17:28.510Z"
+   }
+  ],
+  "territories": [],
+  "territoryEvents": [],
+  "factionColours": {},
+  "diceBacklog": {},
+  "crafting": [],
+  "fleetNavSeeded": true,
+  "fleetSheet": {
+   "name": "",
+   "doctrine": "",
+   "characters": [],
+   "flagship": {
+    "name": "",
+    "shipType": "moderate",
+    "armament": "medium",
+    "shipCount": 1,
+    "admiralNpcId": "",
+    "admiralName": "",
+    "movement": "",
+    "hp": 15,
+    "dv": "",
+    "av": "",
+    "notes": ""
+   },
+   "squadrons": []
+  },
+  "log": [],
+  "plotHooks": [],
+  "officers": [
+   {
+    "role": "Captain",
+    "name": "",
+    "note": "Issues orders. Stealth, Careening, Selling a Vessel."
+   },
+   {
+    "role": "First Mate",
+    "name": "",
+    "note": "Crew morale. Raise Morale, Acquiring Crew."
+   },
+   {
+    "role": "Bosun",
+    "name": "",
+    "note": "Repairs and salvage. Jury-rig, Lumber, Mods."
+   },
+   {
+    "role": "Quartermaster",
+    "name": "",
+    "note": "Navigation and stores. Plot course, Supplies."
+   },
+   {
+    "role": "Surgeon",
+    "name": "",
+    "note": "Crew health. Tend the Wounded, Stimulating Brew."
+   },
+   {
+    "role": "Cook",
+    "name": "",
+    "note": "Crew morale. Hearty Meals, Stretch Rations."
+   }
+  ],
+  "dutiesResetDay": 23,
+  "dailyDuties": [
+   {
+    "id": "jury-rig",
+    "name": "Jury-rig Repair",
+    "officer": "Bosun",
+    "check": "STR (carpenter\u2019s tools) DC 15",
+    "effect": "Each damaged component regains 2d10 + morale modifier HP (1 lumber per HP).",
+    "done": false
+   },
+   {
+    "id": "tend-wounded",
+    "name": "Tend the Wounded",
+    "officer": "Surgeon",
+    "check": "WIS (Medicine) DC 15",
+    "effect": "Removes 1 level of crew exhaustion. Costs 1 supply.",
+    "done": false
+   },
+   {
+    "id": "raise-morale",
+    "name": "Raise Morale",
+    "officer": "First Mate",
+    "check": "CHA (Persuasion) DC 15",
+    "effect": "+1 morale (only if morale is 10 or lower).",
+    "done": false
+   },
+   {
+    "id": "hearty-meals",
+    "name": "Hearty Meals",
+    "officer": "Cook",
+    "check": "WIS (Survival) DC 15",
+    "effect": "+1 morale (if below 10). Costs double supplies. Not with Stretch Rations.",
+    "done": false
+   },
+   {
+    "id": "stretch-rations",
+    "name": "Stretch Rations",
+    "officer": "Cook",
+    "check": "WIS (Survival) DC 15",
+    "effect": "Half supplies today. On a failure, \u22121 morale.",
+    "done": false
+   },
+   {
+    "id": "stimulating-brew",
+    "name": "Stimulating Brew",
+    "officer": "Surgeon",
+    "check": "WIS (Medicine) DC 15",
+    "effect": "Crew ignores 1 exhaustion level until next long rest. \u22122 morale regardless.",
+    "done": false
+   },
+   {
+    "id": "navigate",
+    "name": "Navigate",
+    "officer": "Quartermaster",
+    "check": "WIS (Survival) DC 10/15/20",
+    "effect": "Plot the next 2-day leg. Crit success \u22121 day; failure +1 day.",
+    "done": false
+   },
+   {
+    "id": "lookout",
+    "name": "Ship\u2019s Lookout",
+    "officer": "Any",
+    "check": "WIS (Perception)",
+    "effect": "Spot threats at sea. A second officer can assist for advantage.",
+    "done": false
+   }
+  ],
+  "loot": [
+   {
+    "id": "loot-compass",
+    "name": "Brass compass",
+    "type": "Wondrous item",
+    "rarity": "Uncommon",
+    "price": 120,
+    "qty": 1,
+    "note": "Always points to the nearest drowned thing.",
+    "updatedAt": "2026-12-27T14:17:28.510Z"
+   }
+  ],
+  "playerItems": [
+   {
+    "id": "pitem-lantern",
+    "name": "Lantern of warding",
+    "owner": "bea",
+    "type": "Wondrous item",
+    "rarity": "Rare",
+    "price": 400,
+    "qty": 1,
+    "note": "Found on the lighthouse stairs.",
+    "consumable": false,
+    "attunement": true,
+    "updatedAt": "2026-12-27T14:17:28.510Z"
+   }
+  ],
+  "roster": [
+   {
+    "id": "alex",
+    "name": "Alex",
+    "character": "",
+    "aliases": [],
+    "role": "dm",
+    "photos": [],
+    "primaryPhotoId": "",
+    "imageUrl": "",
+    "imagePath": "",
+    "active": true,
+    "familyLinks": [],
+    "romanceLinks": [],
+    "familySuggestionDismissals": [],
+    "imageUploadedFrom": "",
+    "dmPassword": "",
+    "updatedAt": ""
+   },
+   {
+    "id": "bea",
+    "name": "Bea",
+    "character": "Wren Halloway",
+    "aliases": [],
+    "role": "player",
+    "photos": [],
+    "primaryPhotoId": "",
+    "imageUrl": "",
+    "imagePath": "",
+    "active": true,
+    "familyLinks": [],
+    "romanceLinks": [],
+    "familySuggestionDismissals": [],
+    "imageUploadedFrom": "",
+    "updatedAt": ""
+   },
+   {
+    "id": "cal",
+    "name": "Cal",
+    "character": "Sorrel Quill",
+    "aliases": [],
+    "role": "player",
+    "photos": [],
+    "primaryPhotoId": "",
+    "imageUrl": "",
+    "imagePath": "",
+    "active": true,
+    "familyLinks": [],
+    "romanceLinks": [],
+    "familySuggestionDismissals": [],
+    "imageUploadedFrom": "",
+    "updatedAt": ""
+   }
+  ],
+  "sessions": [],
+  "playerCoins": {},
+  "gameDates": [],
+  "dayPasses": [],
+  "documents": [],
+  "customFestivals": [],
+  "hiddenFestivals": [],
+  "userPrefs": {},
+  "captainFavor": {},
+  "actionsRef": {},
+  "locations": [
+   {
+    "id": "loc-saltmere",
+    "name": "Saltmere",
+    "kind": "Settlement",
+    "region": "The Grey Coast",
+    "summary": "A fishing town of crooked piers, run by its harbour.",
+    "notes": "The harbour bell has been silent since the storm.",
+    "imageUrl": "",
+    "imagePath": "",
+    "secret": false,
+    "visible": true,
+    "secretKnownBy": [],
+    "secretCreatedBy": "",
+    "updatedAt": "2026-12-27T14:17:28.510Z",
+    "gallery": [],
+    "pinned": false,
+    "pinOnly": false
+   },
+   {
+    "id": "loc-gullrock",
+    "name": "Gull Rock",
+    "kind": "Island",
+    "region": "The Grey Coast",
+    "summary": "A bare island with a lighthouse, an hour from Saltmere by boat.",
+    "notes": "The light went dark three nights ago.",
+    "imageUrl": "",
+    "imagePath": "",
+    "secret": false,
+    "visible": true,
+    "secretKnownBy": [],
+    "secretCreatedBy": "",
+    "updatedAt": "2026-12-27T14:17:28.510Z",
+    "gallery": [],
+    "pinned": false,
+    "pinOnly": false
+   },
+   {
+    "id": "loc-lantern",
+    "name": "The Brass Lantern",
+    "kind": "Other",
+    "region": "Saltmere",
+    "summary": "The tavern on the main pier. Pell trades in its back room.",
+    "notes": "",
+    "imageUrl": "",
+    "imagePath": "",
+    "secret": false,
+    "visible": true,
+    "secretKnownBy": [],
+    "secretCreatedBy": "",
+    "updatedAt": "2026-12-27T14:17:28.510Z",
+    "gallery": [],
+    "pinned": false,
+    "pinOnly": false
+   },
+   {
+    "id": "loc-cinder",
+    "name": "Cinder Cove",
+    "kind": "Other",
+    "region": "The Grey Coast",
+    "summary": "A hidden cove where the Red Tide Company beaches its boats.",
+    "notes": "",
+    "imageUrl": "",
+    "imagePath": "",
+    "secret": false,
+    "visible": true,
+    "secretKnownBy": [],
+    "secretCreatedBy": "",
+    "updatedAt": "2026-12-27T14:17:28.510Z",
+    "gallery": [],
+    "pinned": false,
+    "pinOnly": false
+   }
+  ],
+  "maps": [],
+  "suggestions": [],
+  "bastionLevel": 5,
+  "bastionTurns": [],
+  "bastionTurnIntervalDays": 7,
+  "bastionNextTurnDay": 23,
+  "chartLinkArchive": [],
+  "pendingChanges": []
+ }
+}

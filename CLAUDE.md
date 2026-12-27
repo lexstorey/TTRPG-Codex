@@ -1854,6 +1854,8 @@ type's own save adds a record, and `Modal.close` forgets it. `changeable` sends 
 `relation:<role>` line (roles grouped by target types; ~1 KB an NPC). 134 accepts `relation:`
 proposals only to a sent entry and `id: 'new'` ones; bridge 2.4.0's `clean_reply` does the same.
 `tools/v4706-check.py` compares each approval with the same change made by hand.
+**The test campaign** (2026-12-27): `tools/fixtures/ask-test-campaign.json`, made up, built and proved
+by `tools/ask-test-campaign.py` (restored as a new campaign on the live site; SETUP.md lists what to ask).
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still
 built, but Alex no longer needs its link.
 
