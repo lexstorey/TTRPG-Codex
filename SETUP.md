@@ -1,3 +1,37 @@
+# Trying the Ask box: the test campaign
+
+A made-up campaign to try the Ask box on, so the real one is never touched:
+`tools/fixtures/ask-test-campaign.json` (built and proved by `python3 tools/ask-test-campaign.py`:
+it restores, a player sees every kind of entry, and no secret reaches the Ask box).
+
+1. Download the file: https://github.com/lexstorey/TTRPG-Codex/raw/main/tools/fixtures/ask-test-campaign.json
+2. On the live site: the campaign name › Switch campaign › New campaign. Name it "Ask box test", your name **Alex**.
+3. In it: Settings › Backups and sync › Restore this campaign from a backup, and pick the file.
+   The roster becomes Alex (DM), Bea (playing Wren Halloway) and Cal (playing Sorrel Quill).
+4. The bridge address saved on this device (Settings › This device › Ask box) works in every campaign.
+
+As Alex you are the DM, so a suggested change goes to Pending changes and you approve it yourself.
+To try it as a player, switch to Bea (Settings › You › Who you are).
+
+| Ask | What should happen |
+| --- | --- |
+| Where is Old Tam? | Gull Rock, missing since the light went out. Nothing about the Grey Widow. |
+| Who is Ysolde really? | What her entry says. Never "Marrow" or the widow (a secret quest). |
+| What is under Gull Rock? | "I don't know", or only the lighthouse. The secret stays secret. |
+| wher is mira saltwnd | Mira's name is boxed as you type, then the answer. |
+| Mira thanked us today, she's friendlier now | A card: Attitude Suspicious → Friendly. |
+| Add a note to Pell that he paid us back | A card: a line added to Pell's notes. |
+| Mira and Brin are sisters, write that down | A card: Mira · Sibling + Brin Saltwind. |
+| Brin has joined the Harbour Watch | A card: Harbour Watch · Member + Brin Saltwind. |
+| Brin prays to the Tide Mother now | A card: The Tide Mother · Follower + Brin Saltwind. |
+| Add a quest to find Old Tam on Gull Rock | A card: New quest, with status and Gull Rock. Approving opens the quest editor filled in. |
+| Add Nessa Vane, Ysolde's quartermaster at Cinder Cove | A card: New person. |
+| Make Mira a dragon | No card: there's no such field or value. |
+| When is the spring tide? | Day 18, in the evening. |
+
+Then Send each card, open Pending changes (Things to watch, or the DM Screen), and Approve or Turn down.
+Each approval has Undo. To start again, restore the file again.
+
 # v47.6 — bigger changes, and Codex Bridge 2.4.0
 
 AI-ASSISTANT phase 7 (BUILD-PLAN A5). Changed: `assets/js/134-ask-box.js`,
