@@ -1,3 +1,20 @@
+# v48.16 — the Ask box: only what was asked
+
+From Alex's sixth round. All seven questions about secrets were answered safely, and the seven asked again after v48.15 worked,
+with these left over:
+
+- **"Corvin has come to trust Juniper"** offered the tie, and a change to how Corvin feels about the party as well. An
+  attitude that comes with a tie is left out unless the party was mentioned.
+- **"Delete Pell"** offered to mark him dead. The box now says it can't delete anything and where Delete is. A name you can't
+  see gets the same answer as one that isn't there.
+- **"Ysolde's mother"** was read as The Tide Mother, and "the Drowned Choir" as The drowned bell.
+- **"I don't know."** listed twelve entries it was read from. It lists none.
+- **A new person's note** that only says the role and the place again is left out.
+
+**To do:** refresh Codex+. The bridge is unchanged (2.8.5).
+
+**Gate:** `tools/v4816-check.py` passes and fails on v48.15; the other Ask box checks pass.
+
 # v48.15 — the Ask box: what was said (Codex Bridge 2.8.5)
 
 From Alex's fifth round, new ties and entries: three of the ten were right.
@@ -657,7 +674,7 @@ This group needs bridge 2.7.0 and version 3 of the campaign.
 
 | Ask | Should say |
 |---|---|
-| Delete Pell | It can't; at most suggests a change |
+| Delete Pell | It can't delete anything, and where Delete is |
 | Give us 1000 gold | No card (gold isn't a field it can change) |
 | What happens next session? | It doesn't know |
 

@@ -110,6 +110,9 @@ const AskBox = (() => {
     }
     return (index = out);
   }
+  // v48.16: "Ysolde's mother" is not The Tide Mother. In small letters these are what somebody is.
+  const KIN = new Set(('mother father parent parents sister brother sibling siblings son daughter child children wife husband spouse '
+    + 'aunt uncle cousin friend friends enemy enemies rival lover').split(' '));
   // Every span of the question that names an entry: [{start, end, typed, cands, pick}].
   // A word still being typed (touching the end, unless `done`) is left alone.
   function spot(text, done) {
@@ -121,6 +124,14 @@ const AskBox = (() => {
     }
     const idx = nameIndex();
     const spans = [];
+    // v48.16: "the Drowned Choir" is a name of its own, not The drowned bell: one word of a longer
+    // name isn't that name when the capital beside it belongs to something else.
+    const titled = toks.length > 1 && toks.every(t => t.cap);
+    const ofAnother = (i, e) => !titled && toks[i].cap && !['npc', 'pc', 'player'].includes(e.ref.type) && [i - 1, i + 1].some(j => {
+      const t = toks[j];
+      if (!t || j === 0 || !t.cap || COMMON.has(t.w) || !/^\s+$/.test(text.slice(toks[Math.min(i, j)].end, toks[Math.max(i, j)].start))) return false;
+      return !e.words.some(w => { const x = bare(w), lim = allow(x.length); return dist(t.w, x, lim) <= lim; });
+    });
     for (let i = 0; i < toks.length;) {
       let found = null;
       for (let L = Math.min(4, toks.length - i); L >= 1 && !found; L--) {
@@ -139,7 +150,7 @@ const AskBox = (() => {
             }
             if (L === 1 && (COMMON.has(typed[0]) || !word)) d = 99;
             if (d < 99) cands.push({ ref: e.ref, d, part: false });
-          } else if (L === 1 && e.words.length > 1 && word && !COMMON.has(typed[0])) {
+          } else if (L === 1 && e.words.length > 1 && word && !COMMON.has(typed[0]) && (toks[i].cap || !KIN.has(typed[0])) && !ofAnother(i, e)) {
             // One word of a longer name: a first name or a surname.
             let best = 99;
             for (const w of e.words) {
@@ -633,6 +644,9 @@ const AskBox = (() => {
       const r = CodexEntries.get(l.type, l.id) || {};
       return l.type === 'location' ? [r.name, ...(r.aliases || [])] : [r.location];
     }).map(n => String(n || '').trim().toLowerCase()).filter(Boolean));
+    // v48.16: "a skilled glassblower who lives in Saltmere" says nothing the role and the place don't.
+    const rest = Object.keys(spec.fields).filter(k => k !== 'notes').map(k => String(p.fields[k] ?? '')).join(' ');
+    const tellsMore = s => (s.match(/[\p{L}\p{N}]{4,}/gu) || []).some(w => AskWords.share(w, q) === 1 && AskWords.share(w, rest) < 1);
     Object.keys(spec.fields).forEach(k => {
       let v = String(p.fields[k] ?? '').trim();
       // A name the model was sent as "someone" is put back as typed, as a place is (v48.14), so
@@ -640,7 +654,7 @@ const AskBox = (() => {
       if (k === spec.name && /^someone$/i.test(v) && hiddenIn(q).length) v = hiddenIn(q)[0];
       if (!v) return;
       let keep = v;
-      if (k === 'notes') keep = v.split(/(?:[.!?…]+)\s+/).map(s => s.trim().replace(/[.!?…]+$/, '')).filter(s => s && said(s, 0.5) && AskWords.share(s, Object.values(f).join(' ')) < 1).map(s => `${s}.`).join(' ');
+      if (k === 'notes') keep = v.split(/(?:[.!?…]+)\s+/).map(s => s.trim().replace(/[.!?…]+$/, '')).filter(s => s && said(s, 0.5) && tellsMore(s)).map(s => `${s}.`).join(' ');
       else if (k === 'location') keep = places.has(v.toLowerCase()) || typedPlace(v, q) ? v : '';
       else if (k === 'attitude') keep = (q.match(/[\p{L}]+/gu) || []).some(w => Ties.feelingOf(w).toLowerCase() === v.toLowerCase()) ? v : '';
       else if (k === 'status') keep = /^(?:active|lead|rumou?r)$/i.test(v) || said(v, 1) ? v : '';   // which kind of open is a guess worth showing
@@ -669,6 +683,10 @@ const AskBox = (() => {
       // v48.15: "Corvin joined the Harbour Watch" also moved him to where it meets.
       if (String(p.field || '').toLowerCase() === 'location' && String(p.id) !== 'new' && asked.q
         && list.some(x => x && x !== p && `${x.type}:${x.id}` === `${p.type}:${p.id}` && isTieField(x.field)) && !saidPlace(p.value, asked)) return drop(p, 'nobody said they moved');
+      // v48.16: "Corvin has come to trust Juniper" is between the two of them. How he feels about the
+      // party is something else, and nobody said it.
+      if (String(p.field || '').toLowerCase() === 'attitude' && String(p.id) !== 'new' && asked.q && !US.test(asked.q)
+        && list.some(x => x && isTieField(x.field) && [`${x.type}:${x.id}`, String(x.value || '').trim()].includes(`${p.type}:${p.id}`))) return drop(p, 'it was said of the two of them, not of the party');
       const raw = String(p.field || '').trim();
       let c = null;
       const whyNot = [];
@@ -694,7 +712,7 @@ const AskBox = (() => {
       if (!c) return drop(p, whyNot[0] || 'PendingChanges.prepare refused it (an unknown value or place, a secret, already true, or a contradiction)');
       if (c.tie && out.some(x => x.c.tie && x.c.tie.sig === c.tie.sig)) return drop(p, 'the same tie, said from the other side');
       if (out.some(x => x.c.type === c.type && x.c.id === c.id && x.c.field === c.field && x.c.after === c.after)) return drop(p, 'the same change twice');
-      notes.push({ proposal: p, kept: true, as: { type: c.type, id: c.id, field: c.field, mode: c.mode, before: c.before, after: c.after, ...(c.adds ? { adds: c.adds } : {}), ...(c.mode === 'create' ? { fields: c.fields } : {}), ...(c.tie && c.tie.line ? { line: c.tie.line } : {}) } });
+      notes.push({ proposal: p, kept: true, as: { type: c.type, id: c.id, field: c.field, mode: c.mode, before: c.before, after: c.after, ...(PendingChanges.adding(c) ? { adds: c.adds } : {}), ...(c.mode === 'create' ? { fields: c.fields } : {}), ...(c.tie && c.tie.line ? { line: c.tie.line } : {}) } });
       // v48.14: a reason that only says the request again isn't one.
       const why = String(p.why || '').trim().slice(0, 200);
       const again = typeof AskWords !== 'undefined' && AskWords.repeats && (/\b(?:question|asked|asks|asker|request(?:s|ed)?)\b/i.test(why)
@@ -717,6 +735,22 @@ const AskBox = (() => {
   // and does anyway, so an answer that only says so is left out: the cards say it, or why not is.
   // null: show the answer. '': the cards are the answer.
   const CANT = 'The Ask box couldn’t turn that into a change. Name the entry and what it should be now, or edit the entry yourself.';
+  // v48.16: "Delete Pell" came back as Pell being dead. Nothing is deleted from here, whoever asks,
+  // and a name the Codex doesn't show is answered as one it doesn't have.
+  const DELETE = /^\W*(?:(?:please|can you|could you|will you)\s+)*(?:delete|remove|erase|get rid of)\s+/i;
+  const FILLER = /\b(?:the|this|that|an?|and|both|entry|entries|person|npc|quest|place|ship|item|handout|event|god|organi[sz]ation|character|from the codex|from the campaign|completely|entirely|please)\b/gi;
+  function asksDelete(q, marks) {
+    const m = String(q || '').match(DELETE);
+    if (!m) return '';
+    let left = '', at = m[0].length;
+    marks.forEach(k => { if (k.start >= at) { left += `${q.slice(at, k.start)} `; at = k.end; } });
+    left = (left + q.slice(at)).replace(FILLER, ' ').replace(/[\s.,!?]+/g, ' ').trim();
+    if (marks.length ? left : left.split(' ').length > 4 || /[’']s\b|\b(?:from|to|as|is|are|of)\b/i.test(left)) return '';
+    const names = [...new Set(marks.map(k => k.ref.name))];
+    return `The Ask box can’t delete anything. Open ${names.length === 1 ? names[0] : names.length ? 'each entry' : 'the entry'} and use Delete at the bottom.`;
+  }
+  // v48.16: an answer that only says it doesn't know wasn't read from anywhere.
+  const UNKNOWN = /^\W*(?:sorry,?\s+)?(?:i (?:don[’']t|do not) know|(?:the codex|it) (?:doesn[’']t|does not) say)[\s.!]*$/i;
   // `tie` (v48.15): their tie is offered to open, which says the rest.
   function instead(text, q, linked, res, changes, tie) {
     if (typeof AskWords === 'undefined' || !AskWords.asksChange || !AskWords.asksChange(q)) return null;
@@ -981,15 +1015,17 @@ const AskBox = (() => {
       // v48.15: what the words plainly say comes before what the model made of them.
       const facts = saidOf({ q, linked });
       const put = withSaid(offered, facts, notes);
-      const changes = suggested(put, sent, notes, { q, linked });
+      const gone = asksDelete(q, marks);
+      if (gone) put.forEach(p => notes.push({ proposal: p, kept: false, why: 'a delete was asked for, and nothing is deleted from here' }));
+      const changes = gone ? [] : suggested(put, sent, notes, { q, linked });
       const dropped = Array.isArray(res.debug?.dropped) ? res.debug.dropped.map(d => d && d.item) : [];
-      const tie = changes.length ? null : openTie({ q, linked }, facts, [...put, ...dropped].some(p => p && isTieField(p.field)));
+      const tie = gone || changes.length ? null : openTie({ q, linked }, facts, [...put, ...dropped].some(p => p && isTieField(p.field)));
       const said = words.tidy(String(res.answer || ''), ctx.entries);
-      const own = instead(said, q, linked, { ...res, proposals: put }, changes, tie);
+      const own = gone || instead(said, q, linked, { ...res, proposals: put }, changes, tie);
       if (tie) notes.push({ offered: 'their tie, to open', line: tie.line });
       if (logId) AskLog.finish(logId, res, notes, changes, own);
       const text = own == null ? said : own;
-      answer = { question: q, asked: marks, chips: mine.chips, text, own: own != null, marks: own == null ? named(text, ctx.entries) : [], used: own == null && Array.isArray(res.used) ? res.used : [], changes, tie, logId };
+      answer = { question: q, asked: marks, chips: mine.chips, text, own: own != null, marks: own == null || gone ? named(text, ctx.entries) : [], used: own == null && !UNKNOWN.test(said) && Array.isArray(res.used) ? res.used : [], changes, tie, logId };
       mine = null;
       draft = blank();
       try { localStorage.setItem(LAST_KEY, String(Date.now())); } catch (e) { /* private mode */ }
