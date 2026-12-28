@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v48.8**.
+Current version: **web-v48.9**.
 
 > **The live site is https://codex-plus.pages.dev** (Cloudflare Pages, deployed from
 > `main`). The old `the-shackles-campaign.pages.dev` no longer exists; nothing should
@@ -1999,6 +1999,14 @@ changes. The device that set it up and hasn't shared it gets `.ak-only` ("Only t
 `shareIt` shares at once if it knows the key, else opens the field in Settings. `Actions.restoreBackupData` is
 wrapped: `campaign.askBridge` belongs to the campaign, never to a backup. It is shared **per campaign**.
 `tools/v4808-check.py [flow|stale|restore|360|390|1280]` (two browser contexts, a fake bridge).
+**v48.9 — hidden ties between devices** (137). Three ways v48.7 left for a player to hear of a hidden tie. A save's
+summary is toasted on every other device, so `Store.cloudPayload` is wrapped: one that says `DM_TIE` ("a tie only the DM
+sees") goes out as "updated the campaign". **Any new log label about something only the DM sees needs the same.** An
+open tie that went (hidden or removed) while its sheet was open: `save()` keeps only what was changed on the sheet
+(`d.base`, `since`), else it showed everyone the rest again. With no base (`Store._syncBase` null after a failed save)
+`mergeStates` treats an open row as the hidden one on the other side when both have the same `at`, the moment it was
+first made, which hiding keeps. `tools/v4809-check.py [devices|sheet|lost]`; its `Cloud` class is one made-up Supabase table
+for two real browsers, answered in the check, and can be reused for any two-device test.
 **The test campaign** (2026-12-27; version 3 2026-12-28): `tools/fixtures/ask-test-campaign.json`, made
 up, built and proved by `tools/ask-test-campaign.py` (restored as a new campaign on the live site;
 SETUP.md lists what to ask, in seven groups). Relationships are added through
