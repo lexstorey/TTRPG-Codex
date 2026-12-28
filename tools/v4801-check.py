@@ -36,10 +36,10 @@ with sync_playwright() as p:
         return [...Ties.says(t, 'a'), ...Ties.says(t, 'b')].join(' '); }); }""", [n for n, _ in NAMES])
     for (name, short), said in zip(NAMES, got):
         check(f"{name} is called {short}", f"{short} is Mira’s friend." in said and f"Mira is {short}’s friend." in said, said)
-    pg.evaluate("() => { Modal.close(); App.openNpc('hub'); }")
+    pg.evaluate("() => { Modal.close(); Ties.page('npc', 'hub'); }")
     pg.wait_for_timeout(200)
-    marks = pg.evaluate("() => [...document.querySelectorAll('.tie-block .tie-row-main')].map(r => r.querySelector('.tie-face')?.textContent.trim())")
-    check("the round mark is a letter, never a quote mark", len(marks) == 3 and all(m and m.isalpha() for m in marks), marks)
+    marks = pg.evaluate("() => [...document.querySelectorAll('#modal .tie-row .tie-face')].map(f => f.textContent.trim())")
+    check("the round mark is a letter, never a quote mark", sorted(marks) == sorted(s[0].upper() for _, s in NAMES) and all(m and m.isalpha() for m in marks), marks)
     check("no script errors", not errors, errors)
     b.close()
 print("All passed" if not fails else f"{fails} failed")
