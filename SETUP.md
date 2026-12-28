@@ -1,3 +1,11 @@
+# v48.1 — names in ties
+
+- A person called Mr, Mrs, Ms or Miss keeps their name in a tie; it was cut to "Mr".
+- A nickname in quotes ("Pip" Marrow) is used without the quotes, and the round mark is its letter.
+
+**Gate:** `node --check`, `tools/globals-check.js`, `tools/v4258-check.py`, `tools/v4801-check.py`,
+`tools/v4800-check.py` (all five parts).
+
 # v48.0 — ties between people, and Codex Bridge 2.7.0
 
 The approved boards are the "Codex+ ties" canvas (Sheet, Quiet, Player, Tie, TiePlayer, All tags, New

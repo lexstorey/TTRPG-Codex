@@ -4,13 +4,15 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v48.0**
+**Current version: web-v48.1**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v48.1 — Names in ties.** Someone called Mr or Miss keeps their name in a tie (it said "Mr is
+  Pip's boss"), and a nickname in quotes stands without them.
 - **v48.0 — Ties between people.** One place for how people know each other: a short tag (Parent,
   Rival, Boss, or one of your own), a line of up to 80 characters, and how each feels about the
   other. It replaces the list of about 70 roles and the two family and romance pickers. Changes from
@@ -20,10 +22,7 @@ The version lives in three places that always agree: `assets/js/00-config.js`,
   fail?", "Who is missing?") send every entry in that state; a player sends what they carry, and
   items say who holds them by name; events say "campaign day" and the time, and today's day is
   always sent. From the first round of Ask box tests.
-- **v47.7 — The Ask box log.** Every question asked in a tab is logged: what was typed, every
-  entry sent, the reply, the model's raw text and what was kept or dropped, and why. In developer
-  mode a Copy for Claude button sits under each answer or error, and Settings › This device has
-  Copy the whole log. Needs Codex Bridge 2.6.1 for the model's raw text.
+
 ## Deploying (the zip for Cloudflare)
 
 Don't use GitHub's green "Download ZIP" button. It wraps everything in a
