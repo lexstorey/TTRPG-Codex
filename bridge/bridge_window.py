@@ -28,6 +28,67 @@ DOT = {"ready": "#3c8f55", "busy": "#e0a43a", "problem": "#a33a2a", "setup": "#8
 OLLAMA_URL = "https://ollama.com/download"
 TAILSCALE_URL = "https://tailscale.com/download"
 W, H = 520, 900
+APP_ID = "CodexBridge.Bridge"
+
+
+def dpi_aware() -> bool:
+    """2.6.2: tell Windows the bridge draws for the screen's own scaling.
+
+    Without it, Windows draws the window at 100% and stretches the picture to 150%,
+    which is the blur. System-aware (1), not per-monitor: Tk 8.6 doesn't redraw when a
+    window moves between screens of different scaling. Must run before any window exists."""
+    if sys.platform != "win32":
+        return False
+    import ctypes
+    try:
+        ctypes.windll.shcore.SetProcessDpiAwareness(1)
+    except Exception:
+        try:
+            ctypes.windll.user32.SetProcessDPIAware()
+        except Exception:
+            pass
+    try:
+        # Its own taskbar group, so a shortcut pinned with the old book picture isn't reused.
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(APP_ID)
+    except Exception:
+        pass
+    try:
+        return bool(ctypes.windll.user32.IsProcessDPIAware())
+    except Exception:
+        return False
+
+
+def native_icon(root, ico) -> bool:
+    """2.6.2: the title bar and taskbar picture, set the Windows way (WM_SETICON) from
+    sparkle.ico. Tk's iconphoto and iconbitmap both left Tk's default on Alex's PC."""
+    if sys.platform != "win32" or not ico:
+        return False
+    import ctypes
+    u = ctypes.windll.user32
+    u.LoadImageW.restype = ctypes.c_void_p
+    u.SendMessageW.restype = ctypes.c_void_p
+    u.SendMessageW.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_void_p, ctypes.c_void_p]
+    root.update_idletasks()
+    hwnd = int(root.wm_frame(), 16)
+    ok = True
+    for kind, metric in ((0, 49), (1, 11)):   # ICON_SMALL: SM_CXSMICON · ICON_BIG: SM_CXICON
+        n = u.GetSystemMetrics(metric)
+        h = u.LoadImageW(None, str(ico), 1, n, n, 0x10)   # IMAGE_ICON, LR_LOADFROMFILE
+        if not h:
+            ok = False
+            continue
+        u.SendMessageW(hwnd, 0x80, kind, h)            # WM_SETICON
+    return ok
+
+
+def icon_set(root) -> bool:
+    """For the CI test: does the window carry a small and a big picture?"""
+    import ctypes
+    u = ctypes.windll.user32
+    u.SendMessageW.restype = ctypes.c_void_p
+    u.SendMessageW.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_void_p, ctypes.c_void_p]
+    hwnd = int(root.wm_frame(), 16)
+    return bool(u.SendMessageW(hwnd, 0x7F, 0, 0)) and bool(u.SendMessageW(hwnd, 0x7F, 1, 0))  # WM_GETICON
 
 
 def clock(t) -> str:
@@ -40,6 +101,9 @@ class Window:
         self.save_config, self.start_with_windows = save_config, start_with_windows
         self.keep_awake, self.base_dir, self.picture = keep_awake, base_dir, picture
         self.ico = None  # the program picture (sparkle.ico), set by main
+        self.scale = 1.0
+        self.foot = None
+        self.scroll_at = 0.0
         self.q: queue.Queue = queue.Queue()
         self.root = None
         self.sig = None
@@ -60,10 +124,14 @@ class Window:
         self.q.put(("quit",))
 
     def run(self, start_shown: bool = True):
+        dpi_aware()
         self.root = root = tk.Tk()
         root.title("Codex Bridge")
-        root.geometry(f"{W}x{H}")
-        root.minsize(460, 640)
+        # 2.6.2: sizes are for 100%; at 150% the fonts grow, so the window and wrapping do too.
+        self.scale = max(1.0, root.winfo_fpixels("1i") / 96)
+        sw, sh = root.winfo_screenwidth(), root.winfo_screenheight()
+        root.geometry(f"{min(int(W * self.scale), sw - 40)}x{min(int(H * self.scale), sh - 80)}")
+        root.minsize(int(460 * self.scale), int(420 * self.scale))
         root.configure(bg=PAGE)
         root.protocol("WM_DELETE_WINDOW", self.hide)
         self._fonts()
@@ -134,8 +202,13 @@ class Window:
             self.root.iconphoto(True, self._img)
         except Exception:
             pass
-        # 2.6.1: the title bar and taskbar get the program picture (sparkle.ico) at several sizes.
-        # 2.5.1 used iconbitmap, which left Windows' blank default instead.
+        if sys.platform == "win32" and self.ico:
+            try:
+                self.icon_ok = native_icon(self.root, self.ico)
+            except Exception:
+                self.icon_ok = False
+            return
+        # Elsewhere, Tk's own way, at several sizes.
         if self.ico:
             try:
                 from PIL import Image
@@ -161,12 +234,15 @@ class Window:
             pass
         s.configure("Brass.Horizontal.TProgressbar", troughcolor="#e8dbb6", background=BRASS,
                     bordercolor="#e8dbb6", lightcolor=BRASS, darkcolor=BRASS, thickness=6)
+        s.configure("Vertical.TScrollbar", background="#e8dbb6", troughcolor=PAGE, bordercolor=PAGE,
+                    lightcolor="#e8dbb6", darkcolor="#e8dbb6", arrowcolor=MUTED, gripcount=0, arrowsize=12)
+        s.map("Vertical.TScrollbar", background=[("active", "#d9c79a")])
 
     # ------------------------------------------------------------ helpers ----
     def L(self, parent, text="", font="body", fg=INK, bg=None, var=None, wrap=None, **kw):
         bg = bg or parent["bg"]
         w = tk.Label(parent, text=text, textvariable=var, font=self.f[font], fg=fg, bg=bg,
-                     justify="left", anchor="w", wraplength=wrap or 0, **kw)
+                     justify="left", anchor="w", wraplength=int((wrap or 0) * self.scale), **kw)
         return w
 
     def B(self, parent, text, cmd, kind="quiet", **kw):
@@ -288,6 +364,11 @@ class Window:
         sig = self.signature()
         if force or sig != self.sig:
             self.sig = sig
+            if getattr(self, "canvas", None):
+                try:
+                    self.scroll_at = self.canvas.yview()[0]   # keep the place across a redraw
+                except tk.TclError:
+                    pass
             for w in self.body.winfo_children():
                 w.destroy()
             self.vars = {}
@@ -311,8 +392,43 @@ class Window:
 
     # -------------------------------------------------------------- build ----
     def build(self):
-        page = tk.Frame(self.body, bg=PAGE, padx=20, pady=16)
-        page.pack(fill="both", expand=True)
+        """2.6.2: the page scrolls; the version and updates rows stay below it.
+
+        2.5.1 and 2.6.1 packed everything into one frame the height of the window, so a short
+        window (or a scaled screen) cut off whatever came last."""
+        self.foot = tk.Frame(self.body, bg=PAGE, padx=20, pady=10)
+        self.foot.pack(side="bottom", fill="x")
+        tk.Frame(self.body, bg=LINE, height=1).pack(side="bottom", fill="x")
+        holder = tk.Frame(self.body, bg=PAGE)
+        holder.pack(side="top", fill="both", expand=True)
+        canvas = self.canvas = tk.Canvas(holder, bg=PAGE, highlightthickness=0, bd=0)
+        bar = ttk.Scrollbar(holder, orient="vertical", command=canvas.yview)
+        canvas.configure(yscrollcommand=bar.set)
+        canvas.pack(side="left", fill="both", expand=True)
+        page = tk.Frame(canvas, bg=PAGE, padx=20, pady=16)
+        win = canvas.create_window(0, 0, window=page, anchor="nw")
+
+        def fit(_e=None):
+            canvas.itemconfigure(win, width=canvas.winfo_width())
+            canvas.configure(scrollregion=(0, 0, canvas.winfo_width(), page.winfo_reqheight()))
+            if page.winfo_reqheight() > canvas.winfo_height() + 1:
+                if not bar.winfo_ismapped():
+                    bar.pack(side="right", fill="y")
+            elif bar.winfo_ismapped():
+                bar.pack_forget()
+                canvas.yview_moveto(0)
+        page.bind("<Configure>", fit)
+        canvas.bind("<Configure>", fit)
+
+        def wheel(e):
+            if page.winfo_reqheight() <= canvas.winfo_height() + 1:
+                return
+            step = -1 if (getattr(e, "delta", 0) > 0 or getattr(e, "num", 0) == 4) else 1
+            canvas.yview_scroll(step * 3, "units")
+        for seq in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
+            self.root.bind_all(seq, wheel)
+        at = self.scroll_at
+        self.root.after_idle(lambda: (fit(), canvas.yview_moveto(at)))
         self.update_banner(page)
         m = self.mode()
         {"setup": self.build_setup, "busy": self.build_busy, "problem": self.build_problem, "ready": self.build_ready}[m](page)
@@ -473,27 +589,17 @@ class Window:
             os.startfile(str(path))  # type: ignore[attr-defined]
 
     def footer(self, page, text):
-        f = tk.Frame(page, bg=PAGE)
-        self.keep(page, f)
+        f = tk.Frame(self.foot or page, bg=PAGE)
+        f.pack(side="top", fill="x")
         self.L(f, text, "small", MUTED).pack(side="left")
         self.B(f, "Settings folder", self.open_folder).pack(side="right")
         self.update_row(page)
 
-    def keep(self, page, f):
-        """Pack a foot row first, so a short window squeezes the page above it, never the foot.
-
-        2.5.1 packed the update row last, and a window too short for the page cut it off."""
-        others = [w for w in page.pack_slaves() if w is not f]
-        if others:
-            f.pack(side="bottom", fill="x", pady=(8, 0), before=others[0])
-        else:
-            f.pack(side="bottom", fill="x", pady=(8, 0))
-
     def update_row(self, page):
         """Updates, as LectureWeave+ has them: what the last check said, and a button to check now."""
         u = self.updater
-        f = tk.Frame(page, bg=PAGE)
-        self.keep(page, f)
+        f = tk.Frame(self.foot or page, bg=PAGE)
+        f.pack(side="top", fill="x", pady=(6, 0))
         words = {"idle": u.message or "Not checked yet", "checking": "Checking for updates…",
                  "downloading": "Downloading the new version…", "failed": u.message}.get(u.state, u.message)
         self.L(f, words, "small", RED if u.state == "failed" else MUTED, wrap=300).pack(side="left")

@@ -44,13 +44,15 @@ Name: "startup"; Description: "Start Codex Bridge when I sign in to Windows"; Gr
 Source: "..\dist\CodexBridge.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\THIRD_PARTY_NOTICES.txt"; DestDir: "{app}"; Flags: ignoreversion
+; 2.6.2: the shortcut's picture from its own file, so Windows' cache of the exe's old book picture isn't used.
+Source: "..\sparkle.ico"; DestDir: "{app}"; Flags: ignoreversion
 
 [INI]
 ; The bridge reads this to know it was installed (and so may update itself).
 Filename: "{app}\install.ini"; Section: "install"; Key: "version"; String: "{#MyAppVersion}"
 
 [Icons]
-Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
+Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\sparkle.ico"; AppUserModelID: "CodexBridge.Bridge"
 Name: "{group}\Uninstall {#MyAppName}"; Filename: "{uninstallexe}"
 
 [Registry]
