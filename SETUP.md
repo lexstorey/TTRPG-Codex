@@ -1,3 +1,12 @@
+# Bridge 2.6.1 — the updates row always shows
+
+- 2.5.0's updates row (Check for updates · Install now) was packed last, so a window too short
+  for the page cut it off. The foot rows are now packed first, so the page above squeezes instead.
+- The title bar and taskbar show the sparkle (2.5.1's `iconbitmap` left Windows' blank picture);
+  it now uses `iconphoto` with 16/32/48/256 px copies of `sparkle.ico`.
+
+**Gate:** `bridge/test_bridge.py` all passed; CI's installed self-test and two-copy test.
+
 # v47.7 — the Ask box log (bridge 2.6.0)
 
 For working out why an answer went wrong, with Claude.
