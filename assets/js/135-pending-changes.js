@@ -161,8 +161,9 @@
     const p = T().propose({ source, target, word, feel, other: extra.other, group: extra.group, line: extra.line });
     if (!p.change) return no(p.why);
     const { tag } = p.change;
-    return { type: source.type, id: source.id, field: feel ? `feels:${feel}` : `relation:${word}`, target, before: p.before, after: nameOf(target.type, record(target.type, target.id)), mode: 'relate',
-      tie: { word: tag ? tag.label : p.change.word || '', other: tag ? tag.other : '', group: tag ? (T().placeOf(tag) || [tag.group])[0] : '', feel, line: p.change.line || '', say: p.say, sig: p.sig } };
+    const felt = p.change.feel || '';   // "Trusting" is Friendly here
+    return { type: source.type, id: source.id, field: feel ? `feels:${felt}` : `relation:${word}`, target, before: p.before, after: nameOf(target.type, record(target.type, target.id)), mode: 'relate',
+      tie: { word: tag ? tag.label : p.change.word || '', other: tag ? tag.other : '', group: tag ? (T().placeOf(tag) || [tag.group])[0] : '', feel: felt, line: p.change.line || '', say: p.say, sig: p.sig } };
   }
   const isTie = c => !!(c && c.mode === 'relate' && c.tie && T());
   // The saved request, as 137 reads it now: a tag made by someone else since is used, not made twice.
@@ -207,8 +208,16 @@
     quest: { form: 'quest', name: 'title', noun: 'quest', fields: { title: ['Title', 'text', 'qTitle'], status: ['Status', 'questStatus', 'qStatus'], location: ['Location', 'place', 'qLocation'], giver: ['Given by', 'text', 'qGiver'], notes: ['Notes', 'text', 'qNotes'] } },
     npc: { form: 'npc', name: 'name', noun: 'person', fields: { name: ['Name', 'text', 'nName'], job: ['Role', 'text', 'nJob'], race: ['Race', 'text', 'nRace'], location: ['Location', 'place', 'nLocation'], attitude: ['Attitude', 'attitude', 'nAttitude'], notes: ['Notes', 'text', 'nNotes'] } }
   };
-  const taken = (type, name) => CodexEntries.records(type).some(r => str(nameOf(type, r)).trim().toLowerCase() === str(name).trim().toLowerCase());
-  function prepareCreate(ch) {
+  // v48.15: why a new entry can't have this name, or ''. One that belongs to a secret this person
+  // can't see is as free as any other: refusing it would say that there is one.
+  function taken(type, name) {
+    const key = str(name).trim().toLowerCase();
+    const rows = (type === 'npc' ? PEOPLE : [type]).flatMap(t => (CodexEntries.records(t) || []).filter(r => !isDmRow(t, r) && [nameOf(t, r), ...(t === 'quest' ? [] : r.aliases || [])].some(n => str(n).trim().toLowerCase() === key)));
+    if (rows.some(r => r.secret !== true)) return `${str(name).trim()} is already in the Codex.`;
+    return rows.some(r => Utils.canViewSecret(r)) ? `${str(name).trim()} is a secret entry, and the Ask box leaves those alone. Make that change on the entry itself.` : '';
+  }
+  function prepareCreate(ch, notes) {
+    const no = why => { if (notes) notes.push(why); return null; };
     const spec = NEW[ch.type];
     if (!spec || !ch.fields || typeof ch.fields !== 'object') return null;
     const fields = {};
@@ -221,7 +230,9 @@
       else { const hit = (listFor(kind) || []).find(o => o.toLowerCase() === v.toLowerCase()); if (hit) fields[k] = hit; }
     });
     const name = fields[spec.name];
-    if (!name || taken(ch.type, name)) return null;
+    if (!name) return no(ch.type === 'npc' ? 'Say what they’re called, then ask again.' : 'Say what it’s called, then ask again.');
+    const why = taken(ch.type, name);
+    if (why) return no(why);
     const adds = ch.adds && fields.location === ch.adds ? { adds: ch.adds } : {};
     return { type: ch.type, id: 'new', field: 'new', fields, before: '', after: name, mode: 'create', ...adds };
   }
@@ -236,8 +247,10 @@
     if (!v) return null;
     if (s.kind === 'append' || s.kind === 'text') return v.slice(0, 2000);
     if (s.kind === 'place') return whereabouts(type, v) || null;
-    const hit = (listFor(s.kind) || []).find(o => o.toLowerCase() === v.toLowerCase());
-    return hit || null;
+    const list = listFor(s.kind) || [], hit = list.find(o => o.toLowerCase() === v.toLowerCase());
+    if (hit || s.kind !== 'attitude' || !T()) return hit || null;
+    const like = T().feelingOf(v);   // "Furious" is Hostile
+    return list.includes(like) ? like : null;
   }
   const current = (r, c) => isTie(c) ? tieBefore(c) : c.mode === 'relate' ? holder(c.type, r, roleOf(c.field)) : str(r ? r[c.field] : '');
   const isStale = (r, c) => current(r, c).trim() !== str(c.before).trim();
@@ -249,7 +262,7 @@
   // valid and not what it already is. Returns {type, id, field, before, after, mode} or null.
   function prepare(ch, notes) {
     if (!ch) return null;
-    if (str(ch.id) === 'new' || ch.mode === 'create') return prepareCreate(ch);
+    if (str(ch.id) === 'new' || ch.mode === 'create') return prepareCreate(ch, notes);
     if (roleOf(ch.field) || feelOf(ch.field) || ch.mode === 'relate') return prepareRelate(ch, notes);
     const r = record(ch.type, ch.id);
     if (!r || r.secret === true) return null;
@@ -277,7 +290,8 @@
   // v48.14: why a change can't be made, for whoever asked; '' when there is nothing useful to say.
   // A name the model was not given reads the same whether it is a secret or not there at all.
   function whyNot(ch) {
-    if (!ch || str(ch.id) === 'new') return '';
+    if (!ch) return '';
+    if (str(ch.id) === 'new') { const notes = []; prepareCreate(ch, notes); return notes[0] || ''; }
     const r = record(ch.type, ch.id);
     if (!r || r.secret === true || prepare(ch)) return '';
     if (roleOf(ch.field) || feelOf(ch.field)) {

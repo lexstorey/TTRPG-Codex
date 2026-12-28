@@ -9,6 +9,7 @@
    AskWords.proposal(p, entries)     the same for the words of a suggested change
    AskWords.asksChange(q)            something to change, rather than a question (v48.14)
    AskWords.claims(text, q, names)   the answer only says the change over again, or that it is made
+   AskWords.share(text, said)        how much of it was said, 0 to 1 (v48.15)
 
    - Names come only from the entries that were sent, so nothing new can appear here.
    - A letter is only ever raised. A capital the model wrote stays.
@@ -33,7 +34,11 @@ const AskWords = (() => {
     + 'silver king queen lord lady sir captain father mother brother sister son daughter uncle aunt cousin guild company crew party ship watch '
     + 'market tide bell light lighthouse lantern quest chapter session some all every each one two three').split(' '));
   // How a quest's title often opens: "Find Old Tam" is a name with something to do to it.
-  const DOING = /^(?:find|help|save|rescue|kill|stop|escort|deliver|meet|hunt|steal|recover|return|bring|free|guard|protect|catch|capture|destroy|explore|investigate|defeat|raid|visit|get|take|sink|mend|follow|warn|convince|persuade) (?=\p{Lu})/iu;
+  const DO = 'find|help|save|rescue|kill|stop|escort|deliver|meet|hunt|steal|recover|return|bring|free|guard|protect|catch|capture|destroy|explore|investigate|defeat|raid|visit|get|take|sink|mend|follow|warn|convince|persuade';
+  const DOING = new RegExp(`^(?:${DO}) (?=\\p{Lu})`, 'iu');
+  // v48.15: a word a quest's title only opens with. "Find out who cracked it" isn't about Find Old Tam.
+  const OPENS = new RegExp(`^(?:${DO}|search|look|retrieve|clear|repair|solve|learn|discover|avenge|win|earn|sell|make|break|reach|defend|pay|collect|open|close|lift|talk|speak)$`, 'i');
+  const opens = w => OPENS.test(str(w));
   const TITLES = 'captain|commodore|admiral|lord|lady|sir|dame|mr|mrs|ms|miss|dr|doctor|professor|prince|princess|king|queen|governor|baron|baroness|count|countess|duke|duchess';
   const SMALL = /^(?:of|the|and|in|on|at|to|for|a|an|de|la|le|van|von|der|den|du|da|di|al|el|bin|ibn)$/;
   const W = '[\\p{L}\\p{N}]';
@@ -188,20 +193,32 @@ const AskWords = (() => {
   const ordered = q => ORDER.test(str(q));
   const asksChange = q => ordered(q) || !(/\?["”’)\s]*$/.test(str(q)) || ASKING.test(str(q)));
   const words = s => str(s).toLowerCase().match(/[\p{L}\p{N}]{4,}/gu) || [];
-  const SAID = new Set(('about also been below campaign change changed check codex entry from have into listed location marked moved note noted notes '
+  const SAID = new Set(('about also been below campaign change changed check codex entries entry from have into listed location marked moved note noted notes '
     + 'party record recorded role said saved says states status suggested suggestion that their them there they this updated were will with would').split(' '));
   // "moved" and "move", "deleted" and "delete".
   const alike = (a, b) => { const [s, l] = a.length < b.length ? [a, b] : [b, a]; return l.startsWith(s.slice(0, Math.max(4, s.length - 2))); };
   // Nothing in it that the question, the names in it and the change itself don't say already.
   const NOT = /\b(?:not|never|cannot|unable)\b|n[’']t\b|\bno\b(?! longer)/i;   // "I can't delete an entry" is an answer
   const refuses = (text, q) => NOT.test(str(text)) && !NOT.test(q);
-  function repeats(text, said) {
-    if (refuses(text, said.join(' '))) return false;
+  // `anyway`: even when it says no ("not listed as siblings", beside the card that makes them so).
+  function repeats(text, said, anyway = false) {
+    if (!anyway && refuses(text, said.join(' '))) return false;
     const have = words(said.join(' '));
     return words(text).every(w => SAID.has(w) || have.some(h => alike(w, h)));
   }
-  const DONE = /\b(?:now|no longer|(?:has|have|had|is|are|was|were) (?:been |now )?(?:changed|updated|moved|added|marked|set|recorded|noted|saved|removed|deleted)|changed from|suggested)\b/i;
+  const DONE = /^\W*(?:done|added|noted|updated|recorded|changed|moved|saved)\b|\b(?:now|no longer|(?:has|have|had|is|are|was|were) (?:been |now )?(?:changed|updated|moved|added|marked|set|recorded|noted|saved|removed|deleted|joined|become|tagged|tied)|changed from|suggested)\b/i;
   const claims = (text, q, names = []) => repeats(text, [q, ...names]) || (DONE.test(str(text)) && !refuses(text, str(q)));
 
-  return { tidy, proposal, asksChange, ordered, repeats, claims, _learn: learn };
+  // v48.15: how much of `text` was said, 0 to 1: its telling words that are in `said` too. A new
+  // entry came back with facts nobody gave ("known for her intricate glasswork").
+  const LITTLE = new Set(('the and for with from was were are has have had who that this these those they them their his her its she him you your our '
+    + 'not but into about been being also will would can could may might must than then there here very some any all one two').split(' '));
+  const telling = s => (str(s).toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || []).filter(w => !LITTLE.has(w));
+  const same = (a, b) => (Math.min(a.length, b.length) < 4 ? a === b || a === `${b}s` || b === `${a}s` : alike(a, b));
+  function share(text, said) {
+    const have = telling([].concat(said).join(' ')), t = telling(text);
+    return t.length ? t.filter(w => have.some(h => same(w, h))).length / t.length : 0;
+  }
+
+  return { tidy, proposal, asksChange, ordered, repeats, claims, share, opens, _learn: learn };
 })();

@@ -203,6 +203,27 @@ def main():
     check("how someone feels about us is offered as their attitude", got[:1] == [{"type": "npc", "id": "n1", "field": "attitude", "value": "Hostile", "why": "You said so."}]
           and [p["field"] for p in got[1:4]] == ["attitude"] * 3, got)
     check("how they feel about one person stays between the two, and nobody else is made up", got[4:] == [party("npc:n7")], got[4:])
+    # 2.8.5: ids the model shortened (Alex's fifth log): every tie in it was lost
+    town = [{"type": "npc", "id": "npc-mira", "name": "Mira Saltwind", "aliases": ["The Heron"]}, {"type": "npc", "id": "npc-brin", "name": "Brin Saltwind"},
+            {"type": "player", "id": "dee", "name": "Dee", "aliases": ["Juniper Fenn"]}, {"type": "org", "id": "org-watch", "name": "Harbour Watch"},
+            {"type": "npc", "id": "npc-reed", "name": "Tamsin Reed"}, {"type": "location", "id": "loc-reed", "name": "Reed Marsh"},
+            {"type": "list", "id": "people-status", "name": "Every person whose Status is Dead"}, {"type": "today", "id": "today", "name": "Today"}]
+    means = {"npc:brin": ("npc", "npc-brin"), "npc:dee": ("player", "dee"), "org-watch": ("org", "org-watch"), "org:watch": ("org", "org-watch"),
+             "npc-mira": ("npc", "npc-mira"), "npc:Juniper Fenn": ("player", "dee"), "npc:heron": ("npc", "npc-mira"), "Harbour Watch": ("org", "org-watch"), "npc:reed": ("npc", "npc-reed"),
+             "saltwind": None, "reed": None, "quest:new": None, "npc:someone": None, "npc:nobody": None, "today": None, "people-status": None, "": None, ":": None}
+    got = {k: cb.find_entry(k, town) for k in means}
+    check("a shortened id, a wrong type or a name is the entry it means, when only one fits", got == means, {k: v for k, v in got.items() if v != means[k]})
+    tie = lambda field, value, id_="npc-mira": {"type": "npc", "id": id_, "field": field, "value": value}
+    FAKE["reply"] = json.dumps({"answer": "Suggested.", "used": [{"type": "npc", "id": "brin"}, {"type": "npc", "id": "npc-brin"}, {"type": "npc", "id": "nobody"}], "proposals": [
+        tie("relation:sibling", "npc:brin"), tie("feels:Friendly", "npc:dee", "mira"), tie("relation:member", "org-watch"), tie("relation:friend", "npc:saltwind"),
+        tie("location", "brin"), {"type": "npc", "id": "new", "field": "new", "value": "Ada", "fields": {"name": "Ada"}}]})
+    code, body, _ = call(bridge_port, "POST", "/ask", {"question": "Mira and Brin are siblings", "asker": "Alex", "entries": town, "debug": True})
+    got = body.get("proposals", [])
+    check("ties and memberships come back with the ids that were sent", [(p["id"], p["value"]) for p in got[:3]] == [("npc-mira", "npc:npc-brin"), ("npc-mira", "player:dee"), ("npc-mira", "org:org-watch")], got)
+    check("one that could be two people is still dropped, a place is left as written, and a new entry is still new",
+          [(p["id"], p["value"]) for p in got[3:]] == [("npc-mira", "brin"), ("new", "Ada")], got)
+    check("what it read from is put right too, once", body["used"] == [{"type": "npc", "id": "npc-brin"}], body["used"])
+    check("and the log says what was put right", {"from": "npc:brin", "to": "npc:npc-brin"} in body["debug"]["mended"] and len(body["debug"]["mended"]) == 4, body["debug"].get("mended"))
     FAKE["reply"] = keep
 
     # 2c. room for the whole question (2.8.0): Ollama cuts the front off anything longer
@@ -301,7 +322,7 @@ def main():
     check("nobody is named once it's free", body.get("asking") == "" and body.get("busy") is False, body)
     check("health says how long an answer usually takes", isinstance(body.get("usual"), int), body)
     st = bridge.stats()
-    check("today counts answered questions and waits, not who asked", st["questions"] == 19 and st["waited"] == 1
+    check("today counts answered questions and waits, not who asked", st["questions"] == 20 and st["waited"] == 1
           and isinstance(st["usual"], int) and "Tamsin" not in json.dumps(bridge.today), st)
 
     # 5b. free before the answer goes out (2.8.0): the other way round, a question asked the moment

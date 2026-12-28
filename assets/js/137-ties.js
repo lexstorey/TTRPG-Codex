@@ -87,11 +87,26 @@ const Ties = (() => {
     patron: ['patron', 's'], protege: ['patron', 't'], creditor: ['creditor', 's'], debtor: ['creditor', 't'],
     rescuer: ['rescuer', 's'], rescuedBy: ['rescuer', 't'], businessPartner: ['businesspartner', '='], crewmate: ['crewmate', '=']
   };
-  const FEELINGS = ['Friendly', 'Helpful', 'Indifferent', 'Suspicious', 'Hostile', 'Enemy', 'Romantic'];
-  const FEEL_TONE = { Friendly: 'ok', Helpful: 'ok', Indifferent: 'plain', Suspicious: 'warn', Hostile: 'foe', Enemy: 'foe', Romantic: 'heart' };
+  // v48.15: Afraid. "Pell is terrified of Ysolde" had nowhere to go but Hostile, which it isn't.
+  const FEELINGS = ['Friendly', 'Helpful', 'Indifferent', 'Suspicious', 'Afraid', 'Hostile', 'Enemy', 'Romantic'];
+  // Other words for them, from the Ask box's model ("Trusting", "Furious").
+  const FEEL_LIKE = {
+    Friendly: 'trust trusts trusting trustful warm fond loyal grateful thankful respectful respects respect admiring protective likes kind',
+    Helpful: 'supportive obliging', Indifferent: 'neutral uninterested unconcerned',
+    Suspicious: 'wary distrustful distrusting distrusts mistrustful mistrusting mistrusts doubtful uneasy cautious guarded',
+    Afraid: 'scared terrified fearful frightened fears fear intimidated petrified',
+    Hostile: 'angry furious hateful hates hate hating resentful bitter vengeful contemptuous enraged livid outraged',
+    Romantic: 'loving loves love infatuated smitten'
+  };
+  function feelingOf(v) {
+    const w = str(v).toLowerCase();
+    return FEELINGS.find(f => f.toLowerCase() === w) || Object.keys(FEEL_LIKE).find(f => FEEL_LIKE[f].split(' ').includes(w)) || '';
+  }
+  const FEEL_TONE = { Friendly: 'ok', Helpful: 'ok', Indifferent: 'plain', Suspicious: 'warn', Afraid: 'warn', Hostile: 'foe', Enemy: 'foe', Romantic: 'heart' };
   const FEEL_SAY = {
     Friendly: (x, y) => `${x} is friendly to ${y}.`, Helpful: (x, y) => `${x} is helpful to ${y}.`,
     Indifferent: (x, y) => `${x} is indifferent to ${y}.`, Suspicious: (x, y) => `${x} is suspicious of ${y}.`,
+    Afraid: (x, y) => `${x} is afraid of ${y}.`,
     Hostile: (x, y) => `${x} is hostile to ${y}.`, Enemy: (x, y) => `${x} sees ${y} as an enemy.`,
     Romantic: (x, y) => `${x} has romantic feelings for ${y}.`
   };
@@ -429,7 +444,7 @@ const Ties = (() => {
   function propose(x) {
     const { source, target } = x;
     if (![source, target].every(ref => isPerson(ref) && canSee(ref) && recOf(ref).secret !== true)) return { why: 'not two people who can be tied' };
-    const word = str(x.word), feel = str(x.feel), line = shortLine(x.line);
+    const word = str(x.word), feel = feelingOf(x.feel) || str(x.feel), line = shortLine(x.line);
     if (!canEdit(source, target)) return { why: "a tie between two other players' characters is theirs or the DM's" };
     if (feel && !mayTouch(source)) return { why: "how another player's character feels is theirs to say" };
     let hit = null;
@@ -567,7 +582,7 @@ const Ties = (() => {
         (Utils.romanticNpcsForRoster?.(r) || []).forEach(n => { const o = { type: 'npc', id: String(n.id) }; if (canSee(o) && !out.some(x => keyOf(x.other) === keyOf(o))) out.push({ other: o, feel: 'Romantic', party: true }); });
       }
     }
-    const order = ['Romantic', 'Friendly', 'Helpful', 'Indifferent', 'Suspicious', 'Hostile', 'Enemy'];
+    const order = ['Romantic', 'Friendly', 'Helpful', 'Indifferent', 'Suspicious', 'Afraid', 'Hostile', 'Enemy'];
     return out.filter(x => !x.tie?.secret || !out.some(y => y !== x && y.feel === x.feel && keyOf(y.other) === keyOf(x.other)))
       .sort((x, y) => order.indexOf(x.feel) - order.indexOf(y.feel) || nameOf(x.other).localeCompare(nameOf(y.other)));
   }
@@ -828,11 +843,14 @@ const Ties = (() => {
     d.keep = words(d.tie, flip(d.side)).map(w => w.key);
     return d;
   }
-  function edit(fromKey, toKey, dm = false) {
+  // `line`: words to start its line with, when it has none (the Ask box, 134).
+  function edit(fromKey, toKey, dm = false, line = '') {
     const from = refOf(fromKey), to = refOf(toKey);
     if (!canSee(from) || !canSee(to)) return App.toast('That entry is not available.');
     if (!canEdit(from, to)) return App.toast('Only the DM and the two players can change that tie.');
-    start(load({}, from, to, dm));
+    const d = load({}, from, to, dm);
+    if (line && !str(d.tie.line)) d.tie.line = shortLine(line);
+    start(d);
   }
   // A tie being worked out somewhere else (139): the same sheet, handed back instead of saved.
   function draft(fromKey, toKey, tie, fresh, into) {
@@ -1049,7 +1067,7 @@ const Ties = (() => {
     };
   }
 
-  return { GROUPS, STARTERS, OLD, LEGACY, FEELINGS, list, rows, forRef, between, words, says, feelings, sentences, resolve, makeTag, PLACES, placeOf, plan, apply, propose, suggestionHtml, openWords, write, absorb, forget, empty: blank,
+  return { GROUPS, STARTERS, OLD, LEGACY, FEELINGS, feelingOf, list, rows, forRef, between, words, says, feelings, sentences, resolve, makeTag, PLACES, placeOf, plan, apply, propose, suggestionHtml, openWords, write, absorb, forget, empty: blank,
     parts: { keyOf, refOf, sideOf, flip, unsaid, inLove, chip, goneWord, inBlock, soft, canSee, canEdit, FEEL_TONE },   // for the picture (138)
     shortName, nameOf, isOpen, options, usedCustoms, facts, face, refresh, page, filter, edit, draft, add, choose, show, back, toggle, openFeel, place, feel, line, secret, across, findTag, findWho, making, make, save, remove };
 })();

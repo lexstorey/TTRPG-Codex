@@ -36,7 +36,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSION = "2.8.4"
+VERSION = "2.8.5"
 
 # The Codex+ site. Always allowed, whatever config.json says. OLD_SITES no longer exist and are
 # dropped from a saved list (2.4.0 allowed only the old address and refused the live site).
@@ -366,12 +366,48 @@ def about_party(p: object) -> object:
             "field": "attitude", "value": feeling.strip()}
 
 
-def clean_reply(raw: str, entries: list, notes: list | None = None) -> dict:
+NOBODY = PARTY_WORDS | {"new", "someone", "nobody", "unknown", "none", "null", "a", "an", "of", "and"}
+
+
+def plain(text: object) -> str:
+    return " ".join(re.findall(r"[^\W_]+", str(text or "").lower()))
+
+
+def find_entry(ref: str, entries: list) -> tuple | None:
+    """2.8.5: the entry a reference means when it isn't written as it was sent. The model
+    shortens ids ("npc:brin" for npc:npc-brin), leaves the type off ("org-watch"), gets it
+    wrong ("npc:dee" for a player) or writes the name, and every such tie was lost. Only an
+    entry that was sent, and only when one alone fits; the type given decides between two."""
+    raw = ref.strip()
+    kind, colon, rest = raw.partition(":")
+    kind, wanted = (kind.strip().lower(), rest.strip()) if colon else ("", raw)
+    word = plain(wanted)
+    if not word or word in NOBODY:
+        return None
+    rows = [(e["type"], e["id"], [plain(n) for n in [e.get("name"), *(e["aliases"] if isinstance(e.get("aliases"), list) else [])]])
+            for e in entries if e["type"] not in ("list", "today")]
+    tests = (
+        lambda t, i, names: i.lower() == wanted.lower(),
+        lambda t, i, names: i.lower() == raw.lower() or i.partition("-")[2].lower() == wanted.lower(),
+        lambda t, i, names: word in names,
+        lambda t, i, names: len(word) >= 3 and any(word in n.split() for n in names),
+    )
+    for test in tests:
+        hits = [(t, i) for t, i, names in rows if test(t, i, names)]
+        near = [h for h in hits if h[0] == kind] or hits
+        if near:
+            return near[0] if len(near) == 1 else None
+    return None
+
+
+def clean_reply(raw: str, entries: list, notes: list | None = None, mended: list | None = None) -> dict:
     """Parse the model's JSON and keep only what refers to entries that were sent.
 
     2.6.0: `notes`, when given, collects every `used` item and proposal that was dropped,
-    with the reason, for the app's log (developer mode)."""
+    with the reason, for the app's log (developer mode).
+    2.8.5: `mended`, when given, collects every reference that was put right (find_entry)."""
     notes = notes if notes is not None else []
+    mended = mended if mended is not None else []
     try:
         data = json.loads(raw)
     except ValueError as err:
@@ -380,11 +416,31 @@ def clean_reply(raw: str, entries: list, notes: list | None = None) -> dict:
         raise ValueError("the model's reply had no answer")
     sent = {(e["type"], e["id"]) for e in entries}
 
+    def mend(ref: str) -> str:
+        """The "type:id" that was meant, or the text as it was when that can't be told."""
+        t, _, i = ref.partition(":")
+        if (t, i) in sent:
+            return ref
+        hit = find_entry(ref, entries)
+        if hit and f"{hit[0]}:{hit[1]}" not in (m["to"] for m in mended if m["from"] == ref):
+            mended.append({"from": ref, "to": f"{hit[0]}:{hit[1]}"})
+        return f"{hit[0]}:{hit[1]}" if hit else ref
+
+    def put_right(item: object) -> object:
+        """A proposal or a used entry with its own id, and the other person's, as they were sent."""
+        if not isinstance(item, dict) or str(item.get("id")) == "new":
+            return item
+        t, _, i = mend(f"{item.get('type')}:{item.get('id')}").partition(":")
+        out = {**item, "type": t, "id": i} if (t, i) in sent else item
+        if str(out.get("field") or "").startswith(("relation:", "feels:")) and isinstance(out.get("value"), str):
+            out = {**out, "value": mend(out["value"].strip())}
+        return out
+
     def known(item: object) -> bool:
         return isinstance(item, dict) and (str(item.get("type")), str(item.get("id"))) in sent
 
     used, seen = [], set()
-    for u in data.get("used") or []:
+    for u in map(put_right, data.get("used") or []):
         if known(u) and (u["type"], u["id"]) not in seen:
             seen.add((u["type"], u["id"]))
             used.append({"type": str(u["type"]), "id": str(u["id"])})
@@ -402,7 +458,7 @@ def clean_reply(raw: str, entries: list, notes: list | None = None) -> dict:
                 and str(item.get("type")) in NEW_TYPES and isinstance(item.get("fields"), dict))
 
     proposals = []
-    for p in map(about_party, data.get("proposals") or []):
+    for p in map(put_right, map(about_party, data.get("proposals") or [])):
         if new_entry(p):
             fields = {str(k)[:30]: str(v)[:2000] for k, v in list(p["fields"].items())[:12]
                       if isinstance(v, (str, int, float)) and str(v).strip()}
@@ -556,8 +612,9 @@ class Bridge:
         read_at_once = context_size(self.cfg)
         self.keep_up()
         notes: list = []
+        mended: list = []
         try:
-            reply = clean_reply(raw, req["entries"], notes)
+            reply = clean_reply(raw, req["entries"], notes, mended)
         except ValueError as err:
             raise ModelReplyError(str(err), raw, ms) from err
         if debug:
@@ -566,7 +623,7 @@ class Bridge:
                               "prompt_chars": len(user), "rules_chars": len(self.rules),
                               "prompt_tokens": self.ollama.prompt_tokens, "num_ctx": read_at_once,
                               "speed": self.ollama.speed, "left_out": left_out, "loaded": self.ollama.running(),
-                              "raw": raw[:20000], "dropped": notes}
+                              "raw": raw[:20000], "dropped": notes, "mended": mended}
         return reply
 
 

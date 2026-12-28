@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v48.14**.
+Current version: **web-v48.15**.
 
 > **The live site is https://codex-plus.pages.dev** (Cloudflare Pages, deployed from
 > `main`). The old `the-shackles-campaign.pages.dev` no longer exists; nothing should
@@ -2067,6 +2067,17 @@ put back from `AskContext.hiddenIn` (this device only), and `withHidden` offers 
 there give a player the same card, letter for letter** (the check compares them). Someone who can see the secret is told, and nothing is added.
 `locationIndexes` prefers an open place to a secret one of the same name. An NPC's Location may be a ship. `tools/v4814-check.py
 [words|notes|why|place|log|look]`.
+**v48.15 — what was said** (134, 135, 137–140; bridge 2.8.5). The words decide before the model: 134's `saidOf()` reads the question with
+139's rules (`TidyNotes.read`, each named person as the one the note is about) and `withSaid` puts the model's ties between those two right, or adds
+the one it missed; an inexact reading (`near`, `line`) only lends its words. `unsaidTag`: a tag made at the table is used only when `AskWords.share`
+finds all of it in the question. No card for two named people and something between them → `openTie()` (`answer.tie`, `Ties.edit(a, b, false, line)`).
+`onlySaid()` keeps of a new entry only what was typed (`share` ≥ .5, notes sentence by sentence, a place that was named or a named entry's) and
+writes a quest's purpose from the question. A location comes with a tie only when `saidPlace`. **`spoken(q)`: a line or a note taken from the
+question has a secret this person can see scrubbed out; for anyone else it is left as typed, because a gap would say there is one.** A new person sent as "someone" gets the typed name back, so a secret one and one not there give a player the same card. `AskWords.opens`: a
+quest title's first verb is never its name. **Feelings:** `Ties.FEELINGS` has Afraid (an NPC's `attitude` hasn't); `Ties.feelingOf(word)` reads other
+words for them (`FEEL_LIKE`), also in 135's `valid`. 135's `taken()` covers aliases and characters, and says nothing of a secret. **Bridge 2.8.5:**
+`find_entry` mends a reference the model shortened (exact · same id, wrong or no type · id after its first dash · whole name or alias · one word of a name),
+only among what was sent and only when one fits; `debug.mended`. `tools/v4815-check.py [ties|new|fear|spot|own|look]` borrows v4814's page.
 **Bridge 2.8.4:** an update starts the new copy by itself. A PyInstaller one-file exe leaves its unpacked folder in the environment
 (`_PYI_*`), and another copy of the same exe that inherits it uses that folder, which was deleted by then: "Failed to load Python
 DLL" after every update. `installer_env()` (`bridge_update.py`) and the installer's `InitializeSetup` both set

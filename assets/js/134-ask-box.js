@@ -103,6 +103,8 @@ const AskBox = (() => {
         seen.add(key);
         // v48.13: "smuggler" is not what "The smuggler's ledger" is, though "ledger" is.
         const of = (phrase.match(/[\p{L}\p{N}-]+[’']s(?!\p{L})/gu) || []).filter(w => /^\p{Ll}/u.test(w)).map(w => bare(fold(w)));
+        // v48.15: "find" is how Find Old Tam opens, not what it is about.
+        if (t.type === 'quest' && words.length > 1 && typeof AskWords !== 'undefined' && AskWords.opens(words[0])) of.push(bare(words[0]));
         out.push({ ref: { type: t.type, id: t.id, name: t.name, kind: t.kind }, words, of });
       }
     }
@@ -509,6 +511,12 @@ const AskBox = (() => {
   // and one that isn't there read the same here.
   const VAGUE = /^(?:an?|another|some|his|her|its|their|our|my|your|this|that|these|those|there|here|home|away|nowhere|somewhere|elsewhere|us|me|him|them|it)\b/i;
   const hiddenIn = q => (typeof AskContext !== 'undefined' && AskContext.hiddenIn ? AskContext.hiddenIn(q || '') : []);
+  // v48.15: a place that was named, by its own name or another.
+  function saidPlace(value, asked) {
+    const v = String(value || '').trim().toLowerCase();
+    if (typedPlace(value, asked.q)) return true;
+    return (asked.linked || []).some(l => l.type === 'location' && [CodexEntries.get('location', l.id)?.name, ...(CodexEntries.get('location', l.id)?.aliases || [])].some(n => String(n || '').trim().toLowerCase() === v));
+  }
   function typedPlace(value, q) {
     const v = String(value || '').trim();
     const hidden = hiddenIn(q);
@@ -530,6 +538,126 @@ const AskBox = (() => {
     if (!there || who.length !== 1 || !AskWords.asksChange(q) || list.some(p => String(p?.field || '').toLowerCase() === 'location')) return list;
     return [...list, { type: who[0].type, id: who[0].id, field: 'location', value: 'someone', why: '' }];
   }
+  // --- what was said (v48.15) -----------------------------------------------------------
+  // The model shortens an id, picks a tag nobody meant and fills a new entry with things nobody
+  // said, so what the words themselves say decides first.
+  const PERSON = ['npc', 'pc', 'player'];
+  const refKey = r => `${r.type}:${r.id}`;
+  // A secret this person can see never goes into an entry everyone reads. Anyone else's own words
+  // are left as they are: changing them would say there is one.
+  function spoken(q) {
+    const names = new Set(hiddenIn(q).map(n => n.toLowerCase()));
+    if (!names.size || !Utils.secretRecords) return String(q || '');
+    const mine = Utils.secretRecords().some(x => Utils.canViewSecret(x.record) && [x.name, x.record.character, ...(x.record.aliases || [])].some(n => names.has(String(n || '').trim().toLowerCase())));
+    return mine ? AskContext.scrub(q) : String(q || '');
+  }
+  // The statement, without what it asks for: "Oswin swore Brin to silence, tag it".
+  const statement = q => String(q || '').trim()
+    .replace(/^(?:please\s+)?(?:note|record|remember|add|log|say)\s+that\s+/i, '')
+    .replace(/(?:\s*[,;.:–—-]+\s*(?:and\s+)?|\s+and\s+|\s+(?=(?:tag|tie)\s+it\b))(?:please\s+)?(?:tag|tie|link|add|note|record|mark|log)\s+(?:it|that|them|this|these|a tag|a tie|as a tie|as a tag)(?:\s+(?:down|please|too|up|together|as a tie|as a tag))?\s*[.!]*$/i, '')
+    .replace(/[\s,;:]+$/, '');
+  // What it says of two people it names, by the rules that tidy the notes (139): [{ source, target, word, feel, exact, only, line }]
+  function saidOf(asked) {
+    if (typeof TidyNotes === 'undefined' || typeof Ties === 'undefined' || !AskWords.asksChange(asked.q)) return [];
+    const people = (asked.linked || []).filter(l => PERSON.includes(l.type)).map(l => ({ type: l.type, id: String(l.id) }));
+    const out = [];
+    if (people.length < 2) return out;
+    const text = statement(asked.q);
+    people.forEach(me => {
+      let parts = [];
+      try { parts = TidyNotes.read(me, text).parts; } catch (e) { parts = []; }
+      parts.forEach(p => p.facts.forEach(f => {
+        if (!/@0/.test(p.shape) || f.doubt || !(f.word || f.feel) || !people.some(x => refKey(x) === refKey(f.ref))) return;
+        const [source, target] = f.by === 'them' ? [f.ref, me] : [me, f.ref];
+        const c = { source, target, word: f.word || '', feel: f.feel || '', exact: f.exact, only: parts.length === 1, line: f.exact ? '' : statement(spoken(p.plain)).replace(/[.!…]+$/, '') };
+        const say = PendingChanges.prepare(asTie(c))?.tie?.sig || `${refKey(source)}>${refKey(target)}:${c.word}${c.feel}`;
+        if (!out.some(x => x.say === say)) out.push({ ...c, say });
+      }));
+    });
+    return out;
+  }
+  const asTie = c => ({ type: c.source.type, id: c.source.id, field: c.feel ? `feels:${c.feel}` : `relation:${c.word}`, value: refKey(c.target), line: c.line, why: '' });
+  const isTieField = f => /^(?:relation|feels):/i.test(String(f || ''));
+  const pairOf = (a, b) => [a, b].sort().join('|');
+  // The model's list, put right by what was said: a plain statement is that tie and no other.
+  function withSaid(list, facts, notes) {
+    if (!facts.length) return list;
+    let out = list.slice();
+    facts.forEach(f => {
+      const pair = pairOf(refKey(f.source), refKey(f.target));
+      const mine = out.filter(p => p && isTieField(p.field) && pairOf(`${p.type}:${p.id}`, String(p.value || '').trim()) === pair);
+      const same = p => PendingChanges.prepare(p)?.tie?.sig === f.say;
+      if (!f.exact && mine.length) {   // close to what was said: theirs stands, with the words themselves
+        out = out.map(p => (mine.includes(p) && same(p) && !p.line ? { ...p, line: f.line } : p));
+        return;
+      }
+      const other = f.only ? mine.filter(p => !same(p)) : [];
+      other.forEach(p => notes.push({ proposal: p, kept: false, why: 'the question says something else of these two' }));
+      out = out.filter(p => !other.includes(p));
+      if (!mine.some(same)) out.push(asTie(f));
+    });
+    return out;
+  }
+  // A tag somebody made at this table has a meaning of its own ("sworn blade"), so it is used only
+  // when it was said. The model took it for any oath.
+  function unsaidTag(p, asked) {
+    if (typeof Ties === 'undefined' || !/^relation:/i.test(String(p.field)) || !PERSON.includes(p.type)) return '';
+    const def = Ties.resolve(String(p.field).slice(9).trim())?.def;
+    if (!def || Ties.STARTERS.some(s => s.id === def.id) || (Ties.OLD || []).some(s => s.id === def.id)) return '';
+    const q = asked.q || '';
+    const said = [def.label, def.other].filter(Boolean).some(w => AskWords.share(w, q) === 1 || fold(q).split(/[^\p{L}\p{N}-]+/u).includes(fold(w)));
+    return said ? '' : `"${def.label}" is a tag made at this table, and it wasn't said`;
+  }
+  // Two people and something between them, and no card for it: their tie, opened with the words in
+  // its line, so the tag is chosen by whoever knows. { a, b, line } or null.
+  function openTie(asked, facts, tried) {
+    if (typeof Ties === 'undefined' || facts.length || !AskWords.asksChange(asked.q)) return null;
+    const people = (asked.linked || []).filter(l => PERSON.includes(l.type));
+    if (people.length !== 2 || (asked.linked || []).length !== 2) return null;
+    if (!tried && !/\b(?:tag|tie|ties)\b/i.test(asked.q)) return null;
+    const [a, b] = people.map(p => ({ type: p.type, id: String(p.id) }));
+    if (!Ties.parts.canEdit(a, b)) return null;
+    const line = statement(spoken(asked.q)).replace(/[.!…]+$/, '');
+    return { a, b, line: line.length <= 80 && !AskWords.ordered(line) ? line : '', was: tieStamp({ a, b }) };
+  }
+  const tieStamp = t => { const now = Ties.between(t.a, t.b); return now ? String(now.updatedAt || now.at || '') : ''; };
+  const tieSaved = t => { const now = tieStamp(t); return !!now && now !== t.was; };
+  // A new quest or person holds what was said and nothing else. What the model added is left out
+  // and named in the log.
+  function onlySaid(p, asked, notes) {
+    const spec = PendingChanges.NEW[p.type];
+    if (!spec || !p.fields || typeof p.fields !== 'object') return p;
+    const q = asked.q || '', f = {}, left = {};
+    const said = (v, least) => AskWords.share(v, q) >= least;
+    const places = new Set((asked.linked || []).flatMap(l => {
+      const r = CodexEntries.get(l.type, l.id) || {};
+      return l.type === 'location' ? [r.name, ...(r.aliases || [])] : [r.location];
+    }).map(n => String(n || '').trim().toLowerCase()).filter(Boolean));
+    Object.keys(spec.fields).forEach(k => {
+      let v = String(p.fields[k] ?? '').trim();
+      // A name the model was sent as "someone" is put back as typed, as a place is (v48.14), so
+      // that a secret person and one who isn't there read the same here.
+      if (k === spec.name && /^someone$/i.test(v) && hiddenIn(q).length) v = hiddenIn(q)[0];
+      if (!v) return;
+      let keep = v;
+      if (k === 'notes') keep = v.split(/(?:[.!?…]+)\s+/).map(s => s.trim().replace(/[.!?…]+$/, '')).filter(s => s && said(s, 0.5) && AskWords.share(s, Object.values(f).join(' ')) < 1).map(s => `${s}.`).join(' ');
+      else if (k === 'location') keep = places.has(v.toLowerCase()) || typedPlace(v, q) ? v : '';
+      else if (k === 'attitude') keep = (q.match(/[\p{L}]+/gu) || []).some(w => Ties.feelingOf(w).toLowerCase() === v.toLowerCase()) ? v : '';
+      else if (k === 'status') keep = /^(?:active|lead|rumou?r)$/i.test(v) || said(v, 1) ? v : '';   // which kind of open is a guess worth showing
+      else keep = said(v, k === 'title' ? 0.34 : 0.5) ? v : '';
+      if (keep) f[k] = keep;
+      if (keep !== v) left[k] = v;
+    });
+    // "… to find out who cracked the lens": what it is for, in the words it was asked in.
+    const own = statement(spoken(q));
+    const m = p.type === 'quest' ? own.match(/\bquest\b[^:]*?(?:\bto\b|:)\s+(\S.*)$/i) : own.match(/\b(?:who|that)\s+(\S.*)$/i);
+    const purpose = m ? m[1].replace(/[\s.!?…]+$/, '') : '';
+    const line = purpose ? `${purpose.charAt(0).toUpperCase()}${purpose.slice(1)}` : '';
+    if (p.type === 'quest' && !f.title && line) f.title = line.slice(0, 120);
+    if (!f.notes && line.split(/\s+/).length > 2 && AskWords.share(line, Object.values(f).join(' ')) < 1) f.notes = `${line}.`;
+    if (Object.keys(left).length) notes.push({ proposal: p, leftOut: left, why: 'nobody said it' });
+    return { ...p, fields: f };
+  }
   function suggested(list, sent, notes = [], asked = {}) {
     if (typeof PendingChanges === 'undefined' || !Array.isArray(list)) return [];
     const out = [];
@@ -538,17 +666,23 @@ const AskBox = (() => {
     const said = [asked.q, ...(asked.linked || []).map(l => l.name), ...(hiddenIn(asked.q).length ? ['someone'] : [])];
     list.slice(0, 10).map(p => aboutUs(p, asked)).forEach(p => {
       if (!p || typeof p !== 'object') return drop(p, 'not an object');
+      // v48.15: "Corvin joined the Harbour Watch" also moved him to where it meets.
+      if (String(p.field || '').toLowerCase() === 'location' && String(p.id) !== 'new' && asked.q
+        && list.some(x => x && x !== p && `${x.type}:${x.id}` === `${p.type}:${p.id}` && isTieField(x.field)) && !saidPlace(p.value, asked)) return drop(p, 'nobody said they moved');
       const raw = String(p.field || '').trim();
       let c = null;
       const whyNot = [];
       if (String(p.id) === 'new') {
         // v47.6: a new quest or person; nothing about it was sent, so it can't name a secret by id.
-        c = PendingChanges.prepare({ type: String(p.type), id: 'new', fields: p.fields, adds: typedPlace(p.fields?.location, asked.q) });
+        p = asked.q ? onlySaid(p, asked, notes) : p;
+        c = PendingChanges.prepare({ type: String(p.type), id: 'new', fields: p.fields, adds: typedPlace(p.fields?.location, asked.q) }, whyNot);
       } else {
         if (!sent.has(`${p.type}:${p.id}`)) return drop(p, `${p.type}:${p.id} was not sent`);
         if (/^(relation|feels):/i.test(raw)) {
           // v47.6: a relationship or membership, to another entry that was sent; v48.0: or a feeling.
           if (!sent.has(String(p.value || '').trim())) return drop(p, `the other entry, ${p.value}, was not sent`);
+          const un = asked.q ? unsaidTag(p, asked) : '';
+          if (un) return drop(p, un);
           const at = raw.indexOf(':');
           c = PendingChanges.prepare({ type: String(p.type), id: String(p.id), field: `${raw.slice(0, at).toLowerCase()}:${raw.slice(at + 1).trim()}`, value: String(p.value).trim(), line: p.line, other: p.other, group: p.group }, whyNot);
         } else {
@@ -560,7 +694,7 @@ const AskBox = (() => {
       if (!c) return drop(p, whyNot[0] || 'PendingChanges.prepare refused it (an unknown value or place, a secret, already true, or a contradiction)');
       if (c.tie && out.some(x => x.c.tie && x.c.tie.sig === c.tie.sig)) return drop(p, 'the same tie, said from the other side');
       if (out.some(x => x.c.type === c.type && x.c.id === c.id && x.c.field === c.field && x.c.after === c.after)) return drop(p, 'the same change twice');
-      notes.push({ proposal: p, kept: true, as: { type: c.type, id: c.id, field: c.field, mode: c.mode, before: c.before, after: c.after } });
+      notes.push({ proposal: p, kept: true, as: { type: c.type, id: c.id, field: c.field, mode: c.mode, before: c.before, after: c.after, ...(c.adds ? { adds: c.adds } : {}), ...(c.mode === 'create' ? { fields: c.fields } : {}), ...(c.tie && c.tie.line ? { line: c.tie.line } : {}) } });
       // v48.14: a reason that only says the request again isn't one.
       const why = String(p.why || '').trim().slice(0, 200);
       const again = typeof AskWords !== 'undefined' && AskWords.repeats && (/\b(?:question|asked|asks|asker|request(?:s|ed)?)\b/i.test(why)
@@ -583,19 +717,24 @@ const AskBox = (() => {
   // and does anyway, so an answer that only says so is left out: the cards say it, or why not is.
   // null: show the answer. '': the cards are the answer.
   const CANT = 'The Ask box couldn’t turn that into a change. Name the entry and what it should be now, or edit the entry yourself.';
-  function instead(text, q, linked, res, changes) {
+  // `tie` (v48.15): their tie is offered to open, which says the rest.
+  function instead(text, q, linked, res, changes, tie) {
     if (typeof AskWords === 'undefined' || !AskWords.asksChange || !AskWords.asksChange(q)) return null;
     const offered = Array.isArray(res.proposals) ? res.proposals : [];
     const tried = offered.length || (Array.isArray(res.debug?.dropped) && res.debug.dropped.some(d => d && d.dropped === 'proposal'));
     const names = [...linked.map(l => l.name), ...(hiddenIn(q).length ? ['someone'] : [])];
     const told = tried || AskWords.ordered(q) ? AskWords.claims(text, q, names)
       : q.trim().split(/\s+/).length > 2 && AskWords.repeats(text, [q, ...names]);
-    if (changes.length) return told ? '' : null;
+    if (changes.length) {
+      const cards = changes.flatMap(x => [PendingChanges.labelOf(x.c), x.c.after, x.c.adds, x.c.tie && x.c.tie.say, x.c.target && CodexEntries.name(x.c.target.type, CodexEntries.get(x.c.target.type, x.c.target.id))].filter(Boolean));
+      return told || AskWords.repeats(text, [q, ...names, ...cards], true) ? '' : null;
+    }
     const why = offered.map(p => aboutUs(p, { q, linked })).map(p => {
+      if (String(p?.id) === 'new') return PendingChanges.whyNot(onlySaid(p, { q, linked }, []));
       const field = String(p?.field || ''), at = FIELD_ALIAS[field.toLowerCase()];
       return PendingChanges.whyNot({ ...p, field: /^(relation|feels):/i.test(field) ? field : at, value: at === 'location' ? typedPlace(p.value, q) || p.value : p.value });
     }).find(Boolean);
-    return why || (told ? CANT : null);
+    return tie ? '' : why || (told ? CANT : null);
   }
   function changeCard(x, i) {
     const adds = x.state === 'new' ? PendingChanges.adding(x.c) : '';
@@ -627,21 +766,38 @@ const AskBox = (() => {
       ${adds ? `<p class="ak-hint ak-adds">${esc(adds)} isn’t in the Codex yet. ${isNew ? 'Saving' : 'This'} adds it too.</p>` : ''}
       ${x.why ? `<p class="ak-why">${esc(x.why)}</p>` : ''}${foot}</section>`;
   }
+  // v48.15: "Oswin swore Brin to silence, tag it". Which tag that is, is theirs to say.
+  function tieCard(t) {
+    const names = [t.a, t.b].map(r => Ties.shortName(r));
+    const done = tieSaved(t);
+    return `<section class="ak-change" aria-label="Their tie"><h3 class="ak-label">${done ? 'Their tie' : 'Which tag is that?'}</h3>
+      <b class="ak-change-what">${esc(names[0])} and ${esc(names[1])}</b>
+      ${done ? `<p class="ak-sent" role="status">${icon('check', 16)}Changed, like any edit, with Undo.</p>`
+        : `<p class="ak-hint">${t.line ? 'Their tie opens with what you typed as its line. Pick a tag, or make one.' : 'Open their tie to pick a tag, or make one.'}</p>
+      <div class="ak-change-acts"><button type="button" class="ak-send" onclick="AskBox.openTie()">Open their tie</button></div>`}</section>`;
+  }
+  function openTheirTie() {
+    const t = answer && answer.tie;
+    if (!t) return;
+    if (typeof AskLog !== 'undefined' && answer.logId) AskLog.action(answer.logId, 0, { opened: 'their tie' });
+    Ties.edit(refKey(t.a), refKey(t.b), false, t.line);
+  }
   function answered() {
     // v48.12: an entry the answer already shows as a tile isn't listed again under it.
     const shown = new Set((answer.marks || []).map(m => `${m.ref.type}:${m.ref.id}`));
     const src = (answer.used || []).filter(u => !shown.has(`${u.type}:${u.id}`)).map(usedChip).filter(Boolean);
     const asked = answer.asked || [];
     const changes = (answer.changes || []).map((x, i) => (x.state === 'left' ? '' : changeCard(x, i))).join('');
-    const changed = (answer.changes || []).some(x => x.state === 'done');
-    const waiting = (answer.changes || []).some(x => x.state === 'new' || x.state === 'busy');
+    const tie = answer.tie ? tieCard(answer.tie) : '';
+    const changed = (!!answer.tie && tieSaved(answer.tie)) || (answer.changes || []).some(x => x.state === 'done');
+    const waiting = !!answer.tie || (answer.changes || []).some(x => x.state === 'new' || x.state === 'busy');
     const nothing = changed ? '' : `Nothing has been changed${waiting && answer.own ? ' yet' : ''}.`;
     const note = answer.own ? nothing : `Answers can be wrong.${src.length || shown.size ? ' Tap an entry to check it.' : ''}${nothing ? ` ${nothing}` : ''}`;
     return `${head()}
       <div class="ak-asked"><span class="ak-label">You asked</span><p class="ak-q${asked.length ? ' has-tags' : ''}">${tiled(answer.question, asked)}</p></div>
       ${answer.text ? `<div class="ak-answer">${answerHtml(String(answer.text), answer.marks || [])}</div>` : ''}
       ${src.length ? `<section class="ak-from" aria-label="Read from"><h3 class="ak-label">Read from</h3><div class="ak-chips">${src.join('')}</div></section>` : ''}
-      ${changes}
+      ${changes}${tie}
       ${note ? `<p class="ak-note">${note}</p>` : ''}
       ${typeof AskLog !== 'undefined' ? AskLog.button(answer.logId) : ''}
       <div class="ak-grow"></div>
@@ -822,12 +978,18 @@ const AskBox = (() => {
       // v48.10: capitals, whatever the model wrote (140). The log keeps the reply as it came.
       const words = typeof AskWords !== 'undefined' ? AskWords : { tidy: v => v, proposal: v => v };
       const offered = withHidden((Array.isArray(res.proposals) ? res.proposals : []).map(p => words.proposal(p, ctx.entries)), q, linked);
-      const changes = suggested(offered, sent, notes, { q, linked });
+      // v48.15: what the words plainly say comes before what the model made of them.
+      const facts = saidOf({ q, linked });
+      const put = withSaid(offered, facts, notes);
+      const changes = suggested(put, sent, notes, { q, linked });
+      const dropped = Array.isArray(res.debug?.dropped) ? res.debug.dropped.map(d => d && d.item) : [];
+      const tie = changes.length ? null : openTie({ q, linked }, facts, [...put, ...dropped].some(p => p && isTieField(p.field)));
       const said = words.tidy(String(res.answer || ''), ctx.entries);
-      const own = instead(said, q, linked, { ...res, proposals: offered }, changes);
+      const own = instead(said, q, linked, { ...res, proposals: put }, changes, tie);
+      if (tie) notes.push({ offered: 'their tie, to open', line: tie.line });
       if (logId) AskLog.finish(logId, res, notes, changes, own);
       const text = own == null ? said : own;
-      answer = { question: q, asked: marks, chips: mine.chips, text, own: own != null, marks: own == null ? named(text, ctx.entries) : [], used: own == null && Array.isArray(res.used) ? res.used : [], changes, logId };
+      answer = { question: q, asked: marks, chips: mine.chips, text, own: own != null, marks: own == null ? named(text, ctx.entries) : [], used: own == null && Array.isArray(res.used) ? res.used : [], changes, tie, logId };
       mine = null;
       draft = blank();
       try { localStorage.setItem(LAST_KEY, String(Date.now())); } catch (e) { /* private mode */ }
@@ -970,12 +1132,12 @@ const AskBox = (() => {
   if (typeof DesktopShell !== 'undefined' && typeof DesktopShell.after === 'function') DesktopShell.after(paintButtons);
   if (typeof Render !== 'undefined' && typeof Render.all === 'function') {
     const all = Render.all.bind(Render);
-    Render.all = function(...a) { const out = all(...a); index = null; paintButtons(); return out; };
+    Render.all = function(...a) { const out = all(...a); index = null; if (open && answer && answer.tie) paint(); else paintButtons(); return out; };
   }
   window.addEventListener('resize', () => { if (open) document.body.classList.toggle('ask-open', true); });
   setTimeout(paintButtons, 0);
 
-  return { named, answerHtml, fresh: () => { index = null; }, toggle, show, close, ask, stop, again, sendChange, leaveChange, edit, blurQ, paste, pick, choose, leave, key, find, search, findKey, link, unlink, tryAsk, openEntry, recheck, unlock, shareIt,
+  return { named, answerHtml, fresh: () => { index = null; }, toggle, show, close, ask, stop, again, sendChange, leaveChange, openTie: openTheirTie, edit, blurQ, paste, pick, choose, leave, key, find, search, findKey, link, unlink, tryAsk, openEntry, recheck, unlock, shareIt,
     isOpen: () => open, view: () => sheet().dataset.view || '', _targets: targets,
     _spot: (text, done = true) => { index = null; return spot(text, done).map(sp => ({ typed: sp.typed, exact: sp.exact, entry: spanRef(sp).name, others: sp.cands.length - 1 })); } };
 })();
