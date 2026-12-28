@@ -66,7 +66,8 @@ const AskLog = (() => {
     save();
     return id;
   }
-  function finish(id, res, notes, kept) {
+  // `shown` (v48.14): what the box said instead of the model's answer; null when it showed the answer.
+  function finish(id, res, notes, kept, shown = null) {
     const x = find(id); if (!x) return;
     x.ms = Math.round(performance.now() - (x.t0 || performance.now()));
     x.outcome = 'answered';
@@ -74,6 +75,7 @@ const AskLog = (() => {
     x.reply = reply;
     x.debug = debug || 'none (the bridge is older than 2.6.0, or sent no notes)';
     x.proposals = notes || [];
+    if (shown != null) x.shownInstead = shown || '(the answer was left out: the cards say it)';
     x.cards = (kept || []).map(k => ({ type: k.c.type, id: k.c.id, field: k.c.field, mode: k.c.mode, before: k.c.before, after: k.c.after, why: k.why }));
     save();
   }

@@ -74,6 +74,32 @@
     const hit = (state.locations || []).find(l => !l.secret && [l.name, ...(l.aliases || [])].some(n => str(n).trim().toLowerCase() === want));
     return hit ? hit.name : '';
   };
+  // Someone aboard has the ship's name as their location.
+  const shipName = v => {
+    const want = str(v).trim().toLowerCase().replace(/^the /, '');
+    const hit = want && (state.ships || []).find(x => !x.secret && str(x.name).trim().toLowerCase().replace(/^the /, '') === want);
+    return hit ? hit.name : '';
+  };
+  const whereabouts = (type, v) => placeName(v) || (type === 'npc' ? shipName(v) : '');
+  // v48.14, Alex: "It should also ask to create a codex entry if it doesn't know where something is."
+  // Can a place of this name be added with the change that names it? { name }, { why }, or null.
+  // A secret with that name reads as not there, except to somebody who can see it anyway.
+  function newPlace(name) {
+    const n = str(name).trim().slice(0, 80), key = n.toLowerCase();
+    if (n.length < 2) return null;
+    // Not a chart, a quest or a handout: those share names with places.
+    const rows = ['location', 'npc', 'player', 'pc', 'ship', 'org', 'god'].flatMap(t => (CodexEntries.records(t) || []).filter(r => [nameOf(t, r), ...(r.aliases || [])].some(x => str(x).trim().toLowerCase() === key)));
+    if (rows.some(r => r.secret !== true)) return null;
+    if (rows.some(r => Utils.canViewSecret(r))) return { why: `${n} is a secret entry, and the Ask box leaves those alone. Make that change on the entry itself.` };
+    return { name: n };
+  }
+  const adding = c => (c && c.adds && !placeName(c.adds) ? c.adds : '');
+  function addPlace(name) {
+    if (!name || placeName(name)) return '';
+    state.locations = state.locations || [];
+    state.locations.push({ id: Utils.uid('loc'), name, kind: '', region: '', summary: '', imageUrl: '', imagePath: '', pinned: false, pinOnly: false, gallery: [], secret: false, visible: true, secretKnownBy: [], updatedAt: new Date().toISOString(), updatedBy: myName() });
+    return name;
+  }
 
   // --- relationships, memberships, new entries (v47.6) -----------------------------------
   const R = () => (typeof CodexRelations !== 'undefined' ? CodexRelations : null);
@@ -171,7 +197,7 @@
     if (!t || t.secret === true || isDmRow(ref.type, t) || keyOf(ref) === keyOf({ type: ch.type, id: src.id })) return null;
     if (!CodexEntries.visible(ref.type, t)) return null;
     const source = { type: ch.type, id: String(src.id) }, target = { type: ref.type, id: String(t.id) };
-    if (alreadyRelated(source, role, target)) return null;
+    if (alreadyRelated(source, role, target)) { if (notes) notes.push('already recorded'); return null; }
     const rel = R();
     if (ch.type !== 'god' && rel && rel.contradiction && rel.contradiction(source, role, target)) return null;
     return { type: ch.type, id: source.id, field: `relation:${role}`, target, before: holder(ch.type, src, role), after: nameOf(ref.type, t), mode: 'relate' };
@@ -191,12 +217,13 @@
       const v = str(ch.fields[k]).trim();
       if (!v) return;
       if (kind === 'text') fields[k] = v.slice(0, k === 'notes' ? 2000 : 120);
-      else if (kind === 'place') { const pl = placeName(v); if (pl) fields[k] = pl; }
+      else if (kind === 'place') { const pl = whereabouts(ch.type, v) || (ch.adds && newPlace(ch.adds)?.name) || ''; if (pl) fields[k] = pl; }
       else { const hit = (listFor(kind) || []).find(o => o.toLowerCase() === v.toLowerCase()); if (hit) fields[k] = hit; }
     });
     const name = fields[spec.name];
     if (!name || taken(ch.type, name)) return null;
-    return { type: ch.type, id: 'new', field: 'new', fields, before: '', after: name, mode: 'create' };
+    const adds = ch.adds && fields.location === ch.adds ? { adds: ch.adds } : {};
+    return { type: ch.type, id: 'new', field: 'new', fields, before: '', after: name, mode: 'create', ...adds };
   }
   const labelOf = c => isTie(c) ? 'Tie' : c.mode === 'relate' ? (roleDef(c.type, roleOf(c.field))?.label || 'Relationship')
     : c.mode === 'create' ? `New ${NEW[c.type]?.noun || 'entry'}` : (spec(c.type, c.field)?.label || c.field);
@@ -208,7 +235,7 @@
     const v = str(value).trim();
     if (!v) return null;
     if (s.kind === 'append' || s.kind === 'text') return v.slice(0, 2000);
-    if (s.kind === 'place') return placeName(v) || null;
+    if (s.kind === 'place') return whereabouts(type, v) || null;
     const hit = (listFor(s.kind) || []).find(o => o.toLowerCase() === v.toLowerCase());
     return hit || null;
   }
@@ -227,11 +254,51 @@
     const r = record(ch.type, ch.id);
     if (!r || r.secret === true) return null;
     const s = spec(ch.type, ch.field);
-    const v = valid(ch.type, ch.field, ch.value != null ? ch.value : ch.after);
+    let v = valid(ch.type, ch.field, ch.value != null ? ch.value : ch.after), adds = '';
+    if (s && s.kind === 'place' && v == null && ch.adds) v = adds = newPlace(ch.adds)?.name || null;
     if (!s || v == null) return null;
+    if (s.kind === 'append' && !(v = unsaid(r[ch.field], v))) return null;
     const c = { type: ch.type, id: String(r.id), field: ch.field, before: current(r, { field: ch.field }), after: v, mode: s.kind === 'append' ? 'append' : 'set' };
     if (c.mode === 'set' && c.after === c.before) return null;
+    if (adds) c.adds = adds;
     return c;
+  }
+  // v48.14: told to send one line, the model sends the whole notes with the line at the end, and
+  // everything before it was added a second time. Only the sentences the notes don't have are kept.
+  const flat = s => ` ${str(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
+  function unsaid(now, add) {
+    if (typeof TidyNotes === 'undefined') return add;
+    const seen = typeof AskContext !== 'undefined' ? AskContext.scrub(now) : '';   // as the model read them
+    const have = flat(now) + flat(seen);
+    const parts = TidyNotes.split(add);
+    const gone = new Set(parts.map((p, i) => (have.includes(flat(p.raw)) ? i : -1)).filter(i => i >= 0));
+    return gone.size ? TidyNotes.without(parts, gone) : add;
+  }
+  // v48.14: why a change can't be made, for whoever asked; '' when there is nothing useful to say.
+  // A name the model was not given reads the same whether it is a secret or not there at all.
+  function whyNot(ch) {
+    if (!ch || str(ch.id) === 'new') return '';
+    const r = record(ch.type, ch.id);
+    if (!r || r.secret === true || prepare(ch)) return '';
+    if (roleOf(ch.field) || feelOf(ch.field)) {
+      const notes = [];
+      prepareRelate(ch, notes);
+      const why = notes[0] || '';
+      return why === 'already recorded' ? 'That’s already recorded.'
+        : /theirs/.test(why) ? `${why[0].toUpperCase()}${why.slice(1).replace(/'/g, '’')}.`
+        : why === 'they already have the opposite tie' ? 'They already have the opposite tie.' : '';
+    }
+    const s = spec(ch.type, ch.field);
+    if (!s) return '';
+    const label = s.label.toLowerCase(), name = nameOf(ch.type, r);
+    const its = isPerson(ch.type) ? `${name}’s ${label}` : `The ${label} of ${name}`;
+    const v = valid(ch.type, ch.field, ch.value);
+    if (s.kind === 'append') return v ? `${its} already say${label.endsWith('s') ? '' : 's'} that.` : '';
+    if (v == null) {
+      return s.kind === 'place' ? newPlace(ch.value)?.why || 'The Ask box doesn’t know that place. If it isn’t in the Codex yet, add it first, then ask again.'
+        : listFor(s.kind) ? `${s.label} has to be one of these: ${listFor(s.kind).join(', ')}.` : '';
+    }
+    return v === current(r, { field: ch.field }) ? `${its} is already ${v}.` : '';
   }
   function prepareAll(changes) {
     const clean = [];
@@ -437,7 +504,7 @@
     form.call(Forms);
     // After the form's own open (which may close the page underneath, clearing a marker).
     setTimeout(() => {
-      creating = { p, type: c.type, ids };
+      creating = { p, type: c.type, ids, adds: c.adds || '' };
       Object.keys(sp.fields).forEach(k => {
         const el = document.getElementById(sp.fields[k][2]);
         if (!el || !c.fields[k]) return;
@@ -457,6 +524,8 @@
       const c = creating;
       if (c && CodexEntries.records(c.type).some(r => !c.ids.has(String(r.id)))) {
         creating = null;
+        const made = c.adds && CodexEntries.records(c.type).find(r => !c.ids.has(String(r.id)));
+        if (made && Utils.locationKey(made.location) === Utils.locationKey(c.adds)) addPlace(c.adds);   // the same Undo takes both back
         if (c.p) { decide(c.p); prune(); }
         const out = commit.apply(this, args);
         if (c.p) Promise.resolve(out).then(() => setTimeout(() => page(), 0));
@@ -555,6 +624,7 @@
     const parts = [];
     clean.forEach(c => {
       const r = record(c.type, c.id);
+      if (addPlace(c.adds)) parts.push(`${c.adds} added`);
       r[c.field] = c.mode === 'append' ? appended(r[c.field], c.after) : c.after;
       if (c.type === 'quest' && c.field === 'status') r.completedDay = c.after === 'Completed' ? (r.completedDay || state.campaign.currentDay) : '';
       r.updatedAt = new Date().toISOString();
@@ -565,7 +635,7 @@
     return p;
   }
   window.PendingChanges = {
-    add, direct, prepare, changeable, changeHtml: c => changeHtml(c, c.mode === 'create' ? null : record(c.type, c.id)), spec, labelOf, NEW, nameOf: (type, r) => nameOf(type, r), when, firstName,
+    add, direct, prepare, whyNot, newPlace, adding, placeName, changeable, changeHtml: c => changeHtml(c, c.mode === 'create' ? null : record(c.type, c.id)), spec, labelOf, NEW, nameOf: (type, r) => nameOf(type, r), when, firstName,
     page, dmRow, waiting, all, valid, summary,
     count: () => (canDecide() ? waiting().length : 0),
     mine: () => { const r = me(); return r ? all().filter(p => String(p.by) === String(r.id) && alive(p)) : []; },

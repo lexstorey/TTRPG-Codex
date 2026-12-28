@@ -495,19 +495,55 @@ const AskBox = (() => {
   // Only a proposal for an entry that was sent, a field PendingChanges allows and a valid
   // value is shown; everything else is dropped without a word.
   const FIELD_ALIAS = { role: 'job', job: 'job', note: 'notes', notes: 'notes', attitude: 'attitude', status: 'status', location: 'location', favour: 'favour', favor: 'favour' };
-  function suggested(list, sent, notes = []) {
+  // v48.14: `asked` is { q, linked }. "Mira is furious with us" came back as how Mira feels about one
+  // player who happened to be sent: us, with nobody named, is the party, so it is her attitude.
+  const US = /\b(?:us|we|our|the party)\b/i;
+  const isNamed = (asked, key) => (asked.linked || []).some(l => `${l.type}:${l.id}` === key);
+  function aboutUs(p, asked) {
+    const m = p && typeof p === 'object' && String(p.type) === 'npc' && String(p.field || '').match(/^feels:\s*(.+)$/i);
+    const to = String(p?.value || '').trim();
+    return m && /^player:/.test(to) && US.test(asked.q || '') && !isNamed(asked, to) ? { ...p, field: 'attitude', value: m[1] } : p;
+  }
+  // v48.14: the place a change names, when the Codex hasn't one: as it was typed, never a name the
+  // model came up with. What the model was sent as "someone" is put back, so that a secret place
+  // and one that isn't there read the same here.
+  const VAGUE = /^(?:an?|another|some|his|her|its|their|our|my|your|this|that|these|those|there|here|home|away|nowhere|somewhere|elsewhere|us|me|him|them|it)\b/i;
+  const hiddenIn = q => (typeof AskContext !== 'undefined' && AskContext.hiddenIn ? AskContext.hiddenIn(q || '') : []);
+  function typedPlace(value, q) {
+    const v = String(value || '').trim();
+    const hidden = hiddenIn(q);
+    let name = '';
+    if (/^someone$/i.test(v)) name = hidden[hidden.length - 1] || '';
+    else if (v) {
+      const m = String(q || '').match(new RegExp(`(?:^|[^\\p{L}\\p{N}])(${v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/['’]/g, "['’]").replace(/\s+/g, '\\s+')})(?=$|[^\\p{L}\\p{N}])`, 'iu'));
+      name = m ? m[1].replace(/\s+/g, ' ') : '';
+    }
+    if (!name || VAGUE.test(name)) return '';
+    const up = w => w.charAt(0).toUpperCase() + w.slice(1);
+    return up(name === name.toLowerCase() ? name.split(' ').map(w => (/^(?:of|the|and|in|on|at|to|a|an|de|la)$/.test(w) ? w : up(w))).join(' ') : name);
+  }
+  // Told "Pell moved to someone", the model may offer nothing where it would have offered a real name.
+  function withHidden(list, q, linked) {
+    const places = new Set((state.locations || []).filter(l => l.secret).flatMap(l => [l.name, ...(l.aliases || [])]).map(n => String(n || '').trim().toLowerCase()));
+    const who = (linked || []).filter(l => l.type === 'npc' || l.type === 'quest');
+    const there = hiddenIn(q).some(n => places.has(n.toLowerCase()));
+    if (!there || who.length !== 1 || !AskWords.asksChange(q) || list.some(p => String(p?.field || '').toLowerCase() === 'location')) return list;
+    return [...list, { type: who[0].type, id: who[0].id, field: 'location', value: 'someone', why: '' }];
+  }
+  function suggested(list, sent, notes = [], asked = {}) {
     if (typeof PendingChanges === 'undefined' || !Array.isArray(list)) return [];
     const out = [];
     // v47.7: why each proposal was kept or dropped, for 136's log.
     const drop = (p, why) => { notes.push({ proposal: p, kept: false, why }); };
-    list.slice(0, 10).forEach(p => {
+    const said = [asked.q, ...(asked.linked || []).map(l => l.name), ...(hiddenIn(asked.q).length ? ['someone'] : [])];
+    list.slice(0, 10).map(p => aboutUs(p, asked)).forEach(p => {
       if (!p || typeof p !== 'object') return drop(p, 'not an object');
       const raw = String(p.field || '').trim();
       let c = null;
       const whyNot = [];
       if (String(p.id) === 'new') {
         // v47.6: a new quest or person; nothing about it was sent, so it can't name a secret by id.
-        c = PendingChanges.prepare({ type: String(p.type), id: 'new', fields: p.fields });
+        c = PendingChanges.prepare({ type: String(p.type), id: 'new', fields: p.fields, adds: typedPlace(p.fields?.location, asked.q) });
       } else {
         if (!sent.has(`${p.type}:${p.id}`)) return drop(p, `${p.type}:${p.id} was not sent`);
         if (/^(relation|feels):/i.test(raw)) {
@@ -518,18 +554,51 @@ const AskBox = (() => {
         } else {
           const field = FIELD_ALIAS[raw.toLowerCase()];
           if (!field) return drop(p, `"${raw}" is not a field that can be changed`);
-          c = PendingChanges.prepare({ type: String(p.type), id: String(p.id), field, value: p.value });
+          c = PendingChanges.prepare({ type: String(p.type), id: String(p.id), field, value: p.value, adds: field === 'location' ? typedPlace(p.value, asked.q) : '' });
         }
       }
       if (!c) return drop(p, whyNot[0] || 'PendingChanges.prepare refused it (an unknown value or place, a secret, already true, or a contradiction)');
       if (c.tie && out.some(x => x.c.tie && x.c.tie.sig === c.tie.sig)) return drop(p, 'the same tie, said from the other side');
       if (out.some(x => x.c.type === c.type && x.c.id === c.id && x.c.field === c.field && x.c.after === c.after)) return drop(p, 'the same change twice');
       notes.push({ proposal: p, kept: true, as: { type: c.type, id: c.id, field: c.field, mode: c.mode, before: c.before, after: c.after } });
-      out.push({ c, why: String(p.why || '').trim().slice(0, 200), state: 'new' });
+      // v48.14: a reason that only says the request again isn't one.
+      const why = String(p.why || '').trim().slice(0, 200);
+      const again = typeof AskWords !== 'undefined' && AskWords.repeats && (/\b(?:question|asked|asks|asker|request(?:s|ed)?)\b/i.test(why)
+        || AskWords.repeats(why, [...said, PendingChanges.labelOf(c), c.id === 'new' ? '' : PendingChanges.nameOf(c.type, CodexEntries.get(c.type, c.id)), c.before, c.after]));
+      out.push({ c, why: again ? '' : why, state: 'new' });
     });
-    return out;
+    // Asked about Brin, it also offered two people nobody mentioned a tie. A tie between two others
+    // is left out when there is a change to somebody who was named.
+    const ends = x => [`${x.c.type}:${x.c.id}`, ...(x.c.target ? [`${x.c.target.type}:${x.c.target.id}`] : [])];
+    const about = x => ends(x).some(k => isNamed(asked, k));
+    if (!out.some(about)) return out;
+    return out.filter(x => {
+      if (x.c.mode !== 'relate' || about(x)) return true;
+      const n = notes.find(y => y.kept && y.as.type === x.c.type && y.as.id === x.c.id && y.as.field === x.c.field && y.as.after === x.c.after);
+      if (n) { n.kept = false; n.why = 'neither of them was named, and another change is to somebody who was'; delete n.as; }
+      return false;
+    });
+  }
+  // v48.14: what the box says when a change was asked for. The model is told not to say it was made
+  // and does anyway, so an answer that only says so is left out: the cards say it, or why not is.
+  // null: show the answer. '': the cards are the answer.
+  const CANT = 'The Ask box couldn’t turn that into a change. Name the entry and what it should be now, or edit the entry yourself.';
+  function instead(text, q, linked, res, changes) {
+    if (typeof AskWords === 'undefined' || !AskWords.asksChange || !AskWords.asksChange(q)) return null;
+    const offered = Array.isArray(res.proposals) ? res.proposals : [];
+    const tried = offered.length || (Array.isArray(res.debug?.dropped) && res.debug.dropped.some(d => d && d.dropped === 'proposal'));
+    const names = [...linked.map(l => l.name), ...(hiddenIn(q).length ? ['someone'] : [])];
+    const told = tried || AskWords.ordered(q) ? AskWords.claims(text, q, names)
+      : q.trim().split(/\s+/).length > 2 && AskWords.repeats(text, [q, ...names]);
+    if (changes.length) return told ? '' : null;
+    const why = offered.map(p => aboutUs(p, { q, linked })).map(p => {
+      const field = String(p?.field || ''), at = FIELD_ALIAS[field.toLowerCase()];
+      return PendingChanges.whyNot({ ...p, field: /^(relation|feels):/i.test(field) ? field : at, value: at === 'location' ? typedPlace(p.value, q) || p.value : p.value });
+    }).find(Boolean);
+    return why || (told ? CANT : null);
   }
   function changeCard(x, i) {
+    const adds = x.state === 'new' ? PendingChanges.adding(x.c) : '';
     const isNew = x.c.mode === 'create';
     const isTie = !!x.c.tie;
     const r = isNew ? null : CodexEntries.get(x.c.type, x.c.id);
@@ -544,16 +613,18 @@ const AskBox = (() => {
       : x.c.mode === 'relate' && !x.c.before
       ? `<div class="ak-swap"><span class="ak-arrow" aria-label="adds">+</span><span class="ak-new">${esc(x.c.after)}</span></div>`
       : `<div class="ak-swap"><span class="ak-old">${esc(x.c.before || 'not set')}</span><span class="ak-arrow" aria-label="becomes">→</span><span class="ak-new">${esc(x.c.after)}</span></div>`;
-    const foot = x.state === 'done' ? `<p class="ak-sent" role="status">${icon('check', 16)}Changed, like any edit, with Undo.</p>`
+    const place = x.state === 'done' && x.c.adds ? (state.locations || []).find(l => !l.secret && l.name === x.c.adds) : null;
+    const foot = x.state === 'done' ? `<p class="ak-sent" role="status">${icon('check', 16)}Changed, like any edit, with Undo.</p>${place ? `<div class="ak-change-acts"><button type="button" class="ak-quiet ak-open" onclick="AskBox.openEntry('location', ${arg(place.id)})">Open ${esc(place.name)}</button></div>` : ''}`
       : x.state === 'opened' ? `<p class="ak-sent" role="status">${icon('check', 16)}The editor is open, filled in. Save it to add the ${esc(sp ? sp.noun : 'entry')}.</p>`
       : x.state === 'gone' ? `<p class="ak-sent is-gone" role="status">That can’t be changed any more. Someone may have changed it already.</p>`
-      : `<div class="ak-change-acts"><button type="button" class="ak-send" onclick="AskBox.sendChange(${i})">Make the change</button><button type="button" class="ak-quiet" onclick="AskBox.leaveChange(${i})">Leave it</button></div>`;
+      : `<div class="ak-change-acts"><button type="button" class="ak-send" onclick="AskBox.sendChange(${i})">${adds && !isNew ? 'Make both changes' : 'Make the change'}</button><button type="button" class="ak-quiet" onclick="AskBox.leaveChange(${i})">Leave it</button></div>`;
     if (isTie) {
       const together = x.c.tie.group && x.state === 'new' ? '<p class="ak-hint">The tag and the tie are made together.</p>' : '';
       return `<section class="ak-change is-tie" aria-label="Suggested tie">${PendingChanges.changeHtml(x.c)}${x.why && !x.c.tie.line ? `<p class="ak-why">${esc(x.why)}</p>` : ''}${foot}${together}</section>`;
     }
     return `<section class="ak-change" aria-label="Suggested change"><h3 class="ak-label">Suggested change</h3>
       <b class="ak-change-what">${isNew ? `${esc(label)}: ${esc(name)}` : `${esc(name)} · ${esc(label)}`}</b>${what}
+      ${adds ? `<p class="ak-hint ak-adds">${esc(adds)} isn’t in the Codex yet. ${isNew ? 'Saving' : 'This'} adds it too.</p>` : ''}
       ${x.why ? `<p class="ak-why">${esc(x.why)}</p>` : ''}${foot}</section>`;
   }
   function answered() {
@@ -563,12 +634,15 @@ const AskBox = (() => {
     const asked = answer.asked || [];
     const changes = (answer.changes || []).map((x, i) => (x.state === 'left' ? '' : changeCard(x, i))).join('');
     const changed = (answer.changes || []).some(x => x.state === 'done');
+    const waiting = (answer.changes || []).some(x => x.state === 'new' || x.state === 'busy');
+    const nothing = changed ? '' : `Nothing has been changed${waiting && answer.own ? ' yet' : ''}.`;
+    const note = answer.own ? nothing : `Answers can be wrong.${src.length || shown.size ? ' Tap an entry to check it.' : ''}${nothing ? ` ${nothing}` : ''}`;
     return `${head()}
       <div class="ak-asked"><span class="ak-label">You asked</span><p class="ak-q${asked.length ? ' has-tags' : ''}">${tiled(answer.question, asked)}</p></div>
-      <div class="ak-answer">${answerHtml(String(answer.text || ''), answer.marks || [])}</div>
+      ${answer.text ? `<div class="ak-answer">${answerHtml(String(answer.text), answer.marks || [])}</div>` : ''}
       ${src.length ? `<section class="ak-from" aria-label="Read from"><h3 class="ak-label">Read from</h3><div class="ak-chips">${src.join('')}</div></section>` : ''}
       ${changes}
-      <p class="ak-note">Answers can be wrong.${src.length || shown.size ? ' Tap an entry to check it.' : ''}${changed ? '' : ' Nothing has been changed.'}</p>
+      ${note ? `<p class="ak-note">${note}</p>` : ''}
       ${typeof AskLog !== 'undefined' ? AskLog.button(answer.logId) : ''}
       <div class="ak-grow"></div>
       <button type="button" class="ak-ask" onclick="AskBox.again()">${icon('sparkles', 18)}Ask something else</button>`;
@@ -747,10 +821,13 @@ const AskBox = (() => {
       const notes = [];
       // v48.10: capitals, whatever the model wrote (140). The log keeps the reply as it came.
       const words = typeof AskWords !== 'undefined' ? AskWords : { tidy: v => v, proposal: v => v };
-      const changes = suggested((Array.isArray(res.proposals) ? res.proposals : []).map(p => words.proposal(p, ctx.entries)), sent, notes);
-      if (logId) AskLog.finish(logId, res, notes, changes);
-      const text = words.tidy(String(res.answer || ''), ctx.entries);
-      answer = { question: q, asked: marks, chips: mine.chips, text, marks: named(text, ctx.entries), used: Array.isArray(res.used) ? res.used : [], changes, logId };
+      const offered = withHidden((Array.isArray(res.proposals) ? res.proposals : []).map(p => words.proposal(p, ctx.entries)), q, linked);
+      const changes = suggested(offered, sent, notes, { q, linked });
+      const said = words.tidy(String(res.answer || ''), ctx.entries);
+      const own = instead(said, q, linked, { ...res, proposals: offered }, changes);
+      if (logId) AskLog.finish(logId, res, notes, changes, own);
+      const text = own == null ? said : own;
+      answer = { question: q, asked: marks, chips: mine.chips, text, own: own != null, marks: own == null ? named(text, ctx.entries) : [], used: own == null && Array.isArray(res.used) ? res.used : [], changes, logId };
       mine = null;
       draft = blank();
       try { localStorage.setItem(LAST_KEY, String(Date.now())); } catch (e) { /* private mode */ }
@@ -774,7 +851,7 @@ const AskBox = (() => {
   async function sendChange(i) {
     const x = answer && answer.changes && answer.changes[i];
     if (!x || x.state !== 'new' || typeof PendingChanges === 'undefined') return;
-    const req = { request: x.why || answer.question, changes: [{ type: x.c.type, id: x.c.id, field: x.c.field, value: x.c.after, target: x.c.target, fields: x.c.fields, tie: x.c.tie }] };
+    const req = { request: AskContext.scrub(x.why || answer.question), changes: [{ adds: x.c.adds, type: x.c.type, id: x.c.id, field: x.c.field, value: x.c.after, target: x.c.target, fields: x.c.fields, tie: x.c.tie }] };
     // v48.0 (Alex, 2026-12-28: "Don't need to send to dm. Whole point of this app is that the players
     // and the DM can edit entries"): whoever asked makes the change, with Undo, like any edit.
     x.state = 'busy';

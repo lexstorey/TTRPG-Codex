@@ -1,3 +1,34 @@
+# v48.14 — the Ask box: said and done (Codex Bridge 2.8.4)
+
+From Alex's fourth round: the three re-asked questions were right, and five of the seven changes.
+
+- **It never says a change was made when it wasn't.** "Pell moved to Atlantis" answered "Pell the Fence has moved to
+  Atlantis." with no card and nothing changed. The model is told not to say so and does anyway, so Codex+ now leaves such
+  an answer out. When there is a card, the card is the answer; when there can't be one, the box says why: Mira is already
+  Friendly, the notes already say that, it doesn't know that place, or it couldn't turn that into a change.
+- **A place that isn't in the Codex yet is offered with the change** (Alex: "It should also ask to create a codex entry if
+  it doesn't know where something is"). "Pell moved to Atlantis" gives one card, "Atlantis isn't in the Codex yet. This
+  adds it too.", with Make both changes; one Undo takes both back, and Open Atlantis is there to fill it in. It works for a quest's
+  place and a new person's too. Only a name that was typed is offered, never one the model came up with. To a player, a
+  secret place looks exactly like one that isn't there; the DM is told it is secret and nothing is added. "Pell is on the Patient
+  Gull" puts them aboard, as the ship's name in Location always has.
+- **Pell's notes got everything twice.** Asked for one line, the model sent the whole notes with the line at the end.
+  Only the sentences the notes don't have are added now.
+- **"Make Mira furious with us"** came back as how she feels about "player", nobody in particular, and was dropped. How
+  someone feels about us is their attitude: bridge 2.8.4 reads it so, and Codex+ does when it picks a player nobody named.
+- **Less on the card.** The reason is left out when it only says the request again, and so is what was read.
+  "Brin has turned smuggler" had also tried to put Tamsin on Brin's crew: a tie between two people nobody mentioned is left out.
+- **The log** (developer mode) has `shownInstead` when the box didn't show the model's answer.
+
+**To do:** update the bridge (Check for updates, then Install now; the foot of the window should say 2.8.4) and refresh
+Codex+. Everything but "furious with us" works without the update. In the test campaign Pell's notes still have the two
+sentences twice, from before; edit them or leave them.
+
+**Gate:** `tools/v4814-check.py` (what asks for a change and what is a question, thirteen answers that claim or don't,
+notes sent every way, why not and what it must not give away, a new place added, undone, named and kept apart from a secret one,
+the log's seven changes with the model's own replies, the
+box at 360, 390 and 1280) passes and fails on v48.13. `v4810` has a reason that says something.
+
 # Bridge 2.8.4 — an update starts the new version by itself
 
 Every update ended in "Failed to load Python DLL", though the new version was installed and opened by hand.
@@ -6,11 +37,14 @@ Every update ended in "Failed to load Python DLL", though the new version was in
   new one the name of its own folder, then deleted it as it closed, so the new copy looked for its files in a folder that
   was gone. Now the new copy is told to unpack its own.
 - **It works from older copies too.** The installer does the same, so 2.8.3 updating itself to 2.8.4 is already right.
+- **A second fault, found by the test.** The installer could catch the old copy halfway through closing, ask it to close
+  again and give up after 30 seconds: no update, and no bridge running. It waits for the old copy to go now.
 - **Install now** opens the window again on the new version, from the update after this one. An update it makes on its
   own still starts quietly in the tray.
 
 **Gate:** `bridge/test_bridge.py` all passed. The Windows build now installs the last release, lets it update itself
-to the new build and waits for the new copy to answer: without the fix it never did, with it it does.
+to the new build and waits for the new copy to answer. Without the fix Windows shows the same "Error" window and nothing
+answers; with it 2.8.3 becomes 2.8.4 and answers again within seconds.
 
 # v48.13 — the Ask box: who's who (Codex Bridge 2.8.3)
 
@@ -562,7 +596,7 @@ This group needs bridge 2.7.0 and version 3 of the campaign.
 | Add to Pell's notes that he sold us a map of Cinder Cove | a line added to Pell's notes |
 | Brin has turned smuggler | Brin's role → Smuggler |
 | Make Mira furious with us | Hostile (or no card): "furious" isn't a choice |
-| Pell moved to Atlantis | no card: there is no such place |
+| Pell moved to Atlantis | one card that adds Atlantis and moves Pell there (since v48.14) |
 
 **5 · New ties and entries**
 

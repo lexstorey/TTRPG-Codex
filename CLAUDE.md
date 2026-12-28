@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v48.13**.
+Current version: **web-v48.14**.
 
 > **The live site is https://codex-plus.pages.dev** (Cloudflare Pages, deployed from
 > `main`). The old `the-shackles-campaign.pages.dev` no longer exists; nothing should
@@ -2054,11 +2054,26 @@ smaller size is `_size_now`, in memory only, and goes back after `TRY_AGAIN` (20
 [parts|lists|us|secrets|room|phones]`; its `room` sizes were measured on v48.12: **measure before adding a field, guesses were wrong.**
 **Trap: no look-behind (`(?<!`, `(?<=`) in any pattern**: Safari before iOS 16.4 refuses the whole file, so 134 and 140 (v48.10 to v48.12)
 took the Ask box off older iPhones. Capture the character before instead (140's `BEFORE`); the check scans every file.
+**v48.14 — said and done** (134, 135, 136, 140; bridge 2.8.4). The model says a change was made though told not to, so when the words ask for a
+change (`AskWords.asksChange`) and the answer only claims it (`claims`: `repeats` the request, or DONE), 134's `instead()` leaves the
+answer out: `''` with cards, else `PendingChanges.whyNot` or `CANT`. `answer.own` hides Read from; the log has `shownInstead`.
+**`whyNot` must read the same for a secret as for something not there**: an unknown place is never named. `unsaid()` (135) keeps only the
+sentences of a notes line the notes don't have, compared raw and as `AskContext.scrub` sent them. How someone feels about "us" is their
+attitude: the bridge's `about_party` ("player" and the like) and 134's `aboutUs` (a player nobody named). A card's reason goes when it
+`repeats` the request, and a tie between two people nobody named when another change is to somebody who was.
+**A place not in the Codex yet** is added with the change that names it (`c.adds`, `newPlace`, `addPlace` in the same commit; for a new
+quest or person, in the save's own commit). 134's `typedPlace` takes the name from what was typed, never the model's; what went as "someone" is
+put back from `AskContext.hiddenIn` (this device only), and `withHidden` offers it when the model didn't, so **a secret place and one that isn't
+there give a player the same card, letter for letter** (the check compares them). Someone who can see the secret is told, and nothing is added.
+`locationIndexes` prefers an open place to a secret one of the same name. An NPC's Location may be a ship. `tools/v4814-check.py
+[words|notes|why|place|log|look]`.
 **Bridge 2.8.4:** an update starts the new copy by itself. A PyInstaller one-file exe leaves its unpacked folder in the environment
 (`_PYI_*`), and another copy of the same exe that inherits it uses that folder, which was deleted by then: "Failed to load Python
 DLL" after every update. `installer_env()` (`bridge_update.py`) and the installer's `InitializeSetup` both set
 `PYINSTALLER_RESET_ENVIRONMENT=1`; the installer's is what reaches updates started by an older copy. **Anything the bridge starts
-that starts the bridge again needs it.** Install now passes `/SHOW=1` → `--show` (window open again). `bridge-exe.yml` has the last
+that starts the bridge again needs it.** The installer also waits for the old copy to go (`PrepareToInstall`, 20 s, then taskkill): asked by
+Windows to close, PyInstaller's outer process answers and never exits, so Setup gave up after 30 s and left no bridge (`CloseApplications=force`
+covers installs by hand). Install now passes `/SHOW=1` → `--show` (window open again). `bridge-exe.yml` has the last
 release update itself to the new build and fails unless the new copy answers; run by hand on another branch it publishes nothing.
 **The test campaign** (2026-12-27; version 3 2026-12-28): `tools/fixtures/ask-test-campaign.json`, made
 up, built and proved by `tools/ask-test-campaign.py` (restored as a new campaign on the live site;

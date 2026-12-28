@@ -196,7 +196,7 @@ def box(b):
             fake["bodies"].append(json.loads(route.request.post_data))
             route.fulfill(status=200, headers=h, body=json.dumps({"answer": "old tam is missing. his last known location is gull rock.",
                 "used": [{"type": "npc", "id": "npc-tam"}],
-                "proposals": [{"type": "npc", "id": "npc-tam", "field": "notes", "value": "last seen by brin near gull rock.", "why": "you asked for it."}],
+                "proposals": [{"type": "npc", "id": "npc-tam", "field": "notes", "value": "last seen by brin near gull rock.", "why": "brin saw him from the boat."}],
                 "debug": {"version": "2.8.0", "raw": "{}", "model_ms": 1, "dropped": []}}))
         pg.route("https://bridge.test/**", handle)
         pg.add_init_script("localStorage.setItem('codex-ask-bridge', JSON.stringify({ url: 'https://bridge.test', secret: 'made-up-secret' }))")
@@ -214,7 +214,7 @@ def box(b):
         said = pg.evaluate("() => { const c = document.querySelector('#askSheet .ak-answer').cloneNode(true); c.querySelectorAll('.ak-face').forEach(f => f.remove()); return c.textContent; }")   # names are tiles (v48.12)
         check(f"box: the answer reads with its capitals {width}", "Old Tam is missing. His last known location is Gull Rock." in said, said)
         if tam == "npc-tam":
-            check(f"box: so does a suggested note and its reason {width}", "Last seen by Brin near Gull Rock." in text and "You asked for it." in text, text)
+            check(f"box: so does a suggested note and its reason {width}", "Last seen by Brin near Gull Rock." in text and "Brin saw him from the boat." in text, text)
         log = pg.evaluate("() => AskLog.items().slice(-1)[0]")
         check(f"box: the log keeps the reply as it came {width}", log["reply"]["answer"].startswith("old tam is missing"), log["reply"])
         check(f"box: and only what was sent {width}", [e["id"] for e in log["entries"]] == [e["id"] for e in fake["bodies"][-1]["entries"]], len(log["entries"]))

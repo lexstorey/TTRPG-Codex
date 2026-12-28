@@ -7,6 +7,8 @@
    AskWords.tidy(text, entries)      a capital at the start of each sentence, and names as the
                                      entries write them; the model's ** and # marks go (v48.11)
    AskWords.proposal(p, entries)     the same for the words of a suggested change
+   AskWords.asksChange(q)            something to change, rather than a question (v48.14)
+   AskWords.claims(text, q, names)   the answer only says the change over again, or that it is made
 
    - Names come only from the entries that were sent, so nothing new can appear here.
    - A letter is only ever raised. A capital the model wrote stays.
@@ -178,5 +180,28 @@ const AskWords = (() => {
     return out;
   }
 
-  return { tidy, proposal, _learn: learn };
+  // --- a change asked for (v48.14) ------------------------------------------------------------
+  // The model is told never to say a change was made, and says it anyway: "Pell the Fence has moved
+  // to Atlantis." with nothing changed and no card. 134 leaves such an answer out.
+  const ASKING = /^\W*(?:who|whom|whose|which|what|when|where|why|how|whats|whos|do|does|did|is|are|was|were|am|has|have|had|can|could|will|would|should|shall|may|might|any|anyone|anything|tell|list|name|describe|show|explain|summari[sz]e|remind|find|compare|count)\b/i;
+  const ORDER = /^\W*(?:please\s+)?(?:(?:can|could|would|will)\s+you\s+(?:please\s+)?)?(?:make|set|change|add|move|mark|record|update|rename|put|remove|delete|note|write|create|turn|switch|take|give|log|clear)\b/i;
+  const ordered = q => ORDER.test(str(q));
+  const asksChange = q => ordered(q) || !(/\?["”’)\s]*$/.test(str(q)) || ASKING.test(str(q)));
+  const words = s => str(s).toLowerCase().match(/[\p{L}\p{N}]{4,}/gu) || [];
+  const SAID = new Set(('about also been below campaign change changed check codex entry from have into listed location marked moved note noted notes '
+    + 'party record recorded role said saved says states status suggested suggestion that their them there they this updated were will with would').split(' '));
+  // "moved" and "move", "deleted" and "delete".
+  const alike = (a, b) => { const [s, l] = a.length < b.length ? [a, b] : [b, a]; return l.startsWith(s.slice(0, Math.max(4, s.length - 2))); };
+  // Nothing in it that the question, the names in it and the change itself don't say already.
+  const NOT = /\b(?:not|never|cannot|unable)\b|n[’']t\b|\bno\b(?! longer)/i;   // "I can't delete an entry" is an answer
+  const refuses = (text, q) => NOT.test(str(text)) && !NOT.test(q);
+  function repeats(text, said) {
+    if (refuses(text, said.join(' '))) return false;
+    const have = words(said.join(' '));
+    return words(text).every(w => SAID.has(w) || have.some(h => alike(w, h)));
+  }
+  const DONE = /\b(?:now|no longer|(?:has|have|had|is|are|was|were) (?:been |now )?(?:changed|updated|moved|added|marked|set|recorded|noted|saved|removed|deleted)|changed from|suggested)\b/i;
+  const claims = (text, q, names = []) => repeats(text, [q, ...names]) || (DONE.test(str(text)) && !refuses(text, str(q)));
+
+  return { tidy, proposal, asksChange, ordered, repeats, claims, _learn: learn };
 })();
