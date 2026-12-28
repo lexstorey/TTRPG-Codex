@@ -219,7 +219,7 @@ def secrets(p):
     check("5 a player's note never leads to someone secret", r["player"] == "plain plain", r)
     check("5 nor does the DM's, out of a note everyone reads; a secret person's own can", r["dm"] == "plain add+" and r["own"] == "add+", r)
     check("5 a secret person is in the DM's list alone", "hid" not in r["list"] and "hid" in r["dmlist"], r)
-    check("5 nothing goes onto a tie only the DM sees, or past a hidden link", r["tie"] == ["plain", "plain"] and r["token"] == "plain", r)
+    check("5 a tie only the DM sees is as if it weren't there (v48.7), and nothing goes past a hidden link", r["tie"] == ["add+", "add+"] and r["token"] == "plain", r)
     check("5 your own profile's notes, not another player's", "me" in r["others"] and len([x for x in r["others"] if x not in ("me", "n1")]) == 0 and r["refused"] == [["That note can’t be changed from here."], False], r)
     r = ev("""async () => { __dm(); note('n1', ''); note('hid', 'Hates Bess.'); App.nonDmRoster().forEach(x => { x.notes = ''; }); fresh(); const said = [], c = Actions.commit; Actions.commit = function(l, d) { said.push(l, JSON.stringify(d)); return c.call(this, l, d); }; TidyNotes.open('npc', 'hid'); press('.tn-acts .tie-save'); await __wait(80); Actions.commit = c;
       const t = Ties.between(N('hid'), N('w3')); __as(0); return [said, Ties.forRef(N('w3')).some(x => x.id === t.id), n('hid').notes]; }""")

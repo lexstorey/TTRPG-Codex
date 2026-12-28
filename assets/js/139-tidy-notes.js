@@ -11,8 +11,9 @@
    - A sentence goes whole or stays whole, and goes by default only when nothing would be lost:
      its tag, its feeling, or its words (80 letters at most) are on the tie afterwards. One that is
      too long, that names a place or a ship too, or that several people share waits to be tapped.
-   - Never offered: a sentence about someone secret in a note that isn't, or onto a tie only the DM
-     sees (it would vanish for everyone else); another player's own notes; ties you can't change.
+   - Never offered: a sentence about someone secret in a note that isn't; another player's own notes;
+     ties you can't change. A tie only the DM sees is as if it weren't there, for the DM too: it
+     never says a sentence already, and nothing is moved onto it (v48.7).
    - "Leave it" is remembered on the device until that note changes.
    - The editors' notes box says "Two or three lines is plenty", and past 240 letters offers to
      save and tidy. It never stops anyone typing. */
@@ -80,7 +81,7 @@ const TidyNotes = (() => {
         if (words.length && words.join('').length > 2) { things.add(words.join(' ')); most = Math.max(most, words.length); }
       }));
     } catch (e) { /* only makes it more careful */ }
-    cache = { people, things, most: Math.min(most, 7), ties: new Map(Ties.rows().map(t => [t.id, t])), own: tableWords() };
+    cache = { people, things, most: Math.min(most, 7), ties: new Map(Ties.rows().filter(t => t.secret !== true).map(t => [t.id, t])), own: tableWords() };
     cacheKey = k;
     return cache;
   }
@@ -326,8 +327,8 @@ const TidyNotes = (() => {
       const { found, other } = spot(plain, r ? ref : null, fixed);
       const { shape, facts } = understand(plain, found, r ? ref : null);
       const barred = hidden || facts.some(f => {
-        const them = recOf(f.ref), t = r ? between(ref, f.ref) : null;
-        return !them || (them.secret === true && !secret) || (t && t.secret === true) || (r && !canEdit(ref, f.ref));
+        const them = recOf(f.ref);
+        return !them || (them.secret === true && !secret) || (r && !canEdit(ref, f.ref));
       });
       return { ...p, plain, shape, facts: barred ? [] : facts, named: facts.length > 0, other };
     });
@@ -549,7 +550,7 @@ const TidyNotes = (() => {
   const stamp = r => { r.updatedAt = new Date().toISOString(); r.updatedBy = str(App.currentRosterEntry()?.name) || str(state.settings?.playerName); };
   // The ties and the shorter note together; the caller commits.
   function apply(p) {
-    p.ties.forEach(t => { if (!t.said) Ties.write(t.tie, t.fresh); });
+    p.ties.forEach(t => { if (!t.said) Ties.write(t.tie, t.fresh, t.was.id); });
     const r = recOf(p.ref);
     r[p.field] = p.left;
     stamp(r);

@@ -1,7 +1,7 @@
 /* web-v48.0: ties between people (the "Codex+ ties" canvas; Alex: "it's very clouded with a
    big bunch of things that aren't really being used", then "build part 1").
 
-   One row per pair of people (npc, player, pc) in state.ties:
+   One row per pair of people (npc, player, pc) in state.ties, and one more for what only the DM sees:
      { id: 'tie:<key>|<key>', a: {type,id}, b: {type,id},     a sorts before b, so one row per pair
        tags: { parent: 'a', rival: '=' },                     who holds the word: a, b, ab, or = both ways
        feel: { a: 'Hostile', b: '' },                         a's feeling about b, and b's about a
@@ -17,6 +17,10 @@
      them all into state.ties in that same commit (absorb). Nothing is written at load.
      A role with no starter word (guardian, cousin …) keeps its own (OLD), shown, not offered.
    - A secret tie is the DM's alone; a tie to a secret entry shows only to who can see it.
+     v48.7: it has a row of its own (id + '|dm') beside the one everyone sees, so a player's tie
+     for the same two never replaces it, and nothing a player does or reads says it is there.
+     Before, a pair had one row: rows() and mergeStates read those as the DM's (slotted), and the
+     next save writes them that way.
      AskContext (133) reads Ties.sentences(), which leaves both out for everyone.
    - 63's CodexRelations stays for ships, organisations and quests. Between people its facts(),
      change(), open() and contradiction() are answered from here, so connections (16, 76, 102),
@@ -150,10 +154,35 @@ const Ties = (() => {
     const [a, b] = [x, y].map(r => ({ type: r.type, id: String(r.id) })).sort((p, q) => (keyOf(p) < keyOf(q) ? -1 : 1));
     return { id: `tie:${keyOf(a)}|${keyOf(b)}`, a, b };
   }
+  // The DM's own tie for a pair stands beside the one everyone sees.
+  const slotId = (id, hidden) => String(id).replace(/\|dm$/, '') + (hidden ? '|dm' : '');
   const blank = (x, y) => ({ ...frame(x, y), tags: {}, feel: { a: '', b: '' }, line: '', secret: false });
   const sideOf = (t, ref) => (keyOf(t.a) === keyOf(ref) ? 'a' : keyOf(t.b) === keyOf(ref) ? 'b' : '');
   const flip = side => (side === 'a' ? 'b' : 'a');
   const good = t => !!t && typeof t === 'object' && isPerson(t.a) && isPerson(t.b) && keyOf(t.a) !== keyOf(t.b);
+  // Every row under the id it should have; two that turn out to be the same tie become one.
+  function slotted(list) {
+    if (list.every(t => !good(t) || t.id === slotId(t.id, t.secret === true))) return list;
+    const out = new Map();
+    list.forEach((t, i) => {
+      if (!good(t)) return out.set(t?.id ?? i, t);
+      const id = slotId(t.id, t.secret === true), r = t.id === id ? t : { ...t, id };
+      out.set(id, out.has(id) ? blend(out.get(id), r) : r);
+    });
+    return [...out.values()];
+  }
+  // Two ties for one pair as one: every word, feeling and line; `t` stands where they say otherwise.
+  function blend(t, u) {
+    const out = copy(t), x = str(t.line), y = str(u.line);
+    Object.entries(u.tags || {}).forEach(([id, who]) => {
+      const now = out.tags[id];
+      if (who && !now) out.tags[id] = who;
+      else if (who && now !== who && defOf(id)?.mutual) out.tags[id] = 'ab';
+    });
+    ['a', 'b'].forEach(side => { out.feel[side] = out.feel[side] || u.feel?.[side] || ''; });
+    out.line = !y || x.includes(y) ? x : !x || y.includes(x) ? y : `${x.replace(/\.$/, '')}. ${y}`;
+    return out;
+  }
   // The older links, as [source, target, kind].
   function legacyEdges() {
     const out = [];
@@ -177,7 +206,7 @@ const Ties = (() => {
   // Every tie as it reads today: state.ties, with whatever older links are still on the records.
   function rows() {
     const map = new Map();
-    (Array.isArray(state?.ties) ? state.ties : []).forEach(t => { if (good(t)) map.set(t.id, t); });
+    slotted(Array.isArray(state?.ties) ? state.ties : []).forEach(t => { if (good(t)) map.set(t.id, t); });
     legacyEdges().forEach(([from, to, kind]) => {
       if (keyOf(from) === keyOf(to)) return;
       const f = frame(from, to);
@@ -196,7 +225,10 @@ const Ties = (() => {
   // Both ends' records gone from sight or not; used by AskContext, never by a screen.
   const isOpen = t => t.secret !== true && [t.a, t.b].every(ref => { const r = recOf(ref); return r && r.secret !== true && !(ref.type === 'player' && r.role === 'dm'); });
   const forRef = ref => list().filter(t => sideOf(t, ref));
-  const between = (x, y) => { const id = frame(x, y).id; return rows().find(t => t.id === id) || null; };
+  // The tie everyone sees, or with `hidden` the DM's own; nobody else is ever handed that one.
+  const between = (x, y, hidden = false) => { if (hidden && !isDM()) return null; const id = slotId(frame(x, y).id, hidden); return rows().find(t => t.id === id) || null; };
+  // The DM's own beside this one, for the DM: a person is one row and one face, whichever they have.
+  const beside = t => (t.secret === true || !isDM() ? null : between(t.a, t.b, true));
 
   // What the person on `side` is to the other: [{ word, tagId, key, group, tone }]
   function words(t, side, extra = []) {
@@ -226,12 +258,20 @@ const Ties = (() => {
     const used = new Set(list().flatMap(t => Object.keys(t.tags || {})));
     return customs().filter(t => used.has(t.id));
   }
+  // The table's own words as this person knows them: to a player, one said only by ties they
+  // can't see isn't there, so making it again is making it.
+  function known() {
+    if (isDM()) return customs();
+    const seen = new Set(), not = new Set();
+    rows().forEach(t => Object.keys(t.tags || {}).forEach(id => (mayKnow(t) ? seen : not).add(id)));
+    return customs().filter(t => seen.has(t.id) || !not.has(t.id));
+  }
   // "rival", "Sworn blade", "child of", or an older role's name → { def, who: s · t · = }
   function resolve(word) {
     const w = str(word).replace(/\s+of$/i, '');
     if (!w) return null;
     const l = w.toLowerCase();
-    for (const d of [...STARTERS, ...customs(), ...OLD]) {
+    for (const d of [...STARTERS, ...known(), ...OLD]) {
       if ([d.id, d.label.toLowerCase()].includes(l) || slug(d.label) === slug(w)) return { def: d, who: d.other ? 's' : '=' };
       if (d.other && [counterId(d), d.other.toLowerCase()].includes(l)) return { def: d, who: 't' };
     }
@@ -244,7 +284,7 @@ const Ties = (() => {
     other = cap(str(other).replace(/\s+/g, ' ').slice(0, 30));
     if (!/^[\p{L}][\p{L}\p{N} '’\-]*$/u.test(label) || (other && !/^[\p{L}][\p{L}\p{N} '’\-]*$/u.test(other))) return null;
     if (other.toLowerCase() === label.toLowerCase()) other = '';
-    const twin = defs().find(d => d.label.toLowerCase() === label.toLowerCase() && str(d.other).toLowerCase() === other.toLowerCase());
+    const twin = [...STARTERS, ...known(), ...OLD].find(d => d.label.toLowerCase() === label.toLowerCase() && str(d.other).toLowerCase() === other.toLowerCase());
     if (twin) return twin;
     return { id: `t-${slug(label) || 'tag'}${other ? `--${slug(other)}` : ''}`, label, other, ...placed(group), custom: true, fresh: true };
   }
@@ -292,6 +332,7 @@ const Ties = (() => {
   function absorb() {
     if (!Array.isArray(state.ties)) state.ties = [];
     if (!Array.isArray(state.tieTags)) state.tieTags = [];
+    state.ties = slotted(state.ties);
     const edges = legacyEdges();
     if (!edges.length) return 0;
     const now = new Date().toISOString();
@@ -318,15 +359,19 @@ const Ties = (() => {
     list_.forEach(t => {
       const where = { group: t.group, ...(t.group === 'friends' && t.asked ? { tone: t.tone } : { tone: '' }) };
       if (!customs().some(c => c.id === t.id)) state.tieTags = [...state.tieTags, { id: t.id, label: t.label, other: t.other, ...where, by: str(me()?.id), at: now }];
-      else if (t.moved) state.tieTags = state.tieTags.map(x => (x.id === t.id ? { ...x, ...where, updatedAt: now, updatedBy: str(me()?.name) } : x));
+      else if (t.moved || (t.fresh && t.asked)) state.tieTags = state.tieTags.map(x => (x.id === t.id ? { ...x, ...where, updatedAt: now, updatedBy: str(me()?.name) } : x));
     });
   }
-  // Put one tie into state; the caller commits.
-  function write(d, fresh = []) {
+  // Put one tie into state; the caller commits. `was`: the row it was opened from, which goes when
+  // the DM has moved it between the one everyone sees and their own.
+  function write(d, fresh = [], was = '') {
     absorb();
     const f = frame(d.a, d.b);
+    f.id = slotId(f.id, d.secret === true);
+    const left = was && was !== f.id ? state.ties.find(t => t.id === was) : null;
+    if (left) state.ties = state.ties.filter(t => t !== left);
     const at = state.ties.findIndex(t => t.id === f.id);
-    const old = at >= 0 ? state.ties[at] : null;
+    const old = at >= 0 ? state.ties[at] : left;
     const tags = {};
     Object.entries(d.tags || {}).forEach(([id, who]) => { if (who && defOf(id, fresh)) tags[id] = who; });
     const feel = { a: FEELINGS.includes(d.feel?.a) ? d.feel.a : '', b: FEELINGS.includes(d.feel?.b) ? d.feel.b : '' };
@@ -368,9 +413,9 @@ const Ties = (() => {
   async function apply(change, words_, details) {
     const p = plan(change);
     if (!p || !p.tie || !canEdit(p.tie.a, p.tie.b)) return false;
-    const known = (state.ties || []).some(t => t.id === p.tie.id);
+    const had = !!between(p.tie.a, p.tie.b);
     write(p.tie, p.fresh);
-    await Actions.commit(words_ || label(known ? 'Changed' : 'Added', p.tie), details);
+    await Actions.commit(words_ || label(had ? 'Changed' : 'Added', p.tie), details);
     return true;
   }
   // --- a tie someone asks for (the Ask box, 134, and the DM's queue, 135) -------------------------
@@ -423,7 +468,7 @@ const Ties = (() => {
     const { source, target, tag, word, feel, line } = change;
     const def = tag || (word ? resolve(word)?.def : null);
     const tone = def ? def.tone || def.group : FEEL_TONE[FEELINGS.find(v => v.toLowerCase() === str(feel).toLowerCase())] || 'plain';
-    const fresh = tag && !customs().some(c => c.id === tag.id);
+    const fresh = tag && !known().some(c => c.id === tag.id);
     return `<div class="tie-card"><div class="tie-pair is-${esc(tone)}">${face(source, 60)}<i aria-hidden="true"></i>${face(target, 60)}</div>
       <div class="tie-card-say">${sayings(change).map(o => `<p>${o.html}</p>`).join('')}${line ? `<p class="is-line">${esc(line)}</p>` : ''}${before ? `<p class="is-line">Before: ${esc(before)}</p>` : ''}</div>
       ${fresh ? `<span class="tie-chip is-${esc(tone)}">New tag, under ${esc((placeOf(def) || GROUPS.find(([g]) => g === def.group))[1])}</span>` : ''}</div>`;
@@ -454,24 +499,37 @@ const Ties = (() => {
       });
       out[f] = val;
     });
-    out.secret = (local.secret === true) === (base?.secret === true) ? remote.secret === true : local.secret === true;
     return out;
+  };
+  // v48.7: a tie one device moved to or from the DM's own is followed there by the other device's
+  // copy, so what was hidden stays hidden and what the other changed still reaches it.
+  const mergeStates = Store.mergeStates;
+  Store.mergeStates = function(base, local, remote) {
+    const [B, L, R] = [base, local, remote].map(s => (Array.isArray(s?.ties) ? { ...s, ties: slotted(s.ties) } : s));
+    if ([B, L, R].every(s => Array.isArray(s?.ties))) [[L, R], [R, L]].forEach(([mover, still]) => {
+      const has = (s, id) => s.ties.some(t => t.id === id);
+      B.ties.filter(good).forEach(t => {
+        const to = slotId(t.id, t.secret !== true);
+        if (has(mover, t.id) || !has(mover, to) || has(B, to) || !has(still, t.id) || has(still, to)) return;
+        [B, still].forEach(s => { s.ties = s.ties.map(x => (x.id === t.id ? { ...x, id: to, secret: t.secret !== true } : x)); });
+      });
+    });
+    return mergeStates.call(this, B, L, R);
   };
 
   // --- on a person's sheet ---------------------------------------------------------------------
   const chip = (word, tone, extra = '') => `<span class="tie-chip is-${esc(tone)}${extra}">${esc(word)}</span>`;
   const goneWord = ref => { const r = recOf(ref); if (!r) return ''; if (ref.type === 'pc') return /^retired$/i.test(r.outcome || '') ? 'Retired' : 'Dead'; return ['Dead', 'Missing'].includes(r.status) ? r.status : ''; };
   const DM_CHIP = '<span class="tie-chip is-secret">DM only</span>';
+  const editCall = (t, ref) => `Ties.edit('${esc(keyOf(ref))}','${esc(keyOf(t[flip(sideOf(t, ref))]))}'${t.secret === true ? ',true' : ''})`;
   function row(t, ref) {
-    const side = sideOf(t, ref), other = flip(side), o = t[other];
-    const tags = words(t, other).map(w => chip(w.word, w.tone)).join('');
-    const gone = goneWord(o);
-    const said = inBlock(t, ref) ? '' : unsaid(t).join(' ');
-    const second = str(t.line) || said;
-    const third = str(t.line) ? said : '';
+    const other = flip(sideOf(t, ref)), o = t[other];
+    const tags = x => words(x, other).map(w => chip(w.word, w.tone)).join('');
+    const under = x => [str(x.line), inBlock(x, ref) ? '' : unsaid(x).join(' ')].filter(Boolean).map(v => `<small>${esc(v)}</small>`).join('');
+    const gone = goneWord(o), own = beside(t);
     return `<div class="tie-row"><button type="button" class="tie-row-face" aria-label="Open ${esc(nameOf(o))}" onclick="CodexEntries.open('${esc(o.type)}','${esc(o.id)}')">${face(o)}</button>
-      <button type="button" class="tie-row-main" onclick="Ties.edit('${esc(keyOf(ref))}','${esc(keyOf(o))}')"><span class="tie-row-text"><span class="tie-row-top"><b>${esc(nameOf(o))}</b>${tags}${gone ? chip(gone, 'plain') : ''}${t.secret ? DM_CHIP : ''}</span>
-      ${second ? `<small>${esc(second)}</small>` : ''}${third ? `<small>${esc(third)}</small>` : ''}</span><span class="tie-chev" aria-hidden="true">›</span></button></div>`;
+      <button type="button" class="tie-row-main" onclick="${editCall(t, ref)}"><span class="tie-row-text"><span class="tie-row-top"><b>${esc(nameOf(o))}</b>${tags(t)}${gone ? chip(gone, 'plain') : ''}${t.secret ? DM_CHIP : ''}</span>
+      ${under(t)}${own && !onlyFelt(own, ref) ? `<span class="tie-row-top">${DM_CHIP}${tags(own)}</span>${under(own)}` : ''}</span><span class="tie-chev" aria-hidden="true">›</span></button></div>`;
   }
   // The feelings block: how this person feels about the players' characters, or, on a
   // character's own sheet, how people feel about them.
@@ -488,7 +546,8 @@ const Ties = (() => {
       }
     }
     const order = ['Romantic', 'Friendly', 'Helpful', 'Indifferent', 'Suspicious', 'Hostile', 'Enemy'];
-    return out.sort((x, y) => order.indexOf(x.feel) - order.indexOf(y.feel) || nameOf(x.other).localeCompare(nameOf(y.other)));
+    return out.filter(x => !x.tie?.secret || !out.some(y => y !== x && y.feel === x.feel && keyOf(y.other) === keyOf(x.other)))
+      .sort((x, y) => order.indexOf(x.feel) - order.indexOf(y.feel) || nameOf(x.other).localeCompare(nameOf(y.other)));
   }
   // The block already says it, so the row needn't.
   const inBlock = (t, ref) => { const side = sideOf(t, ref); const f = ref.type === 'npc' ? side : flip(side); return !!t.feel?.[f] && !t.feel?.[flip(f)] && (ref.type !== 'npc' || t[flip(side)].type === 'player'); };
@@ -496,7 +555,8 @@ const Ties = (() => {
   function sorted(ref) {
     const order = GROUPS.map(([g]) => g);
     const rank = t => { const w = words(t, flip(sideOf(t, ref)))[0]; return w ? order.indexOf(w.group) : 9; };
-    return forRef(ref).filter(t => !onlyFelt(t, ref)).sort((x, y) => rank(x) - rank(y) || nameOf(x[flip(sideOf(x, ref))]).localeCompare(nameOf(y[flip(sideOf(y, ref))])));
+    // The DM's own stands in the row of the tie everyone sees (row), when there is one.
+    return forRef(ref).filter(t => !onlyFelt(t, ref)).filter((t, i, all) => t.secret !== true || !all.some(x => x.id === slotId(t.id, false))).sort((x, y) => rank(x) - rank(y) || nameOf(x[flip(sideOf(x, ref))]).localeCompare(nameOf(y[flip(sideOf(y, ref))])));
   }
   function feltBlock(ref, max = 6) {
     const people = felt(ref);
@@ -505,8 +565,8 @@ const Ties = (() => {
     const head = ref.type === 'npc' ? 'Feels differently about' : `How people feel about ${shortName(ref)}`;
     const sub = ref.type === 'npc' ? '' : '<p class="tie-sub">Everyone else goes by how they feel about the party.</p>';
     return `<div class="tie-felt"><h3 class="tie-h">${esc(head)}</h3>${sub}<div class="tie-felt-grid${ref.type === 'npc' ? ' is-pairs' : ''}">${shown.map(x => {
-      const open = x.party ? `CodexEntries.open('${esc(x.other.type)}','${esc(x.other.id)}')` : `Ties.edit('${esc(keyOf(ref))}','${esc(keyOf(x.other))}')`;
-      return `<button type="button" class="tie-felt-one is-${esc(FEEL_TONE[x.feel])}" onclick="${open}">${face(x.other, ref.type === 'npc' ? 46 : 58)}<span><b>${esc(shortName(x.other))}</b>${chip(x.feel, FEEL_TONE[x.feel])}</span></button>`;
+      const open = x.party ? `CodexEntries.open('${esc(x.other.type)}','${esc(x.other.id)}')` : editCall(x.tie, ref);
+      return `<button type="button" class="tie-felt-one is-${esc(FEEL_TONE[x.feel])}" onclick="${open}">${face(x.other, ref.type === 'npc' ? 46 : 58)}<span><b>${esc(shortName(x.other))}</b>${chip(x.feel, FEEL_TONE[x.feel])}${x.tie?.secret ? DM_CHIP : ''}</span></button>`;
     }).join('')}</div>${people.length > shown.length ? `<button type="button" class="tie-link" onclick="Ties.page('${esc(ref.type)}','${esc(ref.id)}')">See all ${people.length} ›</button>` : ''}</div>`;
   }
   Components.tiesSection = function(ref, { keep = false } = {}) {
@@ -537,7 +597,8 @@ const Ties = (() => {
     if (side) return TiesPicture.sideList(ref, side, find);
     const all = sorted(ref);
     const want = find.toLowerCase();
-    const hit = t => { const o = t[flip(sideOf(t, ref))]; return !want || `${nameOf(o)} ${words(t, flip(sideOf(t, ref))).map(w => w.word).join(' ')} ${str(t.line)}`.toLowerCase().includes(want); };
+    const text = t => (t ? `${words(t, flip(sideOf(t, ref))).map(w => w.word).join(' ')} ${str(t.line)}` : '');
+    const hit = t => !want || `${nameOf(t[flip(sideOf(t, ref))])} ${text(t)} ${text(beside(t))}`.toLowerCase().includes(want);
     const groups = [...GROUPS, ['', 'No tag yet']].map(([g, name]) => {
       const mine = all.filter(t => ((words(t, flip(sideOf(t, ref)))[0]?.group) || '') === g && hit(t));
       return mine.length ? `<section class="tie-group"><h4 class="tie-gh is-${g || 'plain'}"><i aria-hidden="true"></i>${esc(name)}</h4><div class="tie-rows">${mine.map(t => row(t, ref)).join('')}</div></section>` : '';
@@ -639,6 +700,15 @@ const Ties = (() => {
     return `<div class="tie-feel"><button type="button" class="tie-feel-head" aria-expanded="${open}" data-k="place-${esc(def.id)}" onclick="Ties.openFeel('${esc(key)}')"><span>${esc(def.label)} goes under</span><span class="tie-feel-now">${now ? chip(now[1], def.tone) : 'Not said'}<span class="tie-chev" aria-hidden="true">${open ? '⌃' : '›'}</span></span></button>
       ${open ? `<div class="tie-opts" role="radiogroup" aria-label="${esc(def.label)} goes under">${placeOpts(now?.[0], id => `Ties.place('${esc(def.id)}','${id}')`)}</div><p class="tie-sub">Changes the tag on every tie that says ${esc([def.label, def.other].filter(Boolean).join(' or '))}.</p>` : ''}</div>`;
   }
+  // The DM has both kinds for these two: the way across to the other.
+  const twinOf = d => (d.slot && !d.into && !d.apart ? between(d.tie.a, d.tie.b, d.slot === slotId(d.slot, false)) : null);
+  function twinRow(d) {
+    const t = twinOf(d);
+    if (!t) return '';
+    const f = t.feel?.[d.side] || t.feel?.[flip(d.side)];
+    const now = words(t, flip(d.side)).slice(0, 2).map(w => chip(w.word, w.tone)).join('') || (f ? chip(f, FEEL_TONE[f]) : '');
+    return `<div class="tie-feel"><button type="button" class="tie-feel-head" data-k="twin" onclick="Ties.across()"><span>${t.secret ? 'Only the DM sees' : 'Players see'}</span><span class="tie-feel-now">${now}<span class="tie-chev" aria-hidden="true">›</span></span></button></div>`;
+  }
   const madeHere = d => Object.keys(d.tie.tags).filter(id => d.tie.tags[id]).map(id => defOf(id, d.fresh)).filter(def => def?.custom);
   function editHtml(d) {
     const said = says(d.tie, d.side, shortName, d.fresh);
@@ -648,10 +718,10 @@ const Ties = (() => {
       <h4 class="tie-q">${esc(them)} is ${esc(s(me_))}…</h4>
       <div class="tie-opts" role="group" aria-label="What ${esc(them)} is to ${esc(me_)}">${shortlist(d).map(o => tagBtn(d, o)).join('')}<button type="button" class="tie-link" data-k="all" onclick="Ties.show('tags')">All tags ›</button></div>
       ${said.length ? `<div class="tie-say">${said.map(x => `<p>${esc(x)}</p>`).join('')}</div>` : ''}
-      <div class="tie-feels">${madeHere(d).map(def => placeRow(d, def)).join('')}${feelRow(d, d.side)}${feelRow(d, flip(d.side))}</div>
+      <div class="tie-feels">${twinRow(d)}${madeHere(d).map(def => placeRow(d, def)).join('')}${feelRow(d, d.side)}${feelRow(d, flip(d.side))}</div>
       <div class="tie-field"><label for="tieLine"><span>In one line</span><small id="tieCount">${n} of ${LINE_MAX}</small></label>
         <input id="tieLine" class="tie-input" maxlength="${LINE_MAX}" value="${esc(d.tie.line)}" placeholder="What’s between them" autocomplete="off" data-k="line" oninput="Ties.line(this.value)" onfocus="Modal.keepFocusVisible(this)"></div>
-      ${isDM() ? `<div class="tie-dm"><span id="tieDmLabel"><b>Only the DM sees this</b><small>Kept from players and the Ask box.</small></span><button type="button" role="switch" class="tie-switch" aria-checked="${d.tie.secret === true}" aria-labelledby="tieDmLabel" data-k="dm" onclick="Ties.secret()"><i aria-hidden="true"></i></button></div>` : ''}
+      ${isDM() ? `<div class="tie-dm"><span id="tieDmLabel"><b>Only the DM sees this</b><small>${!d.apart ? 'Kept from players and the Ask box.' : d.tie.secret ? 'Put together with the DM’s own tie.' : 'Put together with the tie players see.'}</small></span><button type="button" role="switch" class="tie-switch" aria-checked="${d.tie.secret === true}" aria-labelledby="tieDmLabel" data-k="dm" onclick="Ties.secret()"><i aria-hidden="true"></i></button></div>` : ''}
       <p class="tie-err" role="alert"${d.error ? '' : ' hidden'}>${esc(d.error || '')}</p>
       <button type="button" class="tie-save" data-k="save" onclick="Ties.save()">${d.into ? 'Use this' : d.isNew ? 'Save the tie' : 'Save'}</button>
       ${d.isNew || d.into ? '' : `<button type="button" class="tie-drop" data-k="drop" onclick="Ties.remove()">Remove this tie</button>${d.tie.day ? `<p class="tie-sub is-mid">Since day ${esc(d.tie.day)}</p>` : ''}`}`;
@@ -723,27 +793,30 @@ const Ties = (() => {
     if (drafts.size > 12) drafts.delete(drafts.keys().next().value);
     Modal.open(d.view === 'pick' ? 'Add a tie' : d.isNew ? 'New tie' : pairName(d.tie), html(d));
   }
-  function load(d, from, to) {
-    const t = between(from, to);
+  // `dm`: the DM's own, rather than the one everyone sees.
+  function load(d, from, to, dm = false) {
+    const own = between(from, to, true), t = (dm && own) || between(from, to) || own;
     const seen = t && mayKnow(t);
     d.tie = copy(seen ? t : blank(from, to));
     d.isNew = !seen;
+    d.slot = seen ? t.id : ''; d.apart = null;
     d.side = sideOf(d.tie, from);
     d.was = gist(d.tie);
     d.fresh = []; d.open = ''; d.error = ''; d.find = ''; d.view = 'edit';
     d.keep = words(d.tie, flip(d.side)).map(w => w.key);
     return d;
   }
-  function edit(fromKey, toKey) {
+  function edit(fromKey, toKey, dm = false) {
     const from = refOf(fromKey), to = refOf(toKey);
     if (!canSee(from) || !canSee(to)) return App.toast('That entry is not available.');
     if (!canEdit(from, to)) return App.toast('Only the DM and the two players can change that tie.');
-    start(load({}, from, to));
+    start(load({}, from, to, dm));
   }
   // A tie being worked out somewhere else (139): the same sheet, handed back instead of saved.
   function draft(fromKey, toKey, tie, fresh, into) {
     const d = load({ into }, refOf(fromKey), refOf(toKey));
     d.tie = copy(tie);
+    d.slot = tie.id;
     d.fresh = [...fresh];
     d.keep = words(d.tie, flip(d.side), d.fresh).map(w => w.key);
     start(d);
@@ -788,8 +861,32 @@ const Ties = (() => {
   }
   function openFeel(side) { const d = cur(); if (!d) return; d.open = d.open === side ? '' : side; paint(`feel-${side}`); }
   function feel(side, value) { const d = cur(); if (!d) return; d.tie.feel[side] = FEELINGS.includes(value) ? value : ''; d.open = ''; d.error = ''; Modal.markDirty(); paint(`feel-${side}`); }
-  function line(v) { const d = cur(); if (!d) return; d.tie.line = d.into ? String(v || '') : String(v || '').slice(0, LINE_MAX); const c = document.getElementById('tieCount'); if (c) c.textContent = `${str(d.tie.line).length} of ${LINE_MAX}`; Modal.markDirty(); }
-  function secret() { const d = cur(); if (!d || !isDM()) return; d.tie.secret = d.tie.secret !== true; Modal.markDirty(); paint('dm'); }
+  function line(v) { const d = cur(); if (!d) return; d.tie.line = String(v || ''); const c = document.getElementById('tieCount'); if (c) c.textContent = `${str(d.tie.line).length} of ${LINE_MAX}`; Modal.markDirty(); }
+  // Put the pair's other tie into this one, to look at before it's saved. `apart`: as it was.
+  function take(d, twin) {
+    const tie = copy(d.tie);
+    d.tie = { ...blend(d.tie, twin), secret: twin.secret === true };
+    d.apart = { tie, gist: gist(d.tie) };
+    d.keep = [...new Set([...(d.keep || []), ...words(d.tie, flip(d.side), d.fresh).map(w => w.key)])];
+  }
+  function secret() {
+    const d = cur(); if (!d || !isDM()) return;
+    const hidden = d.tie.secret !== true;
+    if (d.apart && gist(d.tie) === d.apart.gist && (d.apart.tie.secret === true) === hidden) { d.tie = d.apart.tie; d.apart = null; }
+    else {
+      const twin = between(d.tie.a, d.tie.b, hidden);
+      d.apart = null;
+      if (twin && twin.id !== d.slot) take(d, twin); else d.tie.secret = hidden;
+    }
+    d.error = '';
+    Modal.markDirty(); paint('dm');
+  }
+  function across() {
+    const d = cur(); if (!d || !twinOf(d)) return;
+    if (gist(d.tie) !== d.was || d.fresh.length) { d.error = 'Save this one first, or cancel it.'; return paint('save'); }
+    load(d, mine(d), other(d), d.slot === slotId(d.slot, false));
+    paint('twin');
+  }
   function findTag(v) { const d = cur(); if (!d) return; d.find = v; paint('find'); }
   function findWho(v) { const d = cur(); if (!d) return; d.find = v; paint('who'); }
   function making(k, v) { const d = cur(); if (!d?.make) return; d.make[k] = v; if (k === 'group') { d.error = ''; paint(`g-${v}`); } }
@@ -819,12 +916,15 @@ const Ties = (() => {
     const d = cur(); if (!d?.tie || d.busy) return;
     if (isEmpty(d.tie)) { d.error = d.isNew ? 'Pick a tag, or say how they feel.' : 'Pick a tag, or say how they feel. To clear it, remove the tie.'; return paint('save'); }
     if (!canEdit(d.tie.a, d.tie.b)) return App.toast('That tie can’t be changed from here.');
+    if (str(d.tie.line).length > LINE_MAX) { d.error = `Shorten the line first: it has room for ${LINE_MAX} letters.`; return paint('line'); }
     if (d.into) {
-      if (str(d.tie.line).length > LINE_MAX) { d.error = `Shorten the line first: it has room for ${LINE_MAX} letters.`; return paint('line'); }
       const { into, tie, fresh } = d;
       leave();
       return into(tie, fresh);
     }
+    // Somebody tied them while this was open: neither goes over the other.
+    const since = d.apart || slotId(d.tie.id, d.tie.secret === true) === d.slot ? null : between(d.tie.a, d.tie.b, d.tie.secret === true);
+    if (since) { take(d, since); d.error = 'They were given a tie a moment ago. The two are together here: have a look, then save.'; return paint('save'); }
     d.busy = true;
     const t = d.tie, fresh = d.fresh, isNew = d.isNew;
     // Only the tag's place changed: the tie itself is left as it was.
@@ -834,7 +934,7 @@ const Ties = (() => {
       leave();
       return Actions.commit(t.secret ? label('Changed', t) : `Changed where the tag ${and(moved.map(x => x.label))} goes`);
     }
-    write(t, fresh);
+    write(t, fresh, d.slot);
     leave();
     await Actions.commit(label(isNew ? 'Added' : 'Changed', t));
   }
@@ -843,7 +943,7 @@ const Ties = (() => {
     d.busy = true;
     const t = d.tie;
     absorb();
-    state.ties = state.ties.filter(x => x.id !== t.id);
+    state.ties = state.ties.filter(x => x.id !== d.slot);
     Utils.invalidateDerivedCaches?.();
     leave();
     await Actions.commit(label('Removed', t));
@@ -855,7 +955,7 @@ const Ties = (() => {
   function facts() {
     return list().flatMap(t => Object.entries(t.tags || {}).flatMap(([id, who]) => {
       const d = defOf(id);
-      if (!d || !who) return [];
+      if (!d || !who || (t.secret === true && between(t.a, t.b)?.tags?.[id] === who)) return [];
       const f = (from, to) => ({ source: { ...from }, target: { ...to }, role: id, definition: factDef(d) });
       return who === '=' || !d.other ? [f(t.a, t.b)] : [...(String(who).includes('a') ? [f(t.a, t.b)] : []), ...(String(who).includes('b') ? [f(t.b, t.a)] : [])];
     }));
@@ -879,8 +979,8 @@ const Ties = (() => {
         if (p.contradiction) return App.toast('They already have the opposite tie. Change that one first.');
         return apply({ source, target, word: role });
       }
-      const hit = resolve(role), t = between(source, target);
-      if (!hit || !t?.tags?.[hit.def.id]) return;
+      const hit = resolve(role), t = hit && [between(source, target), between(source, target, true)].find(x => x?.tags?.[hit.def.id]);
+      if (!t) return;
       const d = copy(t);
       delete d.tags[hit.def.id];
       write(d);
@@ -924,5 +1024,5 @@ const Ties = (() => {
 
   return { GROUPS, STARTERS, OLD, LEGACY, FEELINGS, list, rows, forRef, between, words, says, feelings, sentences, resolve, makeTag, PLACES, placeOf, plan, apply, propose, suggestionHtml, openWords, write, absorb, forget, empty: blank,
     parts: { keyOf, refOf, sideOf, flip, unsaid, inLove, chip, goneWord, inBlock, soft, canSee, canEdit, FEEL_TONE },   // for the picture (138)
-    shortName, nameOf, isOpen, options, usedCustoms, facts, face, refresh, page, filter, edit, draft, add, choose, show, back, toggle, openFeel, place, feel, line, secret, findTag, findWho, making, make, save, remove };
+    shortName, nameOf, isOpen, options, usedCustoms, facts, face, refresh, page, filter, edit, draft, add, choose, show, back, toggle, openFeel, place, feel, line, secret, across, findTag, findWho, making, make, save, remove };
 })();

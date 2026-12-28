@@ -1,3 +1,27 @@
+# v48.7 — the DM's hidden ties are safe
+
+A pair of people had one tie. When the DM's was hidden and a player tied the same two, the player's replaced
+it, and nobody was told. The Ask box did it another way: it added the player's word to the hidden tie.
+
+- **Both are kept.** The tie everyone sees and the one only the DM sees stand side by side. A player adding,
+  changing or removing theirs never touches the DM's, and Undo takes back only theirs.
+- **Players can't tell.** No message, answer, list or missing offer hints that a hidden one is there. A tag
+  the DM made for a hidden tie is unknown to a player until they make it themselves.
+- **For the DM** it is still one row and one face a person. What only the DM sees is under the rest, marked
+  DM only. The tie's sheet has a row that crosses to the other one.
+- **The switch, Only the DM sees this,** puts the two together when both exist, and shows the result before
+  Save. Straight back is as it was. A line too long for both waits to be shortened.
+- If someone ties the same two while your sheet is open, Save puts the two together to look at first.
+- Tidy the notes no longer skips a sentence because of a hidden tie, which was a clue in itself.
+- Nothing to do in Supabase. Hidden ties saved before are read as they are, and take their new form the next
+  time anyone saves a tie.
+
+**Gate:** `tools/v4807-check.py` (a player's every screen, answer and message with and without hidden ties, two
+devices, Undo, the DM's screens at 360 to 1280) passes, and its first two parts fail on v48.6. `v4800`–`v4806`,
+`v4701`–`v4708`, `v4631`–`v4635`, `v4600`, `v46001`, `v4604`–`v4606`, `v4611`, `v4504`, `v4509`, `v4302`, `v4260`,
+`v4263`–`v4266`, `v4411`, `v4425`, `v4500`, `v4503`, `v4505`, `globals-check`, `v4258`, `spacing-check` and
+`contrast-check` pass; `v4508`, `v4257` and `layout-check` report the same as v48.6.
+
 # v48.6 — tidy the notes (part 3 of the ties)
 
 Notes were the only place to say "Sister of Brin". Now that a tie says it, the note says it twice.

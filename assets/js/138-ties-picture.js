@@ -21,6 +21,8 @@
      share (forty workers, say) ends in "see all 42" instead: a list with a search, by tag.
    - v48.5: each thing once. A feeling the tag already says isn't repeated under it, and the dead
      who share a tag on Bad terms or Also tied are one row ("7 victims"), however many there are.
+   - v48.7: someone with a tie everyone sees and one only the DM does is one face, for the DM: the
+     hidden one's words under the other's, marked DM only.
    - 137 draws the section and repaints it; this file only says what goes in it. */
 const TiesPicture = (() => {
   'use strict';
@@ -71,6 +73,11 @@ const TiesPicture = (() => {
         tagged: words.length > 0,
         chips: words.length ? words.map(w => [w.word, w.tone]) : first ? [[first, FEEL_TONE[first]]] : [],
         line: str(t.line), said: Ties.parts.unsaid(t, words.length ? '' : first).join(' '), day: Number(t.day) || 0, secret: t.secret === true, tie: true };
+    });
+    // The DM's own tie for someone (137) goes with the one everyone sees: one person, one face.
+    [...out].filter(p => p.secret).forEach(p => {
+      const seen = out.find(x => !x.secret && keyOf(x.ref) === keyOf(p.ref));
+      if (seen) { seen.own = p; out.splice(out.indexOf(p), 1); }
     });
     // A Romantic attitude names one player and isn't a tie (npc.romanticWith).
     Ties.parts.soft(ref).forEach(([npc, player]) => {
@@ -130,10 +137,16 @@ const TiesPicture = (() => {
     const src = Utils.safeImageUrl(CodexEntries.image('org', p.org, 'connection') || '');
     return `<span class="tie-face is-org" aria-hidden="true" style="width:${size}px;height:${size}px;${src ? `background-image:url(&quot;${esc(src)}&quot;)` : ''}">${src ? '' : icon('flag', 24)}</span>`;
   }
-  const lock = p => (p.secret ? `<span class="tp-lock">${icon('lock', 12)}</span>` : '');
+  const lock = p => (p.secret || p.own ? `<span class="tp-lock">${icon('lock', 12)}</span>` : '');
   const open = p => `CodexEntries.open('${esc(p.ref.type)}','${esc(p.ref.id)}')`;
   const dmChip = '<span class="tie-chip is-secret">DM only</span>';
   const chips = p => p.chips.map(([w, tone]) => chip(w, tone)).join('') + (p.gone ? chip(p.gone, 'plain') : '') + (p.secret ? dmChip : '');
+  // What the DM alone sees about someone everyone sees a tie to.
+  function own(p, tag) {
+    if (!p.own) return '';
+    const box = tag === 'p' ? 'p' : 'span';
+    return `<${box} class="tp-top-line">${dmChip}${p.own.chips.map(([w, tone]) => chip(w, tone)).join('')}</${box}>${[p.own.line, p.own.said].filter(Boolean).map(x => `<${tag}>${esc(x)}</${tag}>`).join('')}`;
+  }
   // Two faces and a count, opening that side's list.
   const heap = p => `<span class="tp-face tp-heap">${p.pile.slice(0, 2).map(x => face(x, 38)).join('')}</span>`;
   const listOf = (ref, id) => `Ties.page('${esc(ref.type)}','${esc(ref.id)}','${id}')`;
@@ -145,11 +158,11 @@ const TiesPicture = (() => {
   function small(p, now) {
     const cap = p.chips[0]?.[0] || '';
     const size = text => { const n = Math.max(...text.split(/\s+/).map(w => w.length)); return n > 12 ? ' class="is-longer is-longest"' : n > 10 ? ' class="is-longer"' : n > 9 ? ' class="is-long"' : ''; };
-    return `<button type="button" class="tp-one is-${esc(p.tone)}" data-k="p-${esc(p.key)}" aria-pressed="${now.picked === p.key}" aria-label="${esc([p.name, cap, p.gone, p.secret ? 'DM only' : ''].filter(Boolean).join(', '))}" onclick="TiesPicture.pick('${esc(p.key)}', this)">
+    return `<button type="button" class="tp-one is-${esc(p.tone)}" data-k="p-${esc(p.key)}" aria-pressed="${now.picked === p.key}" aria-label="${esc([p.name, cap, p.gone, p.secret ? 'DM only' : p.own ? 'and a tie only the DM sees' : ''].filter(Boolean).join(', '))}" onclick="TiesPicture.pick('${esc(p.key)}', this)">
       <span class="tp-face">${face(p, 52)}${lock(p)}</span><b${size(p.short)}>${esc(p.short)}</b>${cap ? `<small${size(cap)}>${esc(cap)}</small>` : ''}</button>`;
   }
   function large(p, ref) {
-    const text = `<span class="tp-top-line"><b>${esc(p.name)}</b>${chips(p)}</span>${p.line ? `<small>${esc(p.line)}</small>` : ''}${p.said ? `<small>${esc(p.said)}</small>` : ''}`;
+    const text = `<span class="tp-top-line"><b>${esc(p.name)}</b>${chips(p)}</span>${p.line ? `<small>${esc(p.line)}</small>` : ''}${p.said ? `<small>${esc(p.said)}</small>` : ''}${own(p, 'small')}`;
     return `<div class="tp-one is-${esc(p.tone)}"><button type="button" class="tp-face" data-k="p-${esc(p.key)}" aria-label="Open ${esc(p.name)}" onclick="${open(p)}">${face(p, 52)}${lock(p)}</button>
       <button type="button" class="tp-text" onclick="${p.tie ? `Ties.edit('${esc(keyOf(ref))}','${esc(p.key)}')` : open(p)}">${text}</button></div>`;
   }
@@ -186,7 +199,7 @@ const TiesPicture = (() => {
   function card(ref, list) {
     const p = list.flatMap(s => s.all).find(x => x.key === at(keyOf(ref)).picked);
     if (!p) return '';
-    return `<div class="tp-card"><p class="tp-top-line"><b>${esc(p.name)}</b>${chips(p)}</p>${p.line ? `<p>${esc(p.line)}</p>` : ''}${p.said ? `<p class="tie-sub">${esc(p.said)}</p>` : ''}
+    return `<div class="tp-card"><p class="tp-top-line"><b>${esc(p.name)}</b>${chips(p)}</p>${p.line ? `<p>${esc(p.line)}</p>` : ''}${p.said ? `<p class="tie-sub">${esc(p.said)}</p>` : ''}${own(p, 'p')}
       <div class="tp-card-foot"><span class="tie-sub">${p.day > 0 ? `Since day ${esc(p.day)}` : ''}</span>${p.tie ? `<button type="button" class="tie-btn" onclick="Ties.edit('${esc(keyOf(ref))}','${esc(p.key)}')">${Ties.parts.canEdit(ref, p.ref) ? 'Edit' : 'The tie'}</button>` : ''}<button type="button" class="tie-btn is-main" onclick="${open(p)}">Open</button></div></div>`;
   }
 
@@ -196,13 +209,13 @@ const TiesPicture = (() => {
     const under = [p.line, p.said].filter(Boolean);
     return `<div class="tie-row"><button type="button" class="tie-row-face" aria-label="Open ${esc(p.name)}" onclick="${open(p)}">${face(p, 44)}</button>
       <button type="button" class="tie-row-main" onclick="${p.tie ? `Ties.edit('${esc(keyOf(ref))}','${esc(p.key)}')` : open(p)}"><span class="tie-row-text"><span class="tie-row-top"><b>${esc(p.name)}</b>${chips(p)}</span>
-      ${under.map(x => `<small>${esc(x)}</small>`).join('')}</span><span class="tie-chev" aria-hidden="true">›</span></button></div>`;
+      ${under.map(x => `<small>${esc(x)}</small>`).join('')}${own(p, 'small')}</span><span class="tie-chev" aria-hidden="true">›</span></button></div>`;
   }
   // By the first word each is known by, the longest list first, organisations last.
   function sideList(ref, id, find) {
     const all = [...people(ref), ...orgs(ref)].filter(p => p.side === id);
     const want = str(find).toLowerCase();
-    const mine = all.filter(p => !want || [p.name, p.line, p.gone, ...p.chips.map(c => c[0])].join(' ').toLowerCase().includes(want));
+    const mine = all.filter(p => !want || [p.name, p.line, p.gone, ...p.chips.map(c => c[0]), ...(p.own ? [p.own.line, ...p.own.chips.map(c => c[0])] : [])].join(' ').toLowerCase().includes(want));
     const by = new Map();
     mine.forEach(p => { const k = p.org ? 'Organisations' : p.chips[0]?.[0] || 'No tag yet'; by.set(k, [...(by.get(k) || []), p]); });
     const groups = [...by].sort((x, y) => (x[0] === 'Organisations') - (y[0] === 'Organisations') || y[1].length - x[1].length || x[0].localeCompare(y[0]));
