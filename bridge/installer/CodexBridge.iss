@@ -83,7 +83,7 @@ function SetEnvironmentVariable(lpName, lpValue: String): Boolean;
 // The updater does the same since 2.8.4; here, so that an update from an older copy works too.
 function InitializeSetup: Boolean;
 begin
-  // SetEnvironmentVariable('PYINSTALLER_RESET_ENVIRONMENT', '1');
+  SetEnvironmentVariable('PYINSTALLER_RESET_ENVIRONMENT', '1');
   Result := True;
 end;
 
