@@ -236,3 +236,21 @@ body.ask-open { overflow: hidden; }
 #askSheet .ak-new-fields { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0; font-size: 15px; }
 #askSheet .ak-new-fields dt { color: #5c4a30; font-size: 13px; align-self: center; }
 #askSheet .ak-new-fields dd { margin: 0; color: #231a10; font-weight: 600; overflow-wrap: anywhere; white-space: pre-line; }
+
+/* v48.8 — the party password, once, on a device that hasn't had it; and the line for
+   whoever set it up and hasn't shared it. */
+#askSheet .ak-pw { display: flex; flex-direction: column; gap: 10px; margin: 0; }
+#askSheet .ak-pw .ak-note { margin-bottom: 8px; font-size: 16px; color: #231a10; }
+#askSheet .ak-pw-box { position: relative; }
+#askSheet input#askPw {
+  width: 100%; box-sizing: border-box; height: 48px; margin: 0; padding: 0 52px 0 14px; border-radius: 14px;
+  border: 1.5px solid #b9a77f; background: #fffdf6; color: #231a10; font: inherit; font-size: 17px; box-shadow: none;
+}
+#askSheet input#askPw:focus { outline: none; border-color: #845c0f; box-shadow: 0 0 0 3px rgba(132,92,15,.18); }
+#askSheet input#askPw[aria-invalid="true"] { border-color: #8a2f20; }
+#askSheet .ak-eye { position: absolute; top: 2px; right: 4px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: #5c4a30; cursor: pointer; }
+#askSheet .ak-eye[aria-pressed="true"] { color: #845c0f; }
+#askSheet .ak-pw .ak-error { margin: 0; }
+#askSheet .ak-pw .ak-ask { margin-top: 6px; }
+#askSheet .ak-only { margin: 0; font-size: 14px; line-height: 1.45; color: #5c4a30; }
+#askSheet .ak-only-go { min-height: 44px; margin: 0; padding: 0 2px; border: 0; background: transparent; color: #845c0f; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

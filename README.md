@@ -4,20 +4,20 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v48.7**
+**Current version: web-v48.8**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v48.8 — The Ask box on phones.** Once it is shared with the party, the button shows on every device,
+  and asks for the party password once. Whoever set it up is told while only their device has it.
 - **v48.7 — The DM's hidden ties are safe.** A tie only the DM sees and the one everyone sees are kept
   side by side, so a player tying the same two people never replaces it, or learns it is there.
 - **v48.6 — Tidy the notes.** A note that says "Sister of Brin" can hand that to their tie: you see the
   note now, the tie it becomes and what's left, and nothing moves until you tap. The notes box says
   when a note is getting long. Search finds people by their ties.
-- **v48.5 — Ties say each thing once.** A feeling the tag already says isn't repeated, and the dead who
-  share a tag are one row ("7 victims"). The desktop sidebar no longer jumps when you pick a category.
 
 ## Deploying (the zip for Cloudflare)
 

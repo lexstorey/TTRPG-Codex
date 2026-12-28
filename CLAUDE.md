@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v48.7**.
+Current version: **web-v48.8**.
 
 > **The live site is https://codex-plus.pages.dev** (Cloudflare Pages, deployed from
 > `main`). The old `the-shackles-campaign.pages.dev` no longer exists; nothing should
@@ -1991,6 +1991,14 @@ wins. For the DM the two are one row and one face (`beside`, 138's `own`), the t
 tie somebody made while the sheet was open. `tools/v4807-check.py [model|blind|merge|dm|tidy|360|390|1280]`; `blind`
 runs a player through every screen and answer with and without hidden ties and wants no difference: **a new place
 that reads ties goes in its `LOOK`.**
+**v48.8 — the Ask box on phones** (132, 134, 76). Sharing seals the address under the party password, and a device
+that was already signed in never typed it, so it had no key and showed nothing. `AskBridge.shared()` `locked` or
+`stale` with no settings of its own now shows the button (`needsPassword`, button state `locked`), and the box is
+one step: `AskBridge.unlockWith(pw)` ('' or what's wrong). `refreshShared` tells the listeners when `shared()`
+changes. The device that set it up and hasn't shared it gets `.ak-only` ("Only this device has the Ask box");
+`shareIt` shares at once if it knows the key, else opens the field in Settings. `Actions.restoreBackupData` is
+wrapped: `campaign.askBridge` belongs to the campaign, never to a backup. It is shared **per campaign**.
+`tools/v4808-check.py [flow|stale|restore|360|390|1280]` (two browser contexts, a fake bridge).
 **The test campaign** (2026-12-27; version 3 2026-12-28): `tools/fixtures/ask-test-campaign.json`, made
 up, built and proved by `tools/ask-test-campaign.py` (restored as a new campaign on the live site;
 SETUP.md lists what to ask, in seven groups). Relationships are added through
