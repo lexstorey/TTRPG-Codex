@@ -7,7 +7,8 @@
        feel: { a: 'Hostile', b: '' },                         a's feeling about b, and b's about a
        line: '', secret: false, day, by, at, updatedAt, updatedBy }
    and the table's own words in state.tieTags:
-     { id: 't-sworn-blade', label: 'Sworn blade', other: 'Liege' ('' = same both ways), group, by, at }
+     { id: 't-sworn-blade', label: 'Sworn blade', other: 'Liege' ('' = same both ways), group,
+       tone: 'ok' | 'foe' | 'plain' (Friends and foes only; '' = nobody has said), by, at }
 
    A word always says what the OTHER person is: on Mira's sheet, "Ysolde · Rival".
    - 19 starter words in four groups; anyone can make another, which joins the list.
@@ -33,6 +34,10 @@ const Ties = (() => {
 
   // --- words -------------------------------------------------------------------------------
   const GROUPS = [['family', 'Family'], ['heart', 'Heart'], ['friends', 'Friends and foes'], ['work', 'Work and debts']];
+  // Where a word made at this table goes: a group, and good or bad within Friends and foes. These
+  // are the picture's sides (138). A tag from before v48.4 was never asked, so it says neither.
+  const PLACES = [['family', 'Family', 'family'], ['heart', 'Heart', 'heart'], ['good', 'Good terms', 'friends', 'ok'],
+    ['bad', 'Bad terms', 'friends', 'foe'], ['work', 'Work and debts', 'work'], ['else', 'Something else', 'friends', 'plain']];
   const same = (id, label, group, tone) => ({ id, label, other: '', group, tone: tone || group });
   const pair = (id, label, otherId, other, group, more = {}) => ({ id, label, otherId, other, group, tone: group, ...more });
   const STARTERS = [
@@ -52,7 +57,7 @@ const Ties = (() => {
     pair('aunt', 'Aunt', 'auntsnibling', 'Niece or nephew', 'family'), pair('uncle', 'Uncle', 'unclesnibling', 'Niece or nephew', 'family'),
     same('cousin', 'Cousin', 'family'), same('inlaw', 'In-law', 'family'), pair('guardian', 'Guardian', 'ward', 'Ward', 'family'),
     same('betrothed', 'Betrothed', 'heart'), same('businesspartner', 'Business partner', 'work'), same('crewmate', 'Crewmate', 'work'),
-    pair('patron', 'Patron', 'protege', 'Protégé', 'work'), pair('rescuer', 'Rescuer', 'rescued', 'Rescued', 'friends')
+    pair('patron', 'Patron', 'protege', 'Protégé', 'work'), pair('rescuer', 'Rescuer', 'rescued', 'Rescued', 'friends', { tone: 'ok' })
   ].map(t => ({ ...t, old: true }));
   // An older role → [tag, who holds the word: s(ource), t(arget) or =].
   const LEGACY = {
@@ -85,8 +90,17 @@ const Ties = (() => {
   };
   const slug = s => str(s).toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
   const counterId = def => def.otherId || (def.other ? `${def.id}~` : '');
+  // { group, tone, asked } for a stored or chosen place; asked is false until someone has said.
+  function put(group, tone) {
+    const g = GROUPS.some(([id]) => id === group) ? group : 'friends';
+    const said = g !== 'friends' || ['ok', 'foe', 'plain'].includes(tone);
+    return { group: g, tone: g !== 'friends' ? g : said ? tone : 'plain', asked: said };
+  }
+  // A place's id or name, or a group's from before places.
+  const placed = v => { const l = str(v).toLowerCase(); const p = PLACES.find(([id, name]) => [id, name.toLowerCase()].includes(l)); return p ? put(p[2], p[3]) : put(GROUPS.find(([id, name]) => [id, name.toLowerCase()].includes(l))?.[0]); };
+  const placeOf = def => (def.asked === false ? null : PLACES.find(p => p[2] === def.group && (def.group !== 'friends' || p[3] === def.tone)) || null);
   const customs = () => (Array.isArray(state?.tieTags) ? state.tieTags : []).filter(t => t && t.id && t.label)
-    .map(t => ({ ...t, other: str(t.other), group: GROUPS.some(([g]) => g === t.group) ? t.group : 'friends', tone: t.group === 'friends' || !GROUPS.some(([g]) => g === t.group) ? 'plain' : t.group, custom: true }));
+    .map(t => ({ ...t, other: str(t.other), ...put(t.group, t.tone), custom: true }));
   const defs = () => [...STARTERS, ...customs(), ...OLD];
   const defOf = (id, extra = []) => [...extra, ...defs()].find(t => t.id === id) || null;
   const cap = w => { w = str(w); return w.charAt(0).toUpperCase() + w.slice(1); };
@@ -230,10 +244,9 @@ const Ties = (() => {
     other = cap(str(other).replace(/\s+/g, ' ').slice(0, 30));
     if (!/^[\p{L}][\p{L}\p{N} '’\-]*$/u.test(label) || (other && !/^[\p{L}][\p{L}\p{N} '’\-]*$/u.test(other))) return null;
     if (other.toLowerCase() === label.toLowerCase()) other = '';
-    const g = GROUPS.find(([id, name]) => [id, name.toLowerCase()].includes(str(group).toLowerCase()))?.[0] || 'friends';
     const twin = defs().find(d => d.label.toLowerCase() === label.toLowerCase() && str(d.other).toLowerCase() === other.toLowerCase());
     if (twin) return twin;
-    return { id: `t-${slug(label) || 'tag'}${other ? `--${slug(other)}` : ''}`, label, other, group: g, tone: g === 'friends' ? 'plain' : g, custom: true, fresh: true };
+    return { id: `t-${slug(label) || 'tag'}${other ? `--${slug(other)}` : ''}`, label, other, ...placed(group), custom: true, fresh: true };
   }
   const shortLine = v => { const t = str(v).replace(/\s+/g, ' '); return t.length <= LINE_MAX ? t : `${t.slice(0, LINE_MAX - 1).replace(/\s+\S*$/, '')}…`; };
   const isEmpty = t => !Object.values(t.tags || {}).some(Boolean) && !Object.values(t.feel || {}).some(Boolean) && !str(t.line);
@@ -292,6 +305,14 @@ const Ties = (() => {
     }));
     return alive.length;
   }
+  // New words, and words whose place was changed on the sheet; the caller commits.
+  function keepTags(list_, now = new Date().toISOString()) {
+    list_.forEach(t => {
+      const where = { group: t.group, ...(t.group === 'friends' && t.asked ? { tone: t.tone } : { tone: '' }) };
+      if (!customs().some(c => c.id === t.id)) state.tieTags = [...state.tieTags, { id: t.id, label: t.label, other: t.other, ...where, by: str(me()?.id), at: now }];
+      else if (t.moved) state.tieTags = state.tieTags.map(x => (x.id === t.id ? { ...x, ...where, updatedAt: now, updatedBy: str(me()?.name) } : x));
+    });
+  }
   // Put one tie into state; the caller commits.
   function write(d, fresh = []) {
     absorb();
@@ -304,7 +325,7 @@ const Ties = (() => {
     const now = new Date().toISOString();
     const row = { ...(old || {}), ...f, tags, feel, line: shortLine(d.line), secret: d.secret === true,
       day: old?.day ?? Utils.int(state.campaign.currentDay), by: old?.by ?? str(me()?.id), at: old?.at || now, updatedAt: now, updatedBy: str(me()?.name) };
-    fresh.forEach(t => { if (tags[t.id] && !customs().some(c => c.id === t.id)) state.tieTags = [...state.tieTags, { id: t.id, label: t.label, other: t.other, group: t.group, by: str(me()?.id), at: now }]; });
+    keepTags(fresh.filter(t => tags[t.id]), now);
     if (isEmpty(row)) { state.ties = state.ties.filter(t => t.id !== f.id); return null; }
     state.ties = at >= 0 ? state.ties.map((t, i) => (i === at ? row : t)) : [...state.ties, row];
     Utils.invalidateDerivedCaches?.();
@@ -396,7 +417,7 @@ const Ties = (() => {
     const fresh = tag && !customs().some(c => c.id === tag.id);
     return `<div class="tie-card"><div class="tie-pair is-${esc(tone)}">${face(source, 60)}<i aria-hidden="true"></i>${face(target, 60)}</div>
       <div class="tie-card-say">${sayings(change).map(o => `<p>${o.html}</p>`).join('')}${line ? `<p class="is-line">${esc(line)}</p>` : ''}${before ? `<p class="is-line">Before: ${esc(before)}</p>` : ''}</div>
-      ${fresh ? `<span class="tie-chip is-${esc(tone)}">New tag, under ${esc(GROUPS.find(([g]) => g === def.group)?.[1] || 'Friends and foes')}</span>` : ''}</div>`;
+      ${fresh ? `<span class="tie-chip is-${esc(tone)}">New tag, under ${esc((placeOf(def) || GROUPS.find(([g]) => g === def.group))[1])}</span>` : ''}</div>`;
   }
   // The words the model may use: the starters, and the table's own that are on an open tie.
   function openWords() {
@@ -602,6 +623,14 @@ const Ties = (() => {
     return `<div class="tie-feel"><button type="button" class="tie-feel-head" aria-expanded="${open}" data-k="feel-${side}" onclick="Ties.openFeel('${side}')"><span>How ${esc(shortName(x))} feels about ${esc(shortName(y))}</span><span class="tie-feel-now">${now ? chip(now, FEEL_TONE[now]) : esc(none)}<span class="tie-chev" aria-hidden="true">${open ? '⌃' : '›'}</span></span></button>
       ${open ? `<div class="tie-opts" role="radiogroup" aria-label="How ${esc(shortName(x))} feels about ${esc(shortName(y))}">${['', ...FEELINGS].map(pick).join('')}</div>${party && recOf(x)?.attitude ? `<p class="tie-sub">The party as a whole: ${esc(recOf(x).attitude)}.</p>` : ''}` : ''}</div>`;
   }
+  const placeOpts = (now, call) => PLACES.map(([id, name]) => `<button type="button" role="radio" aria-checked="${now === id}" class="tie-opt${now === id ? ' is-on' : ''}" data-k="g-${id}" onclick="${call(id)}">${esc(name)}</button>`).join('');
+  // Where a word this table made goes, on any tie that says it: the tag itself changes, on Save.
+  function placeRow(d, def) {
+    const key = `tag:${def.id}`, open = d.open === key, now = placeOf(def);
+    return `<div class="tie-feel"><button type="button" class="tie-feel-head" aria-expanded="${open}" data-k="place-${esc(def.id)}" onclick="Ties.openFeel('${esc(key)}')"><span>${esc(def.label)} goes under</span><span class="tie-feel-now">${now ? chip(now[1], def.tone) : 'Not said'}<span class="tie-chev" aria-hidden="true">${open ? '⌃' : '›'}</span></span></button>
+      ${open ? `<div class="tie-opts" role="radiogroup" aria-label="${esc(def.label)} goes under">${placeOpts(now?.[0], id => `Ties.place('${esc(def.id)}','${id}')`)}</div><p class="tie-sub">Changes the tag on every tie that says ${esc([def.label, def.other].filter(Boolean).join(' or '))}.</p>` : ''}</div>`;
+  }
+  const madeHere = d => Object.keys(d.tie.tags).filter(id => d.tie.tags[id]).map(id => defOf(id, d.fresh)).filter(def => def?.custom);
   function editHtml(d) {
     const said = says(d.tie, d.side, shortName, d.fresh);
     const n = str(d.tie.line).length;
@@ -610,7 +639,7 @@ const Ties = (() => {
       <h4 class="tie-q">${esc(them)} is ${esc(s(me_))}…</h4>
       <div class="tie-opts" role="group" aria-label="What ${esc(them)} is to ${esc(me_)}">${shortlist(d).map(o => tagBtn(d, o)).join('')}<button type="button" class="tie-link" data-k="all" onclick="Ties.show('tags')">All tags ›</button></div>
       ${said.length ? `<div class="tie-say">${said.map(x => `<p>${esc(x)}</p>`).join('')}</div>` : ''}
-      <div class="tie-feels">${feelRow(d, d.side)}${feelRow(d, flip(d.side))}</div>
+      <div class="tie-feels">${madeHere(d).map(def => placeRow(d, def)).join('')}${feelRow(d, d.side)}${feelRow(d, flip(d.side))}</div>
       <div class="tie-field"><label for="tieLine"><span>In one line</span><small id="tieCount">${n} of ${LINE_MAX}</small></label>
         <input id="tieLine" class="tie-input" maxlength="${LINE_MAX}" value="${esc(d.tie.line)}" placeholder="What’s between them" autocomplete="off" data-k="line" oninput="Ties.line(this.value)" onfocus="Modal.keepFocusVisible(this)"></div>
       ${isDM() ? `<div class="tie-dm"><span id="tieDmLabel"><b>Only the DM sees this</b><small>Kept from players and the Ask box.</small></span><button type="button" role="switch" class="tie-switch" aria-checked="${d.tie.secret === true}" aria-labelledby="tieDmLabel" data-k="dm" onclick="Ties.secret()"><i aria-hidden="true"></i></button></div>` : ''}
@@ -636,7 +665,7 @@ const Ties = (() => {
     return `${top('‹ Tags', 'New tag')}${pairHead(d)}
       <div class="tie-field"><label for="tieNewWord"><span>${esc(them)} is ${esc(s(me_))}…</span></label><input id="tieNewWord" class="tie-input" maxlength="30" data-k="word" autocomplete="off" value="${esc(n.label)}" oninput="Ties.making('label', this.value)" onfocus="Modal.keepFocusVisible(this)"></div>
       <div class="tie-field"><label for="tieNewOther"><span>and ${esc(me_)} is ${esc(s(them))}…</span></label><input id="tieNewOther" class="tie-input" maxlength="30" data-k="other" autocomplete="off" value="${esc(n.other)}" oninput="Ties.making('other', this.value)" onfocus="Modal.keepFocusVisible(this)"><p class="tie-sub">Leave it empty if it’s the same word both ways, like Friend.</p></div>
-      <h4 class="tie-q" id="tieUnder">Goes under</h4><div class="tie-opts" role="radiogroup" aria-labelledby="tieUnder">${GROUPS.map(([g, name]) => `<button type="button" role="radio" aria-checked="${n.group === g}" class="tie-opt${n.group === g ? ' is-on' : ''}" data-k="g-${g}" onclick="Ties.making('group','${g}')">${esc(name)}</button>`).join('')}</div>
+      <h4 class="tie-q" id="tieUnder">Goes under</h4><div class="tie-opts" role="radiogroup" aria-labelledby="tieUnder">${placeOpts(n.group, id => `Ties.making('group','${id}')`)}</div>
       <p class="tie-sub">Joins this campaign’s list, for everyone.</p>
       <p class="tie-err" role="alert"${d.error ? '' : ' hidden'}>${esc(d.error || '')}</p>
       <button type="button" class="tie-save" data-k="make" onclick="Ties.make()">Make the tag</button>`;
@@ -691,6 +720,7 @@ const Ties = (() => {
     d.tie = copy(seen ? t : blank(from, to));
     d.isNew = !seen;
     d.side = sideOf(d.tie, from);
+    d.was = gist(d.tie);
     d.fresh = []; d.open = ''; d.error = ''; d.find = ''; d.view = 'edit';
     d.keep = words(d.tie, flip(d.side)).map(w => w.key);
     return d;
@@ -710,7 +740,7 @@ const Ties = (() => {
   function show(view) {
     const d = cur(); if (!d?.tie) return;
     d.error = '';
-    if (view === 'new') { const typed = str(d.find); d.make = { label: typed && !optionsFor(d).some(o => o.word.toLowerCase() === typed.toLowerCase()) ? cap(typed) : '', other: '', group: 'friends' }; }
+    if (view === 'new') { const typed = str(d.find); d.make = { label: typed && !optionsFor(d).some(o => o.word.toLowerCase() === typed.toLowerCase()) ? cap(typed) : '', other: '', group: '' }; }
     d.view = view;
     paint(view === 'new' ? 'word' : view === 'tags' ? 'back' : 'all');
   }
@@ -745,25 +775,42 @@ const Ties = (() => {
   function secret() { const d = cur(); if (!d || !isDM()) return; d.tie.secret = d.tie.secret !== true; Modal.markDirty(); paint('dm'); }
   function findTag(v) { const d = cur(); if (!d) return; d.find = v; paint('find'); }
   function findWho(v) { const d = cur(); if (!d) return; d.find = v; paint('who'); }
-  function making(k, v) { const d = cur(); if (!d?.make) return; d.make[k] = v; if (k === 'group') paint(`g-${v}`); }
+  function making(k, v) { const d = cur(); if (!d?.make) return; d.make[k] = v; if (k === 'group') { d.error = ''; paint(`g-${v}`); } }
   function make() {
     const d = cur(); if (!d?.make) return;
     if (!str(d.make.label)) { d.error = `Say what ${shortName(other(d))} is first.`; return paint('word'); }
     const def = makeTag(d.make);
     if (!def) { d.error = 'Use letters, numbers, spaces and hyphens.'; return paint('word'); }
+    if (!d.make.group && def.fresh) { d.error = 'Say where it goes: good terms, bad terms or one of the others.'; return paint('g-family'); }
     if (def.fresh && !d.fresh.some(x => x.id === def.id)) d.fresh.push(def);
+    // A word this table already has, made again to say where it goes.
+    if (def.custom && !def.fresh && d.make.group) movePlace(d, def.id, d.make.group);
     d.view = 'edit'; d.find = ''; d.error = '';
     hold(d.tie, def, def.other ? flip(d.side) : '=');
     d.keep = [def.id, ...(d.keep || [])];
     Modal.markDirty();
     paint(`t-${def.id}`);
   }
+  function movePlace(d, id, to) {
+    const def = defOf(id, d.fresh);
+    if (!def?.custom || placeOf(def)?.[0] === to) return;
+    d.fresh = [...d.fresh.filter(x => x.id !== id), { ...def, ...placed(to), moved: true }];
+  }
+  function place(id, to) { const d = cur(); if (!d?.tie) return; movePlace(d, id, to); d.open = ''; d.error = ''; Modal.markDirty(); paint(`place-${id}`); }
+  const gist = t => JSON.stringify([t.tags, t.feel, str(t.line), t.secret === true]);
   async function save() {
     const d = cur(); if (!d?.tie || d.busy) return;
     if (isEmpty(d.tie)) { d.error = d.isNew ? 'Pick a tag, or say how they feel.' : 'Pick a tag, or say how they feel. To clear it, remove the tie.'; return paint('save'); }
     if (!canEdit(d.tie.a, d.tie.b)) return App.toast('That tie can’t be changed from here.');
     d.busy = true;
     const t = d.tie, fresh = d.fresh, isNew = d.isNew;
+    // Only the tag's place changed: the tie itself is left as it was.
+    const moved = fresh.filter(x => x.moved && t.tags[x.id]);
+    if (!isNew && moved.length && gist(t) === d.was) {
+      absorb(); keepTags(moved); Utils.invalidateDerivedCaches?.();
+      leave();
+      return Actions.commit(t.secret ? label('Changed', t) : `Changed where the tag ${and(moved.map(x => x.label))} goes`);
+    }
     write(t, fresh);
     leave();
     await Actions.commit(label(isNew ? 'Added' : 'Changed', t));
@@ -852,7 +899,7 @@ const Ties = (() => {
     };
   }
 
-  return { GROUPS, STARTERS, OLD, LEGACY, FEELINGS, list, rows, forRef, between, words, says, feelings, sentences, resolve, makeTag, plan, apply, propose, suggestionHtml, openWords, write, absorb, forget,
+  return { GROUPS, STARTERS, OLD, LEGACY, FEELINGS, list, rows, forRef, between, words, says, feelings, sentences, resolve, makeTag, PLACES, placeOf, plan, apply, propose, suggestionHtml, openWords, write, absorb, forget,
     parts: { keyOf, refOf, sideOf, flip, chip, goneWord, inBlock, soft, canSee, canEdit, FEEL_TONE },   // for the picture (138)
-    shortName, nameOf, isOpen, options, usedCustoms, facts, face, refresh, page, filter, edit, add, choose, show, back, toggle, openFeel, feel, line, secret, findTag, findWho, making, make, save, remove };
+    shortName, nameOf, isOpen, options, usedCustoms, facts, face, refresh, page, filter, edit, add, choose, show, back, toggle, openFeel, place, feel, line, secret, findTag, findWho, making, make, save, remove };
 })();

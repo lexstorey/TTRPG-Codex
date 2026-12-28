@@ -1,3 +1,19 @@
+# v48.4 — tags say good or bad
+
+- **A new tag says where it goes:** Family, Heart, Good terms, Bad terms, Work and debts, or Something
+  else. That is the side of the picture it stands on, and its colour. Nothing is chosen for you, and a
+  tag can't be made until something is.
+- **A tag you already have** (Killer, say) has a row on any tie that uses it: "Killer goes under · Not
+  said". Tap it, choose, Save. It changes the tag on every tie that uses it, for everyone, and Undo
+  puts it back. Until then it stays under Also tied.
+- Making the same tag again also sets where it goes. The built-in tags can't be moved.
+- **The Ask box** can suggest a new tag with its place. The bridge needs no update.
+- Rescuer, an older tag, now counts as good terms. It was the only built-in one that said neither.
+
+**Gate:** `tools/v4804-check.py` (35 assertions) passes; `v4800`–`v4803`,
+`v4702`–`v4706`, `v4708`, `v4633`, `v4600`, `node tools/globals-check.js`, `v4258`, `spacing-check` (now with
+a table's own tag) and `contrast-check` pass; `layout-check` reports the same as v48.3.
+
 # v48.3 — ties as a picture
 
 Part two of ties, from the approved "Codex+ ties" boards Picture and Desktop. New:

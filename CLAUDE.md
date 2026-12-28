@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v48.3**.
+Current version: **web-v48.4**.
 
 > **The live site is https://codex-plus.pages.dev** (Cloudflare Pages, deployed from
 > `main`). The old `the-shackles-campaign.pages.dev` no longer exists; nothing should
@@ -1937,8 +1937,8 @@ view files a finished quest under Archived. `Forms.questGiver` (61, 70) is unrea
 is asked by 137's `Components.tiesSection`: null (the list as before), `{head}` (the list under the List ·
 Picture switch) or `{html}` (the picture instead; the feelings block goes, its people are in it). `sides(ref)`
 files everyone by `sideFor`: the tag's group first (Friends and foes splits by tone), then the party, then
-feelings. A made-up Friends and foes word has no tone, so it lands in **Also tied** unless a feeling decides:
-never file one under Good terms. Offered from `LEAST` (3) people on two sides. A side over its cap opens in place
+feelings. A made-up Friends and foes word has no tone, so it lands in **Also tied** unless a feeling decides
+(v48.4: or its tag says good or bad). Offered from `LEAST` (3) people on two sides. A side over its cap opens in place
 (`more`); over twice its cap it opens `Ties.page(type, id, side)`, 138's `sideList`, so the picture never grows
 with a crowd. `Modal.open` (06) now starts a dialog with another title at its top; it kept the last one's scroll. View kept in localStorage
 `codex-ties-view`; the face tapped and the sides opened are per person (`showing`), because Back brings an
@@ -1946,6 +1946,14 @@ earlier sheet's markup back. From 1100px (`WIDE`, repainted on change) `#modal:h
 1180px and the record sheet becomes two columns: everything else keeps to 304px on the left, the ties
 section is the right one and sticks. The slanted lines are a stretched SVG inside `.tp-mid`, so nothing is
 measured in JS. `Ties.parts` is what 138 borrows from 137. `tools/v4803-check.py`.
+**v48.4 — a tag says good or bad** (137, 135). A word made at the table has a **place**, one of `Ties.PLACES`:
+`family · heart · good · bad · work · else`. It is stored as `group` plus, in `friends` only, `tone`
+(`ok · foe · plain`; empty or missing = nobody has said, `asked: false`, which stays under Also tied). `makeTag`'s
+`group` takes a place's id or name, or an older group's (which has not said good or bad); `placeOf(def)` gives
+it back, and 135 keeps the place in a request, not the group, or the tone is lost. On the sheet a changed tag is
+a copy in the draft's `fresh` with `moved: true` (`defOf` looks there first), so Cancel drops it; Save with
+nothing else changed writes only the tag ("Changed where the tag X goes"; a DM-only tie's log doesn't name it).
+`design/ties/source/NewTag.dc.html` still shows the four groups. `tools/v4804-check.py`.
 **The test campaign** (2026-12-27; version 3 2026-12-28): `tools/fixtures/ask-test-campaign.json`, made
 up, built and proved by `tools/ask-test-campaign.py` (restored as a new campaign on the live site;
 SETUP.md lists what to ask, in seven groups). Relationships are added through

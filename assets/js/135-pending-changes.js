@@ -136,7 +136,7 @@
     if (!p.change) return no(p.why);
     const { tag } = p.change;
     return { type: source.type, id: source.id, field: feel ? `feels:${feel}` : `relation:${word}`, target, before: p.before, after: nameOf(target.type, record(target.type, target.id)), mode: 'relate',
-      tie: { word: tag ? tag.label : p.change.word || '', other: tag ? tag.other : '', group: tag ? tag.group : '', feel, line: p.change.line || '', say: p.say, sig: p.sig } };
+      tie: { word: tag ? tag.label : p.change.word || '', other: tag ? tag.other : '', group: tag ? (T().placeOf(tag) || [tag.group])[0] : '', feel, line: p.change.line || '', say: p.say, sig: p.sig } };
   }
   const isTie = c => !!(c && c.mode === 'relate' && c.tie && T());
   // The saved request, as 137 reads it now: a tag made by someone else since is used, not made twice.
@@ -253,7 +253,7 @@
       out[k] = kind === 'append' ? 'a line to add to the end' : kind === 'place' ? 'the name of a place' : kind === 'text' ? 'short text' : `one of ${(listFor(kind) || []).join(', ')}`;
     });
     if (T() && isPerson(type)) {
-      out['relation:<role>'] = `what this person is to the sent npc, player or pc whose type:id is the value; <role> is one of: ${T().openWords().join(', ')}. If none fits, a new short word, with "other" (what they are back, empty if the same) and "group" (${T().GROUPS.map(g => g[1]).join(', ')})`;
+      out['relation:<role>'] = `what this person is to the sent npc, player or pc whose type:id is the value; <role> is one of: ${T().openWords().join(', ')}. If none fits, a new short word, with "other" (what they are back, empty if the same) and "group" (${T().PLACES.map(g => g[1]).join(', ')})`;
       out['feels:<feeling>'] = `how this person feels about the sent npc, player or pc whose type:id is the value; <feeling> is one of: ${T().FEELINGS.join(', ')}`;
       out.line = 'with relation: or feels:, one short line of what is between them, up to 80 characters';
       return out;
