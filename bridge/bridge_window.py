@@ -134,9 +134,22 @@ class Window:
             self.root.iconphoto(True, self._img)
         except Exception:
             pass
-        if sys.platform == "win32" and self.ico:  # the taskbar and title bar: the program picture
+        # 2.6.1: the title bar and taskbar get the program picture (sparkle.ico) at several sizes.
+        # 2.5.1 used iconbitmap, which left Windows' blank default instead.
+        if self.ico:
             try:
-                self.root.iconbitmap(default=str(self.ico))
+                from PIL import Image
+                import base64
+                big = Image.open(str(self.ico))
+                big.size = (256, 256)
+                big = big.convert("RGBA")
+                pics = []
+                for n in (16, 32, 48, 256):
+                    buf = io.BytesIO()
+                    big.resize((n, n), Image.LANCZOS).save(buf, "PNG")
+                    pics.append(tk.PhotoImage(data=base64.b64encode(buf.getvalue())))
+                self._imgs = pics
+                self.root.iconphoto(True, *pics)
             except Exception:
                 pass
 
@@ -461,16 +474,26 @@ class Window:
 
     def footer(self, page, text):
         f = tk.Frame(page, bg=PAGE)
-        f.pack(side="bottom", fill="x", pady=(8, 0))
+        self.keep(page, f)
         self.L(f, text, "small", MUTED).pack(side="left")
         self.B(f, "Settings folder", self.open_folder).pack(side="right")
         self.update_row(page)
+
+    def keep(self, page, f):
+        """Pack a foot row first, so a short window squeezes the page above it, never the foot.
+
+        2.5.1 packed the update row last, and a window too short for the page cut it off."""
+        others = [w for w in page.pack_slaves() if w is not f]
+        if others:
+            f.pack(side="bottom", fill="x", pady=(8, 0), before=others[0])
+        else:
+            f.pack(side="bottom", fill="x", pady=(8, 0))
 
     def update_row(self, page):
         """Updates, as LectureWeave+ has them: what the last check said, and a button to check now."""
         u = self.updater
         f = tk.Frame(page, bg=PAGE)
-        f.pack(side="bottom", fill="x", pady=(8, 0))
+        self.keep(page, f)
         words = {"idle": u.message or "Not checked yet", "checking": "Checking for updates…",
                  "downloading": "Downloading the new version…", "failed": u.message}.get(u.state, u.message)
         self.L(f, words, "small", RED if u.state == "failed" else MUTED, wrap=300).pack(side="left")

@@ -1876,6 +1876,9 @@ under an answer or an error, and an "Ask box log" section appended to `AskBridge
 the whole log · Clear). 134 always sends `debug: true`; an older bridge ignores it; 2.6.0 pops it
 before the model sees the request. 132's error carries `status` and `body`. It holds nothing the
 model didn't see except the question as typed. `tools/v4707-check.py`.
+**Bridge 2.6.1:** `BridgeWindow.keep(page, f)` packs a foot row before the page's first child, so a
+short window never cuts off the updates row; the window picture is `iconphoto` (Pillow PNGs of
+`sparkle.ico`), as `iconbitmap` left Windows' default.
 **The test campaign** (2026-12-27): `tools/fixtures/ask-test-campaign.json`, made up, built and proved
 by `tools/ask-test-campaign.py` (restored as a new campaign on the live site; SETUP.md lists what to ask).
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still

@@ -14,7 +14,7 @@ The version lives in three places that always agree: `assets/js/00-config.js`,
 - **v47.7 — The Ask box log.** Every question asked in a tab is logged: what was typed, every
   entry sent, the reply, the model's raw text and what was kept or dropped, and why. In developer
   mode a Copy for Claude button sits under each answer or error, and Settings › This device has
-  Copy the whole log. Needs Codex Bridge 2.6.0 for the model's raw text.
+  Copy the whole log. Needs Codex Bridge 2.6.1 for the model's raw text.
 - **v47.6 — Bigger changes.** The Ask box can now suggest a relationship ("Mira is Brin's
   sister"), a membership (an organisation, a ship's crew, a god's followers) and a new quest or
   person. Each waits for the DM like any other change; approving does exactly what doing it by
