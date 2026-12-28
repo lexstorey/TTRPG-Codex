@@ -100,16 +100,18 @@ const Ties = (() => {
   const recOf = ref => (isPerson(ref) ? CodexEntries.get(ref.type, ref.id) : null);
   const canSee = ref => { const r = recOf(ref); return !!r && !(ref.type === 'player' && r.role === 'dm') && CodexEntries.visible(ref.type, r); };
   const nameOf = ref => { const r = recOf(ref); return (r && str(CodexEntries.name(ref.type, r))) || 'Someone'; };
-  const TITLES = new Set(['the', 'captain', 'capt', 'lady', 'lord', 'sir', 'dame', 'don', 'dona', 'doctor', 'dr', 'old', 'young', 'mama', 'papa', 'father', 'mother', 'brother', 'sister', 'wild', 'big', 'small', 'little', 'king', 'queen', 'prince', 'princess', 'master', 'mistress', 'first', 'admiral', 'commodore', 'baron', 'count', 'madam', 'madame', 'jaundiced']);
+  const TITLES = new Set(['the', 'captain', 'capt', 'lady', 'lord', 'sir', 'dame', 'don', 'dona', 'doctor', 'dr', 'mr', 'mrs', 'ms', 'miss', 'old', 'young', 'mama', 'papa', 'father', 'mother', 'brother', 'sister', 'wild', 'big', 'small', 'little', 'king', 'queen', 'prince', 'princess', 'master', 'mistress', 'first', 'admiral', 'commodore', 'baron', 'count', 'madam', 'madame', 'jaundiced']);
   // "Ysolde Vane" → "Ysolde"; "Old Tam", "Father Oswin" and "The Grey Widow" keep what makes them a name.
   function shortName(ref) {
     const name = nameOf(ref);
+    // “Pip” Marrow → Pip: a nickname in quotes loses them once it stands alone.
     const words = name.split(/\s+/);
     const first = words[0].toLowerCase().replace(/[^a-z]/g, '');
-    if (words.length < 2) return name;
+    const bare = words[0].replace(/^["“”'‘’]+(.+?)["“”'‘’]+$/, '$1');
+    if (words.length < 2) return bare;
     if (first === 'the') return name;
     if (TITLES.has(first)) return words.length === 2 ? name : `${words[0]} ${words[1]}`;
-    return words[0];
+    return bare;
   }
   const s = name => `${name}’s`;
   const isDM = () => !!(App.isDM && App.isDM());
