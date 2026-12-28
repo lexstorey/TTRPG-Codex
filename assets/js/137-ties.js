@@ -262,6 +262,14 @@ const Ties = (() => {
     return out;
   }
   const feelings = (t, name = shortName) => ['a', 'b'].filter(x => FEEL_SAY[t.feel?.[x]]).map(x => FEEL_SAY[t.feel[x]](name(t[x]), name(t[flip(x)])));
+  // v48.5: what a row's chips already say isn't said again under them: "Theodosha is friendly to
+  // Gideon" beside Friend. Mama Dung's crush being hostile still is. `shown`: a feeling drawn as a chip.
+  const inLove = (t, side) => ['lover', 'spouse', 'betrothed'].some(id => t.tags?.[id]) || String(t.tags?.crush || '').includes(flip(side));
+  function unsaid(t, shown = '') {
+    const tones = Object.keys(t.tags || {}).filter(id => t.tags[id]).map(id => defOf(id)?.tone).concat(shown ? FEEL_TONE[shown] : []);
+    const known = x => { const f = t.feel[x], tone = FEEL_TONE[f]; return f === shown || (f === 'Romantic' ? inLove(t, x) : tones.includes(tone) && tone !== 'plain') || (tone === 'warn' && tones.includes('foe')); };
+    return ['a', 'b'].filter(x => FEEL_SAY[t.feel?.[x]] && !known(x)).map(x => FEEL_SAY[t.feel[x]](shortName(t[x]), shortName(t[flip(x)])));
+  }
   // For the Ask box: whole sentences, full names, no secrets, whoever is asking.
   function sentences(ref, scrub = v => v) {
     const mine = rows().filter(t => sideOf(t, ref) && isOpen(t));
@@ -457,7 +465,7 @@ const Ties = (() => {
     const side = sideOf(t, ref), other = flip(side), o = t[other];
     const tags = words(t, other).map(w => chip(w.word, w.tone)).join('');
     const gone = goneWord(o);
-    const said = inBlock(t, ref) ? '' : feelings(t).join(' ');
+    const said = inBlock(t, ref) ? '' : unsaid(t).join(' ');
     const second = str(t.line) || said;
     const third = str(t.line) ? said : '';
     return `<div class="tie-row"><button type="button" class="tie-row-face" aria-label="Open ${esc(nameOf(o))}" onclick="CodexEntries.open('${esc(o.type)}','${esc(o.id)}')">${face(o)}</button>
@@ -900,6 +908,6 @@ const Ties = (() => {
   }
 
   return { GROUPS, STARTERS, OLD, LEGACY, FEELINGS, list, rows, forRef, between, words, says, feelings, sentences, resolve, makeTag, PLACES, placeOf, plan, apply, propose, suggestionHtml, openWords, write, absorb, forget,
-    parts: { keyOf, refOf, sideOf, flip, chip, goneWord, inBlock, soft, canSee, canEdit, FEEL_TONE },   // for the picture (138)
+    parts: { keyOf, refOf, sideOf, flip, unsaid, inLove, chip, goneWord, inBlock, soft, canSee, canEdit, FEEL_TONE },   // for the picture (138)
     shortName, nameOf, isOpen, options, usedCustoms, facts, face, refresh, page, filter, edit, add, choose, show, back, toggle, openFeel, place, feel, line, secret, findTag, findWho, making, make, save, remove };
 })();

@@ -286,7 +286,7 @@ var holdingsPane = 'all';       // all | ships | islands
     if (!p) return;
     const esc = Utils.esc;
     const src = ImageCache.resolve('pcs', p) || '';
-    const aliases = (p.aliases || []).filter(Boolean);
+    const aliases = Utils.tellingAliases((p.aliases || []).filter(Boolean), p.name);
     App.openSheet(p.name || 'Character', Components.recordSheet({
       name: p.name || 'Unnamed',
       showName: false,
@@ -312,6 +312,18 @@ var holdingsPane = 'all';       // all | ships | islands
     }));
   };
 
+  // v48.5: the sheet's title already has the name; this keeps the way to everyone who shares it.
+  Components.familyLink = function(name) {
+    const surname = Utils.familySurname(String(name || '').trim());
+    if (!surname || Utils.familyBySurname(surname).length < 2) return '';
+    return `<button type="button" class="codex-note-link family-surname-link" data-family-surname="${esc(encodeURIComponent(surname.display))}" onclick="App.openFamilySurname(decodeURIComponent(this.dataset.familySurname))">${esc(surname.display)} family</button>`;
+  };
+  // "Alfie" and "Coyne" tell nobody anything under Alfie Coyne; they stay in the editor, for mentions.
+  Utils.tellingAliases = (aliases, name) => {
+    const words = v => String(v || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter(Boolean);
+    const has = new Set(words(name));
+    return aliases.filter(a => { const w = words(a); return !w.length || w.some(x => !has.has(x)); });
+  };
   Components.familyLinkedName = function(name, ref) {
     const plain = String(name || '').trim();
     const surname = Utils.familySurname(plain);
@@ -468,7 +480,8 @@ var holdingsPane = 'all';       // all | ships | islands
     const src = App.rosterPrimarySrc(r);
     const characterName = App.displayName(r.name) || r.name || 'Unnamed character';
     const isDm = r.role === 'dm';
-    const aliases = Utils.cleanAliases(r.aliases || [], [r.name, r.character]);
+    const aliases = Utils.tellingAliases(Utils.cleanAliases(r.aliases || [], [r.name, r.character]), characterName);
+    const family = Components.familyLink(characterName);
     const avatar = src
       ? `<span class="npc-detail-avatar"><img src="${esc(src)}" alt="" decoding="async"></span>`
       : '';
@@ -480,8 +493,8 @@ var holdingsPane = 'all';       // all | ships | islands
       <header class="npc-detail-summary">
         ${avatar}
         <div class="npc-detail-summary-main">
-          <div class="npc-detail-title">${Components.familyLinkedName(characterName, { type:'player', id:r.id })}</div>
-          <div class="npc-detail-meta">${isDm ? 'Profile name' : 'Played by'} ${esc(r.name || 'Unknown player')}</div>
+          <div class="npc-detail-title">${esc(characterName)}</div>
+          <div class="npc-detail-meta">${isDm ? 'Profile name' : 'Played by'} ${esc(r.name || 'Unknown player')}${family ? ` · ${family}` : ''}</div>
           <div class="npc-detail-chips"><span class="chip ${isDm ? 'warn' : 'ok'}">${isDm ? 'Dungeon Master' : 'Player Character'}</span>${!isDm && r.pirateLord ? '<span class="chip council-lord-chip">☠ Pirate Lord</span>' : ''}<span class="chip">${App.rosterIsActive(r) ? 'Active' : 'Retired'}</span></div>
         </div>
       </header>
