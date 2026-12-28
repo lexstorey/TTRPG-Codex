@@ -21,7 +21,9 @@ and keeps nothing. Separately, the bridge keeps **backups of the campaign** (bel
 from Supabase with the site's public key. The two never meet. It keeps no logs. Its
 settings are `config.json` in `%LOCALAPPDATA%\CodexBridge`. The secret is kept in Windows
 Credential Manager (as "CodexBridge/Secret"), not in the file. Questions are counted for
-the window ("14 questions today") and never kept.
+the window ("14 questions today") and never kept. Since 2.6.0, a request that says
+`debug: true` gets the model's raw text and what was dropped back with its answer, for the
+app's log in developer mode; the bridge itself still keeps nothing.
 
 The plan this belongs to is `design/structure/AI-ASSISTANT.md`.
 
