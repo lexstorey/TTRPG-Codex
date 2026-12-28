@@ -1,3 +1,11 @@
+# Bridge 2.4.2 — only the live site
+
+2.4.1 allowed the old `the-shackles-campaign.pages.dev` as well; that site no longer exists,
+so 2.4.2 allows only `https://codex-plus.pages.dev` and drops the old address from a saved
+`config.json`.
+
+**Gate:** `bridge/test_bridge.py` all passed.
+
 # Bridge 2.4.1 — the bridge lets the live site in
 
 The bridge allowed only `https://the-shackles-campaign.pages.dev`, the old address, so the
