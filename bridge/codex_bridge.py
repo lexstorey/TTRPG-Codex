@@ -35,7 +35,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSION = "2.7.0"
+VERSION = "2.8.0"
 
 # The Codex+ site. Always allowed, whatever config.json says. OLD_SITES no longer exist and are
 # dropped from a saved list (2.4.0 allowed only the old address and refused the live site).
@@ -51,6 +51,10 @@ DEFAULTS = {
     "keep_awake": True,  # Alex: keep the PC awake while the bridge runs
     # How long Ollama keeps the model in graphics memory after an answer.
     "keep_alive": "15m",
+    # 2.8.0: how much the model reads at once, in tokens. Ollama's own default is 4096 on a card
+    # under 24 GB, and it cuts the front off anything longer without saying so. 8192 takes about
+    # 0.75 GB more than that with qwen2.5:14b.
+    "num_ctx": 8192,
     "sounds": False,       # a tone when it comes on or goes off
     "auto_update": True,   # download and install new versions when idle
     "setup_done": False,   # the first-run guide shows until this is set
@@ -63,6 +67,8 @@ MAX_ENTRIES = 40
 MAX_QUESTION = 1000
 MAX_ANSWER = 4000
 MAX_PROPOSALS = 10
+REPLY_TOKENS = 900      # kept free for the answer and its suggestions
+CHARS_PER_TOKEN = 2.9   # measured 3.1 to 3.5 on real questions with qwen2.5; kept low to be safe
 
 # The reply shape Ollama is told to produce (structured outputs).
 REPLY_SCHEMA = {
@@ -197,9 +203,40 @@ def load_rules() -> str:
 
 # ---------------------------------------------------------------- ollama ----
 
+def context_size(cfg: dict) -> int:
+    try:
+        return max(2048, min(131072, int(cfg.get("num_ctx") or DEFAULTS["num_ctx"])))
+    except (TypeError, ValueError):
+        return DEFAULTS["num_ctx"]
+
+
+def room_for(cfg: dict, rules: str) -> int:
+    """How many characters a question and its entries may be, so nothing is cut off."""
+    free = context_size(cfg) - REPLY_TOKENS - 40
+    return max(2000, int(free * CHARS_PER_TOKEN) - len(rules))
+
+
+def fit(req: dict, room: int) -> tuple[str, int]:
+    """The question as text, with entries dropped from the end until it fits: the linked ones
+    and today stay. Codex+ (v48.10) already sends no more than fits; this is for older pages."""
+    entries = list(req["entries"])
+    out = 0
+    while True:
+        text = json.dumps({**req, "entries": entries}, ensure_ascii=False)
+        if len(text) <= room:
+            return text, out
+        i = next((k for k in range(len(entries) - 1, -1, -1)
+                  if entries[k].get("why") != "linked" and entries[k]["type"] != "today"), None)
+        if i is None:
+            return text, out
+        entries.pop(i)
+        out += 1
+
+
 class Ollama:
     def __init__(self, cfg: dict):
         self.cfg = cfg
+        self.prompt_tokens = None
 
     def _call(self, path: str, body: dict | None, timeout: float) -> dict:
         url = self.cfg["ollama"].rstrip("/") + path
@@ -226,12 +263,25 @@ class Ollama:
                 "stream": False,
                 "format": REPLY_SCHEMA,
                 "keep_alive": self.cfg.get("keep_alive", "15m"),
-                "options": {"temperature": 0.2},
+                "options": {"temperature": 0.2, "num_ctx": context_size(self.cfg)},
                 "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
             },
             timeout,
         )
+        self.prompt_tokens = reply.get("prompt_eval_count")
         return reply.get("message", {}).get("content", "")
+
+    def running(self) -> dict:
+        """How the model is loaded: the size it reads at once and how much is on the graphics
+        card (100 is all of it). For the app's log; empty when Ollama can't say."""
+        try:
+            for m in self._call("/api/ps", None, 3).get("models", []):
+                if self.cfg["model"] in (m.get("name"), m.get("model")):
+                    size, vram = int(m.get("size") or 0), int(m.get("size_vram") or 0)
+                    return {"context": m.get("context_length"), "gpu": round(100 * vram / size) if size else None}
+        except (OSError, ValueError, TypeError, AttributeError):
+            pass
+        return {}
 
 
 # ------------------------------------------------------------ validation ----
@@ -356,6 +406,9 @@ class Bridge:
         self.today = {"day": "", "questions": 0, "seconds": [], "waited": 0}
         self._was_online = None
 
+    def room(self) -> int:
+        return room_for(self.cfg, self.rules)
+
     def _roll(self) -> dict:
         day = time.strftime("%Y-%m-%d")
         if self.today["day"] != day:
@@ -429,7 +482,7 @@ class Bridge:
     def ask(self, body: dict) -> dict:
         req = clean_request(body)
         debug = req.pop("debug")
-        user = json.dumps(req, ensure_ascii=False)
+        user, left_out = fit(req, self.room())
         t0 = time.monotonic()
         raw = self.ollama.chat(self.rules, user, self.cfg["timeout_seconds"])
         ms = round((time.monotonic() - t0) * 1000)
@@ -442,6 +495,8 @@ class Bridge:
             # 2.6.0: for the app's log, only for the device that asked; nothing is kept here.
             reply["debug"] = {"version": VERSION, "model": self.cfg["model"], "model_ms": ms,
                               "prompt_chars": len(user), "rules_chars": len(self.rules),
+                              "prompt_tokens": self.ollama.prompt_tokens, "num_ctx": context_size(self.cfg),
+                              "left_out": left_out, "loaded": self.ollama.running(),
                               "raw": raw[:20000], "dropped": notes}
         return reply
 
@@ -502,7 +557,8 @@ def make_handler(bridge: Bridge):
             bridge.ollama_state = status
             self.send_json(200, {"ok": status == "ready" and not bridge.busy, "model": bridge.cfg["model"],
                                  "busy": bridge.busy, "asking": bridge.asking if bridge.busy else "",
-                                 "usual": bridge.stats()["usual"], "ollama": status, "version": VERSION})
+                                 "usual": bridge.stats()["usual"], "ollama": status, "version": VERSION,
+                                 "room": bridge.room()})
 
         def do_POST(self):
             if self.path.split("?")[0] != "/ask":
@@ -533,25 +589,26 @@ def make_handler(bridge: Bridge):
                 t["questions"] += 1
                 t["seconds"].append(time.monotonic() - bridge.busy_since)
                 bridge.last_answer_at = time.localtime()
-                self.send_json(200, reply)
+                code, out = 200, reply
             except BadRequest as err:
-                self.send_json(400, {"error": str(err)})
+                code, out = 400, {"error": str(err)}
             except (TimeoutError, urllib.error.URLError, OSError) as err:
                 timed_out = isinstance(err, TimeoutError) or "timed out" in str(err)
-                self.send_json(504 if timed_out else 502,
-                               {"error": "the model took too long" if timed_out else "the model is not running"})
+                code, out = 504 if timed_out else 502, {"error": "the model took too long" if timed_out else "the model is not running"}
             except ModelReplyError as err:
-                out = {"error": str(err)}
+                code, out = 502, {"error": str(err)}
                 if isinstance(body, dict) and body.get("debug") is True:
                     out["debug"] = {"version": VERSION, "model": bridge.cfg["model"], "model_ms": err.ms, "raw": err.raw[:20000]}
-                self.send_json(502, out)
             except ValueError as err:
-                self.send_json(502, {"error": str(err)})
+                code, out = 502, {"error": str(err)}
             finally:
                 bridge.busy = False
                 bridge.asking = ""
                 bridge.lock.release()
                 bridge.notify()
+            # 2.8.0: free first, then the answer; the other way round, a question asked at once was
+            # told the bridge was busy.
+            self.send_json(code, out)
 
     return Handler
 

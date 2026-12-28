@@ -4,19 +4,19 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v48.9**
+**Current version: web-v48.10**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v48.10 — Capitals, and whole answers.** What the Ask box says starts its sentences with capitals and
+  spells names as the Codex does. It sends less text, so nothing gets cut off a long question.
 - **v48.9 — Hidden ties stay hidden between devices.** The message other people get when the DM saves no longer
   mentions a tie only the DM sees, and one the DM has just hidden doesn't come back from someone else's device.
 - **v48.8 — The Ask box on phones.** Once it is shared with the party, the button shows on every device,
   and asks for the party password once. Whoever set it up is told while only their device has it.
-- **v48.7 — The DM's hidden ties are safe.** A tie only the DM sees and the one everyone sees are kept
-  side by side, so a player tying the same two people never replaces it, or learns it is there.
 
 ## Deploying (the zip for Cloudflare)
 

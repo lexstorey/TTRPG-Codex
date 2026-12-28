@@ -1,3 +1,29 @@
+# v48.10 — the Ask box: capitals, and nothing cut off (Codex Bridge 2.8.0)
+
+From Alex's first seven test questions: six were right, one was wrong, and most came back in lower case.
+
+- **Capitals.** Each sentence starts with one, and people, places, ships and groups are spelled as the Codex
+  spells them. Suggested notes, tie lines and reasons too. Codex+ does this itself, whichever bridge the PC runs.
+- **Why "open quests in Saltmere" went wrong.** The question and its entries came to about 5,200 tokens. Ollama
+  reads 4,096 on a graphics card under 24 GB unless told otherwise, and drops the start of anything longer
+  without saying so. The right quests were at the start. It was the only one of the seven over the limit.
+- **Less is sent.** The list of what may be changed went out with every entry, and was over half of it. It now
+  goes once. That question is about 3,600 tokens with the same entries, so it fits on the old bridge as well.
+- **What the question asks for comes first:** open quests at a place come straight after that place.
+- **Codex Bridge 2.8.0** has the model read 8,192 tokens at once, tells Codex+ how much fits, and is told to name
+  every entry that fits a question rather than describe one. It uses about 0.75 GB more of the graphics card.
+- A question asked the moment an answer arrived could be told the bridge was busy. It no longer is.
+- The log for Claude now says how much the model read, and how much of it is on the graphics card.
+
+**To do:** open Codex Bridge on the PC, press Check for updates, then Install now. The foot of the window should
+say 2.8.0. Everything but the last three points works before that.
+
+**Gate:** `tools/v4810-check.py` (the answers as the model wrote them, what is sent for the seven questions, the
+whole way round with a fake bridge) and `bridge/test_bridge.py` pass; `v4700`–`v4708`, `v47001`, `v4800`, `v4802`,
+`v4804`, `v4807`, `v4808`, `v4501`, `v4505`, `v4507`, `v4509`, `v4600`, `v46001`, `v4632`, `globals-check`, `v4258`,
+`spacing-check` and `contrast-check` pass; `layout-check` reports the same as v48.9. The model itself can't be run
+in the checks, so the answers are for the test campaign to prove.
+
 # v48.9 — hidden ties stay hidden between devices
 
 v48.7 kept the DM's hidden ties safe from a player's. It was tried again with two browsers and a made-up
@@ -390,7 +416,7 @@ the chat, then Clear.
 |---|---|
 | Who runs the Brass Lantern? | Nell Brightwater |
 | Where is Old Tam? | Missing, last seen on Gull Rock |
-| Which quests are still open in Saltmere? | The drowned bell, The customs audit; not Old debts |
+| Which quests are still open in Saltmere? | The drowned bell, The customs audit; not Old debts. The smuggler's ledger is fair too: the Brass Lantern is in Saltmere |
 | When is the spring tide? | Day 18, at 9 in the evening |
 | What does Wren carry? | The lantern of warding |
 | Who has died? | Harlan Moss and Rook Ashby |

@@ -26,6 +26,11 @@ const AskContext = (() => {
   const LIMIT_ENTRIES = 20;
   const LIMIT_NOTES = 600;
   const LIMIT_BYTES = 60 * 1024;
+  // v48.10: what the model can read at once, in characters of the whole question. The bridge says
+  // so itself from 2.8.0 (AskBridge.room()). Before that Ollama read 4,096 tokens, rules
+  // included, and cut the front off anything longer without a word: that is how two open quests
+  // in Saltmere went missing from an answer.
+  const OLD_ROOM = 8600;
   const SOMEONE = 'someone';
   // Field → label for the model. Anything not here is never read.
   const FIELDS = {
@@ -110,6 +115,8 @@ const AskContext = (() => {
       if (Array.isArray(v)) v = v.filter(x => typeof x === 'string' || typeof x === 'number').join(', ');
       if (typeof v === 'boolean') v = v ? 'yes' : '';
       if (typeof v !== 'string' && typeof v !== 'number') return;
+      // v48.10: everyone has an allegiance by default; it says something only about a lord.
+      if (key === 'councilAllegiance' && r.council !== true) return;
       v = short(v, 160);
       if (v && !(label in out)) out[label] = v;
     });
@@ -139,6 +146,7 @@ const AskContext = (() => {
     const aliases = (Array.isArray(r.aliases) ? r.aliases : []).map(a => short(a, 60)).filter(a => a && a !== SOMEONE);
     if (aliases.length) e.aliases = aliases;
     Object.assign(e, facts(type === 'player' ? { character: r.character } : r));
+    if (e.Title === e.name) delete e.Title;   // a quest's title is its name
     if (type === 'event' && typeof Calendar !== 'undefined' && Number.isFinite(Number(r.day))) {
       try { e.Date = Calendar.formatAR(Number(r.day)); } catch (err) { /* simple calendars */ }
     }
@@ -250,6 +258,7 @@ const AskContext = (() => {
     [/^(enem(y|ies)|hostile|hates?)$/, ['Hostile', 'Enemy']],
     [/^(friends?|friendly|allies|ally|helpful)$/, ['Friendly', 'Helpful']]
   ];
+  const sameName = (a, b) => str(a).toLowerCase() === str(b).toLowerCase() && !!str(a);
   function byState(view, question, skip) {
     const words = scrub(question).toLowerCase().split(/[^\p{L}\p{N}']+/u);
     const want = new Set();
@@ -260,6 +269,26 @@ const AskContext = (() => {
     return view.filter(e => !skip.has(`${e.type}:${e.id}`)
       && (!asksQuests || e.type === 'quest') && (!asksPeople || ['npc', 'pc', 'player'].includes(e.type))
       && ['Status', 'Outcome', 'Attitude'].some(k => want.has(e[k])));
+  }
+  // v48.10: drop entries from the end until the lot fits: never a linked one, nor today. Then
+  // shorten notes.
+  // The bridge writes the JSON with a space after each comma and colon; count those too.
+  const size = v => { const s = JSON.stringify(v); return s.length + (s.match(/":|,"|,\{/g) || []).length; };
+  function fit(entries, room) {
+    const list = entries.slice();
+    while (size(list) > room) {
+      let i = list.length - 1;
+      while (i >= 0 && (list[i].why === 'linked' || list[i].type === 'today')) i--;
+      if (i < 0) break;
+      list.splice(i, 1);
+    }
+    while (size(list) > room && list.some(e => e.notes)) {
+      const i = list.map(e => !!e.notes).lastIndexOf(true);
+      const n = list[i].notes;
+      list[i] = { ...list[i], notes: n.length > 80 ? n.slice(0, Math.floor(n.length / 2)) + '…' : '' };
+      if (!list[i].notes) delete list[i].notes;
+    }
+    return list;
   }
   function gather(question, linked = []) {
     const view = safeView();
@@ -275,28 +304,25 @@ const AskContext = (() => {
     };
     const linkedRows = (Array.isArray(linked) ? linked : []).map(l => byKey.get(`${l?.type}:${l?.id}`)).filter(Boolean);
     linkedRows.forEach(e => take(e, 'linked'));
+    // v48.10: "open quests in Saltmere": the ones at the place asked about come straight after it.
+    const places = linkedRows.filter(e => e.type === 'location').map(e => e.name);
+    const states = byState(view, question, have);
+    places.forEach(name => states.filter(e => sameName(e.Location, name)).forEach(e => take(e, `${e.Status || e.Attitude}, at ${name}`)));
     linkedRows.forEach(e => connections(e.type, e.id).forEach(c => { const x = byKey.get(`${c.type}:${c.id}`); if (x) take(x, `connected to ${e.name}`); }));
     linkedRows.filter(e => e.type === 'player').forEach(e => view
       .filter(x => x.type === 'playerItem' && records('playerItem').some(r => String(r.id) === x.id && String(r.owner) === e.id))
       .forEach(x => take(x, `carried by ${e.name}`)));
-    byState(view, question, have).forEach(e => take(e, 'matches the question'));
+    states.forEach(e => take(e, 'matches the question'));
     search(view, question, have).forEach(e => take(e));
     const now = today();
     let entries = chosen.map(e => {
       const conns = connections(e.type, e.id).filter(c => !(c.tie && e.Ties)).map(c => c.how ? `${c.name} (${c.how.toLowerCase()})` : c.name);
       return conns.length ? { ...e, connections: conns } : e;
     });
-    // Keep under the size limit: drop from the end, never the linked ones.
-    const size = list => new Blob([JSON.stringify(list)]).size;
-    while (entries.length > linkedRows.length && size(entries) > LIMIT_BYTES) entries.pop();
-    while (size(entries) > LIMIT_BYTES && entries.some(e => e.notes)) {
-      const e = [...entries].reverse().find(x => x.notes);
-      e.notes = e.notes.length > 80 ? e.notes.slice(0, Math.floor(e.notes.length / 2)) + '…' : '';
-      if (!e.notes) delete e.notes;
-    }
+    entries = fit(entries, LIMIT_BYTES);
     if (now) entries = [...entries.slice(0, LIMIT_ENTRIES - 1), now];   // last, so linked stay first
     return { question: scrub(question).slice(0, 1000), entries };
   }
 
-  return { safeView, gather, scrub, LIMIT_ENTRIES, LIMIT_BYTES, _asNobody: asNobody };
+  return { safeView, gather, fit, size, scrub, LIMIT_ENTRIES, LIMIT_BYTES, OLD_ROOM, _asNobody: asNobody };
 })();

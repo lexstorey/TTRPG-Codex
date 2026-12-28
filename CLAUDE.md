@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v48.9**.
+Current version: **web-v48.10**.
 
 > **The live site is https://codex-plus.pages.dev** (Cloudflare Pages, deployed from
 > `main`). The old `the-shackles-campaign.pages.dev` no longer exists; nothing should
@@ -2007,6 +2007,18 @@ open tie that went (hidden or removed) while its sheet was open: `save()` keeps 
 `mergeStates` treats an open row as the hidden one on the other side when both have the same `at`, the moment it was
 first made, which hiding keeps. `tools/v4809-check.py [devices|sheet|lost]`; its `Cloud` class is one made-up Supabase table
 for two real browsers, answered in the check, and can be reused for any two-device test.
+**v48.10 — capitals, and nothing cut off** (`140-ask-words.js`, 132, 133, 134; bridge 2.8.0). `AskWords.tidy(text, entries)`
+puts capitals back in the answer and `AskWords.proposal(p, entries)` in a suggestion's own words: names come only from
+the entries sent, a letter is only raised, and a first name or surname alone is raised only when the answer was written
+in lower case ("covered in moss" is not Harlan Moss). A title written like a sentence ("The spring tide") teaches only
+the names inside it. The log keeps the reply as it came. **Room:** Ollama reads 4,096 tokens on a card under 24 GB unless
+`num_ctx` is sent, and cuts the front off the rest silently; one question of Alex's seven was over it and was the one
+answered wrongly. Bridge 2.8.0 sends `num_ctx` 8192, says its `room` (characters) in `/health` and drops entries from the
+end of anything longer; 134 fits what it sends with `AskContext.fit` to `AskBridge.room()`, or `OLD_ROOM` for an older
+bridge. `changeableOnce` sends the list of what may change once a type (`"same as npc:n1"` on the rest). `gather` puts
+entries in the asked-for state at a linked place straight after it (`why: "Active, at Saltmere"`). **Adding a field or a
+rule costs room: measure it.** The log's `debug` has `prompt_tokens`, `num_ctx`, `left_out` and `loaded` (`gpu` under 100
+means the model has spilled off the card). `do_POST` frees the lock before it answers. `tools/v4810-check.py [words|sent|box]`.
 **The test campaign** (2026-12-27; version 3 2026-12-28): `tools/fixtures/ask-test-campaign.json`, made
 up, built and proved by `tools/ask-test-campaign.py` (restored as a new campaign on the live site;
 SETUP.md lists what to ask, in seven groups). Relationships are added through

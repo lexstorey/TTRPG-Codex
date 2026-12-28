@@ -621,6 +621,25 @@ const AskBox = (() => {
   }
   function toggle() { open ? close() : show(); }
 
+  // v48.10: what may be changed is the same list for every entry of a type, and was over half of
+  // what was sent. The first entry of a type carries it; the rest point at it.
+  function changeableOnce(entries) {
+    const said = new Map();
+    entries.forEach(e => {
+      const c = PendingChanges.changeable(e.type);
+      if (!c) return;
+      const ref = `${e.type}:${e.id}`, whole = JSON.stringify(c);
+      if (said.has(whole)) { e.changeable = `same as ${said.get(whole)}`; return; }
+      said.set(whole, ref);
+      e.changeable = {};
+      Object.entries(c).forEach(([k, v]) => {
+        const known = v.length > 80 && said.get(v);
+        e.changeable[k] = known ? `same as ${known}` : v;
+        if (!known) said.set(v, ref);
+      });
+    });
+  }
+
   async function ask() {
     const q = draft.text.trim();
     if (!q || mine || status() !== 'ready') return;
@@ -632,12 +651,15 @@ const AskBox = (() => {
     try { ctx = AskContext.gather(q, linked.map(c => ({ type: c.type, id: c.id }))); }
     catch (e) { error = 'Codex+ couldn’t gather the entries for that question.'; return paint(); }
     // v47.5: each entry says what may be asked of it; the reply's proposals are checked against it.
+    if (typeof PendingChanges !== 'undefined') changeableOnce(ctx.entries);
+    const asker = firstName(me()?.name || '');
+    // v48.10: only what the model can read at once; more than that and Ollama cuts the front off.
+    const room = (AskBridge.room && AskBridge.room()) || AskContext.OLD_ROOM;
+    ctx.entries = AskContext.fit(ctx.entries, room - AskContext.size({ question: ctx.question, asker, entries: [] }));
     const sent = new Set(ctx.entries.map(e => `${e.type}:${e.id}`));
-    if (typeof PendingChanges !== 'undefined') ctx.entries.forEach(e => { const c = PendingChanges.changeable(e.type); if (c) e.changeable = c; });
     const t = ++token;
     mine = { token: t, question: q, chips: linked, draft: { ...draft, chips: draft.chips.slice() }, count: ctx.entries.filter(e => e.type !== 'today').length, at: Date.now() };
     paint();
-    const asker = firstName(me()?.name || '');
     // v47.7: debug asks bridge 2.6.0 for its notes (the raw reply, what it dropped); 136 logs it all.
     const payload = { question: ctx.question, asker, entries: ctx.entries, debug: true };
     const logId = typeof AskLog !== 'undefined' ? AskLog.start({ typed: q, sentQuestion: ctx.question, linked, entries: ctx.entries, payload }) : '';
@@ -646,9 +668,11 @@ const AskBox = (() => {
       const res = await AskBridge.ask(payload);
       if (t !== token) { if (logId) AskLog.fail(logId, { code: 'stopped', message: 'Stopped before the answer came' }); return; }
       const notes = [];
-      const changes = suggested(res.proposals, sent, notes);
+      // v48.10: capitals, whatever the model wrote (140). The log keeps the reply as it came.
+      const words = typeof AskWords !== 'undefined' ? AskWords : { tidy: v => v, proposal: v => v };
+      const changes = suggested((Array.isArray(res.proposals) ? res.proposals : []).map(p => words.proposal(p, ctx.entries)), sent, notes);
       if (logId) AskLog.finish(logId, res, notes, changes);
-      answer = { question: q, chips: mine.chips, text: String(res.answer || ''), used: Array.isArray(res.used) ? res.used : [], changes, logId };
+      answer = { question: q, chips: mine.chips, text: words.tidy(String(res.answer || ''), ctx.entries), used: Array.isArray(res.used) ? res.used : [], changes, logId };
       mine = null;
       draft = blank();
       try { localStorage.setItem(LAST_KEY, String(Date.now())); } catch (e) { /* private mode */ }
