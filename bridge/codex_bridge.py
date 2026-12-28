@@ -35,7 +35,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSION = "2.8.1"
+VERSION = "2.8.2"
 
 # The Codex+ site. Always allowed, whatever config.json says. OLD_SITES no longer exist and are
 # dropped from a saved list (2.4.0 allowed only the old address and refused the live site).
@@ -54,7 +54,7 @@ DEFAULTS = {
     # 2.8.0: how much the model reads at once, in tokens. Ollama's own default is 4096 on a card
     # under 24 GB, and it cuts the front off anything longer without saying so. 8192 takes about
     # 0.75 GB more than that with qwen2.5:14b.
-    "num_ctx": 8192,
+    "num_ctx": 0,
     "sounds": False,       # a tone when it comes on or goes off
     "auto_update": True,   # download and install new versions when idle
     "setup_done": False,   # the first-run guide shows until this is set
@@ -67,8 +67,16 @@ MAX_ENTRIES = 40
 MAX_QUESTION = 1000
 MAX_ANSWER = 4000
 MAX_PROPOSALS = 10
-REPLY_TOKENS = 900      # kept free for the answer and its suggestions
-CHARS_PER_TOKEN = 2.9   # measured 3.1 to 3.5 on real questions with qwen2.5; kept low to be safe
+REPLY_TOKENS = 700      # kept free for the answer and its suggestions
+CHARS_PER_TOKEN = 2.9   # measured 2.9 to 3.5 on real questions with qwen2.5; kept low to be safe
+RULES_CHARS_PER_TOKEN = 3.7  # the rules are plain English: measured 3.9
+# How much the model reads at once, in tokens, unless config.json's num_ctx says otherwise. 2.8.0
+# and 2.8.1 read 8,192: on a 12 GB card with Windows on it that no longer fits, the driver quietly
+# moves part of the model to ordinary memory (Ollama still says 100% on the card) and answers took
+# 11 to 17 seconds instead of 2 to 5. Two slow answers in a row move to the next size, which is
+# remembered.
+SIZES = (5120, 4096)
+SLOW_READ, SLOW_WRITE = 450, 12   # tokens a second; a card that holds the model does 1,000 and 30
 
 # The reply shape Ollama is told to produce (structured outputs).
 REPLY_SCHEMA = {
@@ -171,6 +179,8 @@ def load_config() -> dict:
             pass
     extra = [o for o in cfg.get("allowed_origins") or [] if isinstance(o, str) and o not in SITES and o not in OLD_SITES]
     cfg["allowed_origins"] = list(SITES) + extra
+    if cfg.get("num_ctx") == 8192:  # what 2.8.0 and 2.8.1 saved by themselves
+        cfg["num_ctx"] = 0
     in_file = cfg.get("secret") or ""
     stored = bridge_secret.read()
     if in_file and in_file != stored and bridge_secret.write(in_file):
@@ -205,15 +215,18 @@ def load_rules() -> str:
 
 def context_size(cfg: dict) -> int:
     try:
-        return max(2048, min(131072, int(cfg.get("num_ctx") or DEFAULTS["num_ctx"])))
+        chosen = int(cfg.get("num_ctx") or 0)
     except (TypeError, ValueError):
-        return DEFAULTS["num_ctx"]
+        chosen = 0
+    if chosen > 0:
+        return max(2048, min(131072, chosen))
+    return cfg["size_found"] if cfg.get("size_found") in SIZES else SIZES[0]
 
 
 def room_for(cfg: dict, rules: str) -> int:
     """How many characters a question and its entries may be, so nothing is cut off."""
-    free = context_size(cfg) - REPLY_TOKENS - 40
-    return max(2000, int(free * CHARS_PER_TOKEN) - len(rules))
+    free = context_size(cfg) - REPLY_TOKENS - 40 - len(rules) / RULES_CHARS_PER_TOKEN
+    return max(2000, int(free * CHARS_PER_TOKEN))
 
 
 def fit(req: dict, room: int) -> tuple[str, int]:
@@ -233,10 +246,22 @@ def fit(req: dict, room: int) -> tuple[str, int]:
         out += 1
 
 
+def speed_of(reply: dict) -> dict:
+    """Tokens read and written a second, and how long the model took to load, from Ollama's own
+    timings (nanoseconds). Empty when it gives none."""
+    def rate(count, took):
+        n, t = reply.get(count), reply.get(took)
+        return round(n / (t / 1e9)) if isinstance(n, int) and isinstance(t, int) and n > 0 and t > 0 else None
+    out = {"read": rate("prompt_eval_count", "prompt_eval_duration"), "write": rate("eval_count", "eval_duration"),
+           "written": reply.get("eval_count"), "load_ms": round((reply.get("load_duration") or 0) / 1e6)}
+    return out if out["read"] or out["write"] else {}
+
+
 class Ollama:
     def __init__(self, cfg: dict):
         self.cfg = cfg
         self.prompt_tokens = None
+        self.speed: dict = {}
 
     def _call(self, path: str, body: dict | None, timeout: float) -> dict:
         url = self.cfg["ollama"].rstrip("/") + path
@@ -269,6 +294,7 @@ class Ollama:
             timeout,
         )
         self.prompt_tokens = reply.get("prompt_eval_count")
+        self.speed = speed_of(reply)
         return reply.get("message", {}).get("content", "")
 
     def running(self) -> dict:
@@ -404,12 +430,28 @@ class Bridge:
         self.asking = ""           # the asker's first name while busy
         self.busy_since = 0.0
         self.last_question = 0.0   # monotonic; the updater waits for quiet
+        self.slow = 0              # slow answers in a row (keep_up)
         self.last_answer_at = None  # datetime of the last answer, for the window
         self.today = {"day": "", "questions": 0, "seconds": [], "waited": 0}
         self._was_online = None
 
     def room(self) -> int:
         return room_for(self.cfg, self.rules)
+
+    def keep_up(self) -> None:
+        """After an answer: two slow ones in a row, and the model reads less at once from now on."""
+        s = self.ollama.speed
+        slow = bool(s) and ((self.ollama.prompt_tokens or 0) >= 500 and (s["read"] or SLOW_READ) < SLOW_READ
+                            or (s["written"] or 0) >= 12 and (s["write"] or SLOW_WRITE) < SLOW_WRITE)
+        self.slow = self.slow + 1 if slow else 0
+        smaller = [n for n in SIZES if n < context_size(self.cfg)]
+        if self.slow < 2 or self.cfg.get("num_ctx") or not smaller:
+            return
+        self.slow, self.cfg["size_found"] = 0, smaller[0]
+        try:
+            save_config(self.cfg)
+        except OSError:
+            pass  # it is found again next time
 
     def _roll(self) -> dict:
         day = time.strftime("%Y-%m-%d")
@@ -488,6 +530,8 @@ class Bridge:
         t0 = time.monotonic()
         raw = self.ollama.chat(self.rules, user, self.cfg["timeout_seconds"])
         ms = round((time.monotonic() - t0) * 1000)
+        read_at_once = context_size(self.cfg)
+        self.keep_up()
         notes: list = []
         try:
             reply = clean_reply(raw, req["entries"], notes)
@@ -497,8 +541,8 @@ class Bridge:
             # 2.6.0: for the app's log, only for the device that asked; nothing is kept here.
             reply["debug"] = {"version": VERSION, "model": self.cfg["model"], "model_ms": ms,
                               "prompt_chars": len(user), "rules_chars": len(self.rules),
-                              "prompt_tokens": self.ollama.prompt_tokens, "num_ctx": context_size(self.cfg),
-                              "left_out": left_out, "loaded": self.ollama.running(),
+                              "prompt_tokens": self.ollama.prompt_tokens, "num_ctx": read_at_once,
+                              "speed": self.ollama.speed, "left_out": left_out, "loaded": self.ollama.running(),
                               "raw": raw[:20000], "dropped": notes}
         return reply
 
@@ -589,7 +633,8 @@ def make_handler(bridge: Bridge):
                 reply = bridge.ask(body)
                 t = bridge._roll()
                 t["questions"] += 1
-                t["seconds"].append(time.monotonic() - bridge.busy_since)
+                # Loading the model is only the first question's wait: "answers in about 26 seconds".
+                t["seconds"].append(max(0.0, time.monotonic() - bridge.busy_since - bridge.ollama.speed.get("load_ms", 0) / 1000))
                 bridge.last_answer_at = time.localtime()
                 code, out = 200, reply
             except BadRequest as err:

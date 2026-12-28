@@ -1,3 +1,33 @@
+# v48.12 — the Ask box: names you can tap, and quick answers again (Codex Bridge 2.8.2)
+
+From Alex's second round of test questions: four of five were right.
+
+- **Names are tiles.** Anyone or anything an answer names is a tile with its picture, as names are while you type,
+  and a tap opens the entry. So are the names in your question. "Read from" lists only what isn't a tile already.
+  Over a dozen names in one answer are tiles without pictures.
+- **"Which quests are still open in Saltmere?"** was answered with one right quest, one from Gull Rock and one
+  missing, though both right ones were sent first. The model can't be trusted to pick by status and place at once, so
+  Codex+ works the list out itself, however short, and leaves out the quests that don't fit.
+- **"Is Mirabel related to Mira?"** got a flat "not related". When two people are named and nothing says how they
+  are tied, the model is told exactly that. A tie only the DM sees reads as nothing here too, whoever asks.
+- **Items in The Shackles** are kept under the player's name rather than their id, so the Ask box never knew
+  who carried what. It does now.
+- **Three-letter names** (Kit, Tam, Bea) are recognised as you type, with a capital. A first name is the person before
+  it is a quest with their name in it.
+- **Slower since 2.8.0.** Answers took 11 to 17 seconds that used to take 2 to 5. The likely cause is that 2.8.0 had
+  the model read 8,192 tokens at once: with Windows on the card too, that no longer fits in 12 GB, and part of the
+  model moves to ordinary memory. 2.8.2 reads 5,120, which holds every question so far, and goes down to 4,096 by itself
+  if two answers in a row are slow. The log for Claude now says how fast it read and wrote, which settles it.
+
+**To do:** open Codex Bridge on the PC, press Check for updates, then Install now. The foot of the window should
+say 2.8.2. Refresh Codex+ on every device. Everything but the last point works without the update.
+
+**Gate:** `tools/v4812-check.py` (22 questions and the list each should get, items, names in answers, the box at three
+widths with a fake bridge) passes, and fails on v48.11; `bridge/test_bridge.py`, `v4700`–`v4708`, `v47001`, `v4801`,
+`v4805`, `v4807`, `v4808`, `v4809`, `v4810`, `v4811`, `v4411`, `v4600`, `v4632`, `globals-check`, `v4258`, `spacing-check`
+and `contrast-check` pass; `layout-check` reports the same as v48.11. The model and the graphics card can't be run in the
+checks, so the answers and their speed are for the PC to prove.
+
 # v48.11 — the Ask box: plain answers, and whole lists (Codex Bridge 2.8.1)
 
 Alex asked a question in The Shackles on a phone and got a long page about everything but the question, with

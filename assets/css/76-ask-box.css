@@ -81,6 +81,13 @@ body.ask-open { overflow: hidden; }
 /* 42 gives every button 44px with !important; a box sits inside a sentence (an inline
    target, exempt from the size rule), so it is the line's height. */
 #askSheet .ak-tag.is-close { border-style: dashed; border-color: #a0701a; }
+/* v48.12: the same tiles in the question once asked, and in the answer (tap opens the entry). */
+#askSheet .ak-tag.is-plain { padding-left: 7px; }
+#askSheet .ak-q.has-tags, #askSheet .ak-answer p.has-tags { line-height: 1.9; }
+#askSheet :is(.ak-q, .ak-answer) .ak-tag { max-width: 100%; box-sizing: border-box; }
+#askSheet .ak-tag .ak-tag-text { align-self: baseline; }   /* the tile sits on the sentence's line by its words, not its picture */
+#askSheet :is(.ak-q, .ak-answer) .ak-tag-text { overflow: hidden; text-overflow: ellipsis; }
+#askSheet span.ak-tag { cursor: default; }
 #askSheet .ak-tag:focus-visible { outline: 2px solid #845c0f; outline-offset: 1px; }
 #askSheet .ak-face {
   display: inline-grid; place-items: center; flex-shrink: 0; width: 22px; height: 22px; border-radius: 999px;

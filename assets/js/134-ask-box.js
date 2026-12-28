@@ -113,7 +113,7 @@ const AskBox = (() => {
     const re = /[\p{L}\p{N}][\p{L}\p{N}’'-]*/gu;
     for (let m; (m = re.exec(text));) {
       if (!done && m.index + m[0].length >= text.length) break;
-      toks.push({ start: m.index, end: m.index + m[0].length, w: bare(fold(m[0]).replace(/-+$/, '')) });
+      toks.push({ start: m.index, end: m.index + m[0].length, w: bare(fold(m[0]).replace(/-+$/, '')), cap: /^\p{Lu}/u.test(m[0]) });
     }
     const idx = nameIndex();
     const spans = [];
@@ -121,6 +121,8 @@ const AskBox = (() => {
       let found = null;
       for (let L = Math.min(4, toks.length - i); L >= 1 && !found; L--) {
         const typed = toks.slice(i, i + L).map(t => t.w);
+        // v48.12: a word on its own is a name from four letters, or three with a capital: Kit, Tam, Bea.
+        const word = typed[0].length >= 4 || (typed[0].length === 3 && toks[i].cap);
         const cands = [];
         for (const e of idx) {
           if (e.words.length === L) {
@@ -131,18 +133,19 @@ const AskBox = (() => {
               const x = dist(got, want, lim);
               d += x > lim ? 99 : x;
             }
-            if (L === 1 && (COMMON.has(typed[0]) || typed[0].length < 4)) d = 99;
+            if (L === 1 && (COMMON.has(typed[0]) || !word)) d = 99;
             if (d < 99) cands.push({ ref: e.ref, d, part: false });
-          } else if (L === 1 && e.words.length > 1 && typed[0].length >= 4 && !COMMON.has(typed[0])) {
+          } else if (L === 1 && e.words.length > 1 && word && !COMMON.has(typed[0])) {
             // One word of a longer name: a first name or a surname.
             let best = 99;
             for (const w of e.words) {
               const want = bare(w);
-              if (want.length < 4 || COMMON.has(want)) continue;
+              if (want.length < 3 || COMMON.has(want) || Math.min(want.length, typed[0].length) < 4 && want !== typed[0]) continue;
               const x = dist(typed[0], want, allow(want.length));
               if (x <= allow(want.length)) best = Math.min(best, x);
             }
-            if (best < 99) cands.push({ ref: e.ref, d: best + 0.5, part: true });
+            // A person before a quest with their name in it: Kit is Kit Saltwind, not Kit's lost charm.
+            if (best < 99) cands.push({ ref: e.ref, d: best + (['npc', 'pc', 'player'].includes(e.ref.type) ? 0.5 : 0.7), part: true });
           }
         }
         if (!cands.length) continue;
@@ -189,6 +192,70 @@ const AskBox = (() => {
       at = sp.end;
     });
     return out + esc(text.slice(at));
+  }
+  // --- names in an answer (v48.12) --------------------------------------------------------
+  // The entries an answer names, as tiles that open them: the first time each is named, by its
+  // whole name, an alias, or a first name or surname only one of the people it read has. An entry
+  // it read may be written in any case; any other must be spelled exactly. A secret is in neither.
+  const MOST_FACES = 12;
+  const straight = s => String(s || '').replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
+  const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  function named(text, entries) {
+    const flat = straight(text);
+    const read = new Set((entries || []).map(e => `${e.type}:${e.id}`));
+    const listed = new Set((entries || []).filter(e => e.type === 'list').flatMap(e => straight(e.names).split('; ').map(n => n.replace(/ \([^()]*\)$/, '').toLowerCase())));
+    const phrases = new Map(), words = new Map();
+    const say = (w, ref, any) => { const k = w.toLowerCase(); if (w.length >= 3 && !phrases.has(k)) phrases.set(k, { w, ref, any }); };
+    const all = targets().map(t => ({ t, seen: read.has(`${t.type}:${t.id}`) || listed.has(straight(t.name).toLowerCase()) })).sort((a, b) => b.seen - a.seen);
+    all.forEach(({ t, seen }) => {
+      const name = straight(t.name).trim(), short = name.replace(/\s*"[^"]*"/g, '').replace(/\s*\([^()]*\)$/, '').replace(/,\s.*$/, '').trim();
+      const ref = { type: t.type, id: t.id, name: t.name }, person = ['npc', 'pc', 'player'].includes(t.type);
+      say(name, ref, seen && name.includes(' '));
+      if (!seen) return;
+      if (short !== name) say(short, ref, short.includes(' '));
+      if (/^the /i.test(name) && name.split(' ').length > 2) say(name.slice(4), ref, true);
+      (t.aliases || []).forEach(a => { const v = straight(a).trim(); if (v.length >= 4 && !COMMON.has(v.toLowerCase())) say(v, ref, v.includes(' ')); });
+      if (person) short.split(/\s+/).forEach(w => { if (w.length >= 3 && /^\p{Lu}/u.test(w) && !COMMON.has(w.toLowerCase())) words.set(w, words.has(w) && words.get(w)?.id !== t.id ? null : ref); });
+    });
+    words.forEach((ref, w) => { if (ref) say(w, ref, false); });
+    const keys = [...phrases.keys()].sort((a, b) => b.length - a.length);
+    const out = [], had = new Set();
+    if (!keys.length || !flat.trim()) return out;
+    const re = new RegExp(`(?<![\\p{L}\\p{N}])(?:${keys.map(reEsc).join('|')})(?![\\p{L}\\p{N}])`, 'giu');
+    for (let m; (m = re.exec(flat));) {
+      const p = phrases.get(m[0].toLowerCase());
+      if (!p || (!p.any && m[0] !== p.w)) { re.lastIndex = m.index + 1; continue; }
+      const k = `${p.ref.type}:${p.ref.id}`;
+      if (had.has(k)) continue;
+      had.add(k);
+      // A title is shown as the entry has it, so "mend the lighthouse lens" reads as a name.
+      const typed = m[0].toLowerCase() === straight(p.ref.name).toLowerCase() ? p.ref.name : text.slice(m.index, m.index + m[0].length);
+      out.push({ start: m.index, end: m.index + m[0].length, ref: p.ref, typed });
+    }
+    return out;
+  }
+  // Text with those names as tiles. `tap`: they open the entry (not while it is still reading).
+  function tiled(text, marks, tap = true) {
+    let out = '', at = 0;
+    const faces = marks.length <= MOST_FACES;
+    marks.forEach(m => {
+      const inner = `${faces ? picture(m.ref, 20) : ''}<span class="ak-tag-text">${esc(m.typed)}</span>`;
+      const cls = `ak-tag${faces ? '' : ' is-plain'}`;
+      out += esc(text.slice(at, m.start)) + (tap
+        ? `<button type="button" class="${cls}" aria-label="Open ${esc(m.ref.name)}" onclick="AskBox.openEntry(${arg(m.ref.type)}, ${arg(m.ref.id)})">${inner}</button>`
+        : `<span class="${cls}">${inner}</span>`);
+      at = m.end;
+    });
+    return out + esc(text.slice(at));
+  }
+  // An answer is several paragraphs: each takes the marks that fall inside it.
+  function answerHtml(text, marks) {
+    let at = 0;
+    return text.split(/\n{2,}/).map(p => {
+      const from = text.indexOf(p, at); at = from + p.length;
+      const mine = marks.filter(m => m.start >= from && m.end <= at).map(m => ({ ...m, start: m.start - from, end: m.end - from }));
+      return `<p${mine.length ? ' class="has-tags"' : ''}>${tiled(p, mine).replace(/\n/g, '<br>')}</p>`;
+    }).join('');
   }
   const sig = spans => spans.map(sp => `${sp.start}-${sp.end}-${spanRef(sp).type}:${spanRef(sp).id}-${sp.exact}`).join('|');
   // Caret position as a count of question characters (a box counts as its typed words).
@@ -394,12 +461,14 @@ const AskBox = (() => {
   function asking() {
     const n = mine.count;
     const linked = mine.chips.length;
+    const extra = mine.chips.filter(c => !mine.marks.some(m => m.ref.type === c.type && m.ref.id === c.id));   // named, but not in the words
+    const usual = AskBridge.usual && AskBridge.usual();
     return `${head()}
-      <div class="ak-asked"><span class="ak-label">You asked</span><p class="ak-q">${esc(mine.question)}</p>
-        ${linked ? `<div class="ak-chips">${mine.chips.map(c => chip(c, false)).join('')}</div>` : ''}</div>
+      <div class="ak-asked"><span class="ak-label">You asked</span><p class="ak-q${mine.marks.length ? ' has-tags' : ''}">${tiled(mine.question, mine.marks, false)}</p>
+        ${extra.length ? `<div class="ak-chips">${extra.map(c => chip(c, false)).join('')}</div>` : ''}</div>
       <div class="ak-run"><p class="ak-run-title">Reading ${n} entr${n === 1 ? 'y' : 'ies'}${linked ? ' and what they link to' : ''}</p>
         <div class="ak-bar" aria-hidden="true"><span></span></div>
-        <p class="ak-hint">Usually 10 to 30 seconds. The first question after the PC wakes can take a little longer.</p></div>
+        <p class="ak-hint">${usual ? `Usually about ${usual} second${usual === 1 ? '' : 's'}.` : 'Usually a few seconds.'} The first question after the PC wakes can take a little longer.</p></div>
       <p class="ak-note">You can close this. The answer waits here until you open it again, and nobody else can ask until it’s back.</p>
       <div class="ak-grow"></div>
       <button type="button" class="ak-quiet" onclick="AskBox.stop()">Stop waiting</button>`;
@@ -485,15 +554,18 @@ const AskBox = (() => {
       ${x.why ? `<p class="ak-why">${esc(x.why)}</p>` : ''}${foot}</section>`;
   }
   function answered() {
-    const src = (answer.used || []).map(usedChip).filter(Boolean);
+    // v48.12: an entry the answer already shows as a tile isn't listed again under it.
+    const shown = new Set((answer.marks || []).map(m => `${m.ref.type}:${m.ref.id}`));
+    const src = (answer.used || []).filter(u => !shown.has(`${u.type}:${u.id}`)).map(usedChip).filter(Boolean);
+    const asked = answer.asked || [];
     const changes = (answer.changes || []).map((x, i) => (x.state === 'left' ? '' : changeCard(x, i))).join('');
     const changed = (answer.changes || []).some(x => x.state === 'done');
     return `${head()}
-      <div class="ak-asked"><span class="ak-label">You asked</span><p class="ak-q">${esc(answer.question)}</p></div>
-      <div class="ak-answer">${String(answer.text || '').split(/\n{2,}/).map(p => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('')}</div>
+      <div class="ak-asked"><span class="ak-label">You asked</span><p class="ak-q${asked.length ? ' has-tags' : ''}">${tiled(answer.question, asked)}</p></div>
+      <div class="ak-answer">${answerHtml(String(answer.text || ''), answer.marks || [])}</div>
       ${src.length ? `<section class="ak-from" aria-label="Read from"><h3 class="ak-label">Read from</h3><div class="ak-chips">${src.join('')}</div></section>` : ''}
       ${changes}
-      <p class="ak-note">Answers can be wrong.${src.length ? ' Tap an entry to check it.' : ''}${changed ? '' : ' Nothing has been changed.'}</p>
+      <p class="ak-note">Answers can be wrong.${src.length || shown.size ? ' Tap an entry to check it.' : ''}${changed ? '' : ' Nothing has been changed.'}</p>
       ${typeof AskLog !== 'undefined' ? AskLog.button(answer.logId) : ''}
       <div class="ak-grow"></div>
       <button type="button" class="ak-ask" onclick="AskBox.again()">${icon('sparkles', 18)}Ask something else</button>`;
@@ -647,7 +719,9 @@ const AskBox = (() => {
     finding = null;
     let ctx;
     picking = null;
-    const linked = linkedRefs(spot(draft.text, true));
+    const spans = spot(q, true);
+    const linked = linkedRefs(spans);
+    const marks = spans.map(sp => ({ start: sp.start, end: sp.end, ref: spanRef(sp), typed: sp.typed }));
     try { ctx = AskContext.gather(q, linked.map(c => ({ type: c.type, id: c.id }))); }
     catch (e) { error = 'Codex+ couldn’t gather the entries for that question.'; return paint(); }
     // v47.5: each entry says what may be asked of it; the reply's proposals are checked against it.
@@ -658,7 +732,7 @@ const AskBox = (() => {
     ctx.entries = AskContext.fit(ctx.entries, room - AskContext.size({ question: ctx.question, asker, entries: [] }));
     const sent = new Set(ctx.entries.map(e => `${e.type}:${e.id}`));
     const t = ++token;
-    mine = { token: t, question: q, chips: linked, draft: { ...draft, chips: draft.chips.slice() }, count: ctx.entries.filter(e => e.type !== 'today' && e.type !== 'list').length, at: Date.now() };
+    mine = { token: t, question: q, chips: linked, marks, draft: { ...draft, chips: draft.chips.slice() }, count: ctx.entries.filter(e => e.type !== 'today' && e.type !== 'list').length, at: Date.now() };
     paint();
     // v47.7: debug asks bridge 2.6.0 for its notes (the raw reply, what it dropped); 136 logs it all.
     const payload = { question: ctx.question, asker, entries: ctx.entries, debug: true };
@@ -672,7 +746,8 @@ const AskBox = (() => {
       const words = typeof AskWords !== 'undefined' ? AskWords : { tidy: v => v, proposal: v => v };
       const changes = suggested((Array.isArray(res.proposals) ? res.proposals : []).map(p => words.proposal(p, ctx.entries)), sent, notes);
       if (logId) AskLog.finish(logId, res, notes, changes);
-      answer = { question: q, chips: mine.chips, text: words.tidy(String(res.answer || ''), ctx.entries), used: Array.isArray(res.used) ? res.used : [], changes, logId };
+      const text = words.tidy(String(res.answer || ''), ctx.entries);
+      answer = { question: q, asked: marks, chips: mine.chips, text, marks: named(text, ctx.entries), used: Array.isArray(res.used) ? res.used : [], changes, logId };
       mine = null;
       draft = blank();
       try { localStorage.setItem(LAST_KEY, String(Date.now())); } catch (e) { /* private mode */ }
@@ -820,7 +895,7 @@ const AskBox = (() => {
   window.addEventListener('resize', () => { if (open) document.body.classList.toggle('ask-open', true); });
   setTimeout(paintButtons, 0);
 
-  return { toggle, show, close, ask, stop, again, sendChange, leaveChange, edit, blurQ, paste, pick, choose, leave, key, find, search, findKey, link, unlink, tryAsk, openEntry, recheck, unlock, shareIt,
+  return { named, answerHtml, fresh: () => { index = null; }, toggle, show, close, ask, stop, again, sendChange, leaveChange, edit, blurQ, paste, pick, choose, leave, key, find, search, findKey, link, unlink, tryAsk, openEntry, recheck, unlock, shareIt,
     isOpen: () => open, view: () => sheet().dataset.view || '', _targets: targets,
     _spot: (text, done = true) => { index = null; return spot(text, done).map(sp => ({ typed: sp.typed, exact: sp.exact, entry: spanRef(sp).name, others: sp.cands.length - 1 })); } };
 })();
