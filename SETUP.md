@@ -1,3 +1,12 @@
+# Bridge 2.6.3 — normal capitals, and updates that work
+
+- The repository is public (Alex, 2026-12-28), so the bridge's unsigned-in releases call works
+  and Check for updates finds new versions. 2.6.2 → 2.6.3 is the first update it can find by itself.
+- `rules.txt` said "lower-case sentence style" (copied from the app's tone rule, which means
+  sentence case), and the model wrote whole answers in lower case. It now asks for normal capitals.
+
+**Gate:** `bridge/test_bridge.py` all passed; the releases list read with no sign-in.
+
 # Bridge 2.6.2 — sharp text, a page that scrolls, its own picture
 
 - **Sharp text.** The bridge now tells Windows it draws for the screen's scaling

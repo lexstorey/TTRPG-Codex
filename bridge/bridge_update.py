@@ -162,8 +162,8 @@ class Updater:
         except Exception as err:  # offline, GitHub busy, a bad file: try again later
             if getattr(err, "code", None) == 404:
                 # 2.6.2: GitHub answers 404 to anyone not signed in when the repository is private.
-                self._set("failed", "Couldn't see the new versions: the Codex+ repository on GitHub is private. "
-                                    "Install new versions by hand for now.")
+                self._set("failed", "Couldn't see the new versions: GitHub says the releases aren't there "
+                                    "(404). The repository may have been made private again.")
             else:
                 self._set("failed", f"Couldn't check for updates ({str(err)[:80]})")
             return None
