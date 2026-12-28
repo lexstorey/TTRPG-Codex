@@ -9,7 +9,7 @@ const CodexRelations = {
   key:r=>r.type+':'+r.id,
   record(ref){return CodexEntries.get(ref.type,ref.id);},
   visible(ref){return CodexEntries.visible(ref.type,this.record(ref));},
-  editable(ref){return !!this.definitions[ref.type]&&this.visible(ref)&&(App.isDM()||ref.type==='npc'||(ref.type==='player'&&App.canEditRosterProfile(this.record(ref))));},
+  editable(ref){return !!this.definitions[ref.type]&&this.visible(ref)&&(App.isDM()||ref.type==='npc'||this.asked===this.key(ref)||(ref.type==='player'&&App.canEditRosterProfile(this.record(ref))));},
   npcContextOwnsEdge(source,role,target){const box=document.querySelector('.codex-relation-editor');if(box?.dataset.type!=='npc')return false;const ref={type:'npc',id:box.dataset.id};return this.editable(ref)&&this.forRef(ref).some(f=>this.key(f.source)===this.key(source)&&f.role===role&&this.key(f.target)===this.key(target));},
   targets(ref,role){const def=this.definitions[ref.type]?.[role];return !def?[]:def.targets.flatMap(type=>CodexEntries.records(type).filter(r=>CodexEntries.visible(type,r)&&this.key({type,id:r.id})!==this.key(ref)).map(r=>({type,id:String(r.id),name:CodexEntries.name(type,r),context:[CodexEntries.types[type].singular,r.status,r.location].filter(Boolean).join(' · ')})));},
   facts(){const facts=[];for(const [type,defs] of Object.entries(this.definitions))for(const r of CodexEntries.records(type)){
@@ -52,7 +52,7 @@ const CodexRelations = {
     }catch(error){for(const key of changed){if(attempt&&JSON.stringify(r[key])!==JSON.stringify(attempt[key]))continue;if(Object.hasOwn(before,key))r[key]=before[key];else delete r[key];}Utils.invalidateDerivedCaches();App.toast('Relationship could not be saved. Try again.');console.error(error);}finally{this.saving=false;controls.forEach(b=>{if(b.isConnected)b.disabled=false;});}
   }
 };
-(() => {const hub=Components.codexConnectionsHub;Components.codexConnectionsHub=function(ref,options){let html=hub(ref,options);if(!['npc','player'].includes(ref.type)&&CodexRelations.editable(ref))html+=`<div class="codex-source-actions"><button type="button" class="button secondary" data-type="${Utils.esc(ref.type)}" data-id="${Utils.esc(ref.id)}" onclick="CodexRelations.open(this.dataset.type,this.dataset.id)">Manage relationships</button></div>`;return html;};})();
+(() => {const hub=Components.codexConnectionsHub;Components.codexConnectionsHub=function(ref,options){let html=hub(ref,options);if(!['npc','player','pc'].includes(ref.type)&&CodexRelations.editable(ref))html+=`<div class="codex-source-actions"><button type="button" class="button secondary" data-type="${Utils.esc(ref.type)}" data-id="${Utils.esc(ref.id)}" onclick="CodexRelations.open(this.dataset.type,this.dataset.id)">Manage relationships</button></div>`;return html;};})();
 
 
 

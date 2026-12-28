@@ -40,6 +40,9 @@ const AskContext = (() => {
   const PROSE = ['notes', 'note', 'summary', 'description', 'text', 'body'];
   const TYPES = ['npc', 'quest', 'location', 'ship', 'org', 'god', 'loot', 'playerItem', 'handout', 'pc', 'event', 'player', 'map'];
 
+  const TIED = new Set(['npc', 'player', 'pc']);
+  const TIE_KEYS = new Set(['recorded-family', 'recorded-personal', 'recorded-social']);
+
   const str = v => (v == null ? '' : String(v)).trim();
   const isSecret = r => !!r && r.secret === true;
   const records = type => (typeof CodexEntries !== 'undefined' ? CodexEntries.records(type) : []);
@@ -127,7 +130,7 @@ const AskContext = (() => {
       const k = `${item.type}:${item.id || name}`;
       if (seen.has(k)) return;
       seen.add(k);
-      out.push({ type: item.type, id: item.id == null ? '' : String(item.id), name, how: str(c.label) });
+      out.push({ type: item.type, id: item.id == null ? '' : String(item.id), name, how: str(c.label), tie: TIE_KEYS.has(c.key) });
     }));
     return out.slice(0, 12);
   }
@@ -145,6 +148,12 @@ const AskContext = (() => {
     if (type === 'player') {
       const held = records('playerItem').filter(x => x && !isSecret(x) && String(x.owner) === String(r.id)).map(x => short(nameOf('playerItem', x), 60));
       if (held.length) e.Carries = held.join(', ');
+    }
+    // v48.0: who they are to whom, as whole sentences; 137 leaves out a secret tie and one with a
+    // secret person at either end, for everyone, and the lines go through scrub().
+    if (TIED.has(type) && typeof Ties !== 'undefined') {
+      const ties = Ties.sentences({ type, id: String(r.id) }, scrub);
+      if (ties.length) e.Ties = ties;
     }
     if (type !== 'player') {
       const prose = PROSE.map(k => r[k]).filter(v => typeof v === 'string' && v.trim()).join('\n');
@@ -274,7 +283,7 @@ const AskContext = (() => {
     search(view, question, have).forEach(e => take(e));
     const now = today();
     let entries = chosen.map(e => {
-      const conns = connections(e.type, e.id).map(c => c.how ? `${c.name} (${c.how.toLowerCase()})` : c.name);
+      const conns = connections(e.type, e.id).filter(c => !(c.tie && e.Ties)).map(c => c.how ? `${c.name} (${c.how.toLowerCase()})` : c.name);
       return conns.length ? { ...e, connections: conns } : e;
     });
     // Keep under the size limit: drop from the end, never the linked ones.

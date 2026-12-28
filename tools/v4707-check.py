@@ -7,7 +7,7 @@ tools/v4707-check.py — v47.7, the Ask box log (136-ask-log.js, 134, 132; bridg
   2  in developer mode: the button shows under an answer, and copies one question as text:
      what was typed, the boxed entries, every entry sent (exactly as sent, no secret), the
      reply, the bridge's notes (raw text, dropped), and each proposal kept or dropped with
-     the reason; Send and Leave it add actions
+     the reason; Make the change and Leave it add actions
   3  a failed question (the bridge's 502 with its raw text) shows the button under the error
      and its copy holds the error and the raw text
   4  Settings › This device › Ask box log: the count, Copy the whole log (every question),
@@ -147,7 +147,7 @@ with sync_playwright() as p:
     check("2 each proposal is kept or dropped with the reason", len(kept) == 2 and len(dropped) == 3
           and "not a field" in dropped.get("shoeSize:n1", "") and "was not sent" in dropped.get("attitude:n9", "")
           and "refused" in dropped.get("status:n1", ""), dropped)
-    check("2 Send and Leave it are logged as actions", [a["what"]["state"] for a in item["actions"]] == ["sent", "left"], item["actions"])
+    check("2 Make the change and Leave it are logged as actions", [a["what"]["state"] for a in item["actions"]] == ["done", "left"], item["actions"])
     check("2 the copied text is announced", "Copied this question" in pg.evaluate("() => document.getElementById('toast')?.textContent || ''"))
 
     # 3 — a failed question

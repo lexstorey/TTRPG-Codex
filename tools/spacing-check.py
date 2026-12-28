@@ -58,6 +58,14 @@ VIEWS = [
     ("settings/you", "SettingsPages.open('you')"), ("settings/backups", "SettingsPages.open('backups')"),
     ("settings/setup", "SettingsPages.open('setup')"),
     ("bar/day", "CampaignBar.toggle && CampaignBar.toggle('day')"), ("bar/switch", "CampaignBar.toggle && CampaignBar.toggle('switch')"),
+    # v48.0: ties
+    ("tie: a person's sheet", "const [a, b, c] = state.npcs.map(n => ({ type: 'npc', id: String(n.id) })), me = { type: 'player', id: String(App.nonDmRoster()[0].id) }; Ties.write(Ties.plan({ source: a, target: b, word: 'rival', feel: 'Hostile', line: 'Neither will say who cut the anchor that night.' }).tie); Ties.write(Ties.plan({ source: a, target: me, word: 'creditor', feel: 'Suspicious' }).tie); App.openNpc(a.id)"),
+    ("tie: a player's sheet", "App.openRosterProfile(App.nonDmRoster()[0].id)"),
+    ("tie: all ties", "Ties.page('npc', String(state.npcs[0].id))"),
+    ("tie: the tie", "Ties.edit('npc:' + state.npcs[0].id, 'npc:' + state.npcs[1].id)"),
+    ("tie: the tags", "Ties.edit('npc:' + state.npcs[0].id, 'npc:' + state.npcs[1].id); Ties.show('tags')"),
+    ("tie: a new tag", "Ties.edit('npc:' + state.npcs[0].id, 'npc:' + state.npcs[1].id); Ties.show('new')"),
+    ("tie: the picker", "Ties.add('npc', String(state.npcs[0].id))"),
 ]
 
 MEASURE = r"""() => {

@@ -13,7 +13,7 @@ tools/v4706-check.py — v47.6, bigger changes (135-pending-changes.js, 134-ask-
   5  a new quest: Check and add opens the quest editor filled in; Cancel leaves it waiting,
      Save adds it and marks it approved
   6  the Ask box: a relationship and a new quest show as cards, a relationship to an entry
-     that wasn't sent is dropped; Send queues them; the DM with Make the change saves at once
+     that wasn't sent is dropped; (v48.0) Make the change makes it at once, for a player too
   7  360/390/1280: the pending page and the cards fit, contrast; no script errors
 
 Run:  python3 -m http.server 8899   (app root)
@@ -61,13 +61,13 @@ SEED = """() => {
 }"""
 
 # Records compared without ids, times and history (each path stamps its own).
-NORM = """(r) => JSON.parse(JSON.stringify(r, (k, v) => (/^(id|createdAt|updatedAt|updatedBy|codexRelationshipHistory|createdDay)$/.test(k) ? undefined : v)))"""
+NORM = """(r) => JSON.parse(JSON.stringify(r, (k, v) => (/^(id|at|by|createdAt|updatedAt|updatedBy|codexRelationshipHistory|createdDay)$/.test(k) ? undefined : v)))"""
 
 HELPERS = """
   window.__dm = () => App.selectPlayer(state.roster.find(r => r.role === 'dm').name);
   window.__me = () => App.selectPlayer(App.nonDmRoster()[0].name);
   window.__norm = %s;
-  window.__snap = () => JSON.parse(JSON.stringify({ npcs: state.npcs, quests: state.quests, orgs: state.orgs, gods: state.gods, pendingChanges: state.pendingChanges }));
+  window.__snap = () => JSON.parse(JSON.stringify({ npcs: state.npcs, quests: state.quests, orgs: state.orgs, gods: state.gods, ties: state.ties || [], tieTags: state.tieTags || [], pendingChanges: state.pendingChanges }));
   window.__restore = s => { Object.assign(state, JSON.parse(JSON.stringify(s))); Utils.invalidateDerivedCaches && Utils.invalidateDerivedCaches(); };
   window.__wait = ms => new Promise(r => setTimeout(r, ms));
 """ % NORM
@@ -99,7 +99,7 @@ def run(width, height, first):
             # 1
             ch = pg.evaluate("() => ({ npc: PendingChanges.changeable('npc'), org: PendingChanges.changeable('org'), god: PendingChanges.changeable('god') })")
             line = ch["npc"].get("relation:<role>", "")
-            check("1 an NPC may be given a sibling, parent, partner …", all(f"{k}" in line for k in ["sibling", "parent", "partner", "ally", "rival"]) and "npc, player or pc" in line, line[:200])
+            check("1 an NPC may be given a sibling, parent, lover … (v48.0: the tags)", all(f"{k}" in line for k in ["sibling", "parent", "lover", "ally", "rival"]) and "npc, player or pc" in line, line[:200])
             org = ch["org"].get("relation:<role>", "")
             check("1 an organisation lists members and leader by what they point to", "leader, member → the type:id of a sent npc" in org and "ship → the type:id of a sent ship" in org, org)
             check("1 a god lists its followers", "follower → the type:id of a sent npc or player" in ch["god"].get("relation:<role>", ""), ch["god"])
@@ -156,7 +156,7 @@ def run(width, height, first):
             # 3, 4: by hand, then through the queue, from the same start
             start = pg.evaluate("() => __snap()")
             cases = [
-                ("sibling", "{type:'npc',id:'n1'}", "sibling", "{type:'npc',id:'n3'}", "npc", "n1", "relation:sibling", "npc:n3", "npcs", "n1"),
+                ("sibling", "{type:'npc',id:'n1'}", "sibling", "{type:'npc',id:'n3'}", "npc", "n1", "relation:sibling", "npc:n3", "ties", "tie:npc:n1|npc:n3"),   # v48.0: a tie, not codexRelations
                 ("membership", "{type:'org',id:'o1'}", "member", "{type:'npc',id:'n3'}", "org", "o1", "relation:member", "npc:n3", "orgs", "o1"),
                 ("leader", "{type:'org',id:'o1'}", "leader", "{type:'npc',id:'n1'}", "org", "o1", "relation:leader", "npc:n1", "orgs", "o1"),
             ]
@@ -176,7 +176,7 @@ def run(width, height, first):
                 check(f"3 {name}: logged as the DM's approval, one step", q["status"] == "approved" and "approved" in (q["log"] or "") and q["steps"] == 1, q)
                 if name == "sibling":
                     u = pg.evaluate("""async () => { await Actions.undoLast(); await __wait(200);
-                      return { rels: (state.npcs.find(x => x.id === 'n1').codexRelations || []).filter(x => x.kind === 'sibling').length, status: state.pendingChanges.at(-1)?.status }; }""")
+                      return { rels: (state.ties || []).filter(t => t.tags.sibling).length, status: state.pendingChanges.at(-1)?.status }; }""")
                     check("4 one Undo takes the relationship back and the request waits again", u["rels"] == 0 and u["status"] == "pending", u)
 
             # god's follower, by hand = the god editor's field
@@ -249,39 +249,48 @@ def run(width, height, first):
                 {"type": "quest", "id": "new", "field": "new", "value": "Find the keeper", "fields": {"title": "Find the keeper", "status": "Rumour", "location": "Port Peril"}, "why": "You asked for it."},
             ]})
         sent = {f"{e['type']}:{e['id']}" for e in fake["bodies"][-1].get("entries", [])}
-        cards = pg.evaluate("""() => [...document.querySelectorAll('#askSheet .ak-change')].map(c => ({ what: c.querySelector('.ak-change-what')?.textContent,
+        cards = pg.evaluate("""() => [...document.querySelectorAll('#askSheet .ak-change')].map(c => ({ what: (c.querySelector('.ak-change-what') || c.querySelector('.tie-card-say p'))?.textContent,
           text: c.textContent.replace(/\\s+/g, ' '), btns: [...c.querySelectorAll('button')].map(x => x.textContent.trim()) }))""")
         whats = [c["what"] for c in cards]
         check(f"6 the relationship and the new quest show; the one to a secret doesn't {tag}",
-              whats == ["Mira Saltwind · Sibling", "New quest: Find the keeper"] and "npc:n2" not in sent, {"whats": whats, "sent": sorted(sent)})
+              whats == ["Mira is Brin’s sibling.", "New quest: Find the keeper"] and "npc:n2" not in sent, {"whats": whats, "sent": sorted(sent)})
         check(f"6 the new quest card shows its fields {tag}", len(cards) > 1 and "Rumour" in cards[1]["text"] and "Port Peril" in cards[1]["text"], cards[1:])
         lay = pg.evaluate(LAYOUT)
         check(f"7 answer with the new cards {tag}: fits, contrast", not lay["outside"] and not lay["sideways"] and not lay["lowContrast"], lay)
         pg.locator("#askSheet .ak-change").first.scroll_into_view_if_needed()
         pg.screenshot(path=f"{SHOTS}/v4706-answer-{width}.png")
         pg.locator("#askSheet .ak-send").first.click()
-        pg.wait_for_function("() => state.pendingChanges.length === 1", timeout=5000)
+        # v48.0: whoever asked makes the change; nothing waits for the DM
+        pg.wait_for_function("() => (state.ties || []).some(t => t.tags.sibling)", timeout=5000)
+        pg.wait_for_timeout(200)
+        r = pg.evaluate("() => ({ n: state.pendingChanges.length, dm: App.isDM(), log: state.log[0], done: document.querySelector('#askSheet .ak-sent')?.textContent })")
+        check(f"6 a player's tie is made at once, logged as theirs with the why {tag}",
+              r["n"] == 0 and r["dm"] is False and "changed from the Ask box" in r["log"]["action"] and "They share a family name and a boat." in json.dumps(r["log"]) and "Changed" in (r["done"] or ""), r)
         pg.locator("#askSheet .ak-change").nth(1).locator(".ak-send").click()
-        pg.wait_for_function("() => state.pendingChanges.length === 2", timeout=5000)
-        r = pg.evaluate("() => ({ modes: state.pendingChanges.map(p => p.changes[0].mode), reqs: state.pendingChanges.map(p => p.request), rels: (state.npcs[0].codexRelations || []).filter(x => x.kind === 'sibling').length, quests: state.quests.length })")
-        check(f"6 Send queues both, the why as the request, and changes nothing {tag}",
-              r["modes"] == ["relate", "create"] and r["reqs"][0] == "They share a family name and a boat." and r["rels"] == 0 and r["quests"] == 1, r)
-        pg.evaluate("() => { __dm(); PendingChanges.page(); }")
-        pg.wait_for_timeout(150)
-        lay = pg.evaluate(LAYOUT)
-        check(f"7 pending page with both {tag}: fits, contrast", not lay["outside"] and not lay["sideways"] and not lay["lowContrast"], lay)
-        pg.screenshot(path=f"{SHOTS}/v4706-pending-{width}.png", full_page=False)
-        pg.evaluate("() => { Modal.close(); __me(); }")
+        pg.wait_for_timeout(400)
+        r = pg.evaluate("() => ({ title: document.getElementById('qTitle')?.value, place: document.getElementById('qLocation')?.value, quests: state.quests.length })")
+        check(f"6 the new quest opens its editor filled in, for a player too {tag}", r == {"title": "Find the keeper", "place": "Port Peril", "quests": 1}, r)
+        pg.evaluate("() => Actions.saveQuest()")
+        pg.wait_for_timeout(300)
+        check(f"6 and Save adds it {tag}", pg.evaluate("() => state.quests.length") == 2)
+        pg.evaluate("() => { AskBox.close(); __me(); }")
 
         if first:
-            pg.evaluate("async () => { __dm(); state.pendingChanges = []; await PendingChanges.setDirect(true); }")
-            ask("Old Tam is Brin Saltwind's rival", {"answer": "Suggested.", "used": [],
-                                                       "proposals": [{"type": "npc", "id": "n4", "field": "relation:rival", "value": "npc:n3"}]})
-            check("6 the DM with the switch on: Make the change", pg.inner_text("#askSheet .ak-send") == "Make the change")
-            pg.click("#askSheet .ak-send")
-            pg.wait_for_timeout(400)
-            r = pg.evaluate("() => ({ n: state.pendingChanges.length, log: state.log[0]?.action, rival: CodexRelations.forRef({type:'npc',id:'n4'}).some(f => f.role === 'rival') })")
-            check("6 saved at once through the editor's path, logged, not queued", r["n"] == 0 and r["rival"] and "changed from the Ask box" in (r["log"] or ""), r)
+            # as a player: members, leaders and followers are anyone's to edit in their own editors; a quest's giver link is the DM's (61)
+            r = pg.evaluate("""async () => { const out = {}; const me = App.isDM();
+              for (const [k, ch] of Object.entries({
+                member: { type: 'org', id: 'o1', field: 'relation:member', value: 'npc:n3' },
+                leader: { type: 'org', id: 'o1', field: 'relation:leader', value: 'npc:n4' },
+                giver: { type: 'quest', id: state.quests[0].id, field: 'relation:giver', value: 'npc:n4' },
+                fromHerSide: { type: 'npc', id: 'n1', field: 'relation:member', value: 'org:o1' },
+                ours: { type: 'player', id: String(App.nonDmRoster()[0].id), field: 'relation:member', value: 'org:o1' },
+                noSuch: { type: 'npc', id: 'n4', field: 'relation:rival', value: 'org:o1' },
+                follower: { type: 'god', id: 'g1', field: 'relation:follower', value: 'npc:n4' } })) {
+                const c = PendingChanges.prepare(ch); out[k] = c ? !!(await PendingChanges.direct({ request: 'x', changes: [ch] })) : 'refused'; await __wait(60); }
+              const o = state.orgs.find(x => x.id === 'o1');
+              return { me, out, member: (o.memberNpcIds || []).includes('n3'), side: (o.memberNpcIds || []).includes('n1') && (o.memberPlayerIds || []).map(String).includes(String(App.nonDmRoster()[0].id)), leader: o.leaderNpcId, giver: state.quests[0].giverRef, follower: state.gods[0].followerNpcIds, asked: CodexRelations.asked || '' }; }""")
+            check("6 a player's membership, leader and follower are saved too; the giver link stays the DM's",
+                  r["me"] is False and r["out"] == {"member": True, "leader": True, "giver": "refused", "fromHerSide": True, "ours": True, "noSuch": "refused", "follower": True} and r["side"] and r["member"] and r["leader"] == "n4" and not r["giver"] and "n4" in r["follower"] and r["asked"] == "", r)
 
         check(f"7 no script errors {tag}", not errors, errors)
         b.close()

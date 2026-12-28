@@ -35,7 +35,7 @@
     npcs: ['notes'], quests: ['notes'], ships: ['notes'], locations: ['summary'], orgs: ['notes'],
     gods: ['description'], handouts: ['notes'], loot: ['note'], playerItems: ['note'],
     pcs: ['reason', 'notes'], timeEvents: ['notes'], maps: ['notes'], roster: ['notes'],
-    territories: ['notes']
+    territories: ['notes'], ties: ['line']
   };
   // Fields that hold a place name (the location vocabulary 04 normalises).
   const PLACE_FIELDS = [['quests', 'location'], ['npcs', 'location'], ['fleet', 'location'], ['orgs', 'location'], ['ships', 'homePort']];

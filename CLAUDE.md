@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v47.8**.
+Current version: **web-v48.0**.
 
 > **The live site is https://codex-plus.pages.dev** (Cloudflare Pages, deployed from
 > `main`). The old `the-shackles-campaign.pages.dev` no longer exists; nothing should
@@ -805,8 +805,10 @@ place's Codex sheet; territory names drawn across the territory itself.
 ### The Ask box — phase 1 built (the bridge), app not started
 
 A local-AI assistant agreed with Alex on 2026-11-27: `design/structure/AI-ASSISTANT.md`.
-Secrets never reach the model (for anyone), no history, exact entries by chip, and every
-change goes through a DM-approved Pending changes queue before `Actions.commit`. Its
+Secrets never reach the model (for anyone), no history, exact entries by chip, and the model never
+writes: whoever asked taps Make the change, and it is made at once as theirs, with Undo (v48.0;
+until then a DM-approved queue. Alex, 2026-12-28: "Don't need to send to dm. Whole point of this app
+is that the players and the DM can edit entries"). Its
 "Build map" is nine phases (0–1 on Alex's PC and in `bridge/`; 2–8 are v47.0–v47.6).
 Alex started it on 2026-12-26. **`bridge/`** is `codex_bridge.py` (stdlib HTTP on
 127.0.0.1:8765, Bearer secret, origin check, one at a time, Ollama structured outputs,
@@ -1899,12 +1901,31 @@ by` is the character, not the roster id; `day` reads "Campaign day" (the model t
 entry is always last (linked entries stay first); 134 leaves it out of "Reading N entries" and its
 used chips. **Trap:** a state word must be specific: "still" sent every open quest for "Does Mira
 still trust us". `tools/v4708-check.py`.
-**The test campaign** (2026-12-27; version 2 2026-12-28): `tools/fixtures/ask-test-campaign.json`, made
+**v48.0 — ties between people** (`137-ties.js`, `assets/css/78-ties.css`, 01, 04, 08, 08b, 09, 10, 63, 92, 101,
+116, 133–135; bridge 2.7.0; boards in `design/ties/`). `Ties`. `state.ties`: one row per pair,
+`{id: 'tie:<key>|<key>', a, b, tags: {<tag id>: 'a' | 'b' | 'ab' | '='}, feel: {a, b}, line (80), secret, day,
+by, at}`; the value of a tag is **who holds the word**, and a word says what that person is to the
+other. `state.tieTags` holds custom tags (`{id, label, other, group}`). `STARTERS` (14 words) is the
+picker; `OLD` are retired words still read. `Ties.plan({source, target, word})` reads "source
+<label> target". Older links (`codexRelations`, `familyLinks`, `romanceLinks`) are read as ties and moved
+by the first save (`absorb`, same commit); the 63/72/77 people roles, the pickers in 08b/59/60 and
+`relationshipOverview` are left, unreached. **Never write a person-to-person `codexRelations` again**;
+ships, organisations and quests still use it. `Store.mergeRecord` is wrapped for `tie:` ids (tags and
+feelings merge per key). `ties`/`tieTags` are in 101's `SKIP`; a line is in 92's `PROSE`; `deleteNpc`/
+`deletePc` call `Ties.forget`. `canEdit(a, b)`: both visible, and one end isn't another player's
+character (or the DM). `attitude`/`romanticWith` are unchanged: how someone feels about the party.
+**The Ask box:** 133 sends `Ties` as sentences and drops connections they already say; 135's
+`relation:<word>` and `feels:<feeling>` between people become ties (`other`, `group`, `line` for a new
+tag); `PendingChanges.direct` is what Make the change calls, for anyone. `add`, `page` and `approve` stay
+for requests from before; `dmRow` is empty when none wait. `CodexRelations.asked` lets a player's
+org, ship or quest change through 63, as those editors already do. **Traps:** 41 forces sizes inside a
+record reader (78 ends with an `editor-pilot` layer); `.sh-sheet`'s Modal needed `position: relative`
+for its grab handle (63-ship.css). `tools/v4800-check.py [logic|hands|360|390|1280]`.
+**The test campaign** (2026-12-27; version 3 2026-12-28): `tools/fixtures/ask-test-campaign.json`, made
 up, built and proved by `tools/ask-test-campaign.py` (restored as a new campaign on the live site;
 SETUP.md lists what to ask, in seven groups). Relationships are added through
 `CodexRelations.change(source, role, target, 'add')`, read as "source <label> target" (Mira ·
-Parent of · Kit); the check reads every tie back as that sentence. **Known gap:** 133 sends a
-person's connections as names only, without the kind of tie.
+Parent of · Kit); the check reads every tie back as that sentence.
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still
 built, but Alex no longer needs its link.
 
@@ -1923,7 +1944,7 @@ canvas runtime to render). `shell` (pass A: campaign bar, strips, bottom
 bar, Menu, desktop rail, 11), `settings` (B and C: gates, Settings, new
 campaigns, 17), `ship` (D, 9), `calendar` (E, with Crafting, 7), `holdings`
 (F, 6), `table` (G and H, with the DM Screen, 8), `shared` (J, pop-ups, 9)
-and `icons` (I, 7). `council` (v46.6, 6 boards; board 1 chosen) `maps-screen` (the Maps screen redesign, source only) and `ship-battle` (v46.22: the battle stages, Fleet and Loadout, source only; canvas https://claude.ai/artifact/DUZoUyCw6HEy6bF3UnKY1g) came after. The snapshots freeze moving parts (the next-game
+and `icons` (I, 7). `council` (v46.6, 6 boards; board 1 chosen) `maps-screen` (the Maps screen redesign, source only), `ties` (v48.0, source only; Tidy, Picture, Notes and Desktop aren't built, and Ask predates direct changes; canvas https://claude.ai/artifact/8DE5TPnCvPzhfwVuLh5ydX) and `ship-battle` (v46.22: the battle stages, Fleet and Loadout, source only; canvas https://claude.ai/artifact/DUZoUyCw6HEy6bF3UnKY1g) came after. The snapshots freeze moving parts (the next-game
 countdown). To change a design, change the canvas, then re-render.
 
 **`design/codex-entries/`** — 17 boards. The shared skeleton (`Main`), then one

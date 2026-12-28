@@ -168,6 +168,23 @@ def main():
     bridge.tick()
     check("the tray's state is cached by the background check", bridge.state() == "ready", bridge.state())
 
+    # 2b. ties between two people (2.7.0)
+    keep = FAKE["reply"]
+    two = ENTRIES + [{"type": "npc", "id": "n7", "name": "Tobin Rusk"}]
+    FAKE["reply"] = json.dumps({"answer": "Suggested.", "used": [], "proposals": [
+        {"type": "npc", "id": "n1", "field": "relation:sworn blade", "value": "npc:n7", "other": " Liege ", "group": "Work and debts", "line": "Swore it on the pier.", "why": "You said so."},
+        {"type": "npc", "id": "n7", "field": "feels:Hostile", "value": "npc:n1", "line": 7},
+        {"type": "npc", "id": "n7", "field": "feels:Hostile", "value": "npc:nobody"},
+        {"type": "npc", "id": "n1", "field": "location", "value": "The pier", "line": "Not a tie."}]})
+    code, body, _ = call(bridge_port, "POST", "/ask", {"question": "Mara swore to Tobin", "asker": "Alex", "entries": two})
+    got = body.get("proposals", [])
+    check("a tie keeps its line, the word back and its group", got[:1] == [{"type": "npc", "id": "n1", "field": "relation:sworn blade", "value": "npc:n7",
+          "line": "Swore it on the pier.", "other": "Liege", "group": "Work and debts", "why": "You said so."}], got[:1])
+    check("a feeling needs its other person sent, and only text is kept as a line",
+          got[1:2] == [{"type": "npc", "id": "n7", "field": "feels:Hostile", "value": "npc:n1"}] and len(got) == 3, got)
+    check("a change that isn't a tie has no line", "line" not in (got[2:] or [{"line": 1}])[0], got[2:])
+    FAKE["reply"] = keep
+
     # 3. bad model output
     FAKE["reply"] = "not json at all"
     code, body, _ = call(bridge_port, "POST", "/ask", {"question": "Hello", "entries": ENTRIES})
@@ -212,7 +229,7 @@ def main():
     check("nobody is named once it's free", body.get("asking") == "" and body.get("busy") is False, body)
     check("health says how long an answer usually takes", isinstance(body.get("usual"), int), body)
     st = bridge.stats()
-    check("today counts answered questions and waits, not who asked", st["questions"] == 3 and st["waited"] == 1
+    check("today counts answered questions and waits, not who asked", st["questions"] == 4 and st["waited"] == 1
           and isinstance(st["usual"], int) and "Tamsin" not in json.dumps(bridge.today), st)
 
     # 6. too slow
