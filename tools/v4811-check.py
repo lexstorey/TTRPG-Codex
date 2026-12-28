@@ -80,7 +80,8 @@ def lists(b):
     pg, errors = load(b)
     ask = lambda q, linked=[], room=17000: pg.evaluate("([q, l, r]) => { const g = AskContext.gather(q, l); return AskContext.fit(AskBox._changeableOnce ? AskBox._changeableOnce(g.entries) : g.entries, r); }", [q, linked, room])
     short = [ask(q) for q in ("Who has died?", "Who are our enemies?", "What did we fail to do?")]
-    check("lists: a short campaign has none, its entries say it all", not any(lists_of(e) for e in short), [list(lists_of(e)) for e in short])
+    # v48.12: a short campaign gets them too; the model couldn't pick two quests out of eight.
+    check("lists: a short campaign has them too", [list(lists_of(e).values()) for e in short] == [[["Harlan Moss", "Rook Ashby"]], [["Captain Ysolde Vane"]], [["Escort the salt barge"]]], [lists_of(e) for e in short])
     pg.evaluate(LONG)
     want = pg.evaluate("() => AskContext.safeView().filter(e => ['npc', 'pc', 'player'].includes(e.type) && (e.Status || e.Outcome) === 'Dead').map(e => e.name)")
     for room in (17000, 8600):
@@ -94,7 +95,7 @@ def lists(b):
     check("lists: a secret one is in none, even for the player who knows", secret not in text and "Grey Widow" not in text, secret)
     salt = [{"type": "location", "id": "loc-saltmere"}]
     ls = lists_of(ask("Who died at Saltmere?", salt))
-    dead = ls.get("Every person whose Status is Dead, at Saltmere", [])
+    dead = ls.get("Every person whose Status is Dead and whose Location is Saltmere", [])
     check("lists: the dead at a place are that place's", len(dead) == 12 and "Harlan Moss" in dead and "Rook Ashby" not in dead, ls)
     cove = [{"type": "location", "id": "loc-cinder"}]
     ls = lists_of(ask("Who is at Cinder Cove?", cove))
@@ -103,10 +104,10 @@ def lists(b):
     ls = lists_of(ask("Who is at Saltmere?", salt))
     check("lists: and who of them is dead", "Harlan Moss (dead)" in list(ls.values())[0] and "Mira Saltwind" in list(ls.values())[0], ls)
     ls = lists_of(ask("Who hates us at Cinder Cove?", cove))
-    check("lists: enemies at a place", len(ls.get("Every person whose Attitude is Hostile, at Cinder Cove", [])) == 11, ls)
+    check("lists: enemies at a place", len(ls.get("Every person whose Attitude is Hostile and whose Location is Cinder Cove", [])) == 11, ls)
     ls = lists_of(ask("Which ships have been sunk?"))
     check("lists: ships, when it asks for ships", list(ls) == ["Every ship whose Status is Sunk"] and len(ls["Every ship whose Status is Sunk"]) == 11, ls)
-    for q, l in [("Which quests are open at Cinder Cove?", cove), ("What ships are at Cinder Cove?", cove), ("Who hates Mira?", [{"type": "npc", "id": "npc-mira"}]), ("What does Wren carry?", [{"type": "player", "id": "bea"}])]:
+    for q, l in [("Who hates Mira?", [{"type": "npc", "id": "npc-mira"}]), ("What does Wren carry?", [{"type": "player", "id": "bea"}])]:
         ls = lists_of(ask(q, l))
         check(f"lists: none for {q!r}", not ls, list(ls))
     got = ask("Who hates Mira?", [{"type": "npc", "id": "npc-mira"}])
@@ -139,7 +140,7 @@ ESSAY = ("sorrel quill's connections are quite extensive. here are some key poin
 
 def box(b):
     for width in (390, 1280):
-        fake = {"bodies": [], "used": [{"type": "npc", "id": "npc-mira"}, {"type": "list", "id": "people-status"}]}
+        fake = {"bodies": [], "answer": ESSAY, "used": [{"type": "npc", "id": "npc-mira"}, {"type": "list", "id": "people-status"}]}
 
         def handle(route):
             h = {"access-control-allow-origin": "*", "access-control-allow-headers": "*", "content-type": "application/json"}
@@ -148,7 +149,7 @@ def box(b):
             if route.request.url.endswith("/health"):
                 return route.fulfill(status=200, headers=h, body=json.dumps({"ok": True, "model": "qwen2.5:14b", "busy": False, "asking": "", "usual": 5, "ollama": "ready", "version": "2.8.1", "room": 17000}))
             fake["bodies"].append(json.loads(route.request.post_data))
-            route.fulfill(status=200, headers=h, body=json.dumps({"answer": ESSAY, "used": fake["used"], "proposals": [], "debug": {"version": "2.8.1", "raw": "{}", "model_ms": 1, "dropped": []}}))
+            route.fulfill(status=200, headers=h, body=json.dumps({"answer": fake["answer"], "used": fake["used"], "proposals": [], "debug": {"version": "2.8.1", "raw": "{}", "model_ms": 1, "dropped": []}}))
 
         def before(pg):
             pg.route("https://bridge.test/**", handle)
@@ -164,16 +165,17 @@ def box(b):
             pg.keyboard.type(q)
             pg.click("#askGo")
             pg.wait_for_function("() => AskBox.view() === 'answer'", timeout=8000)
-            return pg.inner_text("#askSheet .ak-answer"), pg.inner_text("#askSheet")
+            # v48.12: names are tiles, which inner_text puts on lines of their own.
+            return pg.evaluate("() => [...document.querySelectorAll('#askSheet .ak-answer p')].map(p => { const c = p.cloneNode(true); c.querySelectorAll('.ak-face').forEach(f => f.remove()); c.querySelectorAll('br').forEach(b => b.replaceWith('\\n')); return c.textContent; }).join('\\n\\n')"), pg.inner_text("#askSheet")
         said, whole = ask("Who has died? ")
         check(f"box: no marks on the screen {width}", "*" not in said and "#" not in said and "• Mira Saltwind: harbourmaster of Saltmere." in said, said)
         check(f"box: the list was sent, and isn't shown as an entry {width}", any(e["type"] == "list" for e in fake["bodies"][-1]["entries"])
-              and pg.locator("#askSheet .ak-src").count() == 1 and "Tap an entry to check it" in whole, whole)
+              and "Every person" not in whole and "Read from" not in whole and "Tap an entry to check it" in whole, whole)
         log = pg.evaluate("() => AskLog.items().slice(-1)[0]")
         check(f"box: the log keeps the reply as it came {width}", log["reply"]["answer"] == ESSAY, log["reply"])
         if SHOTS:
             pg.screenshot(path=f"{SHOTS}/v4811-{width}.png")
-        fake["used"] = []
+        fake.update(used=[], answer="I don't know.")
         pg.evaluate("() => AskBox.again()")
         said, whole = ask("What is the tide doing? ")
         check(f"box: with no entry shown it doesn't say to tap one {width}", "Answers can be wrong." in whole and "Tap an entry" not in whole, whole)

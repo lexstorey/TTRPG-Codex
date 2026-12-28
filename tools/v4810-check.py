@@ -143,7 +143,9 @@ def sent(b):
         check(f"sent: and say why, to {label}", [e.get("why") for e in q3[:3]] == ["linked", "Active, at Saltmere", "Active, at Saltmere"], [e.get("why") for e in q3[:3]])
         check(f"sent: today is still last, to {label}", all(x["entries"][-1]["type"] == "today" for x in got), names[-1])
         if room:
-            check("sent: with room for it, nothing is left out", len(q3) == 20 and any(n == "The smuggler's ledger" for n in names), names)
+            whole = pg.evaluate("q => AskContext.gather(q, [{ type: 'location', id: 'loc-saltmere' }]).entries.map(e => e.name)", "Which quests are still open in Saltmere?")
+            check("sent: with room for it, nothing is left out", names == whole and len(names) > 12, (names, whole))
+            check("sent: nor a quest that isn't one of them (v48.12)", not any(e["type"] == "quest" for e in q3[3:]), names)
         lists = pg.evaluate("() => Object.fromEntries(['npc', 'quest', 'location', 'ship', 'org', 'god', 'player', 'pc'].map(t => [t, JSON.stringify(PendingChanges.changeable(t))]))")
         for i, x in enumerate(got):
             full, seen, bad = {}, set(), []
@@ -209,7 +211,8 @@ def box(b):
         pg.click("#askGo")
         pg.wait_for_function("() => AskBox.view() === 'answer'", timeout=8000)
         text = pg.inner_text("#askSheet")
-        check(f"box: the answer reads with its capitals {width}", "Old Tam is missing. His last known location is Gull Rock." in text, text[:200])
+        said = pg.evaluate("() => { const c = document.querySelector('#askSheet .ak-answer').cloneNode(true); c.querySelectorAll('.ak-face').forEach(f => f.remove()); return c.textContent; }")   # names are tiles (v48.12)
+        check(f"box: the answer reads with its capitals {width}", "Old Tam is missing. His last known location is Gull Rock." in said, said)
         if tam == "npc-tam":
             check(f"box: so does a suggested note and its reason {width}", "Last seen by Brin near Gull Rock." in text and "You asked for it." in text, text)
         log = pg.evaluate("() => AskLog.items().slice(-1)[0]")

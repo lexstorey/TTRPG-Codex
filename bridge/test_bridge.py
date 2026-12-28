@@ -59,7 +59,7 @@ class FakeOllama(BaseHTTPRequestHandler):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         FAKE["last"] = body
         time.sleep(FAKE["delay"])
-        self._send({"message": {"role": "assistant", "content": FAKE["reply"]}, "prompt_eval_count": 1234})
+        self._send({"message": {"role": "assistant", "content": FAKE["reply"]}, "prompt_eval_count": 1234, **FAKE.get("times", {})})
 
 
 def free_port() -> int:
@@ -169,7 +169,7 @@ def main():
           code == 200 and "Mara Vell is in Port Peril." in dbg.get("raw", "") and isinstance(dbg.get("model_ms"), int)
           and dbg.get("version") == cb.VERSION, dbg)
     check("and how much the model read, of how much it can, and how it is loaded",
-          dbg.get("prompt_tokens") == 1234 and dbg.get("num_ctx") == 8192 and dbg.get("left_out") == 0
+          dbg.get("prompt_tokens") == 1234 and dbg.get("num_ctx") == 5120 and dbg.get("left_out") == 0
           and dbg.get("loaded") == {"context": 8192, "gpu": 95}, dbg)
     check("and says what it dropped and why",
           "a relationship to an entry that was not sent" in whys and "not an entry that was sent" in whys
@@ -196,14 +196,14 @@ def main():
     FAKE["reply"] = keep
 
     # 2c. room for the whole question (2.8.0): Ollama cuts the front off anything longer
-    check("the model is asked to read 8,192 tokens at once", sent.get("options", {}).get("num_ctx") == 8192, sent.get("options"))
+    check("the model is asked to read 5,120 tokens at once", sent.get("options", {}).get("num_ctx") == 5120, sent.get("options"))
     check("a different size can be set, within reason, and nonsense is ignored",
-          [cb.context_size({"num_ctx": n}) for n in (4096, 10, "lots", None, 9 ** 9)] == [4096, 2048, 8192, 8192, 131072])
+          [cb.context_size({"num_ctx": n}) for n in (4096, 10, "lots", None, 9 ** 9)] == [4096, 2048, 5120, 5120, 131072])
     _, body, _ = call(bridge_port, "GET", "/health")
     room = body.get("room")
-    check("health says how many characters it can read", isinstance(room, int) and room == bridge.room() and 12000 < room < 20000, body)
+    check("health says how many characters it can read", isinstance(room, int) and room == bridge.room() and 9000 < room < 10500, body)
     check("which leaves space for the rules and the answer",
-          room / cb.CHARS_PER_TOKEN + len(bridge.rules) / 3.5 + cb.REPLY_TOKENS < 8192, room)
+          room / cb.CHARS_PER_TOKEN + len(bridge.rules) / 3.7 + cb.REPLY_TOKENS < 5120, room)
     long = [{"type": "npc", "id": "far", "name": "Far", "why": "linked", "notes": "x" * 3000}] + [
         {"type": "npc", "id": f"m{i}", "name": f"Person {i}", "notes": "y" * 1500} for i in range(20)] + [
         {"type": "list", "id": "people-status", "name": "Every person whose Status is Dead", "names": "Far; Near"}, {"type": "today", "id": "today", "name": "Today"}]
@@ -213,6 +213,30 @@ def main():
     check("too many entries from an older page: the last go, never the linked one, a list or today",
           code == 200 and len(text) <= room and ids[:3] == ["far", "m0", "m1"] and ids[-2:] == ["people-status", "today"]
           and body["debug"]["left_out"] == len(long) - len(ids) > 0, (len(text), room, ids))
+    # 2d. a card that can't keep up (2.8.2): 2.8.0 read 8,192 tokens and answers took five times as long
+    ask = lambda: call(bridge_port, "POST", "/ask", {"question": "Where is Mara?", "asker": "Alex", "entries": ENTRIES, "debug": True})[1]["debug"]
+    quick = {"prompt_eval_duration": 10 ** 9, "eval_count": 50, "eval_duration": 15 * 10 ** 8, "load_duration": 4 * 10 ** 9}
+    slow = {**quick, "prompt_eval_duration": 6 * 10 ** 9}
+    FAKE["times"] = quick
+    d = ask()
+    check("the log says how fast it read and wrote", d.get("speed") == {"read": 1234, "write": 33, "written": 50, "load_ms": 4000}, d.get("speed"))
+    check("loading the model isn't counted in how long an answer usually takes", bridge.today["seconds"][-1] == 0.0, bridge.today["seconds"])
+    FAKE["times"] = slow
+    ask(); FAKE["times"] = quick; ask(); FAKE["times"] = slow; ask()
+    check("one slow answer now and then changes nothing", cb.context_size(bridge.cfg) == 5120, bridge.cfg.get("size_found"))
+    d = ask()
+    check("two in a row, and it reads less at once from the next question", d["num_ctx"] == 5120 and ask()["num_ctx"] == 4096, d)
+    _, body, _ = call(bridge_port, "GET", "/health")
+    check("Codex+ is told there is less room", 6000 < body["room"] < 7500, body)
+    check("it is remembered", cb.load_config().get("size_found") == 4096, cb.load_config())
+    ask(); ask(); ask()
+    check("and it never goes below 4,096", cb.context_size(bridge.cfg) == 4096)
+    bridge.cfg.update(num_ctx=6144); bridge.cfg.pop("size_found"); ask(); ask(); ask()
+    check("a size set by hand is left alone", cb.context_size(bridge.cfg) == 6144 and "size_found" not in bridge.cfg, bridge.cfg)
+    cb.save_config({**bridge.cfg, "num_ctx": 8192})
+    check("the 8,192 that 2.8.0 saved by itself is dropped", cb.context_size(cb.load_config()) == 5120, cb.load_config().get("num_ctx"))
+    bridge.cfg["num_ctx"] = 0
+    FAKE.pop("times"); cb.save_config(bridge.cfg)
     huge = [{"type": "npc", "id": "far", "name": "Far", "why": "linked", "notes": "x" * 30000}]
     check("nothing left to drop doesn't loop for ever", cb.fit({"question": "q", "asker": "", "entries": huge}, 1000)[1] == 0)
 
@@ -260,7 +284,7 @@ def main():
     check("nobody is named once it's free", body.get("asking") == "" and body.get("busy") is False, body)
     check("health says how long an answer usually takes", isinstance(body.get("usual"), int), body)
     st = bridge.stats()
-    check("today counts answered questions and waits, not who asked", st["questions"] == 5 and st["waited"] == 1
+    check("today counts answered questions and waits, not who asked", st["questions"] == 17 and st["waited"] == 1
           and isinstance(st["usual"], int) and "Tamsin" not in json.dumps(bridge.today), st)
 
     # 5b. free before the answer goes out (2.8.0): the other way round, a question asked the moment

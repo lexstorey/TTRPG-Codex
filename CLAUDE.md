@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v48.11**.
+Current version: **web-v48.12**.
 
 > **The live site is https://codex-plus.pages.dev** (Cloudflare Pages, deployed from
 > `main`). The old `the-shackles-campaign.pages.dev` no longer exists; nothing should
@@ -2029,6 +2029,17 @@ bridge never drop it, and nothing points to it. **`stateOf(e, k)` reads a state*
 Attitude may be "Romantic, with <character>". With a person linked, Attitude states bring nobody in: they are about
 the party. The bridge puts `question` after the entries: anything cut is cut off the front. `tools/v4811-check.py
 [words|lists|love|box]`.
+**v48.12 — names you can tap, lists worked out here** (134, 133, 140, 76; bridge 2.8.2). 134's `named(text, entries)` finds the
+entries an answer names and `answerHtml`/`tiled` draw them as `.ak-tag` buttons (`openEntry`), once each; over `MOST_FACES` (12)
+without pictures. An entry that was sent matches in any case and by alias, first name or surname; any other only spelled in full.
+**An answer's text is split by its tiles: a check reads `textContent` without `.ak-face`, never `inner_text`.** `lists()` now goes with any
+question that asks for a state or a place, however few fit ("none" when a kind was asked for), takes the question without
+the names in it (`nameless`), and `drop`s the other quests or ships, which mislead the model; the list's name is the whole condition
+("Every quest whose Status is Active and whose Location is Saltmere"). `wanted` reads "who killed" as the doer and "not finished" as
+open. `between()` says so when two linked people have nothing recorded; hidden ties read as nothing. **An item's `owner` is a roster id
+in one campaign and a player's name in another**: compare through `holds(owner, id)`. **Room:** the bridge reads `SIZES` (5,120, then
+4,096 after two slow answers in a row, kept as `size_found`); 8,192 spilled a 12 GB card while Ollama still said 100%. `num_ctx` 0 means
+the bridge chooses. The log's `debug.speed` has tokens read and written a second and `load_ms`. `tools/v4812-check.py [lists|items|names|box]`.
 **The test campaign** (2026-12-27; version 3 2026-12-28): `tools/fixtures/ask-test-campaign.json`, made
 up, built and proved by `tools/ask-test-campaign.py` (restored as a new campaign on the live site;
 SETUP.md lists what to ask, in seven groups). Relationships are added through

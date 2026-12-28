@@ -93,6 +93,7 @@ const AskWords = (() => {
     (Array.isArray(entries) ? entries : []).forEach(e => {
       if (!e || typeof e !== 'object' || e.type === 'today') { if (e && e.Date) prose(e.Date); return; }
       if (e.type === 'list') {   // v48.11
+        if (e.names === 'none' || e.id === 'between') return;
         const who = /^people/.test(e.id);
         str(e.names).split('; ').forEach(n => { n = n.replace(/ \((?:dead|missing|retired|with [^()]*)\)$/, ''); phrase(n, who); if (who) person(n); });
         return;
