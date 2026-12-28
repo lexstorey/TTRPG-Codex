@@ -209,7 +209,8 @@
 
 /* The sheets: Damage (a part) and Adjust (a store) */
 #modal:has(.sh-sheet) .modal-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-#modal:has(.sh-sheet) { padding-top: 22px; background: #f4ecd8; }
+/* position: relative, or the grab handle below hangs off the page's top, not the sheet's (v48.0). */
+#modal:has(.sh-sheet) { position: relative; padding-top: 22px; background: #f4ecd8; }
 #modal:has(.sh-sheet)::before { content: ""; position: absolute; top: 8px; left: calc(50% - 20px); width: 40px; height: 4px; border-radius: 999px; background: #c9b78f; }
 .sh-sheet { display: flex; flex-direction: column; gap: 12px; color: #231a10; }
 /* v46.15 (Alex's pic: "clipping"): the part and adjust sheets wrap their rows in one

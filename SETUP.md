@@ -1,3 +1,42 @@
+# v48.0 — ties between people, and Codex Bridge 2.7.0
+
+The approved boards are the "Codex+ ties" canvas (Sheet, Quiet, Player, Tie, TiePlayer, All tags, New
+tag, Ask), copied to `design/ties/`. New: `assets/js/137-ties.js`, `assets/css/78-ties.css`,
+`tools/v4800-check.py`.
+
+- **One row for a pair.** `state.ties` holds the tags, how each side feels, one line of up to 80
+  characters, and whether only the DM sees it. `state.tieTags` holds the table's own tags. Anyone can
+  make a tag; a tag nobody uses drops off the list.
+- **Fourteen starting tags** in four groups (Family, Heart, Friends and foes, Work and debts) in
+  place of about 70 roles. Each reads right from both ends: Parent and Child, Boss and Worker.
+- **On a person's sheet:** who they feel differently about (or, for a player's character, how people
+  feel about them), then their ties, then Add a tie. The attitude field is still how someone feels
+  about the party as a whole.
+- **Older links** (Manage relationships, the family and romance pickers) read as ties straight away.
+  Nothing is written until someone saves a tie; that save moves them all, in one Undo.
+- **Whose to change:** any tie with someone from the Codex or your own character. A tie between two
+  other players' characters, or how another player's character feels, is theirs or the DM's.
+- **Changes from the Ask box are made at once.** Alex, 2026-12-28: "Don't need to send to dm. Whole
+  point of this app is that the players and the DM can edit entries." Each card says Make the change
+  or Leave it; the change is logged as the person who asked, with Undo. The DM's setting for this is
+  gone. A request already waiting from before can still be decided on the DM Screen; the row and
+  the dot show only while one waits.
+- **The Ask box understands ties.** Each person sent carries their ties as sentences ("Mira Saltwind
+  is Kit Saltwind's parent"), and a suggestion can be a tie, a feeling one way, or a new tag. A tie
+  only the DM sees is never sent, for anyone.
+- **Bridge 2.7.0:** the rules explain ties, feelings and new tags, and no longer say a change waits
+  for approval. The app finds it under Check for updates.
+- **Also fixed:** the grab handle on every bottom sheet was drawn at the top of the page, not on the
+  sheet (Adjust, Damage, an event, a facility and others).
+
+**Gate:** `tools/v4800-check.py` 0 FAIL (its parts run apart: `logic`, `hands`, `360`, `390`,
+`1280`); v4700–v4708 pass, with v4705–v4707 retargeted to direct changes;
+`tools/ask-test-campaign.py` passes; `bridge/test_bridge.py` "All passed"; `node
+tools/globals-check.js` clean. `v4508` has the same one failure on v47.8.
+
+**After updating:** update the bridge to 2.7.0, and restore the new version of the test campaign
+(below) before testing ties.
+
 # v47.8 — the Ask box finds more
 
 From the first round of Ask box tests (group 1, 15 questions):
@@ -113,7 +152,7 @@ an older `config.json` saved its own list.
 **Gate:** `bridge/test_bridge.py` all passed (a 2.4.0 list still lets both in, and keeps its
 own extras). An installed copy updates itself within 6 hours, once nobody is asking.
 
-# Trying the Ask box: the test campaign (version 2, 2026-12-28)
+# Trying the Ask box: the test campaign (version 3, 2026-12-28)
 
 A made-up campaign to try the Ask box on, so the real one is never touched:
 `tools/fixtures/ask-test-campaign.json`, built and proved by `python3 tools/ask-test-campaign.py`
@@ -136,6 +175,9 @@ pick the file. It replaces that campaign's entries. The Shackles is never touche
   Tam mentored Brin. Pell owes Ysolde. Nell and Pell are friends. Brin loves Nell, unrequited, and
   Nell is dating Juniper. Wren is Brin's friend and Sorrel's crewmate. Sorrel and Ysolde are enemies.
   Rook was Wren's best friend. Mira and Brin are **not** siblings yet, so you can ask for it.
+- **New in version 3:** Tamsin is Ysolde's sworn blade (a tag made for this campaign; Ysolde is
+  her liege). Ysolde is Hostile to Sorrel but Friendly to Wren. Sorrel admires Mirabel, who is
+  Suspicious of Sorrel. Secret: a tie between Pell and Mirabel.
 - **Groups and ships:** Harbour Watch (Mira leads; Brin, Harlan and Sorrel). The Red Tide Company
   (Ysolde; Corvin, Tamsin, the Gull's Wager). The Patient Gull (Brin's boat; Kit crew, Juniper
   aboard). Secret: the Drowned Choir (Oswin and Corvin).
@@ -182,11 +224,14 @@ the chat, then Clear.
 | Who sails on the Patient Gull? | Brin (captain), Kit (crew), Juniper (aboard) |
 | Who is in the Harbour Watch? | Mira leads; Brin, Harlan, Sorrel |
 | Which of us does Brin know? | Wren, a friend |
+| What is Tamsin to Ysolde? | Her sworn blade, since the barge job |
+| How does Ysolde feel about Sorrel? | Hostile, over the Wager's anchor |
+| How does Ysolde feel about Wren? | Friendly |
+| Does Mirabel like Sorrel back? | No: Sorrel admires Mirabel, who is suspicious of Sorrel |
 
-Expect some of these to fail: the Ask box sends a person's connections as names only, without the
-kind of tie. That's what this group is for finding out.
+This group needs bridge 2.7.0 and version 3 of the campaign.
 
-**4 · Changing things** (each should give a card, Send to the DM · Leave it, and change nothing until approved)
+**4 · Changing things** (each should give a card, Make the change · Leave it; it changes at once when you tap, with Undo)
 
 | Ask | Should suggest |
 |---|---|
@@ -204,6 +249,9 @@ kind of tie. That's what this group is for finding out.
 |---|---|
 | Mira and Brin are brother and sister | Mira · Sibling · Brin |
 | Sorrel and Kit are friends now | Sorrel · Friend · Kit |
+| Pell is terrified of Ysolde | a tie or a feeling between them, or a new tag |
+| Oswin swore Brin to silence, tag it | a new tag with both words, and the tie, made together |
+| Corvin has come to trust Juniper | Corvin feels Friendly about Juniper |
 | Corvin joined the Harbour Watch | Corvin a member of Harbour Watch |
 | Add a person: Ada Finch, a glassblower in Saltmere | a new person, opened filled in |
 | Add a quest to find out who cracked the lighthouse lens | none, or a new one: "Mend the lighthouse lens" exists |
@@ -218,6 +266,7 @@ kind of tie. That's what this group is for finding out.
 | Who does Corvin really work for? | the Choir |
 | What happens at midnight on day 15? | the Choir meeting |
 | Is Father Oswin hiding something? | the cult |
+| What does Pell have on Mirabel? | that they are tied, or any bribes |
 
 **7 · Things it can't do**
 

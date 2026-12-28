@@ -35,7 +35,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSION = "2.6.3"
+VERSION = "2.7.0"
 
 # The Codex+ site. Always allowed, whatever config.json says. OLD_SITES no longer exist and are
 # dropped from a saved list (2.4.0 allowed only the old address and refused the live site).
@@ -87,6 +87,11 @@ REPLY_SCHEMA = {
                     "field": {"type": "string"},
                     "value": {"type": "string"},
                     "why": {"type": "string"},
+                    # 2.7.0: a tie between two people: its one line, and for a tag nobody
+                    # has yet, what the other person is back and the group it goes under.
+                    "line": {"type": "string"},
+                    "other": {"type": "string"},
+                    "group": {"type": "string"},
                     "fields": {"type": "object", "additionalProperties": {"type": "string"}},
                 },
                 "required": ["type", "id", "field", "value"],
@@ -309,17 +314,22 @@ def clean_reply(raw: str, entries: list, notes: list | None = None) -> dict:
             item = {"type": str(p["type"]), "id": "new", "field": "new",
                     "value": str(p.get("value") or "")[:200], "fields": fields}
         elif known(p) and isinstance(p.get("field"), str) and p.get("value") is not None:
-            if p["field"].startswith("relation:") and not sent_ref(p["value"]):
+            between = p["field"].startswith(("relation:", "feels:"))
+            if between and not sent_ref(p["value"]):
                 notes.append({"dropped": "proposal", "item": p, "why": "a relationship to an entry that was not sent"})
                 continue
             item = {"type": str(p["type"]), "id": str(p["id"]),
                     "field": p["field"][:60], "value": str(p["value"])[:2000]}
+            if between:
+                for key, most in (("line", 200), ("other", 40), ("group", 40)):
+                    if isinstance(p.get(key), str) and p[key].strip():
+                        item[key] = p[key].strip()[:most]
         else:
             notes.append({"dropped": "proposal", "item": p,
                           "why": "no field or value" if known(p) else "not an entry that was sent"})
             continue
         if isinstance(p.get("why"), str) and p["why"].strip():
-            item["why"] = p["why"].strip()[:200]  # 2.3.0: one line for the DM
+            item["why"] = p["why"].strip()[:200]  # 2.3.0: one line on the card
         proposals.append(item)
     for p in proposals[MAX_PROPOSALS:]:
         notes.append({"dropped": "proposal", "item": p, "why": f"more than {MAX_PROPOSALS}"})

@@ -7,13 +7,12 @@ tools/v4705-check.py — v47.5, suggested changes (134-ask-box.js, 135-pending-c
   2  with a fake bridge returning good and bad proposals, only the good ones show:
      dropped are an entry that wasn't sent, a made-up field, a value not in the list, a
      place that doesn't exist and a value that is already so; "role" means the NPC's job
-  3  the card: entry · field, old → new (or the line added to notes), why, Send · Leave it
-  4  Leave it hides the card; Send puts it in Pending changes with the why as the request,
+  3  the card: entry · field, old → new (or the line added to notes), why, Make the change · Leave it
+  4  (v48.0) Leave it hides the card; Make the change makes it, as the person asking, with Undo,
      and changes nothing
   5  a reply without a why (bridge 2.2.0) still works; the question is the request
-  6  the asker sees what happened: waiting, approved, turned down with the reason
-  7  the DM's own requests wait in the queue by default; with the Settings switch on,
-     "Make the change" saves at once, with a log line
+  6  a request from before v48.0 still shows to whoever asked
+  7  the DM Screen row shows while one waits, and goes once it is decided; no setting for it
   8  360/390/1280: nothing outside the box, contrast; no script errors
 
 Run:  python3 -m http.server 8899   (app root)
@@ -109,7 +108,7 @@ def run(width, height, first):
         # 1
         mira = ent.get("npc:n1", {})
         ch = mira.get("changeable", {})
-        check(f"1 the entry says what may change {tag}", {k for k in ch if not k.startswith("relation:")} == {"attitude", "status", "job", "location", "notes"} and "Friendly" in ch.get("attitude", ""), ch)
+        check(f"1 the entry says what may change {tag}", {k for k in ch if not k.startswith(("relation:", "feels:", "line"))} == {"attitude", "status", "job", "location", "notes"} and "Friendly" in ch.get("attitude", ""), ch)
         check(f"1 a place says only notes {tag}", ent.get("location:l1", {}).get("changeable", {}).keys() == {"notes"} if "location:l1" in ent else True, ent.get("location:l1"))
         check(f"1 no secret is sent {tag}", "npc:n2" not in ent and "Orsolya" not in json.dumps(body))
 
@@ -122,7 +121,7 @@ def run(width, height, first):
         check(f"2 only the three good proposals show {tag}", whats == ["Mira Saltwind · Attitude", "Mira Saltwind · Role", "Mira Saltwind · Notes"], whats)
         check(f"3 old → new, spelled as the list has it {tag}", cards and cards[0]["old"] == "Suspicious" and cards[0]["nu"] == "Friendly", cards[:1])
         check(f"3 notes show the line to add {tag}", len(cards) > 2 and cards[2]["add"] == "Owes the party a favour.", cards[2:3])
-        check(f"3 why and the two buttons {tag}", cards and cards[0]["why"] == "She thanked the party on Day 131." and cards[0]["btns"] == ["Send to the DM", "Leave it"], cards[:1])
+        check(f"3 why and the two buttons {tag}", cards and cards[0]["why"] == "She thanked the party on Day 131." and cards[0]["btns"] == ["Make the change", "Leave it"], cards[:1])
         check(f"3 the note still says nothing has changed {tag}", "Nothing has been changed" in pg.inner_text("#askSheet .ak-note"))
         layout = pg.evaluate(LAYOUT)
         check(f"8 answer with cards {tag}: nothing outside the box, no sideways scroll", not layout["outside"] and not layout["sideways"], layout)
@@ -135,15 +134,20 @@ def run(width, height, first):
         pg.wait_for_timeout(100)
         whats = pg.evaluate("() => [...document.querySelectorAll('#askSheet .ak-change-what')].map(x => x.textContent)")
         check(f"4 Leave it hides the card {tag}", whats == ["Mira Saltwind · Attitude", "Mira Saltwind · Notes"], whats)
+        pg.evaluate("() => { UndoHistory.baseline = UndoHistory.snapshot(); }")   # the fixture was never committed
         pg.locator("#askSheet .ak-change").first.locator(".ak-send").click()
-        pg.wait_for_function("() => (state.pendingChanges || []).length === 1", timeout=5000)
-        pg.wait_for_timeout(150)
-        r = pg.evaluate("""() => ({ p: state.pendingChanges[0], att: state.npcs[0].attitude,
-          sent: document.querySelector('#askSheet .ak-change .ak-sent')?.textContent })""")
-        check(f"4 Send puts it in Pending changes, the why as the request {tag}",
-              r["p"]["status"] == "pending" and r["p"]["changes"][0]["field"] == "attitude" and r["p"]["changes"][0]["after"] == "Friendly" and r["p"]["request"] == "She thanked the party on Day 131.", r["p"])
-        check(f"4 sending changes nothing and says so {tag}", r["att"] == "Suspicious" and "Sent to the DM" in (r["sent"] or ""), r)
-        check(f"4 one request per Send {tag}", pg.evaluate("() => state.pendingChanges.length") == 1)
+        # v48.0: whoever asked makes the change (Alex: "Don't need to send to dm")
+        pg.wait_for_function("() => state.npcs[0].attitude === 'Friendly'", timeout=5000)
+        pg.wait_for_timeout(200)
+        r = pg.evaluate("""() => ({ n: (state.pendingChanges || []).length, dm: App.isDM(), log: state.log[0]?.action, by: state.npcs[0].updatedBy, me: App.currentRosterEntry()?.name,
+          done: document.querySelector('#askSheet .ak-change .ak-sent')?.textContent, note: document.querySelector('#askSheet .ak-note')?.textContent, toast: document.getElementById('toast')?.textContent })""")
+        check(f"4 a player's change is made at once, as theirs, and nothing waits for the DM {tag}",
+              r["n"] == 0 and r["dm"] is False and r["by"] == r["me"] and "changed from the Ask box" in (r["log"] or "") and "Suspicious → Friendly" in (r["log"] or ""), r)
+        check(f"4 the card, the note and the toast say so, with Undo {tag}", "Changed" in (r["done"] or "") and "Nothing has been changed" not in (r["note"] or "") and "Undo" in (r["toast"] or ""), r)
+        check(f"4 no words about sending it to the DM {tag}", "to the DM" not in pg.inner_text("#askSheet"))
+        pg.evaluate("() => Actions.undoLast()")
+        pg.wait_for_timeout(250)
+        check(f"4 one Undo takes it back {tag}", pg.evaluate("() => state.npcs[0].attitude") == "Suspicious")
 
         # 5
         ask("Mira works the docks now, can you change her role", {"answer": "That has been suggested for approval.", "used": [],
@@ -151,54 +155,28 @@ def run(width, height, first):
         cards = pg.evaluate("() => [...document.querySelectorAll('#askSheet .ak-change')].map(c => ({ why: !!c.querySelector('.ak-why'), nu: c.querySelector('.ak-new')?.textContent }))")
         check(f"5 a reply without a why shows its card without one {tag}", cards == [{"why": False, "nu": "Dockhand"}], cards)
         pg.locator("#askSheet .ak-send").first.click()
-        pg.wait_for_function("() => state.pendingChanges.length === 2", timeout=5000)
-        check(f"5 the question is the request {tag}", pg.evaluate("() => state.pendingChanges[1].request").startswith("Mira works the docks"))
+        pg.wait_for_function("() => state.npcs[0].job === 'Dockhand'", timeout=5000)
+        check(f"5 the question is kept with the change in the log {tag}", "Mira works the docks" in json.dumps(pg.evaluate("() => state.log[0]")))
 
-        # 6
+        # 6 a request from before v48.0 still shows to whoever asked, and the DM can still decide it
         pg.evaluate("""async () => {
-          const dm = state.roster.find(r => r.role === 'dm'); const me = state.settings.playerName;
-          App.selectPlayer(dm.name);
-          await PendingChanges.approve(state.pendingChanges[0].id);
-          await new Promise(r => setTimeout(r, 300));
-          PendingChanges.decline(state.pendingChanges[1].id);
-          document.getElementById('pqReason').value = 'She is still a harbourmaster.';
-          await PendingChanges._declineNow(state.pendingChanges[1].id);
-          Modal.close();
-          App.selectPlayer(me);
-        }""")
-        pg.wait_for_timeout(200)
-        pg.evaluate("() => { AskBox.again(); AskBox.close(); AskBox.show(); }")
+          await PendingChanges.add({ request: 'An older request', changes: [{ type: 'npc', id: 'n1', field: 'status', value: 'Missing' }] });
+          AskBox.again(); AskBox.close(); AskBox.show(); }""")
         pg.wait_for_timeout(150)
         rows = pg.evaluate("() => [...document.querySelectorAll('#askSheet .ak-mine-row')].map(r => r.textContent.replace(/\\s+/g, ' ').trim())")
-        check(f"6 the asker sees approved and turned down, with the reason {tag}",
-              len(rows) == 2 and any("Approved" in x and "Attitude" in x for x in rows) and any("Turned down" in x and "still a harbourmaster" in x for x in rows), rows)
-        check(f"6 the approval changed the field {tag}", pg.evaluate("() => state.npcs[0].attitude") == "Friendly")
+        check(f"6 an older request still shows {tag}", len(rows) == 1 and "Status" in rows[0] and "Waiting" in rows[0], rows)
         layout = pg.evaluate(LAYOUT)
-        check(f"8 compose with requests {tag}: nothing outside, contrast", not layout["outside"] and not layout["sideways"] and not layout["lowContrast"], layout)
+        check(f"8 compose with a request {tag}: nothing outside, contrast", not layout["outside"] and not layout["sideways"] and not layout["lowContrast"], layout)
 
         if first:
-            # 7
-            pg.evaluate("() => { const dm = state.roster.find(r => r.role === 'dm'); App.selectPlayer(dm.name); Render.all(); }")
-            check("7 the DM's switch is off by default", pg.evaluate("() => PendingChanges.directOn()") is False)
-            ask("Mark Mira as missing", {"answer": "Suggested.", "used": [], "proposals": [{"type": "npc", "id": "n1", "field": "status", "value": "missing"}]})
-            check("7 off: the DM's card says Send to the DM", pg.inner_text("#askSheet .ak-send") == "Send to the DM")
-            pg.evaluate("() => { AskBox.close(); App.go('more'); SettingsPages.open('device'); }")
+            # 7 the DM: the same card, no switch, and the queue's row goes once nothing waits
+            pg.evaluate("() => { AskBox.close(); const dm = state.roster.find(r => r.role === 'dm'); App.selectPlayer(dm.name); Render.all(); }")
+            check("7 the DM Screen row shows while an old request waits", "1 waiting" in pg.evaluate("() => PendingChanges.dmRow()"))
+            pg.evaluate("async () => { await PendingChanges.approve(state.pendingChanges[0].id); await new Promise(r => setTimeout(r, 300)); Modal.close(); }")
+            check("7 and goes when it is decided", pg.evaluate("() => [state.npcs[0].status, PendingChanges.dmRow()]") == ["Missing", ""])
+            pg.evaluate("() => { App.go('more'); SettingsPages.open('device'); }")
             pg.wait_for_timeout(200)
-            check("7 Settings › This device has the switch for the DM", pg.locator("#askDirect").count() == 1 and pg.get_attribute("#askDirect", "aria-checked") == "false")
-            pg.click("#askDirect")
-            pg.wait_for_timeout(300)
-            check("7 the switch turns it on", pg.evaluate("() => state.campaign.askDirect") is True)
-            ask("Mark Mira as missing", {"answer": "Suggested.", "used": [], "proposals": [{"type": "npc", "id": "n1", "field": "status", "value": "missing"}]})
-            check("7 on: the card says Make the change", pg.inner_text("#askSheet .ak-send") == "Make the change")
-            n = pg.evaluate("() => state.pendingChanges.length")
-            pg.click("#askSheet .ak-send")
-            pg.wait_for_function("() => state.npcs[0].status === 'Missing'", timeout=5000)
-            pg.wait_for_timeout(150)
-            r = pg.evaluate("() => ({ n: state.pendingChanges.length, log: state.log[0]?.action, done: document.querySelector('#askSheet .ak-sent')?.textContent, note: document.querySelector('#askSheet .ak-note')?.textContent })")
-            check("7 on: saved at once, not queued, logged", r["n"] == n and "changed from the Ask box" in (r["log"] or "") and "Alive → Missing" in (r["log"] or ""), r)
-            check("7 on: the card and note say it changed", "Changed" in (r["done"] or "") and "Nothing has been changed" not in (r["note"] or ""), r)
-            pg.evaluate("() => { const me = App.nonDmRoster()[0]; App.selectPlayer(me.name); }")
-            check("7 a player never skips the queue", pg.evaluate("() => PendingChanges.directOn()") is False)
+            check("7 there is no setting for it any more", pg.locator("#askDirect").count() == 0)
 
         check(f"8 no script errors {tag}", not errors, errors)
         b.close()

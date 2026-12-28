@@ -1,0 +1,142 @@
+/* 78-ties.css — v48.0, ties between people (137; the "Codex+ ties" canvas, boards Sheet, Quiet,
+   Player, Tie, TiePlayer, Main and NewTag). The sheets are 63's .sh-sheet.
+
+   Weights follow the app's tokens: headings --fw-head; names, field labels, buttons and the chosen
+   option --fw-emph; tags, unchosen options, captions and hints --fw-body. The line, chip and ink of
+   each group were run through a colour-blind check on the card colour, and a tag is always a word
+   as well as a colour. */
+:root {
+  --tie-family: #a87400; --tie-family-bg: #f4e5bf; --tie-family-ink: #5c4000;
+  --tie-heart: #d0559a;  --tie-heart-bg: #fae0ee;  --tie-heart-ink: #842560;
+  --tie-ok: #00806a;     --tie-ok-bg: #d0ebe3;     --tie-ok-ink: #00574a;
+  --tie-foe: #a3280f;    --tie-foe-bg: #f8dacf;    --tie-foe-ink: #7d1d0a;
+  --tie-work: #1f5fae;   --tie-work-bg: #dae6f6;   --tie-work-ink: #174a86;
+  --tie-warn: #b06a12;   --tie-warn-bg: #f5e0bb;   --tie-warn-ink: #6e4004;
+  --tie-plain: #8c7a5e;  --tie-plain-bg: #e8dec3;  --tie-plain-ink: #4a3b28;
+}
+.is-family { --tie-line: var(--tie-family); --tie-bg: var(--tie-family-bg); --tie-ink: var(--tie-family-ink); }
+.is-heart { --tie-line: var(--tie-heart); --tie-bg: var(--tie-heart-bg); --tie-ink: var(--tie-heart-ink); }
+.is-friends, .tie-chip.is-ok, .tie-felt-one.is-ok, .tie-pair.is-ok { --tie-line: var(--tie-ok); --tie-bg: var(--tie-ok-bg); --tie-ink: var(--tie-ok-ink); }
+.is-foe { --tie-line: var(--tie-foe); --tie-bg: var(--tie-foe-bg); --tie-ink: var(--tie-foe-ink); }
+.is-work { --tie-line: var(--tie-work); --tie-bg: var(--tie-work-bg); --tie-ink: var(--tie-work-ink); }
+.tie-chip.is-warn, .tie-felt-one.is-warn, .tie-pair.is-warn { --tie-line: var(--tie-warn); --tie-bg: var(--tie-warn-bg); --tie-ink: var(--tie-warn-ink); }
+.is-plain { --tie-line: var(--tie-plain); --tie-bg: var(--tie-plain-bg); --tie-ink: var(--tie-plain-ink); }
+
+/* ---- pieces ---- */
+.tie-face { display: grid; place-items: center; flex: 0 0 auto; box-sizing: border-box; border-radius: 50%; border: 1px solid #b9a67a; background: #d9c39a top center / cover no-repeat; color: #3a2b19; font-weight: var(--fw-emph); line-height: 1; }
+.tie-face.is-gone { filter: grayscale(1); opacity: .75; }
+.tie-chip { display: inline-block; flex: 0 0 auto; max-width: 100%; box-sizing: border-box; padding: 2px 9px; border-radius: 11px; background: var(--tie-bg); color: var(--tie-ink); font-size: 13px; line-height: 18px; font-weight: var(--fw-body); overflow-wrap: break-word; }
+.tie-chip.is-secret { background: var(--secret); color: #fff; }
+
+/* ---- on a person's sheet ---- */
+.tie-block { display: flex; flex-direction: column; gap: 8px; margin: 14px 0 0; container: ties / inline-size; }
+.rs-section .tie-block { margin: 0; }
+#modal .tie-h { margin: 0; font-size: 16px; line-height: 22px; font-weight: var(--fw-head); color: #231a10; }
+#modal .tie-sub { margin: 0; font-size: 13px; line-height: 18px; font-weight: var(--fw-body); color: #4a3b28; }
+#modal .tie-sub.is-mid { text-align: center; }
+.tie-felt { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
+.tie-felt .tie-sub { margin-top: -5px !important; }
+.tie-felt-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 8px; padding: 14px 8px; border: 1px solid #cdbd93; border-radius: 14px; background: #fbf5e4; }
+.tie-felt-grid.is-pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; padding: 10px 12px; border-radius: 12px; }
+#modal button.tie-felt-one { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; min-height: 48px !important; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: #231a10; font: inherit; text-align: center; cursor: pointer; }
+#modal .is-pairs button.tie-felt-one { flex-direction: row; gap: 10px; text-align: left; }
+.tie-felt-one .tie-face { border: 3px solid var(--tie-line); }
+.tie-felt-one > span:last-child { display: flex; flex-direction: column; align-items: inherit; gap: 3px; min-width: 0; max-width: 100%; }
+.is-pairs .tie-felt-one > span:last-child { align-items: flex-start; }
+.tie-felt-one b { font-size: 15px; line-height: 19px; font-weight: var(--fw-emph); overflow-wrap: anywhere; }
+
+.tie-felt-one .tie-chip { white-space: nowrap; }
+/* Inside a record sheet's own card the grid needs no card of its own. */
+.rs-section .tie-felt-grid { padding: 4px 0; border: 0; background: none; }
+@container ties (max-width: 300px) {
+  .is-pairs .tie-face { width: 40px !important; height: 40px !important; }
+  .tie-felt-grid.is-pairs { column-gap: 8px; }
+  #modal .is-pairs button.tie-felt-one { gap: 8px; }
+}
+@container ties (max-width: 262px) { .tie-felt-grid.is-pairs { grid-template-columns: minmax(0, 1fr); } .tie-felt-grid:not(.is-pairs) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.tie-rows { display: flex; flex-direction: column; }
+.tie-row { display: flex; align-items: center; gap: 0; border-top: 1px solid #ddd0ab; }
+.tie-row:first-child { border-top: 0; }
+#modal button.tie-row-face { flex: 0 0 auto; width: 56px; min-height: 56px !important; margin: 0; padding: 6px 12px 6px 0; border: 0; background: none; box-shadow: none; cursor: pointer; }
+#modal button.tie-row-main { flex: 1 1 auto; display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 56px !important; margin: 0; padding: 8px 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: #231a10; font: inherit; text-align: left; cursor: pointer; }
+.tie-row-text { flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tie-row-top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.tie-row-text b { font-size: 16px; line-height: 21px; font-weight: var(--fw-emph); color: #231a10; overflow-wrap: anywhere; }
+.tie-row-text small { font-size: 14px; line-height: 19px; font-weight: var(--fw-body); color: #4a3b28; overflow-wrap: anywhere; }
+.tie-chev { flex: 0 0 auto; font-size: 18px; line-height: 1; color: #665338; }
+
+.tie-acts { display: flex; gap: 10px; }
+#modal button.tie-add, #modal button.tie-btn { min-height: 46px !important; margin: 0; padding: 0 14px; border-radius: 12px; border: 1px solid #cdbd93; background: transparent; box-shadow: none; color: #231a10; font: inherit; font-size: 15px; font-weight: var(--fw-emph); white-space: nowrap; cursor: pointer; }
+#modal button.tie-add { flex: 1 1 auto; border: 1.5px dashed #a5731a; color: #6a4b0a; }
+#modal button.tie-btn.is-small { min-height: 44px !important; padding: 0 12px; }
+#modal button.tie-link { min-height: 44px !important; margin: 0; padding: 0 10px; border: 0; background: none; box-shadow: none; color: #6a4b0a; font: inherit; font-size: 15px; font-weight: var(--fw-emph); white-space: nowrap; cursor: pointer; }
+.tie-felt > .tie-link { align-self: flex-start; }
+
+/* ---- the sheets ---- */
+#modal .tie-sheet { gap: 16px; }
+.tie-top { display: grid; grid-template-columns: minmax(80px, auto) minmax(0, 1fr) minmax(80px, auto); align-items: center; margin: 0 -4px; padding-bottom: 10px; border-bottom: 1px solid #ddd0ab; }
+.tie-top > button { justify-self: start; }
+#modal .tie-top h3 { margin: 0; font-size: 18px; line-height: 24px; font-weight: var(--fw-head); color: #231a10; text-align: center; overflow-wrap: anywhere; }
+.tie-pair { display: flex; align-items: center; justify-content: center; }
+.tie-pair > i { width: 56px; border-top: 3px solid var(--tie-line); }
+#modal button.tie-pair-face { flex: 0 0 auto; width: 60px; height: 60px; min-height: 0 !important; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; box-shadow: none; cursor: pointer; }
+#modal .tie-q { margin: 0; font-size: 16px; line-height: 22px; font-weight: var(--fw-emph); color: #231a10; }
+.tie-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+#modal .tie-q + .tie-opts { margin-top: -6px; }
+#modal button.tie-opt { min-height: 44px !important; margin: 0; padding: 0 15px; border-radius: 22px; border: 1px solid #cdbd93; background: #fbf5e4; box-shadow: none; color: #231a10; font: inherit; font-size: 15px; font-weight: var(--fw-body); cursor: pointer; }
+#modal button.tie-opt.is-on { padding: 0 14px; border: 2px solid #7d5a10; background: #f0dcab; font-weight: var(--fw-emph); }
+.tie-say { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 12px; background: #e9dfc4; }
+#modal .tie-say p { margin: 0; font-size: 15px; line-height: 21px; font-weight: var(--fw-body); color: #231a10; }
+.tie-feels { display: flex; flex-direction: column; border: 1px solid #cdbd93; border-radius: 12px; background: #fbf5e4; }
+.tie-feels:empty { display: none; }
+.tie-feel { display: flex; flex-direction: column; gap: 10px; padding: 0 12px; }
+.tie-feel + .tie-feel { border-top: 1px solid #ddd0ab; }
+.tie-feel > .tie-opts:last-child, .tie-feel > .tie-sub { margin-bottom: 12px !important; }
+.tie-feel > .tie-sub { margin-top: -2px !important; }
+#modal button.tie-feel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px !important; margin: 0; padding: 6px 0; border: 0; background: none; box-shadow: none; color: #231a10; font: inherit; font-size: 15px; line-height: 20px; font-weight: var(--fw-emph); text-align: left; cursor: pointer; }
+.tie-feel-now { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: var(--fw-body); color: #4a3b28; }
+.tie-field { display: flex; flex-direction: column; gap: 6px; }
+#modal .tie-field label { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; font-size: 15px; line-height: 20px; font-weight: var(--fw-emph); color: #231a10; text-transform: none; letter-spacing: 0; }
+#modal .tie-field label small { font-size: 13px; font-weight: var(--fw-body); color: #665338; font-variant-numeric: tabular-nums; }
+#modal input.tie-input { width: 100%; min-height: 48px; box-sizing: border-box; margin: 0; padding: 0 13px; border: 1px solid #cdbd93; border-radius: 12px; background: #fbf5e4; box-shadow: none; color: #231a10; font: inherit; font-size: 16px; font-weight: var(--fw-body); }
+.tie-dm { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; border-top: 1px solid #ddd0ab; }
+.tie-dm > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tie-dm b { font-size: 15px; line-height: 20px; font-weight: var(--fw-emph); color: #231a10; }
+.tie-dm small { font-size: 13px; line-height: 18px; color: #665338; }
+#modal button.tie-switch { flex: 0 0 auto; display: flex; align-items: center; width: 52px; min-height: 44px !important; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; cursor: pointer; }
+.tie-switch i { position: relative; display: block; width: 52px; height: 30px; border-radius: 15px; background: #8c7a5e; transition: background .15s; }
+.tie-switch i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: translate .15s; }
+.tie-switch[aria-checked="true"] i { background: var(--secret); }
+.tie-switch[aria-checked="true"] i::after { translate: 22px 0; }
+#modal .tie-err { margin: 0; font-size: 14px; line-height: 19px; color: #8a2c1f; }
+#modal button.tie-save { width: 100%; min-height: 48px !important; margin: 0; padding: 0 16px; border: 0; border-radius: 12px; background: #7d5a10; box-shadow: none; color: #fff8e8; font: inherit; font-size: 15px; font-weight: var(--fw-emph); cursor: pointer; }
+#modal button.tie-drop { align-self: center; min-height: 44px !important; margin: -6px 0 0; padding: 0 14px; border: 0; background: none; box-shadow: none; color: #8a2c1f; font: inherit; font-size: 15px; font-weight: var(--fw-emph); cursor: pointer; }
+.tie-group { display: flex; flex-direction: column; gap: 8px; }
+#modal .tie-gh { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 15px; line-height: 20px; font-weight: var(--fw-emph); color: var(--tie-ink); text-transform: none; letter-spacing: 0; }
+.tie-gh i { width: 12px; height: 12px; border-radius: 50%; background: var(--tie-line); }
+.tie-picks { display: flex; flex-direction: column; border: 1px solid #cdbd93; border-radius: 12px; background: #fbf5e4; overflow: hidden; }
+#modal button.tie-pick { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px !important; margin: 0; padding: 7px 12px; border: 0; border-top: 1px solid #ddd0ab; border-radius: 0; background: none; box-shadow: none; color: #231a10; font: inherit; text-align: left; cursor: pointer; }
+#modal button.tie-pick:first-child { border-top: 0; }
+#modal .tie-pick .tie-sub { flex: 0 0 auto; }
+.tie-page { display: flex; flex-direction: column; gap: 16px; }
+.tie-page [data-tie-groups] { display: flex; flex-direction: column; gap: 14px; }
+#modal :is(button.tie-opt, button.tie-add, button.tie-btn, button.tie-link, button.tie-save, button.tie-drop, button.tie-switch, button.tie-pick, button.tie-row-face, button.tie-row-main, button.tie-felt-one, button.tie-feel-head, button.tie-pair-face, input.tie-input):focus-visible { outline: 3px solid #c08a2e; outline-offset: 2px; }
+#modal :is(button.tie-pick, button.tie-row-main, button.tie-feel-head):focus-visible { outline-offset: -3px; }
+@media (prefers-reduced-motion: reduce) { .tie-switch i, .tie-switch i::after { transition: none; } }
+/* ---- a suggested tie: the Ask box (134) and Pending changes (135) ---- */
+.tie-card { display: flex; flex-direction: column; align-items: center; gap: 12px; min-width: 0; }
+.tie-card-say { display: flex; flex-direction: column; gap: 4px; max-width: 100%; }
+:is(#modal, #askSheet) .tie-card-say p { margin: 0; font-size: 16px; line-height: 23px; font-weight: var(--fw-body); color: #231a10; text-align: center; overflow-wrap: anywhere; }
+:is(#modal, #askSheet) .tie-card-say p b { font-weight: var(--fw-emph); }
+:is(#modal, #askSheet) .tie-card-say p.is-line { font-size: 15px; line-height: 21px; color: #4a3b28; }
+#askSheet .ak-change.is-tie .ak-change-acts button { flex: 1 1 auto; }
+#askSheet .ak-change.is-tie .ak-why { text-align: center; }
+/* 41 sizes everything in a record reader with !important; only this layer gets past it. */
+@layer editor-pilot {
+  #modal .tie-block .tie-h { font-size: 16px !important; line-height: 22px !important; }
+  #modal .tie-block .tie-chip { font-size: 13px !important; line-height: 18px !important; }
+  #modal .tie-block :is(.tie-add, .tie-btn, .tie-felt-one b) { font-size: 15px !important; }
+  #modal .tie-block .tie-sub { font-size: 13px !important; line-height: 18px !important; }
+  #modal .tie-block .tie-row-text small { font-size: 14px !important; line-height: 19px !important; }
+}

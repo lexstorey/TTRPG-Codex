@@ -296,6 +296,8 @@ var holdingsPane = 'all';       // all | ships | islands
       ],
       media: src ? { src, alt: `${p.name || 'Character'} portrait`, onclick: `Forms.pcImage('${esc(p.id)}')` } : null,
       body: Utils.codexNote(p.notes || '', { type: 'pc', id: p.id }),
+      sections: typeof Components.tiesSection === 'function' ? [{ html: Components.tiesSection({ type: 'pc', id: p.id }) }] : [],
+      quietEmpty: typeof Ties !== 'undefined' && Ties.forRef({ type: 'pc', id: String(p.id) }).length > 0,
       connections: Components.codexConnectionsHub({ type: 'pc', id: p.id }),
       actions: {
         edit: `Forms.pc('${esc(p.id)}')`,
@@ -482,6 +484,7 @@ var holdingsPane = 'all';       // all | ships | islands
       ${portrait}
       ${App.canEditRosterProfile(r) ? `<div class="codex-source-actions"><button type="button" class="button secondary" onclick="Forms.rosterMember('${esc(r.id)}')">Edit character &amp; photos</button></div>` : ''}
       ${aliasHtml}
+      ${!isDm && typeof Components.tiesSection === 'function' ? Components.tiesSection({ type:'player', id:r.id }) : ''}
     </article>`;
   };
   App.openRosterProfile = function(id) {

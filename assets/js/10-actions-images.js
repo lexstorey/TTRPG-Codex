@@ -715,6 +715,7 @@ const Actions = {
 
     const n = state.npcs.find(x => x.id === id);
     state.npcs = state.npcs.filter(x => x.id !== id);
+    if (typeof Ties !== 'undefined') Ties.forget('npc', id);
     App.rosterEntries().forEach(r => { r.familyLinks = (r.familyLinks || []).filter(link => !(link.type === 'npc' && link.id === id)); r.romanceLinks = (r.romanceLinks || []).filter(link => !(link.type === 'npc' && link.id === id)); });
     let captainLinksCleared = 0;
     let commodoreLinksCleared = 0;
@@ -837,6 +838,7 @@ const Actions = {
 
     const p = state.pcs.find(x=>x.id===id);
     state.pcs = state.pcs.filter(x=>x.id!==id);
+    if (typeof Ties !== 'undefined') Ties.forget('pc', id);
     App.rosterEntries().forEach(r => { r.familyLinks = (r.familyLinks || []).filter(link => !(link.type === 'pc' && link.id === id)); r.romanceLinks = (r.romanceLinks || []).filter(link => !(link.type === 'pc' && link.id === id)); });
     if (p?.imagePath) Cloud.deleteImage(p.imagePath);
     ImageCache.delete(ImageCache.cacheKey('pcs', id));
@@ -1397,34 +1399,8 @@ const Actions = {
     if (App.canEditRosterAliases(r) && aliasField && !aliasField.disabled) {
       r.aliases = Utils.cleanAliases(aliasField.value, [r.name, r.character]);
     }
-    const parseRelationshipInputs = selector => Array.from(document.querySelectorAll(selector))
-      .map(input => String(input.value || ''))
-      .map(value => { const split = value.indexOf(':'); return split > 0 ? { type:value.slice(0, split), id:value.slice(split + 1) } : null; })
-      .filter(link => link && ['npc','pc','player'].includes(link.type) && `${link.type}:${link.id}` !== `player:${r.id}`);
-    const preserveHiddenLinks = (existing, allTargets) => {
-      const valid = new Set(allTargets.map(target => `${target.type}:${target.id}`));
-      return (Array.isArray(existing) ? existing : []).filter(link => {
-        const key = `${link?.type}:${link?.id}`;
-        if (!valid.has(key)) return false;
-        const record = Utils.secretRecordFor?.(link.type, link.id);
-        return !!record && !Utils.canViewSecret(record);
-      });
-    };
-    const uniqueLinks = links => {
-      const seen = new Set();
-      return links.filter(link => { const key = `${link.type}:${link.id}`; if (seen.has(key)) return false; seen.add(key); return true; }).slice(0, 80);
-    };
-
-    const visibleFamily = new Set(Utils.familyTargets().map(target => `${target.type}:${target.id}`));
-    const selectedFamily = parseRelationshipInputs('input[name="rosterFamilyLink"]:checked').filter(link => visibleFamily.has(`${link.type}:${link.id}`));
-    r.familyLinks = uniqueLinks([...selectedFamily, ...preserveHiddenLinks(r.familyLinks, Utils.allFamilyTargets())]);
-
-    const visibleRomances = new Set(Utils.romanceTargets().map(target => `${target.type}:${target.id}`));
-    const selectedRomances = parseRelationshipInputs('input[name="rosterRomanceLink"]:checked:not(:disabled)').filter(link => visibleRomances.has(`${link.type}:${link.id}`));
-    const automaticRomances=new Set(Utils.romanticNpcsForRoster(r).map(n=>'npc:'+n.id));
-    const existingAutomaticProfileLinks=(r.romanceLinks||[]).filter(link=>automaticRomances.has(link.type+':'+link.id));
-    r.romanceLinks = uniqueLinks([...selectedRomances, ...existingAutomaticProfileLinks, ...preserveHiddenLinks(r.romanceLinks, Utils.allRomanceTargets())]);
-
+    // v48.0: family and romance are ties now (137), changed on the character's sheet, so saving
+    // the profile no longer rebuilds familyLinks and romanceLinks from boxes on this form.
     const roleSel = document.getElementById('rosterRole');
     if (App.isDM() && roleSel && !roleSel.disabled) {
       const newRole = roleSel.value === 'dm' ? 'dm' : 'player';

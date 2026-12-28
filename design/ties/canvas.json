@@ -1,0 +1,207 @@
+{
+"v": 3,
+"createdOnFiles": {
+"v": 1,
+"at": "2026-12-28T05:00:00Z"
+},
+"title": "Relationship tags and feelings",
+"launch": {
+"view": "canvas"
+},
+"pages": [],
+"boards": {
+"Main.dc.html": {
+"x": 940,
+"y": 1560,
+"w": 390,
+"h": 880,
+"title": "8 · All tags",
+"is_interactive": true
+},
+"Sheet.dc.html": {
+"x": 0,
+"y": 0,
+"w": 390,
+"h": 880,
+"title": "1 · A person’s sheet",
+"is_interactive": true
+},
+"Picture.dc.html": {
+"x": 470,
+"y": 0,
+"w": 390,
+"h": 910,
+"title": "2 · The picture (tap a face)",
+"is_interactive": true
+},
+"Player.dc.html": {
+"x": 940,
+"y": 0,
+"w": 390,
+"h": 844,
+"title": "3 · A player’s own page",
+"is_interactive": true
+},
+"Quiet.dc.html": {
+"x": 1410,
+"y": 0,
+"w": 390,
+"h": 600,
+"title": "4 · Most people: one tie",
+"is_interactive": true
+},
+"Desktop.dc.html": {
+"x": 1880,
+"y": 0,
+"w": 1280,
+"h": 760,
+"title": "5 · On a desktop"
+},
+"Tie.dc.html": {
+"x": 0,
+"y": 1560,
+"w": 390,
+"h": 844,
+"title": "6 · Add a tie",
+"is_interactive": true
+},
+"TiePlayer.dc.html": {
+"x": 470,
+"y": 1560,
+"w": 390,
+"h": 844,
+"title": "7 · A feeling about one player",
+"is_interactive": true
+},
+"NewTag.dc.html": {
+"x": 1410,
+"y": 1560,
+"w": 390,
+"h": 700,
+"title": "9 · Make a tag",
+"is_interactive": true
+},
+"Ask.dc.html": {
+"x": 1960,
+"y": 1560,
+"w": 390,
+"h": 700,
+"title": "10 · The Ask box files a tie"
+},
+"Tidy.dc.html": {
+"x": 2430,
+"y": 1560,
+"w": 390,
+"h": 710,
+"title": "11 · Tidy an old note"
+},
+"Notes.dc.html": {
+"x": 2900,
+"y": 1560,
+"w": 390,
+"h": 600,
+"title": "12 · The notes box"
+}
+},
+"order": [
+"Main.dc.html",
+"Sheet.dc.html",
+"Picture.dc.html",
+"Player.dc.html",
+"Quiet.dc.html",
+"Desktop.dc.html",
+"Tie.dc.html",
+"TiePlayer.dc.html",
+"NewTag.dc.html",
+"Ask.dc.html",
+"Tidy.dc.html",
+"Notes.dc.html"
+],
+"notes": {
+"t1": {
+"x": 0,
+"y": -260,
+"text": "Reading a person",
+"kind": "title1",
+"maxW": 3160
+},
+"t2": {
+"x": 0,
+"y": 1300,
+"text": "Adding a tie",
+"kind": "title1",
+"maxW": 1800
+},
+"t3": {
+"x": 1960,
+"y": 1300,
+"text": "Keeping notes short",
+"kind": "title1",
+"maxW": 1330
+},
+"n1": {
+"x": 0,
+"y": 920,
+"w": 390,
+"text": "Today it takes three folds to learn who Mira's rival is. Here the first three ties are on the sheet, each with its one line.",
+"size": "s"
+},
+"n2": {
+"x": 470,
+"y": 950,
+"w": 390,
+"text": "Every kind of tie has its own side, so you learn where to look: family above, friends left, enemies right. The idea is from the character charts Japanese TV dramas publish.",
+"size": "s"
+},
+"n3": {
+"x": 940,
+"y": 920,
+"w": 390,
+"text": "A player opens their own page and sees who likes them. Only people who feel differently from their usual attitude show here.",
+"size": "s"
+},
+"n4": {
+"x": 1410,
+"y": 920,
+"w": 390,
+"text": "147 people in the Shackles have 3 ties between them, so this is the usual case. No picture, no empty boxes.",
+"size": "s"
+},
+"n5": {
+"x": 1880,
+"y": 800,
+"w": 520,
+"text": "With room to spare the picture carries every line, so there's no list repeating it. Faces here are stand-ins for the pictures people upload. Only sides with someone in them are drawn, and a full side ends in +3.",
+"size": "s"
+},
+"n6": {
+"x": 0,
+"y": 2480,
+"w": 390,
+"text": "Every tag is a word for what the other person is, so it can't be saved backwards. The two sentences prove it before you save.",
+"size": "s"
+},
+"n8": {
+"x": 940,
+"y": 2480,
+"w": 390,
+"text": "19 words, down from about 70. Your own tags sit at the bottom, and tags you use rise to the first screen.",
+"size": "s"
+},
+"n10": {
+"x": 1960,
+"y": 2480,
+"w": 390,
+"text": "The Ask box sends a story about two people to their tie, never to the notes.",
+"size": "s"
+},
+"n12": {
+"x": 2900,
+"y": 2480,
+"w": 390,
+"text": "It never stops you typing. It only speaks up past about 240 characters.",
+"size": "s"
+}
+},
+"designSystems": []
+}

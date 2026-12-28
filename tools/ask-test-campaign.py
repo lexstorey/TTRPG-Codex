@@ -12,10 +12,10 @@ How to use it on the live site:
   2  In that campaign: Settings › Backups › Restore this campaign from a backup, pick the file.
   3  Ask away. The Shackles is never touched.
 
-What is in it (version 2, 2026-12-28): 12 people and 2 secret ones, look-alike names (Mira /
+What is in it (version 3, 2026-12-28): 12 people and 2 secret ones, look-alike names (Mira /
 Mirabel, Old Tam / Tamsin), three players (Wren, Sorrel, Juniper) and a dead past character,
-24 relationships made through the app's own editor (family, a rivalry, a debt, a mentor, a love
-triangle, crew, members, ties to players), 8 quests in every status plus a secret one, two secret extras (the
+ties made through the app's own editor (family, a rivalry, a debt, a mentor, a love triangle, a tag of
+the table's own, feelings that differ each way, one only the DM sees), crew and members, 8 quests in every status plus a secret one, two secret extras (the
 Drowned Choir and its meeting), items, handouts, events and six places. SETUP.md lists it all.
 
 Questions worth trying, and what each should do, are in SETUP.md ("Trying the Ask box").
@@ -35,7 +35,7 @@ OUT = os.path.join(os.path.dirname(__file__), "fixtures", "ask-test-campaign.jso
 BUILD = r"""() => {
   const now = new Date().toISOString();
   const lists = ['timeEvents','quests','npcs','ships','pcs','fleet','handouts','orgs','gods','territories','territoryEvents','crafting','log','plotHooks',
-    'loot','playerItems','sessions','gameDates','dayPasses','documents','customFestivals','hiddenFestivals','locations','maps','suggestions','bastionTurns','weaponInventory','pendingChanges'];
+    'loot','playerItems','sessions','gameDates','dayPasses','documents','customFestivals','hiddenFestivals','locations','maps','suggestions','bastionTurns','weaponInventory','pendingChanges','ties','tieTags'];
   lists.forEach(k => { state[k] = []; });
   ['factionColours','diceBacklog','playerCoins','userPrefs','captainFavor'].forEach(k => { state[k] = {}; });
   state.councilHeadNpcId = '';
@@ -140,6 +140,16 @@ RELATE = r"""async (list) => {
 FINISH = r"""() => {
   const now = new Date().toISOString();
   state.log = [];
+  // v48.0: a tag of the table's own, feelings one way, a line, and a tie only the DM sees.
+  const tie = (source, target, more) => { const p = Ties.plan({ source, target, ...more }); Ties.write({ ...p.tie, secret: more.secret === true }, p.fresh); };
+  const npcRef = id => ({ type: 'npc', id }), player = id => ({ type: 'player', id });
+  tie(npcRef('npc-tamsin'), npcRef('npc-ysolde'), { tag: Ties.makeTag({ label: 'Sworn blade', other: 'Liege', group: 'work' }), line: 'Swore it after the barge job.' });
+  tie(npcRef('npc-ysolde'), player('cal'), { feel: 'Hostile', line: 'Sorrel cut the Wager\'s anchor.' });
+  tie(npcRef('npc-ysolde'), player('bea'), { feel: 'Friendly' });
+  tie(player('cal'), npcRef('npc-mirabel'), { word: 'admirer' });
+  tie(npcRef('npc-mirabel'), player('cal'), { feel: 'Suspicious' });
+  tie(npcRef('npc-pell'), npcRef('npc-mirabel'), { word: 'enemy', line: 'Pell knows she takes bribes.', secret: true });
+  state.log = [];
   const snapshot = Utils.clone(state);
   if (snapshot.settings) { delete snapshot.settings.playerName; delete snapshot.settings.cloudUrl; delete snapshot.settings.cloudKey; delete snapshot.settings.lastCloudSync; }
   return { app: 'ask-box-test', kind: 'backup', version: APP_VERSION, exportedAt: now, data: snapshot };
@@ -154,19 +164,19 @@ RELATIONS = [
     ("npc", "npc-tam", "mentor", "npc", "npc-brin"),          # Old Tam taught Brin to sail
     ("npc", "npc-pell", "debtor", "npc", "npc-ysolde"),       # Pell owes Ysolde
     ("npc", "npc-nell", "friend", "npc", "npc-pell"),
-    ("npc", "npc-corvin", "crewmate", "npc", "npc-tamsin"),
+    ("npc", "npc-corvin", "ally", "npc", "npc-tamsin"),
     ("player", "bea", "friend", "npc", "npc-brin"),           # Wren and Brin are friends
     ("player", "cal", "enemy", "npc", "npc-ysolde"),          # Sorrel and Ysolde are enemies
-    ("player", "bea", "crewmate", "player", "cal"),           # Wren and Sorrel
-    ("player", "dee", "dating", "npc", "npc-nell"),           # Juniper is seeing Nell
-    ("pc", "pc-rook", "bestFriend", "player", "bea"),         # Rook was Wren's best friend
+    ("player", "bea", "ally", "player", "cal"),               # Wren and Sorrel
+    ("player", "dee", "lover", "npc", "npc-nell"),            # Juniper is seeing Nell
+    ("pc", "pc-rook", "friend", "player", "bea"),             # Rook was Wren's best friend
     ("ship", "ship-wager", "crew", "npc", "npc-corvin"),
     ("ship", "ship-wager", "crew", "npc", "npc-tamsin"),
     ("ship", "ship-gull", "crew", "npc", "npc-kit"),
     ("ship", "ship-gull", "passenger", "player", "dee"),
     ("npc", "npc-harlan", "parent", "npc", "npc-kit"),        # Harlan was Kit's father
     ("npc", "npc-mira", "spouse", "npc", "npc-harlan"),       # and Mira's husband
-    ("npc", "npc-brin", "unrequitedLove", "npc", "npc-nell"),  # the triangle: Brin pines for Nell
+    ("npc", "npc-brin", "admirer", "npc", "npc-nell"),         # the triangle: Brin pines for Nell
 ]
 
 failures = []
@@ -220,14 +230,14 @@ with sync_playwright() as p:
           for (const f of CodexRelations.forRef({ type: t, id: rec.id }))
             if (f.definition && f.role !== 'giver' && f.role !== 'leader' && f.role !== 'ship')
               ties.add(`${nm(f.source)} · ${f.definition.label} · ${nm(f.target)}`);
-      return { counts, ties: [...ties].sort(), leaks: ['Grey Widow', 'Marrow', 'Beneath the lighthouse', 'sea witch', 'Drowned Choir', 'cantor', 'Choir meets', 'cult'].filter(w => (view + asked + asked2).toLowerCase().includes(w.toLowerCase())),
+      return { counts, ties: [...ties].sort(), leaks: ['Grey Widow', 'Marrow', 'Beneath the lighthouse', 'sea witch', 'Drowned Choir', 'cantor', 'Choir meets', 'cult', 'bribes'].filter(w => (view + asked + asked2).toLowerCase().includes(w.toLowerCase())),
         roster: state.roster.map(x => x.name), sibling: PendingChanges.prepare({ type: 'npc', id: 'npc-mira', field: 'relation:sibling', value: 'npc:npc-brin' }) };
     }""", payload)
     check("the file restores; a player sees every kind of entry", all(v > 0 for v in r["counts"].values()), r["counts"])
     check("a player sees 12 people and 8 quests (the secrets hidden)", r["counts"]["npc"] == 12 and r["counts"]["quest"] == 8, r["counts"])
     want = ["Mira Saltwind · Parent of · Kit Saltwind", "Harlan Moss · Parent of · Kit Saltwind",
             "Old Tam · Mentor of · Brin Saltwind", "Captain Ysolde Vane · Creditor of · Pell the Fence",
-            "Brin Saltwind · Unrequited love for · Nell Brightwater", "Captain Ysolde Vane · Rival · Mira Saltwind"]
+            "Nell Brightwater · Crush of · Brin Saltwind", "Tamsin Reed · Sworn blade of · Captain Ysolde Vane", "Mira Saltwind · Rival · Captain Ysolde Vane"]
     missing = [w for w in want if w not in r["ties"]]
     check("each tie reads the right way round", not missing, f"missing {missing}; have {r['ties']}")
     for t in r["ties"]:

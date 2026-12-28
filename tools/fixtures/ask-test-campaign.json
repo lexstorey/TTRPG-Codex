@@ -1,12 +1,12 @@
 {
  "app": "ask-box-test",
  "kind": "backup",
- "version": "web-v47.8",
- "exportedAt": "2026-12-28T03:40:01.489Z",
+ "version": "web-v48.0",
+ "exportedAt": "2026-12-28T04:54:30.595Z",
  "data": {
   "meta": {
-   "version": "web-v47.8",
-   "updatedAt": "2026-12-28T03:40:01.454Z",
+   "version": "web-v48.0",
+   "updatedAt": "2026-12-28T04:54:30.561Z",
    "cloudUpdatedAt": ""
   },
   "settings": {
@@ -1661,7 +1661,7 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-28T03:39:57.386Z"
+    "updatedAt": "2026-12-28T04:54:26.859Z"
    },
    {
     "id": "ev-tide",
@@ -1674,7 +1674,7 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-28T03:39:57.386Z"
+    "updatedAt": "2026-12-28T04:54:26.859Z"
    },
    {
     "id": "ev-storm",
@@ -1687,7 +1687,7 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-28T03:39:57.386Z"
+    "updatedAt": "2026-12-28T04:54:26.859Z"
    },
    {
     "id": "ev-audit",
@@ -1700,7 +1700,7 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-28T03:39:57.386Z"
+    "updatedAt": "2026-12-28T04:54:26.859Z"
    },
    {
     "id": "ev-choir",
@@ -1713,7 +1713,7 @@
     "visible": false,
     "secretKnownBy": [],
     "secretCreatedBy": "alex",
-    "updatedAt": "2026-12-28T03:39:57.386Z"
+    "updatedAt": "2026-12-28T04:54:26.859Z"
    }
   ],
   "quests": [
@@ -1737,7 +1737,7 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-28T03:39:57.386Z"
+    "updatedAt": "2026-12-28T04:54:26.859Z"
    },
    {
     "id": "q-ledger",
@@ -1757,7 +1757,7 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-28T03:39:57.386Z"
+    "updatedAt": "2026-12-28T04:54:26.859Z"
    },
    {
     "id": "q-debts",
@@ -1777,7 +1777,7 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-28T03:39:57.386Z"
+    "updatedAt": "2026-12-28T04:54:26.859Z"
    },
    {
     "id": "q-tam",
@@ -1799,7 +1799,7 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-28T03:39:57.386Z"
+    "updatedAt": "2026-12-28T04:54:26.859Z"
    },
    {
     "id": "q-charm",
@@ -1819,7 +1819,7 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-28T03:39:57.386Z"
+    "updatedAt": "2026-12-28T04:54:26.859Z"
    },
    {
     "id": "q-barge",
@@ -1839,7 +1839,7 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-28T03:39:57.386Z"
+    "updatedAt": "2026-12-28T04:54:26.859Z"
    },
    {
     "id": "q-audit",
@@ -1859,7 +1859,7 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-28T03:39:57.386Z"
+    "updatedAt": "2026-12-28T04:54:26.859Z"
    },
    {
     "id": "q-lens",
@@ -1875,7 +1875,7 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-28T03:39:57.386Z"
+    "updatedAt": "2026-12-28T04:54:26.859Z"
    },
    {
     "id": "q-widow",
@@ -1891,7 +1891,7 @@
     "visible": false,
     "secretKnownBy": [],
     "secretCreatedBy": "alex",
-    "updatedAt": "2026-12-28T03:39:57.386Z"
+    "updatedAt": "2026-12-28T04:54:26.859Z"
    }
   ],
   "npcs": [
@@ -1915,20 +1915,9 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-28T03:39:57.625Z",
+    "updatedAt": "2026-12-28T04:54:26.859Z",
     "imagePath": "",
-    "imageUploadedFrom": "",
-    "codexRelations": [
-     {
-      "id": "relation-my6qb60q-mc4p3",
-      "kind": "parent",
-      "target": {
-       "type": "npc",
-       "id": "npc-kit"
-      },
-      "createdAt": "2026-12-28T03:39:57.625Z"
-     }
-    ]
+    "imageUploadedFrom": ""
    },
    {
     "id": "npc-brin",
@@ -1950,20 +1939,9 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-28T03:40:01.269Z",
+    "updatedAt": "2026-12-28T04:54:26.859Z",
     "imagePath": "",
-    "imageUploadedFrom": "",
-    "codexRelations": [
-     {
-      "id": "relation-my6qb8tx-y8uma",
-      "kind": "unrequitedLove",
-      "target": {
-       "type": "npc",
-       "id": "npc-nell"
-      },
-      "createdAt": "2026-12-28T03:40:01.269Z"
-     }
-    ]
+    "imageUploadedFrom": ""
    },
    {
     "id": "npc-tam",
@@ -1985,20 +1963,9 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-28T03:39:57.837Z",
+    "updatedAt": "2026-12-28T04:54:26.859Z",
     "imagePath": "",
-    "imageUploadedFrom": "",
-    "codexRelations": [
-     {
-      "id": "relation-my6qb66l-nn93i",
-      "kind": "mentor",
-      "target": {
-       "type": "npc",
-       "id": "npc-brin"
-      },
-      "createdAt": "2026-12-28T03:39:57.837Z"
-     }
-    ]
+    "imageUploadedFrom": ""
    },
    {
     "id": "npc-ysolde",
@@ -2022,27 +1989,7 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-28T03:39:58.057Z",
-    "codexRelations": [
-     {
-      "id": "rel-1",
-      "kind": "rival",
-      "target": {
-       "type": "npc",
-       "id": "npc-mira"
-      },
-      "createdAt": "2026-12-28T03:39:57.386Z"
-     },
-     {
-      "id": "relation-my6qb6cp-3v750",
-      "kind": "creditor",
-      "target": {
-       "type": "npc",
-       "id": "npc-pell"
-      },
-      "createdAt": "2026-12-28T03:39:58.057Z"
-     }
-    ],
+    "updatedAt": "2026-12-28T04:54:26.859Z",
     "imagePath": "",
     "imageUploadedFrom": ""
    },
@@ -2066,7 +2013,7 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-28T03:39:57.386Z",
+    "updatedAt": "2026-12-28T04:54:26.859Z",
     "imagePath": "",
     "imageUploadedFrom": ""
    },
@@ -2090,29 +2037,9 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-28T03:40:01.039Z",
+    "updatedAt": "2026-12-28T04:54:26.859Z",
     "imagePath": "",
-    "imageUploadedFrom": "",
-    "codexRelations": [
-     {
-      "id": "relation-my6qb8hh-fnkin",
-      "kind": "parent",
-      "target": {
-       "type": "npc",
-       "id": "npc-kit"
-      },
-      "createdAt": "2026-12-28T03:40:00.821Z"
-     },
-     {
-      "id": "relation-my6qb8nj-igrx9",
-      "kind": "spouse",
-      "target": {
-       "type": "npc",
-       "id": "npc-mira"
-      },
-      "createdAt": "2026-12-28T03:40:01.039Z"
-     }
-    ]
+    "imageUploadedFrom": ""
    },
    {
     "id": "npc-widow",
@@ -2134,7 +2061,7 @@
     "visible": false,
     "secretKnownBy": [],
     "secretCreatedBy": "alex",
-    "updatedAt": "2026-12-28T03:39:57.386Z",
+    "updatedAt": "2026-12-28T04:54:26.859Z",
     "imagePath": "",
     "imageUploadedFrom": ""
    },
@@ -2158,7 +2085,7 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-28T03:39:57.386Z",
+    "updatedAt": "2026-12-28T04:54:26.859Z",
     "imagePath": "",
     "imageUploadedFrom": ""
    },
@@ -2182,20 +2109,9 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-28T03:39:58.258Z",
+    "updatedAt": "2026-12-28T04:54:26.859Z",
     "imagePath": "",
-    "imageUploadedFrom": "",
-    "codexRelations": [
-     {
-      "id": "relation-my6qb6ib-21txv",
-      "kind": "friend",
-      "target": {
-       "type": "npc",
-       "id": "npc-pell"
-      },
-      "createdAt": "2026-12-28T03:39:58.258Z"
-     }
-    ]
+    "imageUploadedFrom": ""
    },
    {
     "id": "npc-oswin",
@@ -2217,7 +2133,7 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-28T03:39:57.386Z",
+    "updatedAt": "2026-12-28T04:54:26.859Z",
     "imagePath": "",
     "imageUploadedFrom": ""
    },
@@ -2241,20 +2157,9 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-28T03:39:58.599Z",
+    "updatedAt": "2026-12-28T04:54:26.859Z",
     "imagePath": "",
-    "imageUploadedFrom": "",
-    "codexRelations": [
-     {
-      "id": "relation-my6qb6rr-ktxdy",
-      "kind": "crewmate",
-      "target": {
-       "type": "npc",
-       "id": "npc-tamsin"
-      },
-      "createdAt": "2026-12-28T03:39:58.599Z"
-     }
-    ]
+    "imageUploadedFrom": ""
    },
    {
     "id": "npc-tamsin",
@@ -2276,7 +2181,7 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-28T03:39:57.386Z",
+    "updatedAt": "2026-12-28T04:54:26.859Z",
     "imagePath": "",
     "imageUploadedFrom": ""
    },
@@ -2300,7 +2205,7 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-28T03:39:57.386Z",
+    "updatedAt": "2026-12-28T04:54:26.859Z",
     "imagePath": "",
     "imageUploadedFrom": ""
    },
@@ -2324,7 +2229,7 @@
     "visible": false,
     "secretKnownBy": [],
     "secretCreatedBy": "alex",
-    "updatedAt": "2026-12-28T03:39:57.386Z",
+    "updatedAt": "2026-12-28T04:54:26.859Z",
     "imagePath": "",
     "imageUploadedFrom": ""
    }
@@ -2351,26 +2256,26 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-28T03:40:00.191Z",
+    "updatedAt": "2026-12-28T04:54:29.314Z",
     "flagImageUploadedFrom": "",
     "codexRelations": [
      {
-      "id": "relation-my6qb7u1-y62fa",
+      "id": "relation-my6sz08p-nu5fp",
       "kind": "crew",
       "target": {
        "type": "npc",
        "id": "npc-corvin"
       },
-      "createdAt": "2026-12-28T03:39:59.977Z"
+      "createdAt": "2026-12-28T04:54:29.113Z"
      },
      {
-      "id": "relation-my6qb7zz-l20zk",
+      "id": "relation-my6sz0ea-gwhid",
       "kind": "crew",
       "target": {
        "type": "npc",
        "id": "npc-tamsin"
       },
-      "createdAt": "2026-12-28T03:40:00.191Z"
+      "createdAt": "2026-12-28T04:54:29.314Z"
      }
     ]
    },
@@ -2394,26 +2299,26 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-28T03:40:00.610Z",
+    "updatedAt": "2026-12-28T04:54:29.728Z",
     "flagImageUploadedFrom": "",
     "codexRelations": [
      {
-      "id": "relation-my6qb85v-xfq3a",
+      "id": "relation-my6sz0k1-mjo0a",
       "kind": "crew",
       "target": {
        "type": "npc",
        "id": "npc-kit"
       },
-      "createdAt": "2026-12-28T03:40:00.403Z"
+      "createdAt": "2026-12-28T04:54:29.521Z"
      },
      {
-      "id": "relation-my6qb8bm-1m62n",
+      "id": "relation-my6sz0ps-25of9",
       "kind": "passenger",
       "target": {
        "type": "player",
        "id": "dee"
       },
-      "createdAt": "2026-12-28T03:40:00.610Z"
+      "createdAt": "2026-12-28T04:54:29.728Z"
      }
     ]
    }
@@ -2432,18 +2337,7 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-28T03:39:59.723Z",
-    "codexRelations": [
-     {
-      "id": "relation-my6qb7mz-oxfv2",
-      "kind": "bestFriend",
-      "target": {
-       "type": "player",
-       "id": "bea"
-      },
-      "createdAt": "2026-12-28T03:39:59.723Z"
-     }
-    ]
+    "updatedAt": "2026-12-28T04:54:26.859Z"
    }
   ],
   "fleet": [],
@@ -2459,7 +2353,7 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-28T03:39:57.386Z"
+    "updatedAt": "2026-12-28T04:54:26.859Z"
    },
    {
     "id": "ho-drawing",
@@ -2472,7 +2366,7 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-28T03:39:57.386Z"
+    "updatedAt": "2026-12-28T04:54:26.859Z"
    }
   ],
   "orgs": [
@@ -2498,7 +2392,7 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-28T03:39:57.386Z"
+    "updatedAt": "2026-12-28T04:54:26.859Z"
    },
    {
     "id": "org-redtide",
@@ -2524,7 +2418,7 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-28T03:39:57.386Z"
+    "updatedAt": "2026-12-28T04:54:26.859Z"
    },
    {
     "id": "org-choir",
@@ -2546,7 +2440,7 @@
     "visible": false,
     "secretKnownBy": [],
     "secretCreatedBy": "alex",
-    "updatedAt": "2026-12-28T03:39:57.386Z"
+    "updatedAt": "2026-12-28T04:54:26.859Z"
    }
   ],
   "gods": [
@@ -2578,7 +2472,7 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-28T03:39:57.386Z"
+    "updatedAt": "2026-12-28T04:54:26.859Z"
    },
    {
     "id": "god-salt",
@@ -2600,10 +2494,469 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-28T03:39:57.386Z"
+    "updatedAt": "2026-12-28T04:54:26.859Z"
    }
   ],
   "territories": [],
+  "ties": [
+   {
+    "id": "tie:npc:npc-mira|npc:npc-ysolde",
+    "a": {
+     "type": "npc",
+     "id": "npc-mira"
+    },
+    "b": {
+     "type": "npc",
+     "id": "npc-ysolde"
+    },
+    "tags": {
+     "rival": "="
+    },
+    "feel": {
+     "a": "",
+     "b": ""
+    },
+    "line": "",
+    "secret": false,
+    "day": 0,
+    "by": "",
+    "at": "2026-12-28T04:54:27.102Z",
+    "updatedAt": "2026-12-28T04:54:27.102Z"
+   },
+   {
+    "id": "tie:npc:npc-kit|npc:npc-mira",
+    "a": {
+     "type": "npc",
+     "id": "npc-kit"
+    },
+    "b": {
+     "type": "npc",
+     "id": "npc-mira"
+    },
+    "tags": {
+     "parent": "b"
+    },
+    "feel": {
+     "a": "",
+     "b": ""
+    },
+    "line": "",
+    "secret": false,
+    "day": 12,
+    "by": "alex",
+    "at": "2026-12-28T04:54:27.103Z",
+    "updatedAt": "2026-12-28T04:54:27.103Z",
+    "updatedBy": "Alex"
+   },
+   {
+    "id": "tie:npc:npc-brin|npc:npc-tam",
+    "a": {
+     "type": "npc",
+     "id": "npc-brin"
+    },
+    "b": {
+     "type": "npc",
+     "id": "npc-tam"
+    },
+    "tags": {
+     "mentor": "b"
+    },
+    "feel": {
+     "a": "",
+     "b": ""
+    },
+    "line": "",
+    "secret": false,
+    "day": 12,
+    "by": "alex",
+    "at": "2026-12-28T04:54:27.311Z",
+    "updatedAt": "2026-12-28T04:54:27.311Z",
+    "updatedBy": "Alex"
+   },
+   {
+    "id": "tie:npc:npc-pell|npc:npc-ysolde",
+    "a": {
+     "type": "npc",
+     "id": "npc-pell"
+    },
+    "b": {
+     "type": "npc",
+     "id": "npc-ysolde"
+    },
+    "tags": {
+     "creditor": "b"
+    },
+    "feel": {
+     "a": "",
+     "b": ""
+    },
+    "line": "",
+    "secret": false,
+    "day": 12,
+    "by": "alex",
+    "at": "2026-12-28T04:54:27.508Z",
+    "updatedAt": "2026-12-28T04:54:27.508Z",
+    "updatedBy": "Alex"
+   },
+   {
+    "id": "tie:npc:npc-nell|npc:npc-pell",
+    "a": {
+     "type": "npc",
+     "id": "npc-nell"
+    },
+    "b": {
+     "type": "npc",
+     "id": "npc-pell"
+    },
+    "tags": {
+     "friend": "="
+    },
+    "feel": {
+     "a": "",
+     "b": ""
+    },
+    "line": "",
+    "secret": false,
+    "day": 12,
+    "by": "alex",
+    "at": "2026-12-28T04:54:27.704Z",
+    "updatedAt": "2026-12-28T04:54:27.704Z",
+    "updatedBy": "Alex"
+   },
+   {
+    "id": "tie:npc:npc-corvin|npc:npc-tamsin",
+    "a": {
+     "type": "npc",
+     "id": "npc-corvin"
+    },
+    "b": {
+     "type": "npc",
+     "id": "npc-tamsin"
+    },
+    "tags": {
+     "ally": "="
+    },
+    "feel": {
+     "a": "",
+     "b": ""
+    },
+    "line": "",
+    "secret": false,
+    "day": 12,
+    "by": "alex",
+    "at": "2026-12-28T04:54:27.902Z",
+    "updatedAt": "2026-12-28T04:54:27.902Z",
+    "updatedBy": "Alex"
+   },
+   {
+    "id": "tie:npc:npc-brin|player:bea",
+    "a": {
+     "type": "npc",
+     "id": "npc-brin"
+    },
+    "b": {
+     "type": "player",
+     "id": "bea"
+    },
+    "tags": {
+     "friend": "="
+    },
+    "feel": {
+     "a": "",
+     "b": ""
+    },
+    "line": "",
+    "secret": false,
+    "day": 12,
+    "by": "alex",
+    "at": "2026-12-28T04:54:28.104Z",
+    "updatedAt": "2026-12-28T04:54:28.104Z",
+    "updatedBy": "Alex"
+   },
+   {
+    "id": "tie:npc:npc-ysolde|player:cal",
+    "a": {
+     "type": "npc",
+     "id": "npc-ysolde"
+    },
+    "b": {
+     "type": "player",
+     "id": "cal"
+    },
+    "tags": {
+     "enemy": "="
+    },
+    "feel": {
+     "a": "Hostile",
+     "b": ""
+    },
+    "line": "Sorrel cut the Wager's anchor.",
+    "secret": false,
+    "day": 12,
+    "by": "alex",
+    "at": "2026-12-28T04:54:28.303Z",
+    "updatedAt": "2026-12-28T04:54:30.596Z",
+    "updatedBy": "Alex"
+   },
+   {
+    "id": "tie:player:bea|player:cal",
+    "a": {
+     "type": "player",
+     "id": "bea"
+    },
+    "b": {
+     "type": "player",
+     "id": "cal"
+    },
+    "tags": {
+     "ally": "="
+    },
+    "feel": {
+     "a": "",
+     "b": ""
+    },
+    "line": "",
+    "secret": false,
+    "day": 12,
+    "by": "alex",
+    "at": "2026-12-28T04:54:28.506Z",
+    "updatedAt": "2026-12-28T04:54:28.506Z",
+    "updatedBy": "Alex"
+   },
+   {
+    "id": "tie:npc:npc-nell|player:dee",
+    "a": {
+     "type": "npc",
+     "id": "npc-nell"
+    },
+    "b": {
+     "type": "player",
+     "id": "dee"
+    },
+    "tags": {
+     "lover": "="
+    },
+    "feel": {
+     "a": "",
+     "b": ""
+    },
+    "line": "",
+    "secret": false,
+    "day": 12,
+    "by": "alex",
+    "at": "2026-12-28T04:54:28.709Z",
+    "updatedAt": "2026-12-28T04:54:28.709Z",
+    "updatedBy": "Alex"
+   },
+   {
+    "id": "tie:pc:pc-rook|player:bea",
+    "a": {
+     "type": "pc",
+     "id": "pc-rook"
+    },
+    "b": {
+     "type": "player",
+     "id": "bea"
+    },
+    "tags": {
+     "friend": "="
+    },
+    "feel": {
+     "a": "",
+     "b": ""
+    },
+    "line": "",
+    "secret": false,
+    "day": 12,
+    "by": "alex",
+    "at": "2026-12-28T04:54:28.907Z",
+    "updatedAt": "2026-12-28T04:54:28.907Z",
+    "updatedBy": "Alex"
+   },
+   {
+    "id": "tie:npc:npc-harlan|npc:npc-kit",
+    "a": {
+     "type": "npc",
+     "id": "npc-harlan"
+    },
+    "b": {
+     "type": "npc",
+     "id": "npc-kit"
+    },
+    "tags": {
+     "parent": "a"
+    },
+    "feel": {
+     "a": "",
+     "b": ""
+    },
+    "line": "",
+    "secret": false,
+    "day": 12,
+    "by": "alex",
+    "at": "2026-12-28T04:54:29.954Z",
+    "updatedAt": "2026-12-28T04:54:29.954Z",
+    "updatedBy": "Alex"
+   },
+   {
+    "id": "tie:npc:npc-harlan|npc:npc-mira",
+    "a": {
+     "type": "npc",
+     "id": "npc-harlan"
+    },
+    "b": {
+     "type": "npc",
+     "id": "npc-mira"
+    },
+    "tags": {
+     "spouse": "="
+    },
+    "feel": {
+     "a": "",
+     "b": ""
+    },
+    "line": "",
+    "secret": false,
+    "day": 12,
+    "by": "alex",
+    "at": "2026-12-28T04:54:30.168Z",
+    "updatedAt": "2026-12-28T04:54:30.168Z",
+    "updatedBy": "Alex"
+   },
+   {
+    "id": "tie:npc:npc-brin|npc:npc-nell",
+    "a": {
+     "type": "npc",
+     "id": "npc-brin"
+    },
+    "b": {
+     "type": "npc",
+     "id": "npc-nell"
+    },
+    "tags": {
+     "crush": "b"
+    },
+    "feel": {
+     "a": "",
+     "b": ""
+    },
+    "line": "",
+    "secret": false,
+    "day": 12,
+    "by": "alex",
+    "at": "2026-12-28T04:54:30.378Z",
+    "updatedAt": "2026-12-28T04:54:30.378Z",
+    "updatedBy": "Alex"
+   },
+   {
+    "id": "tie:npc:npc-tamsin|npc:npc-ysolde",
+    "a": {
+     "type": "npc",
+     "id": "npc-tamsin"
+    },
+    "b": {
+     "type": "npc",
+     "id": "npc-ysolde"
+    },
+    "tags": {
+     "t-sworn-blade--liege": "a"
+    },
+    "feel": {
+     "a": "",
+     "b": ""
+    },
+    "line": "Swore it after the barge job.",
+    "secret": false,
+    "day": 12,
+    "by": "alex",
+    "at": "2026-12-28T04:54:30.595Z",
+    "updatedAt": "2026-12-28T04:54:30.595Z",
+    "updatedBy": "Alex"
+   },
+   {
+    "id": "tie:npc:npc-ysolde|player:bea",
+    "a": {
+     "type": "npc",
+     "id": "npc-ysolde"
+    },
+    "b": {
+     "type": "player",
+     "id": "bea"
+    },
+    "tags": {},
+    "feel": {
+     "a": "Friendly",
+     "b": ""
+    },
+    "line": "",
+    "secret": false,
+    "day": 12,
+    "by": "alex",
+    "at": "2026-12-28T04:54:30.596Z",
+    "updatedAt": "2026-12-28T04:54:30.596Z",
+    "updatedBy": "Alex"
+   },
+   {
+    "id": "tie:npc:npc-mirabel|player:cal",
+    "a": {
+     "type": "npc",
+     "id": "npc-mirabel"
+    },
+    "b": {
+     "type": "player",
+     "id": "cal"
+    },
+    "tags": {
+     "crush": "a"
+    },
+    "feel": {
+     "a": "Suspicious",
+     "b": ""
+    },
+    "line": "",
+    "secret": false,
+    "day": 12,
+    "by": "alex",
+    "at": "2026-12-28T04:54:30.596Z",
+    "updatedAt": "2026-12-28T04:54:30.596Z",
+    "updatedBy": "Alex"
+   },
+   {
+    "id": "tie:npc:npc-mirabel|npc:npc-pell",
+    "a": {
+     "type": "npc",
+     "id": "npc-mirabel"
+    },
+    "b": {
+     "type": "npc",
+     "id": "npc-pell"
+    },
+    "tags": {
+     "enemy": "="
+    },
+    "feel": {
+     "a": "",
+     "b": ""
+    },
+    "line": "Pell knows she takes bribes.",
+    "secret": true,
+    "day": 12,
+    "by": "alex",
+    "at": "2026-12-28T04:54:30.596Z",
+    "updatedAt": "2026-12-28T04:54:30.596Z",
+    "updatedBy": "Alex"
+   }
+  ],
+  "tieTags": [
+   {
+    "id": "t-sworn-blade--liege",
+    "label": "Sworn blade",
+    "other": "Liege",
+    "group": "work",
+    "by": "alex",
+    "at": "2026-12-28T04:54:30.595Z"
+   }
+  ],
   "territoryEvents": [],
   "factionColours": {},
   "diceBacklog": {},
@@ -2738,7 +3091,7 @@
     "price": 120,
     "qty": 1,
     "note": "Always points to the nearest drowned thing.",
-    "updatedAt": "2026-12-28T03:39:57.386Z"
+    "updatedAt": "2026-12-28T04:54:26.859Z"
    },
    {
     "id": "loot-brandy",
@@ -2748,7 +3101,7 @@
     "price": 40,
     "qty": 3,
     "note": "Taken from the smugglers' boat on day 8.",
-    "updatedAt": "2026-12-28T03:39:57.386Z"
+    "updatedAt": "2026-12-28T04:54:26.859Z"
    }
   ],
   "playerItems": [
@@ -2763,7 +3116,7 @@
     "note": "Found on the lighthouse stairs.",
     "consumable": false,
     "attunement": true,
-    "updatedAt": "2026-12-28T03:39:57.386Z"
+    "updatedAt": "2026-12-28T04:54:26.859Z"
    },
    {
     "id": "pitem-spyglass",
@@ -2776,7 +3129,7 @@
     "note": "Scratched brass, a gift from Sorrel's mother.",
     "consumable": false,
     "attunement": false,
-    "updatedAt": "2026-12-28T03:39:57.386Z"
+    "updatedAt": "2026-12-28T04:54:26.859Z"
    },
    {
     "id": "pitem-potion",
@@ -2789,7 +3142,7 @@
     "note": "Bought from Nell for the bell dive.",
     "consumable": true,
     "attunement": false,
-    "updatedAt": "2026-12-28T03:39:57.386Z"
+    "updatedAt": "2026-12-28T04:54:26.859Z"
    }
   ],
   "roster": [
@@ -2826,27 +3179,7 @@
     "romanceLinks": [],
     "familySuggestionDismissals": [],
     "imageUploadedFrom": "",
-    "updatedAt": "2026-12-28T03:39:59.290Z",
-    "codexRelations": [
-     {
-      "id": "relation-my6qb6ze-nztgg",
-      "kind": "friend",
-      "target": {
-       "type": "npc",
-       "id": "npc-brin"
-      },
-      "createdAt": "2026-12-28T03:39:58.874Z"
-     },
-     {
-      "id": "relation-my6qb7ay-vacn8",
-      "kind": "crewmate",
-      "target": {
-       "type": "player",
-       "id": "cal"
-      },
-      "createdAt": "2026-12-28T03:39:59.290Z"
-     }
-    ]
+    "updatedAt": ""
    },
    {
     "id": "cal",
@@ -2863,18 +3196,7 @@
     "romanceLinks": [],
     "familySuggestionDismissals": [],
     "imageUploadedFrom": "",
-    "updatedAt": "2026-12-28T03:39:59.082Z",
-    "codexRelations": [
-     {
-      "id": "relation-my6qb757-va0v8",
-      "kind": "enemy",
-      "target": {
-       "type": "npc",
-       "id": "npc-ysolde"
-      },
-      "createdAt": "2026-12-28T03:39:59.082Z"
-     }
-    ]
+    "updatedAt": ""
    },
    {
     "id": "dee",
@@ -2891,18 +3213,7 @@
     "romanceLinks": [],
     "familySuggestionDismissals": [],
     "imageUploadedFrom": "",
-    "updatedAt": "2026-12-28T03:39:59.509Z",
-    "codexRelations": [
-     {
-      "id": "relation-my6qb7h1-zk2l3",
-      "kind": "dating",
-      "target": {
-       "type": "npc",
-       "id": "npc-nell"
-      },
-      "createdAt": "2026-12-28T03:39:59.509Z"
-     }
-    ]
+    "updatedAt": ""
    }
   ],
   "sessions": [],
@@ -2929,7 +3240,7 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-28T03:39:57.386Z",
+    "updatedAt": "2026-12-28T04:54:26.859Z",
     "gallery": [],
     "pinned": false,
     "pinOnly": false
@@ -2947,7 +3258,7 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-28T03:39:57.386Z",
+    "updatedAt": "2026-12-28T04:54:26.859Z",
     "gallery": [],
     "pinned": false,
     "pinOnly": false
@@ -2965,7 +3276,7 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-28T03:39:57.386Z",
+    "updatedAt": "2026-12-28T04:54:26.859Z",
     "gallery": [],
     "pinned": false,
     "pinOnly": false
@@ -2983,7 +3294,7 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-28T03:39:57.386Z",
+    "updatedAt": "2026-12-28T04:54:26.859Z",
     "gallery": [],
     "pinned": false,
     "pinOnly": false
@@ -3001,7 +3312,7 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-28T03:39:57.386Z",
+    "updatedAt": "2026-12-28T04:54:26.859Z",
     "gallery": [],
     "pinned": false,
     "pinOnly": false
@@ -3019,7 +3330,7 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-28T03:39:57.386Z",
+    "updatedAt": "2026-12-28T04:54:26.859Z",
     "gallery": [],
     "pinned": false,
     "pinOnly": false

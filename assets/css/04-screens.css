@@ -613,7 +613,7 @@ body.daddy-mode .pm-footnote { color: #2b1735; }
 .npc-detail-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 6px;
   margin-top: 6px;
 }
 .npc-detail-image-frame {

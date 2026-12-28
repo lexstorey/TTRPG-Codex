@@ -1,5 +1,11 @@
 /*
-  135-pending-changes.js — v47.4, the DM's queue of requested changes
+  135-pending-changes.js — v47.4, the DM's queue of requested changes; since v48.0 the checks and
+  saves behind the Ask box's "Make the change"
+
+  v48.0, Alex: "Don't need to send to dm. Whole point of this app is that the players and the DM
+  can edit entries." The Ask box calls prepare() (is this change allowed and real?) and direct()
+  (make it now, as the person asking, one Undo). Nothing new joins the queue; add() and the page
+  below stay so that a request made before v48.0 can still be decided. The rest is as it was:
   (design/structure/AI-ASSISTANT.md phase 5; BUILD-PLAN A3; the "Pending changes" board
   on the Codex+ Ask box canvas).
 
@@ -17,8 +23,7 @@
             marked approved inside that same commit (one Undo).
   A relate or create change is always alone in its request.
 
-  Nothing here asks the model. PendingChanges.add() is the one way in (the Ask box uses it
-  from v47.5); only the DM (or dev mode) approves, edits then approves, or turns down.
+  Nothing here asks the model. PendingChanges.add() was the one way in (v47.5 to v47.8); only the DM (or dev mode) approves, edits then approves, or turns down.
   Approval writes through Actions.commit, so it has Undo and a line in What changed.
   If the field moved since the request, approval shows what it is now and asks again.
   A secret entry is never queued and never changed from here.
@@ -110,11 +115,59 @@
     const rel = R();
     try { return rel.forRef(src).some(f => f.role === role && [keyOf(f.source), keyOf(f.target)].includes(keyOf(target)) && [keyOf(f.source), keyOf(f.target)].includes(keyOf(src))); } catch (e) { return false; }
   }
-  function prepareRelate(ch) {
+  // v48.0: between two people a relationship is a tie (137): "relation:<tag>" (the entry is that to
+  // the other person) or "feels:<feeling>", with an optional line of its own. A tag nobody has
+  // yet comes with its group and is made with the tie, in one commit. Kept as mode 'relate', so
+  // the queue reads the same on a device still on the version before.
+  const T = () => (typeof Ties !== 'undefined' ? Ties : null);
+  const isPerson = type => ['npc', 'player', 'pc'].includes(type);
+  const feelOf = field => (/^feels:/i.test(str(field)) ? str(field).slice(6).trim() : '');
+  const PEOPLE = ['npc', 'player', 'pc'];
+  const sourceOf = c => ({ type: c.type, id: String(c.id) });
+  function prepareTie(ch, notes) {
+    const no = why => { if (notes) notes.push(why); return null; };
+    const extra = ch.tie || ch;
+    const ref = targetRef(ch.target ? keyOf(ch.target) : (ch.value != null ? ch.value : ch.after), PEOPLE);
+    const src = record(ch.type, ch.id);
+    if (!src || !ref || !record(ref.type, ref.id)) return no('a tie is between two people');
+    const source = sourceOf({ type: ch.type, id: src.id }), target = sourceOf(ref);
+    const feel = feelOf(ch.field), word = feel ? '' : str(extra.word || roleOf(ch.field)).trim();
+    const p = T().propose({ source, target, word, feel, other: extra.other, group: extra.group, line: extra.line });
+    if (!p.change) return no(p.why);
+    const { tag } = p.change;
+    return { type: source.type, id: source.id, field: feel ? `feels:${feel}` : `relation:${word}`, target, before: p.before, after: nameOf(target.type, record(target.type, target.id)), mode: 'relate',
+      tie: { word: tag ? tag.label : p.change.word || '', other: tag ? tag.other : '', group: tag ? tag.group : '', feel, line: p.change.line || '', say: p.say, sig: p.sig } };
+  }
+  const isTie = c => !!(c && c.mode === 'relate' && c.tie && T());
+  // The saved request, as 137 reads it now: a tag made by someone else since is used, not made twice.
+  function tieChange(c) {
+    const { word, other, group, feel, line } = c.tie;
+    const base = { source: sourceOf(c), target: sourceOf(c.target), feel, line };
+    if (!word) return base;
+    return T().resolve(word) ? { ...base, word } : { ...base, tag: T().makeTag({ label: word, other, group }) };
+  }
+  function tieBefore(c) {
+    const t = T().between(sourceOf(c), c.target);
+    const side = t && (keyOf(t.a) === keyOf(sourceOf(c)) ? 'a' : 'b');
+    return t ? [c.tie.feel && t.feel?.[side], c.tie.line && str(t.line)].filter(Boolean).join(' · ') : '';
+  }
+
+  function prepareRelate(ch, notes) {
+    if (T() && isPerson(ch.type)) {
+      // "Corvin is a member of the Harbour Watch", said from Corvin's side: it is kept on the Watch.
+      const group = !feelOf(ch.field) && targetRef(ch.target ? keyOf(ch.target) : (ch.value != null ? ch.value : ch.after), ['org', 'ship', 'quest', 'god']);
+      if (!group) return prepareTie(ch, notes);
+      if (!record(group.type, group.id) || !CodexEntries.visible(group.type, record(group.type, group.id))) return null;
+      return prepareRelate({ type: group.type, id: group.id, field: ch.field, value: `${ch.type}:${ch.id}` }, notes);
+    }
+    // An organisation keeps its members from the party apart from the rest.
+    if (ch.type === 'org' && roleOf(ch.field) === 'member' && /^player:/.test(str(ch.target ? keyOf(ch.target) : ch.value))) ch = { ...ch, field: 'relation:playerMember' };
     const role = roleOf(ch.field);
     const d = roleDef(ch.type, role);
     const src = record(ch.type, ch.id);
     if (!d || !src || src.secret === true) return null;
+    // Linking a quest to its giver is the DM's in the quest editor (61); players type a name there.
+    if (ch.type === 'quest' && role === 'giver' && !canDecide()) { if (notes) notes.push('only the DM links a quest to its giver'); return null; }
     const ref = targetRef(ch.target ? keyOf(ch.target) : (ch.value != null ? ch.value : ch.after), d.targets);
     const t = ref && record(ref.type, ref.id);
     if (!t || t.secret === true || isDmRow(ref.type, t) || keyOf(ref) === keyOf({ type: ch.type, id: src.id })) return null;
@@ -147,7 +200,7 @@
     if (!name || taken(ch.type, name)) return null;
     return { type: ch.type, id: 'new', field: 'new', fields, before: '', after: name, mode: 'create' };
   }
-  const labelOf = c => c.mode === 'relate' ? (roleDef(c.type, roleOf(c.field))?.label || 'Relationship')
+  const labelOf = c => isTie(c) ? 'Tie' : c.mode === 'relate' ? (roleDef(c.type, roleOf(c.field))?.label || 'Relationship')
     : c.mode === 'create' ? `New ${NEW[c.type]?.noun || 'entry'}` : (spec(c.type, c.field)?.label || c.field);
 
   // A value checked against its field: the canonical spelling, or null when it can't be used.
@@ -161,7 +214,7 @@
     const hit = (listFor(s.kind) || []).find(o => o.toLowerCase() === v.toLowerCase());
     return hit || null;
   }
-  const current = (r, c) => c.mode === 'relate' ? holder(c.type, r, roleOf(c.field)) : str(r ? r[c.field] : '');
+  const current = (r, c) => isTie(c) ? tieBefore(c) : c.mode === 'relate' ? holder(c.type, r, roleOf(c.field)) : str(r ? r[c.field] : '');
   const isStale = (r, c) => current(r, c).trim() !== str(c.before).trim();
   const appended = (now, add) => (str(now).trim() ? `${str(now).replace(/\s+$/, '')}\n\n${add}` : add);
 
@@ -169,10 +222,10 @@
   // changes: [{type, id, field, value}]; whatever fails a check is dropped. Returns the request or null.
   // One change checked: the entry is there and not secret, the field is allowed, the value is
   // valid and not what it already is. Returns {type, id, field, before, after, mode} or null.
-  function prepare(ch) {
+  function prepare(ch, notes) {
     if (!ch) return null;
     if (str(ch.id) === 'new' || ch.mode === 'create') return prepareCreate(ch);
-    if (roleOf(ch.field) || ch.mode === 'relate') return prepareRelate(ch);
+    if (roleOf(ch.field) || feelOf(ch.field) || ch.mode === 'relate') return prepareRelate(ch, notes);
     const r = record(ch.type, ch.id);
     if (!r || r.secret === true) return null;
     const s = spec(ch.type, ch.field);
@@ -194,26 +247,29 @@
   }
   // What the model is told it may change on an entry (sent with the entry; the lists are public).
   function changeable(type) {
-    const f = FIELDS[type];
+    const f = FIELDS[type] || (T() && isPerson(type) ? {} : null);
     if (!f) return null;
     const out = {};
     Object.keys(f).forEach(k => {
       const kind = f[k][1] || 'text';
       out[k] = kind === 'append' ? 'a line to add to the end' : kind === 'place' ? 'the name of a place' : kind === 'text' ? 'short text' : `one of ${(listFor(kind) || []).join(', ')}`;
     });
+    if (T() && isPerson(type)) {
+      out['relation:<role>'] = `what this person is to the sent npc, player or pc whose type:id is the value; <role> is one of: ${T().openWords().join(', ')}. If none fits, a new short word, with "other" (what they are back, empty if the same) and "group" (${T().GROUPS.map(g => g[1]).join(', ')})`;
+      out['feels:<feeling>'] = `how this person feels about the sent npc, player or pc whose type:id is the value; <feeling> is one of: ${T().FEELINGS.join(', ')}`;
+      out.line = 'with relation: or feels:, one short line of what is between them, up to 80 characters';
+      return out;
+    }
     // v47.6: relationships and memberships, as "relation:<role>" with a sent entry's type:id.
     const rel = R();
     const roles = type === 'god' ? { follower: GOD_FOLLOWER } : (RELATE_TYPES.includes(type) && rel ? rel.definitions[type] || {} : {});
     // One compact line (an NPC has some 70 roles): roles grouped by what they may point to.
     const groups = {};
-    Object.keys(roles).forEach(role => { const t = roles[role].targets.join(', '); (groups[t] = groups[t] || []).push(role); });
+    Object.keys(roles).filter(role => !(type === 'quest' && role === 'giver' && !canDecide())).forEach(role => { const t = roles[role].targets.join(', '); (groups[t] = groups[t] || []).push(role); });
     const lines = Object.keys(groups).map(t => `${groups[t].join(', ')} → the type:id of a sent ${t.replace(/, ([^,]*)$/, ' or $1')}`);
     if (lines.length) out['relation:<role>'] = `<role> is one of: ${lines.join('; ')}`;
     return out;
   }
-  // The DM may let their own requests skip the queue (state.campaign.askDirect, off by default).
-  const directOn = () => canDecide() && state.campaign && state.campaign.askDirect === true;
-
   async function add({ request = '', changes = [] } = {}) {
     const clean = prepareAll(changes);
     if (!clean.length) return null;
@@ -231,6 +287,7 @@
     if (!c) return 'nothing';
     if (c.mode === 'create') return `New ${NEW[c.type]?.noun || 'entry'}: ${c.after}`;
     const r = record(c.type, c.id);
+    if (isTie(c)) return c.tie.say || `${r ? nameOf(c.type, r) : 'Someone'} and ${c.after}`;
     if (c.mode === 'relate') return `${r ? nameOf(c.type, r) : 'an entry'} · ${labelOf(c)}: ${c.after}`;
     const s = spec(c.type, c.field);
     const head = `${r ? nameOf(c.type, r) : 'an entry'} · ${s ? s.label : c.field}`;
@@ -256,6 +313,7 @@
       const sp = NEW[c.type];
       return `<dl class="pq-new-fields">${Object.keys(sp.fields).filter(k => c.fields[k]).map(k => `<dt>${esc(sp.fields[k][0])}</dt><dd>${esc(c.fields[k])}</dd>`).join('')}</dl><small class="pq-hint">Approving opens the ${esc(sp.noun)} editor filled in, to check and save.</small>`;
     }
+    if (isTie(c)) return r && record(c.target.type, c.target.id) ? T().suggestionHtml(tieChange(c), c.before) : '';
     if (c.mode === 'relate') {
       const head = !named ? '' : `<b class="pq-what">${esc(r ? nameOf(c.type, r) : 'An entry that is gone')} · ${esc(labelOf(c))}</b>`;
       return `${head}<div class="pq-swap">${c.before ? `<span class="pq-old">${esc(c.before)}</span><span class="pq-arrow" aria-label="becomes">→</span>` : '<span class="pq-plus" aria-label="adds">+</span>'}<span class="pq-new">${esc(c.after)}</span></div>`;
@@ -270,7 +328,7 @@
     const gone = p.changes.some(c => c.mode !== 'create' && (!record(c.type, c.id) || (c.target && !record(c.target.type, c.target.id))));
     const own = p.changes[0] && ['relate', 'create'].includes(p.changes[0].mode) ? p.changes[0].mode : '';
     return `<article class="pq-card" data-pending="${esc(p.id)}">
-      <div class="pq-top">${face(p)}<span class="pq-who"><b>${esc(summary(p))}</b><small>Asked by ${esc(firstName(p.byName))} · ${esc(when(p.at))}</small></span></div>
+      <div class="pq-top">${face(p)}<span class="pq-who"><b>${esc(isTie(p.changes[0]) && !gone ? 'A tie' : summary(p))}</b><small>Asked by ${esc(firstName(p.byName))} · ${esc(when(p.at))}</small></span></div>
       ${rows}
       ${p.request ? `<p class="pq-why">${esc(p.request)}</p>` : ''}
       <div class="pq-actions">
@@ -300,7 +358,7 @@
   async function apply(p, values) {
     const own = p.changes[0];
     if (own && own.mode === 'relate') return relate(p, own, `${firstName(myName())} approved ${firstName(p.byName)}'s change: ${summary(p)}`, true);
-    if (own && own.mode === 'create') return create(p, own, true);
+    if (own && own.mode === 'create') return create(p, own);
     const parts = [];
     p.changes.forEach((c, i) => {
       const r = record(c.type, c.id);
@@ -329,7 +387,7 @@
   const top = () => (typeof UndoHistory !== 'undefined' && UndoHistory.stack ? UndoHistory.stack[0] : null);
 
   // A relationship or membership, through the editor's own path, under our log line.
-  async function relate(p, c, label, reopen) {
+  async function relate(p, c, label, reopen, request = p ? p.request : '') {
     const role = roleOf(c.field);
     const source = { type: c.type, id: c.id };
     if (c.type === 'god') {
@@ -341,18 +399,30 @@
       g.updatedAt = new Date().toISOString();
       if (p) decide(p);
       prune();
-      await Actions.commit(label, { request: p ? p.request : '' });
+      await Actions.commit(label, { request });
       if (reopen) page({ replace: true });
       return true;
+    }
+    if (isTie(c)) {
+      if (p) decide(p);
+      prune();
+      const saved = await T().apply(tieChange(c), label, { request });
+      if (!saved) { if (p) undecide(p); App.toast('That tie is already there, or its opposite is.'); }
+      if (reopen) page({ replace: true });
+      return saved;
     }
     const rel = R();
     if (!rel) return false;
     const before = top();
     if (p) decide(p);
     const commit = Actions.commit;
-    Actions.commit = function(_l, details, ...rest) { Actions.commit = commit; prune(); return commit.call(Actions, label, { ...(details || {}), request: p ? p.request : '' }, ...rest); };
+    Actions.commit = function(_l, details, ...rest) { Actions.commit = commit; prune(); return commit.call(Actions, label, { ...(details || {}), request }, ...rest); };
+    // A ship's crew and an organisation's members are anyone's to edit in their own editors; this
+    // lets the same edit through 63's path, which otherwise asks for the DM. (prepare() has already
+    // kept a quest's giver for the DM.)
+    rel.asked = keyOf(source);
     try { await rel.change(source, role, { ...c.target }, 'add'); }
-    finally { Actions.commit = commit; }
+    finally { rel.asked = ''; Actions.commit = commit; }
     const saved = top() !== before;
     if (!saved && p) undecide(p);
     if (reopen) page({ replace: true });
@@ -361,7 +431,7 @@
 
   // A new entry: its own editor, filled in; the DM's Save is the type's own save.
   let creating = null;
-  function create(p, c, asDm) {
+  function create(p, c) {
     const sp = NEW[c.type];
     const form = sp && Forms[sp.form];
     if (!form) return App.toast('That kind of entry can’t be added from here.');
@@ -452,10 +522,10 @@
 
   // --- elsewhere: the DM Screen row, Things to watch, the Menu dot --------------------------
   function dmRow() {
-    if (!canDecide()) return '';
-    const n = waiting().length;
+    const n = canDecide() ? waiting().length : 0;
+    if (!n) return '';   // v48.0: nothing new comes in; a request from before still shows until it's decided
     return `<div class="ch-card pq-dm"><button type="button" class="ch-row" onclick="PendingChanges.page()">
-      <span class="pq-disc" aria-hidden="true">${icon('check', 18)}</span><span class="ch-text"><b>Pending changes</b><small>${n ? `${n} waiting for you` : 'Nothing waiting'}</small></span>${n ? `<span class="dm-pill is-hook">${n}</span>` : ''}<span class="ch-chev" aria-hidden="true">›</span></button></div>`;
+      <span class="pq-disc" aria-hidden="true">${icon('check', 18)}</span><span class="ch-text"><b>Pending changes</b><small>${n} waiting for you</small></span><span class="dm-pill is-hook">${n}</span><span class="ch-chev" aria-hidden="true">›</span></button></div>`;
   }
   if (App.watchList) {
     const baseWatch = App.watchList;
@@ -477,14 +547,13 @@
     };
   }
 
-  // The DM's own request with askDirect on: saved at once, logged as theirs.
+  // v48.0: a change from the Ask box is made by whoever asked, at once, and logged as theirs.
   async function direct({ request = '', changes = [] } = {}) {
-    if (!directOn()) return null;
     const clean = prepareAll(changes);
     if (!clean.length) return null;
     const p = { id: Utils.uid('pend'), by: me() ? String(me().id) : '', byName: myName(), at: new Date().toISOString(), request: str(request).trim().slice(0, 600), status: 'pending', decidedBy: '', decidedAt: '', reason: '', changes: clean };
-    if (clean[0].mode === 'relate') return (await relate(null, clean[0], `${firstName(myName())} changed from the Ask box: ${summary(p)}`, false)) ? p : null;
-    if (clean[0].mode === 'create') { create(null, clean[0], true); return p; }
+    if (clean[0].mode === 'relate') return (await relate(null, clean[0], `${firstName(myName())} changed from the Ask box: ${summary(p)}`, false, p.request)) ? p : null;
+    if (clean[0].mode === 'create') { create(null, clean[0]); return p; }
     const parts = [];
     clean.forEach(c => {
       const r = record(c.type, c.id);
@@ -497,24 +566,8 @@
     await Actions.commit(`${firstName(myName())} changed from the Ask box: ${parts.join('; ')}`, { request: p.request });
     return p;
   }
-  async function setDirect(on) {
-    if (!canDecide()) return;
-    state.campaign.askDirect = !!on;
-    await Actions.commit(on ? 'The DM\'s Ask box changes skip the queue' : 'The DM\'s Ask box changes wait in Pending changes');
-  }
-
-  // Settings › This device › Ask box: the DM's own switch (state.campaign.askDirect).
-  if (typeof AskBridge !== 'undefined' && AskBridge.section) {
-    const section = AskBridge.section;
-    AskBridge.section = function(...args) {
-      const out = section.apply(this, args);
-      if (!canDecide()) return out;
-      const on = state.campaign && state.campaign.askDirect === true;
-      return `${out}<div class="st-card st-ask-direct"><div class="st-row st-row-static"><span class="st-row-text"><span class="st-row-title">Your own changes skip the queue</span><span class="st-row-sub">When you ask the Ask box for a change, it is made at once instead of waiting in Pending changes. Everyone else's still waits.</span></span><button type="button" class="st-switch" id="askDirect" role="switch" aria-checked="${on}" aria-label="Your own changes skip the queue" onclick="PendingChanges.setDirect(${!on})"><span></span></button></div></div>`;
-    };
-  }
   window.PendingChanges = {
-    add, direct, directOn, setDirect, prepare, changeable, spec, labelOf, NEW, nameOf: (type, r) => nameOf(type, r), when, firstName,
+    add, direct, prepare, changeable, changeHtml: c => changeHtml(c, c.mode === 'create' ? null : record(c.type, c.id)), spec, labelOf, NEW, nameOf: (type, r) => nameOf(type, r), when, firstName,
     page, dmRow, waiting, all, valid, summary,
     count: () => (canDecide() ? waiting().length : 0),
     mine: () => { const r = me(); return r ? all().filter(p => String(p.by) === String(r.id) && alive(p)) : []; },

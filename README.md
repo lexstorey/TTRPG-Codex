@@ -4,13 +4,18 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v47.8**
+**Current version: web-v48.0**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v48.0 — Ties between people.** One place for how people know each other: a short tag (Parent,
+  Rival, Boss, or one of your own), a line of up to 80 characters, and how each feels about the
+  other. It replaces the list of about 70 roles and the two family and romance pickers. Changes from
+  the Ask box are now made by whoever asked, at once, with Undo; nothing goes to the DM. Needs Codex
+  Bridge 2.7.0 for the Ask box to suggest ties.
 - **v47.8 — The Ask box finds more.** Questions about a state ("Who has died?", "What did we
   fail?", "Who is missing?") send every entry in that state; a player sends what they carry, and
   items say who holds them by name; events say "campaign day" and the time, and today's day is
@@ -19,11 +24,6 @@ The version lives in three places that always agree: `assets/js/00-config.js`,
   entry sent, the reply, the model's raw text and what was kept or dropped, and why. In developer
   mode a Copy for Claude button sits under each answer or error, and Settings › This device has
   Copy the whole log. Needs Codex Bridge 2.6.1 for the model's raw text.
-- **v47.6 — Bigger changes.** The Ask box can now suggest a relationship ("Mira is Brin's
-  sister"), a membership (an organisation, a ship's crew, a god's followers) and a new quest or
-  person. Each waits for the DM like any other change; approving does exactly what doing it by
-  hand does. Needs Codex Bridge 2.5.1 (2.4.0 refused the live site).
-
 ## Deploying (the zip for Cloudflare)
 
 Don't use GitHub's green "Download ZIP" button. It wraps everything in a

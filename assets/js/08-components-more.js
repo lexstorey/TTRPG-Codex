@@ -349,8 +349,8 @@ const Components = {
     // skeleton around them changed, so every type now reads the same.
     const aliases = Utils.cleanAliases(n.aliases || [], [n.name]);
     const relSections = [
-      Components.romanceSection({ type:'npc', id:n.id }),
-      Components.familySection({ type:'npc', id:n.id }),
+      // v48.0: feelings and ties (137); they replaced the romance and family sections.
+      typeof Components.tiesSection === 'function' ? Components.tiesSection({ type:'npc', id:n.id }) : '',
       typeof Components.characterShipRoleSections === 'function' ? Components.characterShipRoleSections({ type:'npc', id:n.id }) : ''
     ].filter(html => String(html || '').trim());
     return Components.recordSheet({

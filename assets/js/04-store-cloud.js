@@ -82,7 +82,7 @@ const Store = {
     merged.meta = { ...DefaultState.meta, ...(saved?.meta || {}) };
     merged.settings = { ...DefaultState.settings, ...(saved?.settings || {}) };
     for (const key of ['campaign','ship']) merged[key] = { ...DefaultState[key], ...(saved?.[key] || {}) };
-    for (const key of ['shipSystems','resources','fittings','consumables','falseFlags','weaponCatalogue','weaponSlots','weaponInventory','timeEvents','quests','npcs','ships','pcs','fleet','log','roster','sessions','gameDates','documents','customFestivals','hiddenFestivals','locations','plotHooks','dayPasses','handouts','territories','territoryEvents']) {
+    for (const key of ['shipSystems','resources','fittings','consumables','falseFlags','weaponCatalogue','weaponSlots','weaponInventory','timeEvents','quests','npcs','ships','pcs','fleet','log','roster','sessions','gameDates','documents','customFestivals','hiddenFestivals','locations','plotHooks','dayPasses','handouts','territories','territoryEvents','ties','tieTags']) {
       merged[key] = Array.isArray(saved?.[key]) ? saved[key] : Utils.clone(DefaultState[key]);
     }
     // v39: object-shaped keys — keep whatever the save holds, but never let a

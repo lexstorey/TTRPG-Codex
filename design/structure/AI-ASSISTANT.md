@@ -45,6 +45,11 @@ A plain-English Ask box in Codex+ that answers questions about the campaign and 
 propose changes, using a model that runs on Alex's desktop. It works only while that PC is
 on and the bridge is running.
 
+**Changed in v48.0 (Alex, 2026-12-28): "Don't need to send to dm. Whole point of this app is that the
+players and the DM can edit entries."** Whoever asks taps Make the change and it is made at once, as
+theirs, with Undo. Wherever this plan says the DM approves, or Send for approval, read that instead.
+The Pending changes page stays only so a request from before can still be decided.
+
 ## Ground rules
 
 1. **Secrets never reach the model — for anyone, the DM included.** Excluded before
@@ -59,7 +64,7 @@ on and the bridge is running.
    no questions about secrets, no proposals for secret entries; those stay manual.
 2. **No history.** Each question stands alone. Nothing is stored on the PC, in Supabase
    or in the browser; closing the box clears it. Follow-ups must name the entry again.
-3. **The model never writes.** It proposes; the DM approves; the app saves through
+3. **The model never writes.** It proposes; the person taps; the app saves through
    `Actions.commit`, so it syncs, appears in What changed, and Undo works. The PC holds
    no Supabase keys and never talks to the database.
 4. **One question at a time.** The bridge answers "busy" to a second request.
