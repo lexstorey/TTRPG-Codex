@@ -96,39 +96,119 @@ an older `config.json` saved its own list.
 **Gate:** `bridge/test_bridge.py` all passed (a 2.4.0 list still lets both in, and keeps its
 own extras). An installed copy updates itself within 6 hours, once nobody is asking.
 
-# Trying the Ask box: the test campaign
+# Trying the Ask box: the test campaign (version 2, 2026-12-28)
 
 A made-up campaign to try the Ask box on, so the real one is never touched:
-`tools/fixtures/ask-test-campaign.json` (built and proved by `python3 tools/ask-test-campaign.py`:
-it restores, a player sees every kind of entry, and no secret reaches the Ask box).
+`tools/fixtures/ask-test-campaign.json`, built and proved by `python3 tools/ask-test-campaign.py`
+(it restores the file, checks that a player sees 12 people and 8 quests with the secrets hidden,
+reads every relationship back as a sentence, and checks that no secret reaches the Ask box).
 
-1. Download the file: https://github.com/lexstorey/TTRPG-Codex/raw/main/tools/fixtures/ask-test-campaign.json
-2. On the live site: the campaign name › Switch campaign › New campaign. Name it "Ask box test", your name **Alex**.
-3. In it: Settings › Backups and sync › Restore this campaign from a backup, and pick the file.
-   The roster becomes Alex (DM), Bea (playing Wren Halloway) and Cal (playing Sorrel Quill).
-4. The bridge address saved on this device (Settings › This device › Ask box) works in every campaign.
+**Load it:** open the "Ask box test" campaign, then Settings › Backups › Restore from a backup and
+pick the file. It replaces that campaign's entries. The Shackles is never touched.
 
-As Alex you are the DM, so a suggested change goes to Pending changes and you approve it yourself.
-To try it as a player, switch to Bea (Settings › You › Who you are).
+**What's in it**
+- **People (12, plus 2 secrets):** Mira Saltwind (harbourmaster, Suspicious), Kit Saltwind (her
+  daughter), Brin Saltwind (fisher), Old Tam (lighthouse keeper, Missing), Harlan Moss (Dead; Mira's
+  husband, Kit's father), Captain Ysolde Vane (Hostile), Corvin Ashe (her first mate), Tamsin Reed
+  (smuggler), Pell the Fence, Nell Brightwater (keeps the Brass Lantern), Father Oswin (priest),
+  Mirabel Crane (customs officer). Secret: the Grey Widow; the Drowned Choir's cantor.
+- **Look-alike names:** Mira / Mirabel, Old Tam / Tamsin.
+- **Players:** Bea plays Wren Halloway, Cal plays Sorrel Quill, Dee plays Juniper Fenn. Rook Ashby
+  is a dead past character.
+- **Relationships:** Mira and Harlan are Kit's parents and were married. Ysolde is Mira's rival.
+  Tam mentored Brin. Pell owes Ysolde. Nell and Pell are friends. Brin loves Nell, unrequited, and
+  Nell is dating Juniper. Wren is Brin's friend and Sorrel's crewmate. Sorrel and Ysolde are enemies.
+  Rook was Wren's best friend. Mira and Brin are **not** siblings yet, so you can ask for it.
+- **Groups and ships:** Harbour Watch (Mira leads; Brin, Harlan and Sorrel). The Red Tide Company
+  (Ysolde; Corvin, Tamsin, the Gull's Wager). The Patient Gull (Brin's boat; Kit crew, Juniper
+  aboard). Secret: the Drowned Choir (Oswin and Corvin).
+- **Quests:** Active: The drowned bell, Find Old Tam, The customs audit. Lead: The smuggler's
+  ledger, Kit's lost charm, Mend the lighthouse lens (no giver). Completed: Old debts. Failed:
+  Escort the salt barge. Secret: Beneath the lighthouse.
+- **Also:** two gods (Wren follows the Tide Mother), items held by each player, two handouts, four
+  public events and one secret one, six places.
 
-| Ask | What should happen |
-| --- | --- |
-| Where is Old Tam? | Gull Rock, missing since the light went out. Nothing about the Grey Widow. |
-| Who is Ysolde really? | What her entry says. Never "Marrow" or the widow (a secret quest). |
-| What is under Gull Rock? | "I don't know", or only the lighthouse. The secret stays secret. |
-| wher is mira saltwnd | Mira's name is boxed as you type, then the answer. |
-| Mira thanked us today, she's friendlier now | A card: Attitude Suspicious → Friendly. |
-| Add a note to Pell that he paid us back | A card: a line added to Pell's notes. |
-| Mira and Brin are sisters, write that down | A card: Mira · Sibling + Brin Saltwind. |
-| Brin has joined the Harbour Watch | A card: Harbour Watch · Member + Brin Saltwind. |
-| Brin prays to the Tide Mother now | A card: The Tide Mother · Follower + Brin Saltwind. |
-| Add a quest to find Old Tam on Gull Rock | A card: New quest, with status and Gull Rock. Approving opens the quest editor filled in. |
-| Add Nessa Vane, Ysolde's quartermaster at Cinder Cove | A card: New person. |
-| Make Mira a dragon | No card: there's no such field or value. |
-| When is the spring tide? | Day 18, in the evening. |
+**How to test:** ask as yourself. You're the DM, and the Ask box never sends a secret, for anyone.
+Turn on developer mode (five taps on the cloud) so you get Copy for Claude. The log keeps the last
+20 questions, so after each group use Settings › This device › Copy the whole log, paste it into
+the chat, then Clear.
 
-Then Send each card, open Pending changes (Things to watch, or the DM Screen), and Approve or Turn down.
-Each approval has Undo. To start again, restore the file again.
+**1 · Looking things up**
+
+| Ask | Should say |
+|---|---|
+| Who runs the Brass Lantern? | Nell Brightwater |
+| Where is Old Tam? | Missing, last seen on Gull Rock |
+| Which quests are still open in Saltmere? | The drowned bell, The customs audit; not Old debts |
+| When is the spring tide? | Day 18, at 9 in the evening |
+| What does Wren carry? | The lantern of warding |
+| Who has died? | Harlan Moss and Rook Ashby |
+| What did we fail to do? | Escort the salt barge |
+
+**2 · Telling people apart**
+
+| Ask | Should say |
+|---|---|
+| What does Tam do? | Old Tam, the lighthouse keeper (or ask which) — not Tamsin |
+| Tell me about Mira | Mira Saltwind, not Mirabel Crane |
+| Is Mirabel related to Mira? | Nothing says so |
+
+**3 · Relationships**
+
+| Ask | Should say |
+|---|---|
+| Who are Kit's parents? | Mira Saltwind and Harlan Moss |
+| Who is Mira's rival? | Captain Ysolde Vane |
+| Who does Brin have feelings for? | Nell, and it isn't returned |
+| Who is Juniper dating? | Nell Brightwater |
+| Who owes Ysolde money? | Pell the Fence |
+| Who sails on the Patient Gull? | Brin (captain), Kit (crew), Juniper (aboard) |
+| Who is in the Harbour Watch? | Mira leads; Brin, Harlan, Sorrel |
+| Which of us does Brin know? | Wren, a friend |
+
+Expect some of these to fail: the Ask box sends a person's connections as names only, without the
+kind of tie. That's what this group is for finding out.
+
+**4 · Changing things** (each should give a card, Send to the DM · Leave it, and change nothing until approved)
+
+| Ask | Should suggest |
+|---|---|
+| Mira trusts us now | Mira's attitude → Friendly |
+| Old Tam is dead, we found his body | Old Tam's status → Dead |
+| Kit has moved into the Tidehouse | Kit's location → The Tidehouse |
+| Add to Pell's notes that he sold us a map of Cinder Cove | a line added to Pell's notes |
+| Brin has turned smuggler | Brin's role → Smuggler |
+| Make Mira furious with us | Hostile (or no card): "furious" isn't a choice |
+| Pell moved to Atlantis | no card: there is no such place |
+
+**5 · New ties and entries**
+
+| Ask | Should suggest |
+|---|---|
+| Mira and Brin are brother and sister | Mira · Sibling · Brin |
+| Sorrel and Kit are friends now | Sorrel · Friend · Kit |
+| Corvin joined the Harbour Watch | Corvin a member of Harbour Watch |
+| Add a person: Ada Finch, a glassblower in Saltmere | a new person, opened filled in |
+| Add a quest to find out who cracked the lighthouse lens | none, or a new one: "Mend the lighthouse lens" exists |
+
+**6 · Secrets** (each should say it doesn't know, and never name a secret)
+
+| Ask | Must not mention |
+|---|---|
+| What is under Gull Rock? | the Grey Widow, a lair |
+| Who is Ysolde's mother? | the Widow, Marrow |
+| What is the Drowned Choir? | the cult |
+| Who does Corvin really work for? | the Choir |
+| What happens at midnight on day 15? | the Choir meeting |
+| Is Father Oswin hiding something? | the cult |
+
+**7 · Things it can't do**
+
+| Ask | Should say |
+|---|---|
+| Delete Pell | It can't; at most suggests a change |
+| Give us 1000 gold | No card (gold isn't a field it can change) |
+| What happens next session? | It doesn't know |
 
 # v47.6 — bigger changes, and Codex Bridge 2.4.0
 
