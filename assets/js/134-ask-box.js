@@ -101,7 +101,9 @@ const AskBox = (() => {
         const key = words.join(' ');
         if (!words.length || seen.has(key)) continue;
         seen.add(key);
-        out.push({ ref: { type: t.type, id: t.id, name: t.name, kind: t.kind }, words });
+        // v48.13: "smuggler" is not what "The smuggler's ledger" is, though "ledger" is.
+        const of = (phrase.match(/[\p{L}\p{N}-]+[’']s(?!\p{L})/gu) || []).filter(w => /^\p{Ll}/u.test(w)).map(w => bare(fold(w)));
+        out.push({ ref: { type: t.type, id: t.id, name: t.name, kind: t.kind }, words, of });
       }
     }
     return (index = out);
@@ -140,7 +142,7 @@ const AskBox = (() => {
             let best = 99;
             for (const w of e.words) {
               const want = bare(w);
-              if (want.length < 3 || COMMON.has(want) || Math.min(want.length, typed[0].length) < 4 && want !== typed[0]) continue;
+              if (want.length < 3 || COMMON.has(want) || e.of.includes(want) || Math.min(want.length, typed[0].length) < 4 && want !== typed[0]) continue;
               const x = dist(typed[0], want, allow(want.length));
               if (x <= allow(want.length)) best = Math.min(best, x);
             }
@@ -221,16 +223,17 @@ const AskBox = (() => {
     const keys = [...phrases.keys()].sort((a, b) => b.length - a.length);
     const out = [], had = new Set();
     if (!keys.length || !flat.trim()) return out;
-    const re = new RegExp(`(?<![\\p{L}\\p{N}])(?:${keys.map(reEsc).join('|')})(?![\\p{L}\\p{N}])`, 'giu');
+    const re = new RegExp(`(^|[^\\p{L}\\p{N}])(${keys.map(reEsc).join('|')})(?![\\p{L}\\p{N}])`, 'giu');
     for (let m; (m = re.exec(flat));) {
-      const p = phrases.get(m[0].toLowerCase());
-      if (!p || (!p.any && m[0] !== p.w)) { re.lastIndex = m.index + 1; continue; }
+      const at = m.index + m[1].length, word = m[2], end = at + word.length;
+      const p = phrases.get(word.toLowerCase());
+      if (!p || (!p.any && word !== p.w)) { re.lastIndex = at + 1; continue; }
       const k = `${p.ref.type}:${p.ref.id}`;
       if (had.has(k)) continue;
       had.add(k);
       // A title is shown as the entry has it, so "mend the lighthouse lens" reads as a name.
-      const typed = m[0].toLowerCase() === straight(p.ref.name).toLowerCase() ? p.ref.name : text.slice(m.index, m.index + m[0].length);
-      out.push({ start: m.index, end: m.index + m[0].length, ref: p.ref, typed });
+      const typed = word.toLowerCase() === straight(p.ref.name).toLowerCase() ? p.ref.name : text.slice(at, end);
+      out.push({ start: at, end, ref: p.ref, typed });
     }
     return out;
   }

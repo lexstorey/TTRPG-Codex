@@ -1,3 +1,33 @@
+# v48.13 — the Ask box: who's who (Codex Bridge 2.8.3)
+
+From Alex's third round of test questions: twelve of fourteen were right.
+
+- **"Who sails on the Patient Gull?"** left out Juniper, a passenger. The app knows every captain, crew member,
+  passenger, leader and member, but since v47.1 the Ask box had read the wrong field and sent bare names with nothing
+  to say what they were. They now go under those words, and when the question is who is aboard, in a group or
+  following a god, Codex+ works the list out itself.
+- **"Which of us does Brin know?"** got half the town, because nothing said who "us" is. When a question says we or us
+  the party's names go with it, and when it says I or me the model is told who is asking. "Which of us does Brin know"
+  gets the ones with a tie to Brin, or that nobody has one.
+- **Ready for the next round, changing things.** "Mira trusts us now" is told it means Mira's attitude to the party, not a
+  feeling about each of you. "Brin has turned smuggler" no longer boxes the quest "The smuggler's ledger"; "ledger" still does.
+- **A quest is no longer connected to everyone who lives in its town.** That put strangers in answers and cost room.
+- **Older iPhones.** Since v48.10 the Ask box's files used a kind of search pattern that iPhones before iOS 16.4 can't
+  read, so on those the Ask box would not have shown at all. It is written another way now.
+- **Speed.** v48.12 said the reading size had slowed answers down. The same bridge answered the same questions in 2 to 4
+  seconds this time, one of them 2.7 where it had been 16.4, so something else was most likely using the graphics card
+  that evening. The smaller size stays, as it leaves more to spare. 2.8.2 would have kept its smallest size for good after
+  two slow answers; 2.8.3 goes back after 20 quiet minutes.
+
+**To do:** open Codex Bridge on the PC, press Check for updates, then Install now. The foot of the window should
+say 2.8.3. Refresh Codex+ on every device. Everything but the last point works without the update.
+
+**Gate:** `tools/v4813-check.py` (who holds each part, nineteen questions and the list each should get, us and me, a secret
+person in every part, what is sent measured against v48.12) passes, and fails on v48.12 and with the secret check taken
+out; `bridge/test_bridge.py`, `v4700`–`v4708`, `v47001`, `v4800`, `v4801`, `v4805`, `v4807`–`v4812`, `v4411`, `v4600`, `v4632`,
+`globals-check`, `v4258`, `spacing-check` and `contrast-check` pass; `layout-check` reports the same as v48.12. There is no
+older iPhone here to try; the check looks for the pattern instead. The model can't be run in the checks, so its answers are for the PC to prove.
+
 # v48.12 — the Ask box: names you can tap, and quick answers again (Codex Bridge 2.8.2)
 
 From Alex's second round of test questions: four of five were right.

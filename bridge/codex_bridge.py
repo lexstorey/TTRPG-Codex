@@ -35,7 +35,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSION = "2.8.2"
+VERSION = "2.8.3"
 
 # The Codex+ site. Always allowed, whatever config.json says. OLD_SITES no longer exist and are
 # dropped from a saved list (2.4.0 allowed only the old address and refused the live site).
@@ -70,12 +70,14 @@ MAX_PROPOSALS = 10
 REPLY_TOKENS = 700      # kept free for the answer and its suggestions
 CHARS_PER_TOKEN = 2.9   # measured 2.9 to 3.5 on real questions with qwen2.5; kept low to be safe
 RULES_CHARS_PER_TOKEN = 3.7  # the rules are plain English: measured 3.9
-# How much the model reads at once, in tokens, unless config.json's num_ctx says otherwise. 2.8.0
-# and 2.8.1 read 8,192: on a 12 GB card with Windows on it that no longer fits, the driver quietly
-# moves part of the model to ordinary memory (Ollama still says 100% on the card) and answers took
-# 11 to 17 seconds instead of 2 to 5. Two slow answers in a row move to the next size, which is
-# remembered.
+# How much the model reads at once, in tokens, unless config.json's num_ctx says otherwise. At
+# 8,192 (2.8.0 and 2.8.1) a 12 GB card has little to spare: the same question took 16.4 seconds and,
+# half an hour later, 2.7, most likely as something else on the PC used the card and part of the
+# model was moved to ordinary memory (Ollama still says 100% on the card). 5,120 leaves 0.6 GB more.
+# Two slow answers in a row move to the next size.
 SIZES = (5120, 4096)
+# 2.8.3: and back again after this long without a question, as what was using the card may be gone.
+TRY_AGAIN = 20 * 60
 SLOW_READ, SLOW_WRITE = 450, 12   # tokens a second; a card that holds the model does 1,000 and 30
 
 # The reply shape Ollama is told to produce (structured outputs).
@@ -220,7 +222,7 @@ def context_size(cfg: dict) -> int:
         chosen = 0
     if chosen > 0:
         return max(2048, min(131072, chosen))
-    return cfg["size_found"] if cfg.get("size_found") in SIZES else SIZES[0]
+    return cfg["_size_now"] if cfg.get("_size_now") in SIZES else SIZES[0]
 
 
 def room_for(cfg: dict, rules: str) -> int:
@@ -439,7 +441,7 @@ class Bridge:
         return room_for(self.cfg, self.rules)
 
     def keep_up(self) -> None:
-        """After an answer: two slow ones in a row, and the model reads less at once from now on."""
+        """After an answer: two slow ones in a row, and the model reads less at once for a while."""
         s = self.ollama.speed
         slow = bool(s) and ((self.ollama.prompt_tokens or 0) >= 500 and (s["read"] or SLOW_READ) < SLOW_READ
                             or (s["written"] or 0) >= 12 and (s["write"] or SLOW_WRITE) < SLOW_WRITE)
@@ -447,11 +449,13 @@ class Bridge:
         smaller = [n for n in SIZES if n < context_size(self.cfg)]
         if self.slow < 2 or self.cfg.get("num_ctx") or not smaller:
             return
-        self.slow, self.cfg["size_found"] = 0, smaller[0]
-        try:
-            save_config(self.cfg)
-        except OSError:
-            pass  # it is found again next time
+        self.slow, self.cfg["_size_now"] = 0, smaller[0]
+
+    def try_again(self) -> None:
+        """Before an answer: after a quiet spell, back to the full size."""
+        if self.cfg.get("_size_now") and time.monotonic() - self.last_question > TRY_AGAIN:
+            self.cfg.pop("_size_now")
+            self.slow = 0
 
     def _roll(self) -> dict:
         day = time.strftime("%Y-%m-%d")
@@ -468,6 +472,7 @@ class Bridge:
 
     def tick(self) -> None:
         """Re-check Ollama (every 15 s, off the tray's thread), and play a tone on a change."""
+        self.try_again()
         self.ollama_state = self.ollama.status()
         online = self.ollama_state == "ready"
         if self._was_online is not None and online != self._was_online and self.cfg.get("sounds"):
@@ -627,6 +632,7 @@ def make_handler(bridge: Bridge):
             asker = str(body.get("asker", "")).strip() if isinstance(body, dict) else ""
             bridge.asking = (asker.split() or [""])[0][:30]
             bridge.busy = True
+            bridge.try_again()
             bridge.busy_since = bridge.last_question = time.monotonic()
             bridge.notify()
             try:
