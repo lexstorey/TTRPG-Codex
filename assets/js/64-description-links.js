@@ -42,5 +42,5 @@ const CodexMentions={
 (() => {
  const previous=Utils.codexBacklinksFor;
  Utils.codexBacklinksFor=function(type,id){const ref={type,id:String(id)};if(!CodexMentions.visible(ref))return [];const rows=new Map(previous(type,id).map(row=>[CodexMentions.key(row),row]));for(const entry of CodexMentions.categories(ref).filter(c=>c.key==='explicitBacklinks'))for(const row of entry.items)rows.set(CodexMentions.key(row),{...(rows.get(CodexMentions.key(row))||{}),...row});return [...rows.values()];};
- const profile=Components.playerCharacterCard;Components.playerCharacterCard=function(r,...args){const html=profile.call(this,r,...args);return r.notes?html.replace(/<\/article>(?![\s\S]*<\/article>)/,`<section class="npc-detail-notes">${Utils.codexNote(r.notes,{type:'player',id:r.id})}</section></article>`):html;};
+ const profile=Components.playerCharacterCard;Components.playerCharacterCard=function(r,...args){const html=profile.call(this,r,...args);return r.notes?html.replace(/<\/article>(?![\s\S]*<\/article>)/,`<section class="npc-detail-notes">${TidyNotes.noteHtml({type:'player',id:String(r.id)})}</section></article>`):html;};
 })();

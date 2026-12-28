@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v48.5**.
+Current version: **web-v48.6**.
 
 > **The live site is https://codex-plus.pages.dev** (Cloudflare Pages, deployed from
 > `main`). The old `the-shackles-campaign.pages.dev` no longer exists; nothing should
@@ -1964,6 +1964,20 @@ tag are one row `{pile}`; caps count `rows`. 08b: `Components.familyLink`, `Util
 `DesktopShell.after(fn)` in the same tick. **Anything added to the sidebar must register there, never wrap
 `DesktopShell.render`**: 113's own calls skip a wrapper, which is how the Ask row vanished for 460 ms on every
 click. `tools/v4805-check.py` (compares every animation frame).
+**v48.6 — tidy the notes** (`139-tidy-notes.js`, `assets/css/80-tidy-notes.css`, 137, 54, 08, 08b, 64, 129; boards Tidy
+and Notes). `TidyNotes`, plain rules and no AI. `read(ref, draft?)` splits a note into sentences (`split`; joined back they
+are the note, letter for letter), spots who each names and what it says; `plan(reading, choice, own)` puts each on its
+tie and gives `{units, ties, gone, left}`. Neither writes. A unit is `said` (the tie has it) · `add` · `clash` · `near` · `long` ·
+`full` (the last four need a look at the tie: `ties[].need`), and is `free` (goes by default) only when it names no place or
+thing, one person or exact words, and the next sentence doesn't lean on it (`LEANS`). `move()` and `sweep()` write ties and
+note in one commit. `Ties.draft(fromKey, toKey, tie, fresh, into)` is the tie sheet handing a draft back instead of saving.
+Facts are dropped for a secret person (unless the note's owner is secret), a DM-only tie, a hidden link or no
+`canEdit`; `mayTidy` keeps players out of each other's profiles; the log never names a secret entry. "Leave it" is
+`codex-tidy-left` (localStorage, a hash of the note). **A sheet prints a person's note with `TidyNotes.noteHtml(ref)`** (`[data-note-of]`,
+repainted on `Render.all` and Back), never `Utils.codexNote` directly. `names()` is cached until `invalidateDerivedCaches`
+or `Render.all`. The notes box is dressed through `CodexRich.attach` (`BOXES`); Save and make ties clicks the form's own Save
+and opens the step view when `Modal.close` runs. 54 indexes `ties` (the viewer's `Ties.list()`). **To add a word the reader knows, add
+it to `ROLES` or `VERBS` and a line to the check's `TABLE`.** `tools/v4806-check.py [reader|move|list|secrets|sheet|editor|search|360|390|1280]`.
 **The test campaign** (2026-12-27; version 3 2026-12-28): `tools/fixtures/ask-test-campaign.json`, made
 up, built and proved by `tools/ask-test-campaign.py` (restored as a new campaign on the live site;
 SETUP.md lists what to ask, in seven groups). Relationships are added through
@@ -1987,7 +2001,7 @@ canvas runtime to render). `shell` (pass A: campaign bar, strips, bottom
 bar, Menu, desktop rail, 11), `settings` (B and C: gates, Settings, new
 campaigns, 17), `ship` (D, 9), `calendar` (E, with Crafting, 7), `holdings`
 (F, 6), `table` (G and H, with the DM Screen, 8), `shared` (J, pop-ups, 9)
-and `icons` (I, 7). `council` (v46.6, 6 boards; board 1 chosen) `maps-screen` (the Maps screen redesign, source only), `ties` (v48.0–v48.3, source only; Tidy and Notes aren't built, and Ask predates direct changes; canvas https://claude.ai/artifact/8DE5TPnCvPzhfwVuLh5ydX) and `ship-battle` (v46.22: the battle stages, Fleet and Loadout, source only; canvas https://claude.ai/artifact/DUZoUyCw6HEy6bF3UnKY1g) came after. The snapshots freeze moving parts (the next-game
+and `icons` (I, 7). `council` (v46.6, 6 boards; board 1 chosen) `maps-screen` (the Maps screen redesign, source only), `ties` (v48.0–v48.6, source only; Ask predates direct changes; canvas https://claude.ai/artifact/8DE5TPnCvPzhfwVuLh5ydX) and `ship-battle` (v46.22: the battle stages, Fleet and Loadout, source only; canvas https://claude.ai/artifact/DUZoUyCw6HEy6bF3UnKY1g) came after. The snapshots freeze moving parts (the next-game
 countdown). To change a design, change the canvas, then re-render.
 
 **`design/codex-entries/`** — 17 boards. The shared skeleton (`Main`), then one
