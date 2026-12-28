@@ -1885,8 +1885,10 @@ from `sparkle.ico`); sizes and `wraplength` scale by `winfo_fpixels('1i') / 96`.
 scrolling Canvas page with a fixed `self.foot` (version and updates rows); `refresh` keeps the
 scroll place. The installer ships `sparkle.ico` for the shortcut (Windows caches the old book of
 the 2.0 exe). `--window-test` (CI) checks scaling and the picture. The window can be drawn here
-with `/usr/bin/python3.12` (it has Tk) under `xvfb-run`. **Trap:** the repository is private, so
-the updater's unauthenticated releases call gets 404; updates need the releases somewhere public.
+with `/usr/bin/python3.12` (it has Tk) under `xvfb-run`. The repository was private and the updater's unsigned-in call got 404; Alex made it public on
+2026-12-28. **Keep nothing private in the repo**: it is public now, history included.
+**Bridge 2.6.3:** `rules.txt` asks for normal capitals ("lower-case sentence style" made the model
+write whole answers in lower case).
 **The test campaign** (2026-12-27): `tools/fixtures/ask-test-campaign.json`, made up, built and proved
 by `tools/ask-test-campaign.py` (restored as a new campaign on the live site; SETUP.md lists what to ask).
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still
