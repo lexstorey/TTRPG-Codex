@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v47.7**.
+Current version: **web-v47.8**.
 
 > **The live site is https://codex-plus.pages.dev** (Cloudflare Pages, deployed from
 > `main`). The old `the-shackles-campaign.pages.dev` no longer exists; nothing should
@@ -1889,6 +1889,16 @@ with `/usr/bin/python3.12` (it has Tk) under `xvfb-run`. The repository was priv
 2026-12-28. **Keep nothing private in the repo**: it is public now, history included.
 **Bridge 2.6.3:** `rules.txt` asks for normal capitals ("lower-case sentence style" made the model
 write whole answers in lower case).
+**v47.8 — the Ask box finds more** (133, 134; Alex's first test round). `AskContext.gather`
+now sends, after linked entries and their connections: a linked player's items; then every entry
+whose Status, Outcome or Attitude matches a state word in the question (133's `STATES`: died/dead →
+Dead, fail → Failed, missing, open/active → Active+Lead, done, enemies, friends; "who" narrows to
+people, "quests" to quests); then the word search. A player entry has `Carries`; an item's `Held
+by` is the character, not the roster id; `day` reads "Campaign day" (the model took day 18 for the
+18th of the month) and an event has `Time`. A `{type: 'today', id: 'today', 'Campaign day', Date}`
+entry is always last (linked entries stay first); 134 leaves it out of "Reading N entries" and its
+used chips. **Trap:** a state word must be specific: "still" sent every open quest for "Does Mira
+still trust us". `tools/v4708-check.py`.
 **The test campaign** (2026-12-27; version 2 2026-12-28): `tools/fixtures/ask-test-campaign.json`, made
 up, built and proved by `tools/ask-test-campaign.py` (restored as a new campaign on the live site;
 SETUP.md lists what to ask, in seven groups). Relationships are added through
