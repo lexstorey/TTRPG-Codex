@@ -1,12 +1,12 @@
 {
  "app": "ask-box-test",
  "kind": "backup",
- "version": "web-v47.6",
- "exportedAt": "2026-12-27T14:17:28.510Z",
+ "version": "web-v47.7",
+ "exportedAt": "2026-12-28T03:21:51.887Z",
  "data": {
   "meta": {
-   "version": "web-v47.6",
-   "updatedAt": "2026-12-27T14:17:28.287Z",
+   "version": "web-v47.7",
+   "updatedAt": "2026-12-28T03:21:51.853Z",
    "cloudUpdatedAt": ""
   },
   "settings": {
@@ -1661,7 +1661,7 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-27T14:17:28.510Z"
+    "updatedAt": "2026-12-28T03:21:48.364Z"
    },
    {
     "id": "ev-tide",
@@ -1674,7 +1674,46 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-27T14:17:28.510Z"
+    "updatedAt": "2026-12-28T03:21:48.364Z"
+   },
+   {
+    "id": "ev-storm",
+    "name": "The great storm",
+    "day": 3,
+    "hour": 22,
+    "completed": true,
+    "notes": "Sank the harbour bell and drowned Harlan Moss.",
+    "secret": false,
+    "visible": true,
+    "secretKnownBy": [],
+    "secretCreatedBy": "",
+    "updatedAt": "2026-12-28T03:21:48.364Z"
+   },
+   {
+    "id": "ev-audit",
+    "name": "Mirabel's audit is due",
+    "day": 17,
+    "hour": 12,
+    "completed": false,
+    "notes": "She reads the harbour ledger at the Tidehouse.",
+    "secret": false,
+    "visible": true,
+    "secretKnownBy": [],
+    "secretCreatedBy": "",
+    "updatedAt": "2026-12-28T03:21:48.364Z"
+   },
+   {
+    "id": "ev-choir",
+    "name": "The Choir meets",
+    "day": 15,
+    "hour": 0,
+    "completed": false,
+    "notes": "Midnight in the crypt.",
+    "secret": true,
+    "visible": false,
+    "secretKnownBy": [],
+    "secretCreatedBy": "alex",
+    "updatedAt": "2026-12-28T03:21:48.364Z"
    }
   ],
   "quests": [
@@ -1698,7 +1737,7 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-27T14:17:28.510Z"
+    "updatedAt": "2026-12-28T03:21:48.364Z"
    },
    {
     "id": "q-ledger",
@@ -1718,7 +1757,7 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-27T14:17:28.510Z"
+    "updatedAt": "2026-12-28T03:21:48.364Z"
    },
    {
     "id": "q-debts",
@@ -1738,7 +1777,105 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-27T14:17:28.510Z"
+    "updatedAt": "2026-12-28T03:21:48.364Z"
+   },
+   {
+    "id": "q-tam",
+    "title": "Find Old Tam",
+    "giver": "Kit Saltwind",
+    "giverRef": {
+     "type": "npc",
+     "id": "npc-kit"
+    },
+    "status": "Active",
+    "location": "Gull Rock",
+    "notes": "Kit begged the party to find the keeper. His pipe was on the stairs and the door was barred from inside.",
+    "createdDay": 11,
+    "completedDay": "",
+    "handoutIds": [
+     "ho-drawing"
+    ],
+    "secret": false,
+    "visible": true,
+    "secretKnownBy": [],
+    "secretCreatedBy": "",
+    "updatedAt": "2026-12-28T03:21:48.364Z"
+   },
+   {
+    "id": "q-charm",
+    "title": "Kit's lost charm",
+    "giver": "Kit Saltwind",
+    "giverRef": {
+     "type": "npc",
+     "id": "npc-kit"
+    },
+    "status": "Lead",
+    "location": "The Saltworks",
+    "notes": "A shell charm from her father, lost in the flooded salt pans.",
+    "createdDay": 11,
+    "completedDay": "",
+    "handoutIds": [],
+    "secret": false,
+    "visible": true,
+    "secretKnownBy": [],
+    "secretCreatedBy": "",
+    "updatedAt": "2026-12-28T03:21:48.364Z"
+   },
+   {
+    "id": "q-barge",
+    "title": "Escort the salt barge",
+    "giver": "Mira Saltwind",
+    "giverRef": {
+     "type": "npc",
+     "id": "npc-mira"
+    },
+    "status": "Failed",
+    "location": "Cinder Cove",
+    "notes": "The Red Tide took the barge on day 7. Mira blames the party.",
+    "createdDay": 5,
+    "completedDay": 7,
+    "handoutIds": [],
+    "secret": false,
+    "visible": true,
+    "secretKnownBy": [],
+    "secretCreatedBy": "",
+    "updatedAt": "2026-12-28T03:21:48.364Z"
+   },
+   {
+    "id": "q-audit",
+    "title": "The customs audit",
+    "giver": "Mirabel Crane",
+    "giverRef": {
+     "type": "npc",
+     "id": "npc-mirabel"
+    },
+    "status": "Active",
+    "location": "Saltmere",
+    "notes": "Mirabel wants proof the harbour ledger is honest before the spring tide.",
+    "createdDay": 11,
+    "completedDay": "",
+    "handoutIds": [],
+    "secret": false,
+    "visible": true,
+    "secretKnownBy": [],
+    "secretCreatedBy": "",
+    "updatedAt": "2026-12-28T03:21:48.364Z"
+   },
+   {
+    "id": "q-lens",
+    "title": "Mend the lighthouse lens",
+    "giver": "",
+    "status": "Lead",
+    "location": "Gull Rock",
+    "notes": "The great lens is cracked. Someone in Saltmere must know how to grind glass.",
+    "createdDay": 12,
+    "completedDay": "",
+    "handoutIds": [],
+    "secret": false,
+    "visible": true,
+    "secretKnownBy": [],
+    "secretCreatedBy": "",
+    "updatedAt": "2026-12-28T03:21:48.364Z"
    },
    {
     "id": "q-widow",
@@ -1754,7 +1891,7 @@
     "visible": false,
     "secretKnownBy": [],
     "secretCreatedBy": "alex",
-    "updatedAt": "2026-12-27T14:17:28.510Z"
+    "updatedAt": "2026-12-28T03:21:48.364Z"
    }
   ],
   "npcs": [
@@ -1778,9 +1915,20 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-27T14:17:28.510Z",
+    "updatedAt": "2026-12-28T03:21:48.589Z",
     "imagePath": "",
-    "imageUploadedFrom": ""
+    "imageUploadedFrom": "",
+    "codexRelations": [
+     {
+      "id": "relation-my6pntpp-xg4ei",
+      "kind": "parent",
+      "target": {
+       "type": "npc",
+       "id": "npc-kit"
+      },
+      "createdAt": "2026-12-28T03:21:48.589Z"
+     }
+    ]
    },
    {
     "id": "npc-brin",
@@ -1802,9 +1950,20 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-27T14:17:28.510Z",
+    "updatedAt": "2026-12-28T03:21:51.690Z",
     "imagePath": "",
-    "imageUploadedFrom": ""
+    "imageUploadedFrom": "",
+    "codexRelations": [
+     {
+      "id": "relation-my6pnw3u-q5o5s",
+      "kind": "unrequitedLove",
+      "target": {
+       "type": "npc",
+       "id": "npc-nell"
+      },
+      "createdAt": "2026-12-28T03:21:51.690Z"
+     }
+    ]
    },
    {
     "id": "npc-tam",
@@ -1826,9 +1985,20 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-27T14:17:28.510Z",
+    "updatedAt": "2026-12-28T03:21:48.783Z",
     "imagePath": "",
-    "imageUploadedFrom": ""
+    "imageUploadedFrom": "",
+    "codexRelations": [
+     {
+      "id": "relation-my6pntv3-x9u3u",
+      "kind": "mentor",
+      "target": {
+       "type": "npc",
+       "id": "npc-brin"
+      },
+      "createdAt": "2026-12-28T03:21:48.783Z"
+     }
+    ]
    },
    {
     "id": "npc-ysolde",
@@ -1852,7 +2022,7 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-27T14:17:28.510Z",
+    "updatedAt": "2026-12-28T03:21:48.968Z",
     "codexRelations": [
      {
       "id": "rel-1",
@@ -1861,7 +2031,16 @@
        "type": "npc",
        "id": "npc-mira"
       },
-      "createdAt": "2026-12-27T14:17:28.510Z"
+      "createdAt": "2026-12-28T03:21:48.364Z"
+     },
+     {
+      "id": "relation-my6pnu08-rtzrx",
+      "kind": "creditor",
+      "target": {
+       "type": "npc",
+       "id": "npc-pell"
+      },
+      "createdAt": "2026-12-28T03:21:48.968Z"
      }
     ],
     "imagePath": "",
@@ -1887,7 +2066,7 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-27T14:17:28.510Z",
+    "updatedAt": "2026-12-28T03:21:48.364Z",
     "imagePath": "",
     "imageUploadedFrom": ""
    },
@@ -1911,9 +2090,29 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-27T14:17:28.510Z",
+    "updatedAt": "2026-12-28T03:21:51.491Z",
     "imagePath": "",
-    "imageUploadedFrom": ""
+    "imageUploadedFrom": "",
+    "codexRelations": [
+     {
+      "id": "relation-my6pnvsv-jn7oj",
+      "kind": "parent",
+      "target": {
+       "type": "npc",
+       "id": "npc-kit"
+      },
+      "createdAt": "2026-12-28T03:21:51.295Z"
+     },
+     {
+      "id": "relation-my6pnvyb-br34a",
+      "kind": "spouse",
+      "target": {
+       "type": "npc",
+       "id": "npc-mira"
+      },
+      "createdAt": "2026-12-28T03:21:51.491Z"
+     }
+    ]
    },
    {
     "id": "npc-widow",
@@ -1935,7 +2134,197 @@
     "visible": false,
     "secretKnownBy": [],
     "secretCreatedBy": "alex",
-    "updatedAt": "2026-12-27T14:17:28.510Z",
+    "updatedAt": "2026-12-28T03:21:48.364Z",
+    "imagePath": "",
+    "imageUploadedFrom": ""
+   },
+   {
+    "id": "npc-kit",
+    "name": "Kit Saltwind",
+    "attitude": "Friendly",
+    "status": "Alive",
+    "location": "Saltmere",
+    "job": "Harbour runner",
+    "race": "Human",
+    "notes": "Twelve years old, quick and nosy. Says she saw a green light under Gull Rock the night Old Tam vanished.",
+    "imageUrl": "",
+    "council": false,
+    "councilAllegiance": "undecided",
+    "pirateLord": false,
+    "photos": [],
+    "primaryPhotoId": "",
+    "aliases": [],
+    "secret": false,
+    "visible": true,
+    "secretKnownBy": [],
+    "secretCreatedBy": "",
+    "updatedAt": "2026-12-28T03:21:48.364Z",
+    "imagePath": "",
+    "imageUploadedFrom": ""
+   },
+   {
+    "id": "npc-nell",
+    "name": "Nell Brightwater",
+    "attitude": "Helpful",
+    "status": "Alive",
+    "location": "The Brass Lantern",
+    "job": "Tavern keeper",
+    "race": "Human",
+    "notes": "Runs the Brass Lantern. Hears every rumour on the pier and lets Pell use her back room.",
+    "imageUrl": "",
+    "council": false,
+    "councilAllegiance": "undecided",
+    "pirateLord": false,
+    "photos": [],
+    "primaryPhotoId": "",
+    "aliases": [],
+    "secret": false,
+    "visible": true,
+    "secretKnownBy": [],
+    "secretCreatedBy": "",
+    "updatedAt": "2026-12-28T03:21:49.154Z",
+    "imagePath": "",
+    "imageUploadedFrom": "",
+    "codexRelations": [
+     {
+      "id": "relation-my6pnu5f-03ggf",
+      "kind": "friend",
+      "target": {
+       "type": "npc",
+       "id": "npc-pell"
+      },
+      "createdAt": "2026-12-28T03:21:49.154Z"
+     }
+    ]
+   },
+   {
+    "id": "npc-oswin",
+    "name": "Father Oswin",
+    "attitude": "Indifferent",
+    "status": "Alive",
+    "location": "The Tidehouse",
+    "job": "Priest of the Tide Mother",
+    "race": "Human",
+    "notes": "Blesses the boats each dawn. Has been sleeping badly since the storm.",
+    "imageUrl": "",
+    "council": false,
+    "councilAllegiance": "undecided",
+    "pirateLord": false,
+    "photos": [],
+    "primaryPhotoId": "",
+    "aliases": [],
+    "secret": false,
+    "visible": true,
+    "secretKnownBy": [],
+    "secretCreatedBy": "",
+    "updatedAt": "2026-12-28T03:21:48.364Z",
+    "imagePath": "",
+    "imageUploadedFrom": ""
+   },
+   {
+    "id": "npc-corvin",
+    "name": "Corvin Ashe",
+    "attitude": "Suspicious",
+    "status": "Alive",
+    "location": "Cinder Cove",
+    "job": "First mate",
+    "race": "Elf",
+    "notes": "Ysolde's first mate. Polite, careful, and never seen to drink.",
+    "imageUrl": "",
+    "council": false,
+    "councilAllegiance": "undecided",
+    "pirateLord": false,
+    "photos": [],
+    "primaryPhotoId": "",
+    "aliases": [],
+    "secret": false,
+    "visible": true,
+    "secretKnownBy": [],
+    "secretCreatedBy": "",
+    "updatedAt": "2026-12-28T03:21:49.341Z",
+    "imagePath": "",
+    "imageUploadedFrom": "",
+    "codexRelations": [
+     {
+      "id": "relation-my6pnual-3xobo",
+      "kind": "crewmate",
+      "target": {
+       "type": "npc",
+       "id": "npc-tamsin"
+      },
+      "createdAt": "2026-12-28T03:21:49.341Z"
+     }
+    ]
+   },
+   {
+    "id": "npc-tamsin",
+    "name": "Tamsin Reed",
+    "attitude": "Indifferent",
+    "status": "Alive",
+    "location": "Cinder Cove",
+    "job": "Smuggler",
+    "race": "Human",
+    "notes": "Runs salt and brandy for the Red Tide. Not to be confused with Old Tam.",
+    "imageUrl": "",
+    "council": false,
+    "councilAllegiance": "undecided",
+    "pirateLord": false,
+    "photos": [],
+    "primaryPhotoId": "",
+    "aliases": [],
+    "secret": false,
+    "visible": true,
+    "secretKnownBy": [],
+    "secretCreatedBy": "",
+    "updatedAt": "2026-12-28T03:21:48.364Z",
+    "imagePath": "",
+    "imageUploadedFrom": ""
+   },
+   {
+    "id": "npc-mirabel",
+    "name": "Mirabel Crane",
+    "attitude": "Unknown",
+    "status": "Alive",
+    "location": "Saltmere",
+    "job": "Customs officer",
+    "race": "Human",
+    "notes": "Arrived from the capital on day 11 to audit the harbour ledger.",
+    "imageUrl": "",
+    "council": false,
+    "councilAllegiance": "undecided",
+    "pirateLord": false,
+    "photos": [],
+    "primaryPhotoId": "",
+    "aliases": [],
+    "secret": false,
+    "visible": true,
+    "secretKnownBy": [],
+    "secretCreatedBy": "",
+    "updatedAt": "2026-12-28T03:21:48.364Z",
+    "imagePath": "",
+    "imageUploadedFrom": ""
+   },
+   {
+    "id": "npc-drowned",
+    "name": "The Drowned Choir's cantor",
+    "attitude": "Enemy",
+    "status": "Alive",
+    "location": "The Tidehouse",
+    "job": "Cult leader",
+    "race": "Human",
+    "notes": "Leads the Drowned Choir from the crypt under the Tidehouse.",
+    "imageUrl": "",
+    "council": false,
+    "councilAllegiance": "undecided",
+    "pirateLord": false,
+    "photos": [],
+    "primaryPhotoId": "",
+    "aliases": [],
+    "secret": true,
+    "visible": false,
+    "secretKnownBy": [],
+    "secretCreatedBy": "alex",
+    "updatedAt": "2026-12-28T03:21:48.364Z",
     "imagePath": "",
     "imageUploadedFrom": ""
    }
@@ -1962,8 +2351,71 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-27T14:17:28.510Z",
-    "flagImageUploadedFrom": ""
+    "updatedAt": "2026-12-28T03:21:50.710Z",
+    "flagImageUploadedFrom": "",
+    "codexRelations": [
+     {
+      "id": "relation-my6pnv73-x538o",
+      "kind": "crew",
+      "target": {
+       "type": "npc",
+       "id": "npc-corvin"
+      },
+      "createdAt": "2026-12-28T03:21:50.511Z"
+     },
+     {
+      "id": "relation-my6pnvcm-5fvy3",
+      "kind": "crew",
+      "target": {
+       "type": "npc",
+       "id": "npc-tamsin"
+      },
+      "createdAt": "2026-12-28T03:21:50.710Z"
+     }
+    ]
+   },
+   {
+    "id": "ship-gull",
+    "name": "The Patient Gull",
+    "status": "Active",
+    "relation": "Friendly",
+    "captainNpcId": "npc-brin",
+    "captainPlayerId": "",
+    "commodoreNpcId": "",
+    "commodorePlayerId": "",
+    "squibbedIntoShipId": "",
+    "homePort": "Saltmere",
+    "notes": "Brin's fishing boat, which the party paid off. Smells of tar and mackerel.",
+    "imageUrl": "",
+    "imagePath": "",
+    "flagImageUrl": "",
+    "flagImagePath": "",
+    "secret": false,
+    "visible": true,
+    "secretKnownBy": [],
+    "secretCreatedBy": "",
+    "updatedAt": "2026-12-28T03:21:51.100Z",
+    "flagImageUploadedFrom": "",
+    "codexRelations": [
+     {
+      "id": "relation-my6pnvi1-3owab",
+      "kind": "crew",
+      "target": {
+       "type": "npc",
+       "id": "npc-kit"
+      },
+      "createdAt": "2026-12-28T03:21:50.905Z"
+     },
+     {
+      "id": "relation-my6pnvng-qruqh",
+      "kind": "passenger",
+      "target": {
+       "type": "player",
+       "id": "dee"
+      },
+      "createdAt": "2026-12-28T03:21:51.100Z"
+     }
+    ]
    }
   ],
   "pcs": [
@@ -1980,7 +2432,18 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-27T14:17:28.510Z"
+    "updatedAt": "2026-12-28T03:21:50.317Z",
+    "codexRelations": [
+     {
+      "id": "relation-my6pnv1p-7je16",
+      "kind": "bestFriend",
+      "target": {
+       "type": "player",
+       "id": "bea"
+      },
+      "createdAt": "2026-12-28T03:21:50.317Z"
+     }
+    ]
    }
   ],
   "fleet": [],
@@ -1996,7 +2459,20 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-27T14:17:28.510Z"
+    "updatedAt": "2026-12-28T03:21:48.364Z"
+   },
+   {
+    "id": "ho-drawing",
+    "name": "Kit's drawing of the lighthouse",
+    "notes": "A child's drawing: the lighthouse, a green glow under it, and a woman in grey.",
+    "imageUrl": "",
+    "imagePath": "",
+    "imageUploadedFrom": "",
+    "secret": false,
+    "visible": true,
+    "secretKnownBy": [],
+    "secretCreatedBy": "",
+    "updatedAt": "2026-12-28T03:21:48.364Z"
    }
   ],
   "orgs": [
@@ -2008,9 +2484,12 @@
     "location": "Saltmere",
     "notes": "Six tired volunteers who guard the piers.",
     "memberNpcIds": [
-     "npc-harlan"
+     "npc-harlan",
+     "npc-brin"
     ],
-    "memberPlayerIds": [],
+    "memberPlayerIds": [
+     "cal"
+    ],
     "memberShipIds": [],
     "imageUrl": "",
     "imagePath": "",
@@ -2019,7 +2498,7 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-27T14:17:28.510Z"
+    "updatedAt": "2026-12-28T03:21:48.364Z"
    },
    {
     "id": "org-redtide",
@@ -2030,7 +2509,10 @@
     "leaderNpcId": "npc-ysolde",
     "location": "Cinder Cove",
     "notes": "Smugglers who sail with Ysolde.",
-    "memberNpcIds": [],
+    "memberNpcIds": [
+     "npc-corvin",
+     "npc-tamsin"
+    ],
     "memberPlayerIds": [],
     "memberShipIds": [
      "ship-wager"
@@ -2042,7 +2524,29 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-27T14:17:28.510Z"
+    "updatedAt": "2026-12-28T03:21:48.364Z"
+   },
+   {
+    "id": "org-choir",
+    "name": "The Drowned Choir",
+    "aliases": [],
+    "leaderNpcId": "npc-drowned",
+    "location": "The Tidehouse",
+    "notes": "A cult of the Lord of Salt. Father Oswin and Corvin Ashe sing in it.",
+    "memberNpcIds": [
+     "npc-oswin",
+     "npc-corvin"
+    ],
+    "memberPlayerIds": [],
+    "memberShipIds": [],
+    "imageUrl": "",
+    "imagePath": "",
+    "imageUploadedFrom": "",
+    "secret": true,
+    "visible": false,
+    "secretKnownBy": [],
+    "secretCreatedBy": "alex",
+    "updatedAt": "2026-12-28T03:21:48.364Z"
    }
   ],
   "gods": [
@@ -2059,9 +2563,12 @@
     "favour": "Watchful",
     "notes": "The fishers of Saltmere pray to her before every launch.",
     "followerNpcIds": [
-     "npc-mira"
+     "npc-mira",
+     "npc-oswin"
     ],
-    "followerPlayerIds": [],
+    "followerPlayerIds": [
+     "bea"
+    ],
     "imageUrl": "",
     "imagePath": "",
     "imageUploadedFrom": "",
@@ -2071,7 +2578,7 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-27T14:17:28.510Z"
+    "updatedAt": "2026-12-28T03:21:48.364Z"
    },
    {
     "id": "god-salt",
@@ -2093,7 +2600,7 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-27T14:17:28.510Z"
+    "updatedAt": "2026-12-28T03:21:48.364Z"
    }
   ],
   "territories": [],
@@ -2231,7 +2738,17 @@
     "price": 120,
     "qty": 1,
     "note": "Always points to the nearest drowned thing.",
-    "updatedAt": "2026-12-27T14:17:28.510Z"
+    "updatedAt": "2026-12-28T03:21:48.364Z"
+   },
+   {
+    "id": "loot-brandy",
+    "name": "Cask of Red Tide brandy",
+    "type": "Trade good",
+    "rarity": "Common",
+    "price": 40,
+    "qty": 3,
+    "note": "Taken from the smugglers' boat on day 8.",
+    "updatedAt": "2026-12-28T03:21:48.364Z"
    }
   ],
   "playerItems": [
@@ -2246,7 +2763,33 @@
     "note": "Found on the lighthouse stairs.",
     "consumable": false,
     "attunement": true,
-    "updatedAt": "2026-12-27T14:17:28.510Z"
+    "updatedAt": "2026-12-28T03:21:48.364Z"
+   },
+   {
+    "id": "pitem-spyglass",
+    "name": "Sorrel's spyglass",
+    "owner": "cal",
+    "type": "Gear",
+    "rarity": "Common",
+    "price": 25,
+    "qty": 1,
+    "note": "Scratched brass, a gift from Sorrel's mother.",
+    "consumable": false,
+    "attunement": false,
+    "updatedAt": "2026-12-28T03:21:48.364Z"
+   },
+   {
+    "id": "pitem-potion",
+    "name": "Potion of water breathing",
+    "owner": "dee",
+    "type": "Potion",
+    "rarity": "Uncommon",
+    "price": 180,
+    "qty": 2,
+    "note": "Bought from Nell for the bell dive.",
+    "consumable": true,
+    "attunement": false,
+    "updatedAt": "2026-12-28T03:21:48.364Z"
    }
   ],
   "roster": [
@@ -2283,7 +2826,27 @@
     "romanceLinks": [],
     "familySuggestionDismissals": [],
     "imageUploadedFrom": "",
-    "updatedAt": ""
+    "updatedAt": "2026-12-28T03:21:49.923Z",
+    "codexRelations": [
+     {
+      "id": "relation-my6pnug3-k2c0e",
+      "kind": "friend",
+      "target": {
+       "type": "npc",
+       "id": "npc-brin"
+      },
+      "createdAt": "2026-12-28T03:21:49.539Z"
+     },
+     {
+      "id": "relation-my6pnuqr-w65vd",
+      "kind": "crewmate",
+      "target": {
+       "type": "player",
+       "id": "cal"
+      },
+      "createdAt": "2026-12-28T03:21:49.923Z"
+     }
+    ]
    },
    {
     "id": "cal",
@@ -2300,7 +2863,46 @@
     "romanceLinks": [],
     "familySuggestionDismissals": [],
     "imageUploadedFrom": "",
-    "updatedAt": ""
+    "updatedAt": "2026-12-28T03:21:49.730Z",
+    "codexRelations": [
+     {
+      "id": "relation-my6pnule-ij60e",
+      "kind": "enemy",
+      "target": {
+       "type": "npc",
+       "id": "npc-ysolde"
+      },
+      "createdAt": "2026-12-28T03:21:49.730Z"
+     }
+    ]
+   },
+   {
+    "id": "dee",
+    "name": "Dee",
+    "character": "Juniper Fenn",
+    "aliases": [],
+    "role": "player",
+    "photos": [],
+    "primaryPhotoId": "",
+    "imageUrl": "",
+    "imagePath": "",
+    "active": true,
+    "familyLinks": [],
+    "romanceLinks": [],
+    "familySuggestionDismissals": [],
+    "imageUploadedFrom": "",
+    "updatedAt": "2026-12-28T03:21:50.119Z",
+    "codexRelations": [
+     {
+      "id": "relation-my6pnuw7-feb7k",
+      "kind": "dating",
+      "target": {
+       "type": "npc",
+       "id": "npc-nell"
+      },
+      "createdAt": "2026-12-28T03:21:50.119Z"
+     }
+    ]
    }
   ],
   "sessions": [],
@@ -2327,7 +2929,7 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-27T14:17:28.510Z",
+    "updatedAt": "2026-12-28T03:21:48.364Z",
     "gallery": [],
     "pinned": false,
     "pinOnly": false
@@ -2345,7 +2947,7 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-27T14:17:28.510Z",
+    "updatedAt": "2026-12-28T03:21:48.364Z",
     "gallery": [],
     "pinned": false,
     "pinOnly": false
@@ -2363,7 +2965,7 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-27T14:17:28.510Z",
+    "updatedAt": "2026-12-28T03:21:48.364Z",
     "gallery": [],
     "pinned": false,
     "pinOnly": false
@@ -2381,7 +2983,43 @@
     "visible": true,
     "secretKnownBy": [],
     "secretCreatedBy": "",
-    "updatedAt": "2026-12-27T14:17:28.510Z",
+    "updatedAt": "2026-12-28T03:21:48.364Z",
+    "gallery": [],
+    "pinned": false,
+    "pinOnly": false
+   },
+   {
+    "id": "loc-tidehouse",
+    "name": "The Tidehouse",
+    "kind": "Other",
+    "region": "Saltmere",
+    "summary": "The Tide Mother's temple on the headland above the harbour.",
+    "notes": "Its bell tower is empty: the harbour bell was its bell.",
+    "imageUrl": "",
+    "imagePath": "",
+    "secret": false,
+    "visible": true,
+    "secretKnownBy": [],
+    "secretCreatedBy": "",
+    "updatedAt": "2026-12-28T03:21:48.364Z",
+    "gallery": [],
+    "pinned": false,
+    "pinOnly": false
+   },
+   {
+    "id": "loc-saltworks",
+    "name": "The Saltworks",
+    "kind": "Other",
+    "region": "Saltmere",
+    "summary": "Pans and sheds where Saltmere boils its salt.",
+    "notes": "Closed since the storm flooded the pans.",
+    "imageUrl": "",
+    "imagePath": "",
+    "secret": false,
+    "visible": true,
+    "secretKnownBy": [],
+    "secretCreatedBy": "",
+    "updatedAt": "2026-12-28T03:21:48.364Z",
     "gallery": [],
     "pinned": false,
     "pinOnly": false

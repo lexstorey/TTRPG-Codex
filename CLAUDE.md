@@ -1889,8 +1889,12 @@ with `/usr/bin/python3.12` (it has Tk) under `xvfb-run`. The repository was priv
 2026-12-28. **Keep nothing private in the repo**: it is public now, history included.
 **Bridge 2.6.3:** `rules.txt` asks for normal capitals ("lower-case sentence style" made the model
 write whole answers in lower case).
-**The test campaign** (2026-12-27): `tools/fixtures/ask-test-campaign.json`, made up, built and proved
-by `tools/ask-test-campaign.py` (restored as a new campaign on the live site; SETUP.md lists what to ask).
+**The test campaign** (2026-12-27; version 2 2026-12-28): `tools/fixtures/ask-test-campaign.json`, made
+up, built and proved by `tools/ask-test-campaign.py` (restored as a new campaign on the live site;
+SETUP.md lists what to ask, in seven groups). Relationships are added through
+`CodexRelations.change(source, role, target, 'add')`, read as "source <label> target" (Mira ·
+Parent of · Kit); the check reads every tie back as that sentence. **Known gap:** 133 sends a
+person's connections as names only, without the kind of tie.
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still
 built, but Alex no longer needs its link.
 
