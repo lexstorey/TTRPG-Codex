@@ -1,3 +1,32 @@
+# v48.11 — the Ask box: plain answers, and whole lists (Codex Bridge 2.8.1)
+
+Alex asked a question in The Shackles on a phone and got a long page about everything but the question, with
+** marks all through it.
+
+- **Why.** That phone still had v48.8, a few hours before v48.10 went live. The question was replayed with the
+  campaign's public entries: v48.8 sent more than 5,200 tokens and Ollama read 4,096, so the rules and the question
+  were cut off the front and the model summed up what was left. v48.10 sends under 3,700 for the same question.
+- **No marks.** Bold, headings and bullet dashes the model writes are taken out before the answer is shown, or
+  before a suggested note is. The log for Claude keeps the reply as it came.
+- **Whole lists.** The Ask box sends at most 20 entries, and a long campaign has more dead, more enemies and more
+  people at one place than that, so an answer could only name some. When a question asks for a list of more
+  than eight, every name that fits now goes as one line, with how many there are.
+- **Who a romance is with.** An entry said only "Romantic". It says who with now, and "romantic", "dating" and
+  "loves" find them.
+- **"Who hates Mira?"** no longer brings everyone hostile to the party along.
+- A question about ships sent people instead. "Sunk" and "captured" find ships now.
+- **Codex Bridge 2.8.1** puts the question last, after the entries, so it is the last thing the model reads, and
+  asks for one to three plain sentences on the question and nothing else.
+
+**To do:** open Codex Bridge on the PC, press Check for updates, then Install now. The foot of the window should
+say 2.8.1. Refresh Codex+ on every device. Everything but the last point works without the update.
+
+**Gate:** `tools/v4811-check.py` (the marks, a long made-up campaign, romances, the whole way round with a fake
+bridge) passes, and fails on v48.10; `bridge/test_bridge.py`, `v4700`–`v4708`, `v47001`, `v4801`, `v4805`, `v4807`,
+`v4808`, `v4809`, `v4810`, `v4411`, `v4600`, `v4632`, `globals-check`, `v4258`, `spacing-check` and `contrast-check`
+pass; `layout-check` reports the same as v48.10. The model itself can't be run in the checks, so how it words an
+answer is for the test campaign to prove.
+
 # v48.10 — the Ask box: capitals, and nothing cut off (Codex Bridge 2.8.0)
 
 From Alex's first seven test questions: six were right, one was wrong, and most came back in lower case.

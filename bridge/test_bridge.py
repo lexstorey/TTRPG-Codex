@@ -155,6 +155,10 @@ def main():
     check("the hidden rules go as the system message",
           sent.get("messages", [{}])[0].get("role") == "system" and "I don't know" in sent["messages"][0]["content"])
     check("the entries reach the model", "Mara Vell" in sent.get("messages", [{}, {}])[1].get("content", ""))
+    check("the question comes after the entries, last of all (2.8.1)",
+          sent["messages"][1]["content"].endswith('"question": "Where is Mara?"}'), sent["messages"][1]["content"][-60:])
+    check("the rules ask for the question answered, in plain sentences",
+          all(w in sent["messages"][0]["content"] for w in ("nothing else", "no headings, no bullet points, no ** marks", 'A "list" entry')))
     check("the model stays loaded 15 minutes between questions", sent.get("keep_alive") == "15m", sent.get("keep_alive"))
     check("without debug the reply carries no notes", "debug" not in body, list(body))
     check("the debug flag never reaches the model", '"debug"' not in sent.get("messages", [{}, {}])[1].get("content", ""))
@@ -201,12 +205,13 @@ def main():
     check("which leaves space for the rules and the answer",
           room / cb.CHARS_PER_TOKEN + len(bridge.rules) / 3.5 + cb.REPLY_TOKENS < 8192, room)
     long = [{"type": "npc", "id": "far", "name": "Far", "why": "linked", "notes": "x" * 3000}] + [
-        {"type": "npc", "id": f"m{i}", "name": f"Person {i}", "notes": "y" * 1500} for i in range(20)] + [{"type": "today", "id": "today", "name": "Today"}]
+        {"type": "npc", "id": f"m{i}", "name": f"Person {i}", "notes": "y" * 1500} for i in range(20)] + [
+        {"type": "list", "id": "people-status", "name": "Every person whose Status is Dead", "names": "Far; Near"}, {"type": "today", "id": "today", "name": "Today"}]
     code, body, _ = call(bridge_port, "POST", "/ask", {"question": "Who?", "asker": "Alex", "entries": long, "debug": True})
     text = FAKE["last"]["messages"][1]["content"]
     ids = [e["id"] for e in json.loads(text)["entries"]]
-    check("too many entries from an older page: the last go, never the linked one or today",
-          code == 200 and len(text) <= room and ids[:3] == ["far", "m0", "m1"] and ids[-1] == "today"
+    check("too many entries from an older page: the last go, never the linked one, a list or today",
+          code == 200 and len(text) <= room and ids[:3] == ["far", "m0", "m1"] and ids[-2:] == ["people-status", "today"]
           and body["debug"]["left_out"] == len(long) - len(ids) > 0, (len(text), room, ids))
     huge = [{"type": "npc", "id": "far", "name": "Far", "why": "linked", "notes": "x" * 30000}]
     check("nothing left to drop doesn't loop for ever", cb.fit({"question": "q", "asker": "", "entries": huge}, 1000)[1] == 0)

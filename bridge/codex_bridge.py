@@ -35,7 +35,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSION = "2.8.0"
+VERSION = "2.8.1"
 
 # The Codex+ site. Always allowed, whatever config.json says. OLD_SITES no longer exist and are
 # dropped from a saved list (2.4.0 allowed only the old address and refused the live site).
@@ -226,7 +226,7 @@ def fit(req: dict, room: int) -> tuple[str, int]:
         if len(text) <= room:
             return text, out
         i = next((k for k in range(len(entries) - 1, -1, -1)
-                  if entries[k].get("why") != "linked" and entries[k]["type"] != "today"), None)
+                  if entries[k].get("why") != "linked" and entries[k]["type"] not in ("today", "list")), None)
         if i is None:
             return text, out
         entries.pop(i)
@@ -305,7 +305,9 @@ def clean_request(body: dict) -> dict:
         if not (isinstance(e, dict) and isinstance(e.get("type"), str) and isinstance(e.get("id"), str)):
             raise BadRequest("each entry needs a type and an id")
     asker = body.get("asker", "")
-    return {"question": q.strip(), "asker": str(asker)[:60], "entries": entries, "debug": body.get("debug") is True}
+    # 2.8.1: the question comes last, so it is the last thing the model reads before it answers,
+    # and the last thing to go if anything is ever cut off the front.
+    return {"entries": entries, "asker": str(asker)[:60], "question": q.strip(), "debug": body.get("debug") is True}
 
 
 NEW_TYPES = ("quest", "npc")

@@ -44,7 +44,7 @@ ANSWERS = [
      "Nell keeps the Brass Lantern; the Red Tide Company wants it."),
     ("captain vane is hostile. mira’s rival is ysolde, and i don’t know why.", ["n:Captain Ysolde Vane", "n:Mira Saltwind"],
      "Captain Vane is hostile. Mira’s rival is Ysolde, and I don’t know why."),
-    ("two people have died:\n- harlan moss\n- rook ashby", ["n:Harlan Moss", "pc:Rook Ashby"], "Two people have died:\n- Harlan Moss\n- Rook Ashby"),
+    ("two people have died:\n- harlan moss\n- rook ashby", ["n:Harlan Moss", "pc:Rook Ashby"], "Two people have died:\n• Harlan Moss\n• Rook Ashby"),
     # Already right, or not a name: left alone.
     ("Nell Brightwater runs the Brass Lantern.", ["n:Nell Brightwater", "l:The Brass Lantern"], "Nell Brightwater runs the Brass Lantern."),
     ("The stone is covered in moss.", ["n:Harlan Moss"], "The stone is covered in moss."),
@@ -88,7 +88,7 @@ def words(b):
     r = pg.evaluate("""list => { const all = AskContext.safeView(); let lowered = 0, twice = 0, longer = 0;
       const texts = list.concat(all.map(e => e.notes || '').filter(Boolean));
       for (const t of texts) { const a = AskWords.tidy(t, all); if (a.length !== t.length) longer++;
-        for (let i = 0; i < t.length; i++) if (a[i] !== t[i] && a[i] !== t[i].toUpperCase()) lowered++;
+        for (let i = 0; i < t.length; i++) if (a[i] !== t[i] && a[i] !== t[i].toUpperCase() && a[i] !== '•') lowered++;
         if (AskWords.tidy(a, all) !== a) twice++; }
       return { n: texts.length, lowered, twice, longer, none: AskWords.tidy('mira left. then tam did.', []), odd: AskWords.tidy(null, null) }; }""", [a[0] for a in ANSWERS])
     check("words: letters are only ever raised, the length never changes, and twice is the same as once",

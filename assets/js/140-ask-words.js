@@ -5,7 +5,7 @@
    this device, whatever the model or the bridge's version does.
 
    AskWords.tidy(text, entries)      a capital at the start of each sentence, and names as the
-                                     entries write them
+                                     entries write them; the model's ** and # marks go (v48.11)
    AskWords.proposal(p, entries)     the same for the words of a suggested change
 
    - Names come only from the entries that were sent, so nothing new can appear here.
@@ -92,6 +92,11 @@ const AskWords = (() => {
     };
     (Array.isArray(entries) ? entries : []).forEach(e => {
       if (!e || typeof e !== 'object' || e.type === 'today') { if (e && e.Date) prose(e.Date); return; }
+      if (e.type === 'list') {   // v48.11
+        const who = /^people/.test(e.id);
+        str(e.names).split('; ').forEach(n => { n = n.replace(/ \((?:dead|missing|retired|with [^()]*)\)$/, ''); phrase(n, who); if (who) person(n); });
+        return;
+      }
       const names = [e.name, ...(Array.isArray(e.aliases) ? e.aliases : [])];
       names.forEach(n => { phrase(n, PEOPLE.has(e.type), SOLID.has(e.type)); if (PEOPLE.has(e.type)) person(n); });
       if (e.Character) person(e.Character);
@@ -119,8 +124,13 @@ const AskWords = (() => {
     return yes;
   }
 
+  // v48.11: the model's own marks for bold, headings and lists, which showed as they were.
+  const plain = text => text.replace(/\*\*|`+/g, '').replace(/(?<![\p{L}\p{N}_])__(?=\S)(.+?)__(?![\p{L}\p{N}_])/gu, '$1')
+    .replace(/(?<![\p{L}\p{N}*])\*(?=[^\s*])([^*\n]*[^\s*])\*(?![\p{L}\p{N}*])/gu, '$1')
+    .replace(/^[ \t]*#{1,6}[ \t]+/gm, '').replace(/^([ \t]*)[-*][ \t]+(?=\S)/gm, '$1• ').replace(/[ \t]+$/gm, '');
+
   function tidy(text, entries) {
-    let s = text == null ? '' : String(text);
+    let s = text == null ? '' : plain(String(text));
     if (!s.trim() || /\[\[codex:/.test(s)) return s;
     const { phrases, parts, seen } = learn(entries);
     const lowered = writtenLow(s);
