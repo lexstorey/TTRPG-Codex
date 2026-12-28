@@ -445,7 +445,7 @@ class Window:
             return
         self.L(f, u.message, "bold").pack(side="left")
         if u.state == "ready":
-            self.B(f, "Install now", lambda: u.install(), "primary").pack(side="right")
+            self.B(f, "Install now", lambda: u.install(show=True), "primary").pack(side="right")
         else:
             self.B(f, "Download", lambda: webbrowser.open(u.found["page"])).pack(side="right")
 
@@ -604,7 +604,7 @@ class Window:
                  "downloading": "Downloading the new version…", "failed": u.message}.get(u.state, u.message)
         self.L(f, words, "small", RED if u.state == "failed" else MUTED, wrap=300).pack(side="left")
         if u.state == "ready":
-            self.B(f, "Install now", lambda: u.install(), "primary").pack(side="right")
+            self.B(f, "Install now", lambda: u.install(show=True), "primary").pack(side="right")
         elif u.state == "newer":
             self.B(f, "Download", lambda: webbrowser.open(u.found["page"])).pack(side="right")
         else:

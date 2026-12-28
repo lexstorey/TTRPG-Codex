@@ -454,6 +454,17 @@ def more_checks(cb, home):
         Quiet.busy = True
         check("it never installs while someone is asking", u2.install() is False)
         Quiet.busy = False
+        ran, closed, real_popen = [], [], up.subprocess.Popen
+        up.subprocess.Popen = lambda args, **kw: ran.append((args, kw.get("env") or {}))
+        u2.quit = lambda: closed.append(True)
+        try:
+            by_itself, by_hand = u2.install(), u2.install(show=True)
+        finally:
+            up.subprocess.Popen = real_popen
+        check("the installer is started and this copy closes", by_itself and by_hand and len(ran) == len(closed) == 2 and ran[0][0][0] == str(u2.file), ran)
+        check("the new copy unpacks its own files, not this one's deleted folder",
+              all(env.get("PYINSTALLER_RESET_ENVIRONMENT") == "1" and env.get("PATH") == os.environ.get("PATH") for _, env in ran))
+        check("its window opens again only when the update was asked for there", ["/SHOW=1" in args for args, _ in ran] == [False, True], ran)
     finally:
         up.installed = real_installed
     u3 = up.Updater(Quiet(), "2.0.0", url=base + "/nothing-here")

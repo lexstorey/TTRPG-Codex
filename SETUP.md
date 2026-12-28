@@ -1,3 +1,17 @@
+# Bridge 2.8.4 — an update starts the new version by itself
+
+Every update ended in "Failed to load Python DLL", though the new version was installed and opened by hand.
+
+- **Why.** The bridge is one file that unpacks itself into a temporary folder when it starts. The old copy handed the
+  new one the name of its own folder, then deleted it as it closed, so the new copy looked for its files in a folder that
+  was gone. Now the new copy is told to unpack its own.
+- **It works from older copies too.** The installer does the same, so 2.8.3 updating itself to 2.8.4 is already right.
+- **Install now** opens the window again on the new version, from the update after this one. An update it makes on its
+  own still starts quietly in the tray.
+
+**Gate:** `bridge/test_bridge.py` all passed. The Windows build now installs the last release, lets it update itself
+to the new build and waits for the new copy to answer: without the fix it never did, with it it does.
+
 # v48.13 — the Ask box: who's who (Codex Bridge 2.8.3)
 
 From Alex's third round of test questions: twelve of fourteen were right.

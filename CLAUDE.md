@@ -2054,6 +2054,12 @@ smaller size is `_size_now`, in memory only, and goes back after `TRY_AGAIN` (20
 [parts|lists|us|secrets|room|phones]`; its `room` sizes were measured on v48.12: **measure before adding a field, guesses were wrong.**
 **Trap: no look-behind (`(?<!`, `(?<=`) in any pattern**: Safari before iOS 16.4 refuses the whole file, so 134 and 140 (v48.10 to v48.12)
 took the Ask box off older iPhones. Capture the character before instead (140's `BEFORE`); the check scans every file.
+**Bridge 2.8.4:** an update starts the new copy by itself. A PyInstaller one-file exe leaves its unpacked folder in the environment
+(`_PYI_*`), and another copy of the same exe that inherits it uses that folder, which was deleted by then: "Failed to load Python
+DLL" after every update. `installer_env()` (`bridge_update.py`) and the installer's `InitializeSetup` both set
+`PYINSTALLER_RESET_ENVIRONMENT=1`; the installer's is what reaches updates started by an older copy. **Anything the bridge starts
+that starts the bridge again needs it.** Install now passes `/SHOW=1` → `--show` (window open again). `bridge-exe.yml` has the last
+release update itself to the new build and fails unless the new copy answers; run by hand on another branch it publishes nothing.
 **The test campaign** (2026-12-27; version 3 2026-12-28): `tools/fixtures/ask-test-campaign.json`, made
 up, built and proved by `tools/ask-test-campaign.py` (restored as a new campaign on the live site;
 SETUP.md lists what to ask, in seven groups). Relationships are added through

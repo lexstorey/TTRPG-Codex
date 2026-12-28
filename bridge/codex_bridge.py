@@ -35,7 +35,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSION = "2.8.3"
+VERSION = "2.8.4"
 
 # The Codex+ site. Always allowed, whatever config.json says. OLD_SITES no longer exist and are
 # dropped from a saved list (2.4.0 allowed only the old address and refused the live site).
@@ -946,6 +946,7 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--port", type=int, help="override the port for this run")
     ap.add_argument("--self-test", action="store_true", help="check everything is bundled, then exit")
     ap.add_argument("--hidden", action="store_true", help="start in the tray without opening the window")
+    ap.add_argument("--show", action="store_true", help="open the window (after an update asked for there)")
     ap.add_argument("--window-test", action="store_true", help="open the window's frame, check its picture and scaling, then exit")
     args = ap.parse_args(argv)
     if args.window_test:
@@ -995,7 +996,7 @@ def main(argv: list[str] | None = None) -> None:
     # pystray runs in its own thread on Windows; Tk keeps the main thread.
     threading.Thread(target=icon.run, daemon=True).start()
     # Open the window on the first run, or when something needs fixing; otherwise stay in the tray.
-    win.run(start_shown=not args.hidden and not cfg.get("setup_done"))
+    win.run(start_shown=args.show or (not args.hidden and not cfg.get("setup_done")))
     try:
         icon.stop()
     except Exception:

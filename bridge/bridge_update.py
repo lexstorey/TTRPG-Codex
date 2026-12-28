@@ -108,8 +108,19 @@ def installed() -> bool:
     return (Path(sys.executable).parent / "install.ini").exists()
 
 
-def installer_args() -> list[str]:
-    return ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/RELAUNCH=1"]
+def installer_args(show: bool = False) -> list[str]:
+    """`show`: the new copy opens its window, for an update asked for in the window."""
+    return ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/RELAUNCH=1", *(["/SHOW=1"] if show else [])]
+
+
+def installer_env() -> dict:
+    """What the installer, and the new copy it starts, are handed (2.8.4).
+
+    PyInstaller leaves this copy's unpacked folder in the environment, and a copy of the same
+    exe that finds it there uses that folder instead of unpacking its own. Ours is deleted when
+    we close, so every new copy stopped with "Failed to load Python DLL".
+    """
+    return {**os.environ, "PYINSTALLER_RESET_ENVIRONMENT": "1"}
 
 
 class Updater:
@@ -170,14 +181,15 @@ class Updater:
         finally:
             self._lock.release()
 
-    def install(self) -> bool:
+    def install(self, show: bool = False) -> bool:
         """Start the silent installer and close this copy. False if there is nothing to run."""
         if self.state != "ready" or not self.file or not self.file.exists():
             return False
         if self.bridge.busy:
             return False
         flags = 0x08000000 if sys.platform == "win32" else 0  # CREATE_NO_WINDOW
-        subprocess.Popen([str(self.file), *installer_args()], creationflags=flags, close_fds=True)
+        subprocess.Popen([str(self.file), *installer_args(show)], creationflags=flags, close_fds=True,
+                         env=installer_env())
         if self.quit:
             self.quit()
         return True
