@@ -379,7 +379,7 @@ const Components = {
       media: (displaySrc && (typeof CharacterPhotos === 'undefined' || CharacterPhotos.photos(n).length <= 1))
         ? { src: displaySrc, alt: `${n.name || 'NPC'} portrait`, onclick: canZoom ? `Forms.npcImage('${n.id}')` : '' }
         : null,
-      body: Utils.codexNote((n.notes || '').trim() || 'No notes recorded.', { type:'npc', id:n.id, location:n.location }),
+      body: TidyNotes.noteHtml({ type:'npc', id:n.id }),   // v48.6: with "Tidy this note" when a tie could hold part of it
       sections: [
         // The album keeps its place under the portrait when there is one.
         // The album only earns its place when there is more than one photo;

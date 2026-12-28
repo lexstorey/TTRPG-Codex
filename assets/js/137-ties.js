@@ -344,9 +344,10 @@ const Ties = (() => {
   const copy = t => ({ ...t, tags: { ...(t.tags || {}) }, feel: { a: '', b: '', ...(t.feel || {}) } });
   // One word, feeling or line, from outside the sheet (Pending changes, CodexRelations.change).
   // { source, target, word | tag, line, feel }: "source is target's <word>", "source feels <feel> about target".
-  function plan({ source, target, word, tag, line = '', feel = '' }) {
+  // `on`: the tie to change, when it isn't the saved one (139 builds one up a sentence at a time).
+  function plan({ source, target, word, tag, line = '', feel = '', on = null }) {
     if (!isPerson(source) || !isPerson(target) || keyOf(source) === keyOf(target) || !recOf(source) || !recOf(target)) return null;
-    const t = copy(between(source, target) || blank(source, target));
+    const t = copy(on || between(source, target) || blank(source, target));
     const before = JSON.stringify([t.tags, t.feel, t.line]);
     const side = sideOf(t, source);
     let fresh = [];
@@ -652,8 +653,8 @@ const Ties = (() => {
         <input id="tieLine" class="tie-input" maxlength="${LINE_MAX}" value="${esc(d.tie.line)}" placeholder="What’s between them" autocomplete="off" data-k="line" oninput="Ties.line(this.value)" onfocus="Modal.keepFocusVisible(this)"></div>
       ${isDM() ? `<div class="tie-dm"><span id="tieDmLabel"><b>Only the DM sees this</b><small>Kept from players and the Ask box.</small></span><button type="button" role="switch" class="tie-switch" aria-checked="${d.tie.secret === true}" aria-labelledby="tieDmLabel" data-k="dm" onclick="Ties.secret()"><i aria-hidden="true"></i></button></div>` : ''}
       <p class="tie-err" role="alert"${d.error ? '' : ' hidden'}>${esc(d.error || '')}</p>
-      <button type="button" class="tie-save" data-k="save" onclick="Ties.save()">${d.isNew ? 'Save the tie' : 'Save'}</button>
-      ${d.isNew ? '' : `<button type="button" class="tie-drop" data-k="drop" onclick="Ties.remove()">Remove this tie</button>${d.tie.day ? `<p class="tie-sub is-mid">Since day ${esc(d.tie.day)}</p>` : ''}`}`;
+      <button type="button" class="tie-save" data-k="save" onclick="Ties.save()">${d.into ? 'Use this' : d.isNew ? 'Save the tie' : 'Save'}</button>
+      ${d.isNew || d.into ? '' : `<button type="button" class="tie-drop" data-k="drop" onclick="Ties.remove()">Remove this tie</button>${d.tie.day ? `<p class="tie-sub is-mid">Since day ${esc(d.tie.day)}</p>` : ''}`}`;
   }
   function tagsHtml(d) {
     const want = str(d.find).toLowerCase();
@@ -739,6 +740,14 @@ const Ties = (() => {
     if (!canEdit(from, to)) return App.toast('Only the DM and the two players can change that tie.');
     start(load({}, from, to));
   }
+  // A tie being worked out somewhere else (139): the same sheet, handed back instead of saved.
+  function draft(fromKey, toKey, tie, fresh, into) {
+    const d = load({ into }, refOf(fromKey), refOf(toKey));
+    d.tie = copy(tie);
+    d.fresh = [...fresh];
+    d.keep = words(d.tie, flip(d.side), d.fresh).map(w => w.key);
+    start(d);
+  }
   function add(type, id) {
     const from = { type, id: String(id) };
     if (!canSee(from)) return App.toast('That entry is not available.');
@@ -779,7 +788,7 @@ const Ties = (() => {
   }
   function openFeel(side) { const d = cur(); if (!d) return; d.open = d.open === side ? '' : side; paint(`feel-${side}`); }
   function feel(side, value) { const d = cur(); if (!d) return; d.tie.feel[side] = FEELINGS.includes(value) ? value : ''; d.open = ''; d.error = ''; Modal.markDirty(); paint(`feel-${side}`); }
-  function line(v) { const d = cur(); if (!d) return; d.tie.line = String(v || '').slice(0, LINE_MAX); const c = document.getElementById('tieCount'); if (c) c.textContent = `${str(d.tie.line).length} of ${LINE_MAX}`; Modal.markDirty(); }
+  function line(v) { const d = cur(); if (!d) return; d.tie.line = d.into ? String(v || '') : String(v || '').slice(0, LINE_MAX); const c = document.getElementById('tieCount'); if (c) c.textContent = `${str(d.tie.line).length} of ${LINE_MAX}`; Modal.markDirty(); }
   function secret() { const d = cur(); if (!d || !isDM()) return; d.tie.secret = d.tie.secret !== true; Modal.markDirty(); paint('dm'); }
   function findTag(v) { const d = cur(); if (!d) return; d.find = v; paint('find'); }
   function findWho(v) { const d = cur(); if (!d) return; d.find = v; paint('who'); }
@@ -810,6 +819,12 @@ const Ties = (() => {
     const d = cur(); if (!d?.tie || d.busy) return;
     if (isEmpty(d.tie)) { d.error = d.isNew ? 'Pick a tag, or say how they feel.' : 'Pick a tag, or say how they feel. To clear it, remove the tie.'; return paint('save'); }
     if (!canEdit(d.tie.a, d.tie.b)) return App.toast('That tie can’t be changed from here.');
+    if (d.into) {
+      if (str(d.tie.line).length > LINE_MAX) { d.error = `Shorten the line first: it has room for ${LINE_MAX} letters.`; return paint('line'); }
+      const { into, tie, fresh } = d;
+      leave();
+      return into(tie, fresh);
+    }
     d.busy = true;
     const t = d.tie, fresh = d.fresh, isNew = d.isNew;
     // Only the tag's place changed: the tie itself is left as it was.
@@ -907,7 +922,7 @@ const Ties = (() => {
     };
   }
 
-  return { GROUPS, STARTERS, OLD, LEGACY, FEELINGS, list, rows, forRef, between, words, says, feelings, sentences, resolve, makeTag, PLACES, placeOf, plan, apply, propose, suggestionHtml, openWords, write, absorb, forget,
+  return { GROUPS, STARTERS, OLD, LEGACY, FEELINGS, list, rows, forRef, between, words, says, feelings, sentences, resolve, makeTag, PLACES, placeOf, plan, apply, propose, suggestionHtml, openWords, write, absorb, forget, empty: blank,
     parts: { keyOf, refOf, sideOf, flip, unsaid, inLove, chip, goneWord, inBlock, soft, canSee, canEdit, FEEL_TONE },   // for the picture (138)
-    shortName, nameOf, isOpen, options, usedCustoms, facts, face, refresh, page, filter, edit, add, choose, show, back, toggle, openFeel, place, feel, line, secret, findTag, findWho, making, make, save, remove };
+    shortName, nameOf, isOpen, options, usedCustoms, facts, face, refresh, page, filter, edit, draft, add, choose, show, back, toggle, openFeel, place, feel, line, secret, findTag, findWho, making, make, save, remove };
 })();

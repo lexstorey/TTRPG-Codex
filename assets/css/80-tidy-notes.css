@@ -1,0 +1,71 @@
+/* 80-tidy-notes.css — v48.6, the notes tidy-up (139; the "Codex+ ties" canvas, boards Tidy and Notes).
+   Its sheet is 78's .tie-sheet; faces, chips, rows' text and buttons are the ties' own.
+   Weights follow the tokens: names and buttons --fw-emph, everything read --fw-body. */
+
+/* ---- on a person's sheet ---- */
+.tn-note:empty, .rs-body:has(> .tn-note:empty), .npc-detail-notes:has(> .tn-note:empty) { display: none; }
+#modal .tn-note .tn-link { display: block; margin: 2px 0 -10px; padding: 0; }
+
+/* ---- one note at a time ---- */
+.tn-who { display: flex; align-items: center; gap: 12px; }
+.tn-who > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.tn-who b { font-size: 17px; line-height: 22px; font-weight: var(--fw-emph); color: #231a10; overflow-wrap: anywhere; }
+.tn-who small { font-size: 13px; line-height: 18px; color: #5c4b33; }
+.tn-card { display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 1px solid #cdbd93; border-radius: 14px; background: #fbf5e4; }
+#modal .tn-card h4 { margin: 0; font-size: 14px; line-height: 18px; font-weight: var(--fw-body); color: #5c4b33; text-transform: none; letter-spacing: 0; }
+#modal .tn-text { margin: 0; font-size: 16px; line-height: 26px; font-weight: var(--fw-body); color: #231a10; overflow-wrap: anywhere; }
+.tn-none { color: #4a3b28; }
+.tn-bit { border-radius: 4px; text-decoration: underline dotted #8a6a22 1.5px; text-underline-offset: 4px; cursor: pointer; }
+.tn-bit.is-on { padding: 2px 0; background: #f0dcab; text-decoration: none; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.tn-bit:focus-visible { outline: 2px solid #7d5a10; outline-offset: 2px; }
+.tn-rows { display: flex; flex-direction: column; }
+.tn-card > .tn-rows { margin: -4px 0 -8px; }
+.tn-rows.is-box { border: 1px solid #cdbd93; border-radius: 12px; background: #fbf5e4; overflow: hidden; }
+#modal button.tn-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px !important; margin: 0; padding: 8px 0; border: 0; border-top: 1px solid #ddd0ab; border-radius: 0; background: none; box-shadow: none; color: #231a10; font: inherit; text-align: left; white-space: normal; cursor: pointer; }
+#modal .is-box button.tn-row { padding: 8px 12px; }
+#modal button.tn-row:first-child { border-top: 0; }
+#modal button.tn-row:focus-visible { outline: 2px solid #7d5a10; outline-offset: -3px; }
+.tn-row .tie-row-text { flex: 1 1 auto; }
+#modal .tie-row-text small.tn-need { color: var(--tie-warn-ink); }
+.tn-acts { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; }
+.tn-acts.is-one { grid-template-columns: minmax(0, 1fr); }
+#modal .tn-acts button { width: 100%; }
+#modal .tn-acts button.tie-save:disabled { background: #cbbd97; color: #4a3b28; cursor: default; }
+@media (max-width: 379px) { #modal .tn-acts button { padding: 0 8px; } }
+
+/* ---- everyone's ---- */
+.tn-list { gap: 22px; }
+.tn-group { display: flex; flex-direction: column; gap: 10px; }
+#modal .tn-group h4 { margin: 0; font-size: 16px; line-height: 22px; font-weight: var(--fw-head); color: #231a10; text-transform: none; letter-spacing: 0; }
+.ch-tidy { background: var(--chart-2); }
+.ch-tidy[hidden] { display: none; }
+
+/* ---- the notes box in an editor ---- */
+#modal.codex-editor .tn-hint { float: right; margin-left: 12px; font-size: 13px; line-height: 20px; font-weight: var(--fw-body); color: #5c4b33; }
+#modal.codex-editor .tn-hint.is-long { color: #6e4004; }
+#modal.codex-editor .codex-rich-field.is-long .codex-rich-text { border: 2px solid #b06a12; padding: 11px; }
+.tn-long { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; padding: 12px; border-radius: 12px; background: var(--tie-warn-bg); }
+.tn-long[hidden] { display: none; }
+#modal .tn-long p { margin: 0; font-size: 14px; line-height: 20px; font-weight: var(--fw-body); color: #4a2b03; overflow-wrap: anywhere; }
+.tn-long > div { display: flex; flex-wrap: wrap; gap: 8px; }
+#modal.codex-editor .tn-long button { flex: 0 1 auto; margin: 0; border-radius: 12px; box-shadow: none; font-weight: var(--fw-emph); white-space: nowrap; }
+
+/* ---- the message with Undo, in front of the sheet it's about ----
+   It sits under every dialog otherwise. At the top over one note, whose buttons are at the foot. */
+body:has(.modal-backdrop.active :is(.tn-step, .tn-list, .tn-note)) #toast.tst { z-index: 270; }
+@media (max-width: 899px) {
+  body:has(.modal-backdrop.active :is(.tn-list, .tn-note)) #toast.tst { bottom: calc(16px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 1239px) { body:has(.modal-backdrop.active .tn-step) #toast.tst { top: calc(8px + env(safe-area-inset-top)); bottom: auto; } }
+@media (min-width: 1240px) { body:has(.modal-backdrop.active .tn-step) #toast.tst { left: 12px; width: min(400px, calc(50vw - 336px)); } }   /* beside the dialog, over the sidebar's foot */
+
+/* 41 sizes everything in a record reader with !important; only this layer gets past it. */
+@layer editor-pilot {
+  #modal .tn-note .tn-link { font-size: 15px !important; }
+  #modal .tn-same { color: #665338 !important; }
+  /* 88 makes every button inside an editor quiet; these two answer a question. */
+  #modal.codex-editor .tn-hint { font-size: 13px !important; line-height: 20px !important; }
+  #modal.codex-editor .tn-long p { font-size: 14px !important; line-height: 20px !important; }
+  #modal.codex-editor .tn-long button { min-height: 44px !important; margin: 0 !important; padding: 0 14px !important; font-size: 15px !important; border: 1px solid #b06a12 !important; background: #fdf6e6 !important; color: #4a2b03 !important; text-decoration: none !important; }
+  #modal.codex-editor .tn-long button[data-tidy-keep] { border-color: transparent !important; background: none !important; }
+}
