@@ -7,8 +7,8 @@
         Good terms   <the person>   Bad terms
         Work and debts          The party
 
-   and "Also tied" for what says neither way: a line with no tag, or a word this table made up
-   under Friends and foes ("Killer" is not good terms, and the app can't know it's bad ones).
+   and "Also tied" for what says neither way: a line with no tag, or a word this table made that
+   goes under Something else, or was never asked (before v48.4 a new tag couldn't say good or bad).
    Only sides with someone in them are drawn.
 
    - Nothing is stored: it reads the ties, feelings and organisations 137 and 48 already have, and
