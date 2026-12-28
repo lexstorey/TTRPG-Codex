@@ -271,8 +271,8 @@ def more_checks(cb, home):
         check("the next start reads it back from the store", cfg["secret"] == "old-plain-secret")
         Path(home, "config.json").write_text(json.dumps({"allowed_origins": ["https://the-shackles-campaign.pages.dev", "http://localhost:8899"]}))
         cfg = cb.load_config()
-        check("a saved list of sites from 2.4.0 still lets in both site addresses, and keeps its own",
-              cfg["allowed_origins"] == ["https://codex-plus.pages.dev", "https://the-shackles-campaign.pages.dev", "http://localhost:8899"], cfg["allowed_origins"])
+        check("a saved list of sites from 2.4.0 gets the live site, drops the old one and keeps its own",
+              cfg["allowed_origins"] == ["https://codex-plus.pages.dev", "http://localhost:8899"], cfg["allowed_origins"])
     finally:
         bridge_secret.read, bridge_secret.write = real_read, real_write
 

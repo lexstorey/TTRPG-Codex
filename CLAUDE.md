@@ -8,8 +8,8 @@ deployed to Cloudflare Pages with Supabase behind it.
 Current version: **web-v47.6**.
 
 > **The live site is https://codex-plus.pages.dev** (Cloudflare Pages, deployed from
-> `main`). `the-shackles-campaign.pages.dev` is the old address; nothing should point
-> at it any more except the bridge, which allows both. Check what is deployed before
+> `main`). The old `the-shackles-campaign.pages.dev` no longer exists; nothing should
+> point at it. Check what is deployed before
 > assuming a release is live: `curl -s https://codex-plus.pages.dev/sw.js | grep VERSION`.
 
 ---
@@ -1855,8 +1855,9 @@ type's own save adds a record, and `Modal.close` forgets it. `changeable` sends 
 `relation:<role>` line (roles grouped by target types; ~1 KB an NPC). 134 accepts `relation:`
 proposals only to a sent entry and `id: 'new'` ones; bridge 2.4.0's `clean_reply` does the same.
 `tools/v4706-check.py` compares each approval with the same change made by hand.
-**Bridge 2.4.1:** `SITES` (both site addresses) is always in `allowed_origins`, whatever
-`config.json` saved; 2.4.0 allowed only the old address and refused the live site (CORS).
+**Bridge 2.4.2:** `SITES` (https://codex-plus.pages.dev) is always in `allowed_origins`,
+whatever `config.json` saved, and `OLD_SITES` are dropped from it; 2.4.0 allowed only the old,
+gone address and refused the live site (CORS).
 **The test campaign** (2026-12-27): `tools/fixtures/ask-test-campaign.json`, made up, built and proved
 by `tools/ask-test-campaign.py` (restored as a new campaign on the live site; SETUP.md lists what to ask).
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still

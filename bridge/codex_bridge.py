@@ -35,11 +35,12 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSION = "2.4.1"
+VERSION = "2.4.2"
 
-# The Codex+ site, at both of its addresses. Always allowed, whatever config.json says, so a
-# saved list from an older version still lets the site in (2.4.1: the site moved to codex-plus).
-SITES = ("https://codex-plus.pages.dev", "https://the-shackles-campaign.pages.dev")
+# The Codex+ site. Always allowed, whatever config.json says. OLD_SITES no longer exist and are
+# dropped from a saved list (2.4.0 allowed only the old address and refused the live site).
+SITES = ("https://codex-plus.pages.dev",)
+OLD_SITES = ("https://the-shackles-campaign.pages.dev",)
 
 DEFAULTS = {
     "port": 8765,
@@ -157,7 +158,7 @@ def load_config() -> dict:
             cfg.update(json.loads(path.read_text(encoding="utf-8")))
         except (OSError, ValueError):
             pass
-    extra = [o for o in cfg.get("allowed_origins") or [] if isinstance(o, str) and o not in SITES]
+    extra = [o for o in cfg.get("allowed_origins") or [] if isinstance(o, str) and o not in SITES and o not in OLD_SITES]
     cfg["allowed_origins"] = list(SITES) + extra
     in_file = cfg.get("secret") or ""
     stored = bridge_secret.read()

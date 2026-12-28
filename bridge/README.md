@@ -111,7 +111,7 @@ The first answer after the PC wakes takes 10–20 seconds while the model loads.
 |---|---|---|
 | `port` | `8765` | Must match the `tailscale funnel` command |
 | `model` | `qwen2.5:14b` | Any model `ollama list` shows, e.g. `llama3.1:8b` for speed |
-| `allowed_origins` | the Codex+ site | Extra sites allowed to ask; https://codex-plus.pages.dev (and its old address) are always allowed |
+| `allowed_origins` | the Codex+ site | Extra sites allowed to ask; https://codex-plus.pages.dev is always allowed |
 | `timeout_seconds` | `60` | Longest wait for one answer |
 | `keep_awake` | `true` | Stops Windows sleeping while the bridge runs (the screen still turns off) |
 | `auto_update` | `true` | Installs new versions by itself, only while nobody is asking |
