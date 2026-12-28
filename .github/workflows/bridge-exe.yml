@@ -83,7 +83,7 @@ jobs:
           '{"secret":"ci-secret","port":8765}' | Set-Content "$env:CODEX_BRIDGE_HOME\config.json"
           $p = Start-Process "$app\CodexBridge.exe" -ArgumentList '--no-tray' -PassThru
           Start-Sleep -Seconds 8
-          $h = @{ Authorization = 'Bearer ci-secret'; Origin = 'https://the-shackles-campaign.pages.dev' }
+          $h = @{ Authorization = 'Bearer ci-secret'; Origin = 'https://codex-plus.pages.dev' }
           $r = Invoke-RestMethod -Uri http://127.0.0.1:8765/health -Headers $h
           Stop-Process $p.Id
           if ($r.version -ne $env:BRIDGE_VERSION) { throw "the installed exe answered $($r.version)" }
