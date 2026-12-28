@@ -6,6 +6,7 @@
 #   - builds CodexBridge.exe and runs its --self-test;
 #   - builds CodexBridge-Setup.exe (Inno Setup), installs it silently, runs the installed
 #     copy's --self-test, starts it and asks /health;
+#   - installs the last release and lets it update itself to this build;
 #   - makes CodexBridge-Portable.zip and SHA256SUMS.txt;
 #   - publishes release bridge-v<VERSION> if it doesn't exist yet (the updater reads
 #     these), and refreshes the rolling "bridge" release the README links to.
@@ -102,6 +103,58 @@ jobs:
           Stop-Process $a.Id
           "One copy at a time: the second exited ($($b.ExitCode)), the first kept running"
 
+      # 2.8.4: every update ended in "Failed to load Python DLL" and the new copy never started,
+      # because nothing here had ever tried one. The last release updates itself to this build.
+      - name: Update the last release to this one
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          Get-Process CodexBridge -ErrorAction SilentlyContinue | Stop-Process -Force
+          $last = gh api "repos/$env:GITHUB_REPOSITORY/releases?per_page=30" --jq '[.[].tag_name | select(startswith("bridge-v"))][]' |
+            Where-Object { $_ -ne "bridge-v$env:BRIDGE_VERSION" } | Select-Object -First 1
+          if (-not $last) { throw "no earlier release to update from" }
+          $dir = "$env:RUNNER_TEMP\update"; New-Item -ItemType Directory -Force "$dir\old", "$dir\new" | Out-Null
+          gh release download $last -R $env:GITHUB_REPOSITORY -p CodexBridge-Setup.exe -D "$dir\old"
+          # A release list of our own, with this build in it as the newest.
+          Copy-Item bridge/release/CodexBridge-Setup.exe "$dir\new"
+          $sha = (Get-FileHash -Algorithm SHA256 "$dir\new\CodexBridge-Setup.exe").Hash.ToLower()
+          "$sha  CodexBridge-Setup.exe" | Set-Content -Encoding ascii "$dir\new\SHA256SUMS.txt"
+          $at = 'http://127.0.0.1:9009'
+          ConvertTo-Json -Depth 5 -InputObject @(@{ tag_name = 'bridge-v99.0.0'; draft = $false; prerelease = $false; assets = @(
+            @{ name = 'CodexBridge-Setup.exe'; browser_download_url = "$at/CodexBridge-Setup.exe" },
+            @{ name = 'SHA256SUMS.txt'; browser_download_url = "$at/SHA256SUMS.txt" }) }) | Set-Content -Encoding ascii "$dir\new\releases.json"
+          $web = Start-Process python -ArgumentList '-m', 'http.server', '9009', '--bind', '127.0.0.1', '--directory', "$dir\new" -PassThru -WindowStyle Hidden
+          $p = Start-Process "$dir\old\CodexBridge-Setup.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/RELAUNCH=0' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "$last would not install: $($p.ExitCode)" }
+          $env:CODEX_BRIDGE_HOME = "$env:RUNNER_TEMP\bridge-update"
+          $env:CODEX_BRIDGE_NO_CREDSTORE = '1'
+          $env:CODEX_BRIDGE_RELEASES = "$at/releases.json"
+          New-Item -ItemType Directory -Force $env:CODEX_BRIDGE_HOME | Out-Null
+          '{"secret":"ci-secret","port":8766,"setup_done":true}' | Set-Content "$env:CODEX_BRIDGE_HOME\config.json"
+          Start-Process "$env:LOCALAPPDATA\Programs\CodexBridge\CodexBridge.exe" -ArgumentList '--hidden'
+          $h = @{ Authorization = 'Bearer ci-secret'; Origin = 'https://codex-plus.pages.dev' }
+          $was = ''; $now = ''; $until = (Get-Date).AddSeconds(200)
+          $seen = ''
+          while ((Get-Date) -lt $until -and $now -ne $env:BRIDGE_VERSION) {
+            Start-Sleep -Seconds 2
+            $who = (Get-Process | Where-Object { $_.Name -like 'CodexBridge*' } | Sort-Object Id | ForEach-Object { "$($_.Name)#$($_.Id)[$($_.MainWindowTitle)]" }) -join ' '
+            if ($who -ne $seen) { "$(Get-Date -Format HH:mm:ss) $who"; $seen = $who }
+            try { $now = (Invoke-RestMethod -Uri http://127.0.0.1:8766/health -Headers $h -TimeoutSec 3).version } catch { $now = '' }
+            if ($now -and $now -ne $env:BRIDGE_VERSION) { $was = $now }
+          }
+          "$(Get-Date -Format HH:mm:ss) answered: '$was' then '$now'"
+          if ($now -ne $env:BRIDGE_VERSION) {
+            Get-ChildItem $env:TEMP -Filter 'Setup Log*' | Sort-Object LastWriteTime | Select-Object -Last 2 | ForEach-Object { "--- $($_.Name)"; Get-Content $_.FullName -Tail 60 }
+          }
+          Get-ChildItem $env:TEMP -Filter 'Setup Log*' | Sort-Object LastWriteTime | Select-Object -Last 1 | Get-Content | Select-String 'old copy'
+          $in = (Get-Content "$env:LOCALAPPDATA\Programs\CodexBridge\install.ini") -join ' '
+          Get-Process CodexBridge -ErrorAction SilentlyContinue | Stop-Process -Force
+          Stop-Process $web.Id
+          if ("bridge-v$was" -ne $last) { throw "$last never answered (it said '$was')" }
+          if ($now -ne $env:BRIDGE_VERSION) { throw "$last updated itself ($in) but the new copy never answered" }
+          "$last updated itself to $now and came back by itself"
+
       - name: Portable zip and checksums
         shell: pwsh
         run: |
@@ -114,7 +167,9 @@ jobs:
             Set-Content -Encoding ascii bridge/release/SHA256SUMS.txt
           Get-Content bridge/release/SHA256SUMS.txt
 
+      # Run by hand on another branch, it checks and publishes nothing.
       - name: Publish
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash

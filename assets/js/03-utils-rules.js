@@ -748,7 +748,8 @@ const Utils = {
     };
     (state.locations || []).forEach(loc => {
       const key = Utils.locationKey(loc.name);
-      if (key && !indexes.records.has(key)) indexes.records.set(key, loc);
+      const had = key && indexes.records.get(key);
+      if (key && (!had || (had.secret === true && loc.secret !== true))) indexes.records.set(key, loc);   // v48.14: an open one before a secret one of the same name
     });
     (state.npcs || []).forEach(row => add(indexes.npcs, row.location, row));
     (state.quests || []).forEach(row => add(indexes.quests, row.location, row));

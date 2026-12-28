@@ -103,6 +103,9 @@ const AskContext = (() => {
     if (re) s = s.replace(re, (_m, pre) => pre + SOMEONE);
     return s;
   }
+  // v48.14: the names scrub() would take out, as they were typed. For this device only (a place
+  // that isn't there and a secret one have to end up the same); never sent.
+  const hiddenIn = text => { const re = secretRe(); return re ? [...str(text).matchAll(re)].map(m => m[2]) : []; };
   const short = (text, n = LIMIT_NOTES) => {
     const s = scrub(text).replace(/\s+/g, ' ').trim();
     return s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s;
@@ -551,5 +554,5 @@ const AskContext = (() => {
     return { question: scrub(question).slice(0, 1000), entries };
   }
 
-  return { safeView, gather, fit, size, scrub, LIMIT_ENTRIES, LIMIT_BYTES, OLD_ROOM, _asNobody: asNobody };
+  return { safeView, gather, fit, size, scrub, hiddenIn, LIMIT_ENTRIES, LIMIT_BYTES, OLD_ROOM, _asNobody: asNobody };
 })();

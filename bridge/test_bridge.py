@@ -193,6 +193,16 @@ def main():
     check("a feeling needs its other person sent, and only text is kept as a line",
           got[1:2] == [{"type": "npc", "id": "n7", "field": "feels:Hostile", "value": "npc:n1"}] and len(got) == 3, got)
     check("a change that isn't a tie has no line", "line" not in (got[2:] or [{"line": 1}])[0], got[2:])
+    # 2.8.4: "Make Mira furious with us" (Alex's log, 2026-12-29): how someone feels about the party is their attitude.
+    party = lambda value, **more: {"type": "npc", "id": "n1", "field": "feels:Hostile", "value": value, **more}
+    FAKE["reply"] = json.dumps({"answer": "Suggested.", "used": [], "proposals": [
+        party("player", line="Over the storm.", why="You said so."), party("the party"), party("us"), party(""),
+        party("npc:n7"), party("npc:nobody"), {**party("player"), "type": "player", "id": "p1"}]})
+    code, body, _ = call(bridge_port, "POST", "/ask", {"question": "Make Mara furious with us", "asker": "Alex", "entries": two, "debug": True})
+    got = body.get("proposals", [])
+    check("how someone feels about us is offered as their attitude", got[:1] == [{"type": "npc", "id": "n1", "field": "attitude", "value": "Hostile", "why": "You said so."}]
+          and [p["field"] for p in got[1:4]] == ["attitude"] * 3, got)
+    check("how they feel about one person stays between the two, and nobody else is made up", got[4:] == [party("npc:n7")], got[4:])
     FAKE["reply"] = keep
 
     # 2c. room for the whole question (2.8.0): Ollama cuts the front off anything longer
@@ -291,7 +301,7 @@ def main():
     check("nobody is named once it's free", body.get("asking") == "" and body.get("busy") is False, body)
     check("health says how long an answer usually takes", isinstance(body.get("usual"), int), body)
     st = bridge.stats()
-    check("today counts answered questions and waits, not who asked", st["questions"] == 18 and st["waited"] == 1
+    check("today counts answered questions and waits, not who asked", st["questions"] == 19 and st["waited"] == 1
           and isinstance(st["usual"], int) and "Tamsin" not in json.dumps(bridge.today), st)
 
     # 5b. free before the answer goes out (2.8.0): the other way round, a question asked the moment
@@ -454,6 +464,17 @@ def more_checks(cb, home):
         Quiet.busy = True
         check("it never installs while someone is asking", u2.install() is False)
         Quiet.busy = False
+        ran, closed, real_popen = [], [], up.subprocess.Popen
+        up.subprocess.Popen = lambda args, **kw: ran.append((args, kw.get("env") or {}))
+        u2.quit = lambda: closed.append(True)
+        try:
+            by_itself, by_hand = u2.install(), u2.install(show=True)
+        finally:
+            up.subprocess.Popen = real_popen
+        check("the installer is started and this copy closes", by_itself and by_hand and len(ran) == len(closed) == 2 and ran[0][0][0] == str(u2.file), ran)
+        check("the new copy unpacks its own files, not this one's deleted folder",
+              all(env.get("PYINSTALLER_RESET_ENVIRONMENT") == "1" and env.get("PATH") == os.environ.get("PATH") for _, env in ran))
+        check("its window opens again only when the update was asked for there", ["/SHOW=1" in args for args, _ in ran] == [False, True], ran)
     finally:
         up.installed = real_installed
     u3 = up.Updater(Quiet(), "2.0.0", url=base + "/nothing-here")

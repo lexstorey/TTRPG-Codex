@@ -26,6 +26,7 @@ import argparse
 import hmac
 import json
 import os
+import re
 import secrets
 import sys
 import threading
@@ -35,7 +36,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSION = "2.8.3"
+VERSION = "2.8.4"
 
 # The Codex+ site. Always allowed, whatever config.json says. OLD_SITES no longer exist and are
 # dropped from a saved list (2.4.0 allowed only the old address and refused the live site).
@@ -348,6 +349,23 @@ class ModelReplyError(ValueError):
         self.raw, self.ms = raw, ms
 
 
+PARTY_WORDS = {"the", "player", "players", "pc", "pcs", "party", "us", "we", "our", "group", "everyone", "today"}
+
+
+def about_party(p: object) -> object:
+    """2.8.4: "Make Mira furious with us" came back as feels:Hostile about "player", nobody in
+    particular, and was dropped. How someone feels about the whole party is their attitude."""
+    if not (isinstance(p, dict) and str(p.get("type")) == "npc" and isinstance(p.get("field"), str)):
+        return p
+    kind, _, feeling = p["field"].partition(":")
+    if kind.strip().lower() != "feels" or not feeling.strip():
+        return p
+    if not set(re.findall(r"[a-z]+", str(p.get("value") or "").lower())) <= PARTY_WORDS:
+        return p
+    return {**{k: v for k, v in p.items() if k not in ("line", "other", "group")},
+            "field": "attitude", "value": feeling.strip()}
+
+
 def clean_reply(raw: str, entries: list, notes: list | None = None) -> dict:
     """Parse the model's JSON and keep only what refers to entries that were sent.
 
@@ -384,7 +402,7 @@ def clean_reply(raw: str, entries: list, notes: list | None = None) -> dict:
                 and str(item.get("type")) in NEW_TYPES and isinstance(item.get("fields"), dict))
 
     proposals = []
-    for p in data.get("proposals") or []:
+    for p in map(about_party, data.get("proposals") or []):
         if new_entry(p):
             fields = {str(k)[:30]: str(v)[:2000] for k, v in list(p["fields"].items())[:12]
                       if isinstance(v, (str, int, float)) and str(v).strip()}
@@ -946,6 +964,7 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--port", type=int, help="override the port for this run")
     ap.add_argument("--self-test", action="store_true", help="check everything is bundled, then exit")
     ap.add_argument("--hidden", action="store_true", help="start in the tray without opening the window")
+    ap.add_argument("--show", action="store_true", help="open the window (after an update asked for there)")
     ap.add_argument("--window-test", action="store_true", help="open the window's frame, check its picture and scaling, then exit")
     args = ap.parse_args(argv)
     if args.window_test:
@@ -995,7 +1014,7 @@ def main(argv: list[str] | None = None) -> None:
     # pystray runs in its own thread on Windows; Tk keeps the main thread.
     threading.Thread(target=icon.run, daemon=True).start()
     # Open the window on the first run, or when something needs fixing; otherwise stay in the tray.
-    win.run(start_shown=not args.hidden and not cfg.get("setup_done"))
+    win.run(start_shown=args.show or (not args.hidden and not cfg.get("setup_done")))
     try:
         icon.stop()
     except Exception:
