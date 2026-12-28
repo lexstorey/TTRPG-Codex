@@ -160,7 +160,12 @@ class Updater:
             self._set("ready", f"Version {found['tag'][8:]} is ready")
             return found
         except Exception as err:  # offline, GitHub busy, a bad file: try again later
-            self._set("failed", f"Couldn't check for updates ({str(err)[:80]})")
+            if getattr(err, "code", None) == 404:
+                # 2.6.2: GitHub answers 404 to anyone not signed in when the repository is private.
+                self._set("failed", "Couldn't see the new versions: the Codex+ repository on GitHub is private. "
+                                    "Install new versions by hand for now.")
+            else:
+                self._set("failed", f"Couldn't check for updates ({str(err)[:80]})")
             return None
         finally:
             self._lock.release()

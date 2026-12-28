@@ -35,7 +35,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSION = "2.6.1"
+VERSION = "2.6.2"
 
 # The Codex+ site. Always allowed, whatever config.json says. OLD_SITES no longer exist and are
 # dropped from a saved list (2.4.0 allowed only the old address and refused the live site).
@@ -798,6 +798,27 @@ def self_test() -> int:
 
 # ------------------------------------------------------------------ main ----
 
+def window_test() -> int:
+    """2.6.2, for CI on Windows: the window gets its picture (WM_SETICON) and the process says
+    it handles screen scaling. Exit codes: 0 fine, 6 not scaling-aware, 7 no picture, 8 Tk failed."""
+    import bridge_window
+    aware = bridge_window.dpi_aware()
+    try:
+        import tkinter as tk
+        root = tk.Tk()
+        root.title("Codex Bridge window test")
+        ok = bridge_window.native_icon(root, resource("sparkle.ico"))
+        got = bridge_window.icon_set(root)
+        root.destroy()
+    except Exception as err:
+        print(f"window test: Tk failed: {err}")
+        return 8
+    print(f"window test: scaling-aware {aware}, picture loaded {ok}, picture on the window {got}")
+    if not aware:
+        return 6
+    return 0 if ok and got else 7
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description="Codex+ bridge to Ollama")
     ap.add_argument("--no-tray", action="store_true", help="run without the tray icon or window")
@@ -805,7 +826,14 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--port", type=int, help="override the port for this run")
     ap.add_argument("--self-test", action="store_true", help="check everything is bundled, then exit")
     ap.add_argument("--hidden", action="store_true", help="start in the tray without opening the window")
+    ap.add_argument("--window-test", action="store_true", help="open the window's frame, check its picture and scaling, then exit")
     args = ap.parse_args(argv)
+    if args.window_test:
+        sys.exit(window_test())
+    if not args.self_test and not args.no_tray:
+        # 2.6.2: before the tray or the window makes any window, or Windows stretches them (the blur).
+        import bridge_window
+        bridge_window.dpi_aware()
 
     if args.self_test:
         sys.exit(self_test())

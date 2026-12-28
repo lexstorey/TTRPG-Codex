@@ -1,3 +1,22 @@
+# Bridge 2.6.2 — sharp text, a page that scrolls, its own picture
+
+- **Sharp text.** The bridge now tells Windows it draws for the screen's scaling
+  (`SetProcessDpiAwareness(1)`, before any window), so Windows no longer stretches a 100% picture
+  to 150%. The window size and text wrapping grow with the scaling.
+- **The page scrolls**; the version and updates rows stay fixed below it. 2.6.1's fix only moved
+  the cut: on a short window the backups card lost its line and buttons.
+- **Its own picture.** The first bridge exe was built with Codex+'s book (`favicon.ico`) and
+  Windows keeps a program's picture cached. The window's picture is now set by `WM_SETICON` from
+  `sparkle.ico`; the process has its own taskbar id (`CodexBridge.Bridge`); the installer copies
+  `sparkle.ico` and the Start menu shortcut uses it. Tk's `iconphoto` had never run: it was called
+  before `main` set the picture's path.
+- **Updates can't work while the repository is private**: GitHub answers 404 to anyone not signed
+  in. The window now says so. Install new versions by hand until that is decided.
+
+**Gate:** `bridge/test_bridge.py` all passed; the real window drawn under Xvfb at 96 and 144 dpi
+(scrolls, backups card whole, foot fixed); CI's new `--window-test` on the installed copy
+(scaling-aware, a picture on the window).
+
 # Bridge 2.6.1 — the updates row always shows
 
 - 2.5.0's updates row (Check for updates · Install now) was packed last, so a window too short
