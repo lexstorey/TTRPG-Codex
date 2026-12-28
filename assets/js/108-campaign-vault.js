@@ -86,6 +86,7 @@
    const row=await b.getRow(slug);
    if(row?.data?.__deleted)throw new Error('That campaign has already been deleted.');
    const now=new Date().toISOString(),by=App.displayName?.(state.settings.playerName)||state.settings.playerName||'';
+   await DmPassword.seal(row?.data?.roster); // v48.3: never a readable DM password in the copy
    const trash={kind:'trash',slug,entry,deletedAt:now,deletedBy:by,state:row?.data||null,keepDays:KEEP_DAYS};
    await b.putRow(TRASH+slug,trash);
    const check=await b.getRow(TRASH+slug);
@@ -128,6 +129,7 @@
    if(!t||t.kind!=='trash'||t.restored||t.purged||!t.state)throw new Error('There is no backup of that campaign to restore.');
    const live=(await b.getRow(slug))?.data;
    if(live&&!live.__deleted)throw new Error('A campaign with that short name is in use again, so the backup wasn’t restored.');
+   await DmPassword.seal(t.state.roster); // a copy made before v48.3
    await b.putRow(slug,t.state);
    const reg=await b.getRegistry();
    if(!reg.some(r=>r.slug===slug))await b.saveRegistry(reg.concat([t.entry||{slug,name:slug}]));

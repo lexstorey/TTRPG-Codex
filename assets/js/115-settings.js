@@ -249,7 +249,7 @@ const SettingsPages = (() => {
     return `<div class="st-sync" data-state="${s}"><span class="st-sync-dot" aria-hidden="true"></span><span class="st-row-text"><span class="st-row-title">${word}</span><span class="st-row-sub">${esc([line, ago && s !== 'local' ? `last save ${ago}` : ''].filter(Boolean).join(' · '))}</span></span>${ready ? '<button type="button" class="st-btn st-small" onclick="Store.pullCloud({ silent: false })">Pull the latest</button>' : ''}</div>
       <div class="st-card">${toggle('Bring in other people’s changes', 'When it’s safe, never in the middle of your typing', state.settings.autoPull !== false, 'SettingsPages.setAutoPull(!(this.getAttribute(\'aria-checked\') === \'true\'))')}</div>
       ${section('Backups', [
-        row('download', 'Download a backup', `A file with everything in ${esc(Campaign.displayName())}, pictures included`, 'Actions.exportBackup()'),
+        row('download', 'Download a backup', `A file with everything in ${esc(Campaign.displayName())}, pictures included, but not the DM password`, 'Actions.exportBackup()'),
         typeof Forms.importCampaign === 'function' && (isDM() || isDev()) ? row('upload', 'Import as a new campaign', 'Make a separate campaign from a backup; this one is unchanged', 'Forms.importCampaign()') : '',
         isDM() ? `<button type="button" class="st-row st-row-danger" onclick="Forms.importBackup()">${icon('undo-2')}<span class="st-row-text"><span class="st-row-title">Restore this campaign from a backup</span><span class="st-row-sub">DM only · replaces ${esc(Campaign.displayName())} for everyone</span></span>${chev}</button>` : ''
       ].join(''))}

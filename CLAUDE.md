@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v48.2**.
+Current version: **web-v48.3**.
 
 > **The live site is https://codex-plus.pages.dev** (Cloudflare Pages, deployed from
 > `main`). The old `the-shackles-campaign.pages.dev` no longer exists; nothing should
@@ -1933,6 +1933,21 @@ keeps it). `Components.questsGiven(ref)` is the sheets' "Quests given" (up to fo
 finished ones are always one line), `App.openQuestsGiven` its list, `Components.questList` the folded list that
 Quests at a place also uses. 137's `hiding` drops given quests from the hub (organisations too), and 16's full
 view files a finished quest under Archived. `Forms.questGiver` (61, 70) is unreached. `tools/v4802-check.py`.
+**v48.3 — the DM password is a hash** (13's `DmPassword`; 05, 09, 10, 108, 115, 116). The campaign row is readable
+with the public key, so the DM's roster entry holds `dmPasswordHash`, one string
+(`pbkdf2-sha256$600000$<salt>$<hash>$<set|moved>$<when>`, or `off$<when>` once removed). **Never write
+`dmPassword`, and never compare with it: use `DmPassword.matches(entry, typed)` (async, slow on purpose),
+`App.dmHasPassword(entry)` and `DmPassword.put(hash, label)`** (one commit, no Undo, because the snapshot would
+hold the old one). `App.secureDmPassword()` moves a readable value the first time the DM is in the seat, after the
+visit's first pull, and only once the new hash is proved to match. Rules, in `tidy`, `newest` and `cleanRow` (wraps
+on `Store.applyCloudRow`, `_mergeAndRetrySave`, `cloudPayload`, `mergeRecord`): beside a hash a readable value is
+dropped; a hash the DM set beats one that was moved, then the newer stamp wins (`put` always stamps later than
+the one it replaces); a cloud row that got the readable value back is saved clean. v48.2 reads the new row as "no
+password" and keeps the unknown field, but writes the readable value back when it merges without a base or
+restores an old backup. Exports carry neither form (`strip`), a restore keeps the current password (`forRestore`),
+`__trash:` copies are hashed (`seal`). `bridge/bridge_backup.py` copies the row as it is, so its files hold the hash
+(older ones the old password). The party password is still an unsalted SHA-256 in `__registry`.
+`tools/v4803-check.py [one|many]`; `many` runs the real v48.2 from git history beside this version on a made-up cloud.
 **The test campaign** (2026-12-27; version 3 2026-12-28): `tools/fixtures/ask-test-campaign.json`, made
 up, built and proved by `tools/ask-test-campaign.py` (restored as a new campaign on the live site;
 SETUP.md lists what to ask, in seven groups). Relationships are added through

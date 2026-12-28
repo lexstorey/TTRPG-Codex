@@ -1,3 +1,38 @@
+# v48.3 — the DM password is no longer readable
+
+The campaign is one row that anyone with the site's public key can read, and the DM password was in it
+as plain text. It is now a salted hash (PBKDF2-SHA256, 600,000 rounds, a new salt each time), which can
+be checked but not read back.
+
+- **The change happens by itself.** The first time the DM is in their seat on this version, typed or
+  remembered, the readable password becomes a hash in one save. It has no Undo, because Undo would go
+  back to the readable one. If a browser can't do it, nothing changes and it is tried again next time.
+- **A device still on v48.2** can't lock the DM out: it sees no password, so the DM seat simply opens
+  there, for anyone, until that device updates. Its saves keep the hash. If an old copy puts the
+  readable password back (an old backup restored, or a merge after a failed save), the next device on
+  v48.3 saves the row clean and keeps the password the DM last chose.
+- **Backups.** A downloaded backup has no DM password in any form. Restoring one keeps the password
+  the campaign has now; an old file's readable one is used, hashed, only if the campaign never had one.
+  A deleted campaign's cloud copy is hashed too.
+- **New campaigns** kept the typed DM password on the device until the campaign first opened. They
+  keep the hash.
+- **The Ask box** never sent it, and doesn't send the hash.
+- **The dialog** says that nobody can read the password back. If it is forgotten, developer mode can set
+  a new one.
+
+**Gate:** `tools/v4803-check.py` all pass (its halves run apart: `one`, `many`). `many` puts the real v48.2
+beside this version on a made-up cloud; every password in it is made up, and nothing touches the live
+campaign. 40 related checks: 33 pass and the 7 that fail do so line for line on v48.2 (`v4169`, `v4172`,
+`v4182`, `v4184`, `v4400`, `v4401`, `v4403`). `v4258`, `v4708`, `ask-test-campaign`, `spacing-check`,
+`contrast-check` and `node tools/globals-check.js` pass; `layout-check` reports the same as v48.2.
+
+**After updating:** the DM opens the app and takes their seat once, then **picks a new password**
+(Settings › Your profile › DM password). Hashing does nothing about the time before: the old password could
+be read by anyone, so treat it as known, and don't use it anywhere else. It is also still in backup
+files downloaded before now, in Codex Bridge's saved copies, and possibly in old copies on a device.
+Everyone should refresh once, so no device is left on v48.2. The new password should be a few words
+long, and not the party password.
+
 # v48.2 — quest givers, and finished quests out of the way
 
 - **Anyone picks the giver.** Linking a quest to its giver was the DM's; a player could only type a

@@ -174,12 +174,13 @@ const NewCampaign = (() => {
       let slug = base, k = 2;
       while (rows.some(r => r.slug === slug) || slug === LEGACY_CAMPAIGN_SLUG) slug = `${base}-${k++}`;
       const hash = await App.sha256(d.pw);
+      const dmPasswordHash = d.dmOn ? await DmPassword.make(d.dmPw) : '';   // v48.3: never kept as typed
       const next = rows.concat([{ slug, name, accessHash: hash, createdAt: new Date().toISOString() }]);
       if (typeof CLOUD_ON_LOCALHOST !== 'undefined' && CLOUD_ON_LOCALHOST && !DEFAULT_CLOUD_URL) Campaign.cacheRegistry(next); else await timed(App.saveCampaignRegistry(next), WAIT_MS);
       const dmName = String(state?.settings?.playerName || '').trim() || 'DM';
       const pending = readPending();
       pending[slug] = {
-        dmName, dmPassword: d.dmOn ? d.dmPw : '',
+        dmName, dmPasswordHash,
         features: { ship: !!d.ship, fleet: !!d.ship, favour: !!d.ship, bastions: !!d.holdings, calendar: !!d.calendar, crafting: !!(d.calendar && d.crafting) },
         calendar: d.calendar ? d.preset : 'simple', calendarStart: d.calendar && d.preset !== 'simple' ? (d.start || startOf(d.preset)) : null
       };
@@ -208,7 +209,7 @@ const NewCampaign = (() => {
     (state.officers || []).forEach(o => { o.name = ''; });
     state.ship.name = '';
     const id = String(setup.dmName).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'dm';
-    state.roster = [{ id, name: setup.dmName, character: '', aliases: [], role: 'dm', photos: [], primaryPhotoId: '', imageUrl: '', imagePath: '', active: true, ...(setup.dmPassword ? { dmPassword: setup.dmPassword } : {}) }];
+    state.roster = [{ id, name: setup.dmName, character: '', aliases: [], role: 'dm', photos: [], primaryPhotoId: '', imageUrl: '', imagePath: '', active: true, ...(setup.dmPasswordHash ? { dmPasswordHash: setup.dmPasswordHash } : {}) }];
     state.campaign.currentDay = 1;
     state.campaign.currentHour = 0;
     state.campaign.features = { ...(state.campaign.features || {}), ...setup.features };
@@ -227,8 +228,10 @@ const NewCampaign = (() => {
     const setup = pending[Campaign.slug];
     if (setup && !Campaign.isLegacy()) {
       try {
+        // Started on a version before v48.3, which kept the password as typed.
+        if (setup.dmPassword && !setup.dmPasswordHash) setup.dmPasswordHash = await DmPassword.make(setup.dmPassword);
         blank(setup);
-        if (setup.dmPassword && App.markDmUnlocked) App.markDmUnlocked(state.roster[0]);
+        if (setup.dmPasswordHash && App.markDmUnlocked) App.markDmUnlocked(state.roster[0]);
         delete pending[Campaign.slug];
         writePending(pending);
         Store.saveLocal();

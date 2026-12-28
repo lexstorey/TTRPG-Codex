@@ -623,16 +623,19 @@ const App = {
     if (e) e.preventDefault();
     const input = document.getElementById('accessPassword');
     const err = document.getElementById('accessError');
-    const hash = await App.sha256(input.value || '');
+    const typed = input.value || '';
+    const hash = await App.sha256(typed);
     // v40.26: typing the DM password here (instead of the shared crew
     // password) grants access AND signs straight in as the DM profile with
     // the seat unlocked — one password, one step. Store.load() runs before
     // this gate, so the roster (and its DM password) is already available on
     // any device that has synced at least once. Same table-privacy gate as
     // the DM lock, not real security.
+    // v48.3: checked against the stored hash (13), and only when the party
+    // password doesn't match, because that check is slow on purpose.
     const dm = App.dmRosterEntry?.();
-    const dmShortcut = !!(dm && App.dmHasPassword?.(dm) && input.value === dm.dmPassword && App.isCrewName(dm.name));
     const expected = Campaign.accessHash();
+    const dmShortcut = hash !== expected && !!dm && App.isCrewName(dm.name) && await DmPassword.matches(dm, typed);
     if (hash === expected || dmShortcut) {
       App.setCookie(Campaign.localKey(ACCESS_COOKIE), expected, ACCESS_TTL_HOURS);
       if (dmShortcut) {

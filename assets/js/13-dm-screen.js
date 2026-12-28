@@ -34,15 +34,224 @@
     return App.nonDmRoster().filter(r => (App.rosterIsActive ? App.rosterIsActive(r) : r.active !== false));
   };
 
+  // --- v48.3 the DM password is never stored as readable text -----------
+  // The campaign row is readable with the site's public key, so a DM roster
+  // entry holds `dmPasswordHash`, one string, and never `dmPassword`:
+  //   pbkdf2-sha256$<rounds>$<salt>$<hash>$<set|moved>$<when>   a password
+  //   off$<when>                                                removed by the DM
+  // "set" was chosen by the DM; "moved" was made from the readable value an
+  // older version left (App.secureDmPassword, on the DM's first unlock). It is
+  // one string so a merge can never pair one password's salt with another's hash.
+  //
+  // Devices still on an older version keep the field and read "no password", so
+  // the DM can always get in there. A stale one can still put the readable value
+  // back (an old backup restored, or a merge with no base), so:
+  //   · beside a hash, a readable value is always dropped (tidy), wherever a
+  //     state comes in or goes out;
+  //   · between two hashes, one the DM set beats one that was moved, then the
+  //     newer wins (newest), so an old copy can't bring back an old password;
+  //   · a cloud row that had the readable value back is saved clean (cleanRow).
+  const PW_ROUNDS = 600000;
+  const pwB64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+  const pwBytes = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+  const pwDerive = async (password, salt, rounds) => {
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+    return pwB64(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: rounds }, key, 256));
+  };
+  const pwRead = value => {
+    const p = String(value || '').split('$');
+    if (p[0] === 'off') return { off: true, kind: 'set', at: p[1] || '' };
+    if (p[0] === 'pbkdf2-sha256' && p.length === 6) return { rounds: Number(p[1]), salt: p[2], hash: p[3], kind: p[4], at: p[5] };
+    return null;
+  };
+  const DmPassword = window.DmPassword = {
+    async make(password, kind = 'set') {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      return ['pbkdf2-sha256', PW_ROUNDS, pwB64(salt), await pwDerive(String(password), salt, PW_ROUNDS), kind, new Date().toISOString()].join('$');
+    },
+    off: () => `off$${new Date().toISOString()}`,
+    has(entry) {
+      if (!entry) return false;
+      if (entry.dmPasswordHash) return !pwRead(entry.dmPasswordHash)?.off;
+      return typeof entry.dmPassword === 'string' && entry.dmPassword.length > 0;
+    },
+    async matches(entry, typed) {
+      if (!typed || !DmPassword.has(entry)) return false;
+      if (!entry.dmPasswordHash) return typed === entry.dmPassword;   // not moved yet
+      const v = pwRead(entry.dmPasswordHash);
+      if (!v) return false;
+      try { return await pwDerive(typed, pwBytes(v.salt), v.rounds) === v.hash; } catch (e) { return false; }
+    },
+    newest(a, b) {
+      if (!a || !b || a === b) return a || b || '';
+      const x = pwRead(a) || {}, y = pwRead(b) || {};
+      if ((x.kind === 'moved') !== (y.kind === 'moved')) return x.kind === 'moved' ? b : a;
+      return String(x.at || '') > String(y.at || '') ? a : b;
+    },
+    // One roster entry, in place. A readable value with no hash is left for the
+    // DM's unlock to move: dropping it would open the seat.
+    tidy(entry) {
+      if (!entry) return entry;
+      if (entry.role !== 'dm') { delete entry.dmPassword; delete entry.dmPasswordHash; return entry; }
+      if (typeof entry.dmPasswordHash !== 'string' || !entry.dmPasswordHash) delete entry.dmPasswordHash;
+      if (entry.dmPasswordHash || typeof entry.dmPassword !== 'string' || !entry.dmPassword) delete entry.dmPassword;
+      return entry;
+    },
+    tidyRoster(list) { (Array.isArray(list) ? list : []).forEach(DmPassword.tidy); return list; },
+    // For a copy that leaves this device as a file: neither form.
+    strip(list) { (Array.isArray(list) ? list : []).forEach(r => { if (r) { delete r.dmPassword; delete r.dmPasswordHash; } }); return list; },
+    // For a whole campaign about to be written somewhere without anyone unlocking it.
+    async seal(list) {
+      for (const r of (Array.isArray(list) ? list : [])) {
+        if (r && r.role === 'dm' && r.dmPassword && !r.dmPasswordHash) r.dmPasswordHash = await DmPassword.make(r.dmPassword, 'moved');
+        DmPassword.tidy(r);
+      }
+      return list;
+    },
+    // A restored backup takes the password this campaign has now. Only a
+    // campaign that never had one takes the file's (files from before v48.3).
+    // Returns what goes on the restored DM entry.
+    async forRestore(list, current) {
+      const from = current && (current.dmPassword || current.dmPasswordHash) ? current : pwSeat(list);
+      const kept = { role: 'dm', dmPassword: from?.dmPassword, dmPasswordHash: from?.dmPasswordHash };
+      await DmPassword.seal([kept]);
+      DmPassword.strip(list);
+      return kept.dmPasswordHash ? { dmPasswordHash: kept.dmPasswordHash } : {};
+    },
+    // Put a hash on the DM's entry and save, in one commit with no Undo: the
+    // snapshot an Undo would go back to is the one with the old password in it.
+    put(hash, label) {
+      const dm = App.dmRosterEntry();
+      if (!dm) return Promise.resolve(false);
+      // Always stamped after the one it replaces, whatever this device's clock says.
+      const was = pwRead(dm.dmPasswordHash)?.at || '';
+      if (was && pwRead(hash).at <= was) hash = hash.slice(0, hash.lastIndexOf('$') + 1) + new Date(Date.parse(was) + 1).toISOString();
+      dm.dmPasswordHash = hash;
+      delete dm.dmPassword;
+      const saved = Actions.commit(label, {});
+      App._commitUndoPending = null;
+      if (UndoHistory.peekLabel() === label) UndoHistory.stack.shift();
+      UndoHistory.persist();
+      scrubUndo();
+      return saved;
+    }
+  };
+  // Earlier Undo steps on this device hold whole campaigns, readable value included.
+  function scrubUndo() {
+    if (!pwSeat(state?.roster)?.dmPasswordHash) return;
+    let found = false;
+    [UndoHistory.baseline, ...UndoHistory.stack.flatMap(e => [e.snapshot, e.after])].forEach(s => (s?.roster || []).forEach(r => {
+      if (r && r.dmPassword) { delete r.dmPassword; found = true; }
+    }));
+    if (found) UndoHistory.persist();
+  }
+  const pwSeat = list => (Array.isArray(list) ? list : []).find(r => r && r.role === 'dm') || null;
+
+  // A cloud row, before it is used. True if it held something that must not stay there.
+  function cleanRow(row) {
+    const list = row?.data?.roster;
+    if (!Array.isArray(list)) return false;
+    let dirty = false;
+    list.forEach(r => {
+      if (!r || !(r.dmPassword || r.dmPasswordHash)) return;
+      if (r.role === 'dm') {
+        const of = entry => (entry && String(entry.id) === String(r.id) && entry.dmPasswordHash) || '';
+        // What the cloud held last time, and what the DM has set here since.
+        const here = of(pwSeat(state?.roster));
+        const known = DmPassword.newest(of(pwSeat(Store._syncBase?.roster)), pwRead(here)?.kind === 'moved' ? '' : here);
+        const best = DmPassword.newest(known, r.dmPasswordHash);
+        if (best && best !== r.dmPasswordHash) { r.dmPasswordHash = best; dirty = true; }
+      }
+      const readable = !!r.dmPassword;
+      DmPassword.tidy(r);
+      if (readable && !r.dmPassword) dirty = true;
+    });
+    return dirty;
+  }
+  let firstPullDone = () => {};
+  const firstPull = new Promise(resolve => { firstPullDone = resolve; });
+  const pullInner = Store.pullCloud;
+  Store.pullCloud = async function(...args) {
+    try { return await pullInner.apply(this, args); } finally { firstPullDone(); }
+  };
+  const applyRowInner = Store.applyCloudRow;
+  Store.applyCloudRow = function(row, opts) {
+    const dirty = cleanRow(row);
+    const applied = applyRowInner.call(this, row, opts);
+    if (applied) {
+      scrubUndo();
+      // A merge saves itself (localAhead); otherwise save the clean copy over it.
+      if (dirty && !state.meta?.localAhead) setTimeout(() => Store.saveCloud({ changeSummary: 'Kept the DM password unreadable' }), 0);
+    }
+    firstPullDone();
+    return applied;
+  };
+  const retrySaveInner = Store._mergeAndRetrySave;
+  Store._mergeAndRetrySave = function(row, ...rest) { cleanRow(row); return retrySaveInner.call(this, row, ...rest); };
+  const payloadInner = Store.cloudPayload;
+  Store.cloudPayload = function(...args) {
+    const payload = payloadInner.apply(this, args);
+    DmPassword.tidyRoster(payload.roster);
+    return payload;
+  };
+  const mergeRecordInner = Store.mergeRecord;
+  Store.mergeRecord = function(base, local, remote) {
+    const out = mergeRecordInner.call(this, base, local, remote);
+    const holds = r => !!r && (!!r.dmPassword || !!r.dmPasswordHash);
+    if (!holds(local) && !holds(remote)) return out;
+    if (out.role === 'dm') {
+      const theirs = remote?.dmPasswordHash || '';
+      let mine = local?.dmPasswordHash || '';
+      if (base && mine === (base.dmPasswordHash || '')) mine = '';     // not changed here
+      // Moved here from a password an older device has since replaced: theirs stands,
+      // and the next unlock moves it.
+      if (pwRead(mine)?.kind === 'moved' && !theirs && remote?.dmPassword && remote.dmPassword !== base?.dmPassword) {
+        mine = '';
+        out.dmPassword = remote.dmPassword;
+      }
+      out.dmPasswordHash = DmPassword.newest(mine, theirs);
+    }
+    return DmPassword.tidy(out);
+  };
+
+  // Move a readable password to a hash, once: the first time the DM is in the seat,
+  // whether they typed it just now or this device remembered them. Waits for the
+  // visit's first cloud copy, so a password changed elsewhere is not moved twice.
+  let securing = null;
+  App.secureDmPassword = function() {
+    const due = () => {
+      const dm = App.dmRosterEntry();
+      return dm && dm.dmPassword && !dm.dmPasswordHash && App.selectedProfileIsDM() && App._dmUnlocked.has(String(dm.id)) ? dm : null;
+    };
+    if (securing || !due()) return securing || Promise.resolve(false);
+    securing = (async () => {
+      try {
+        if (cloudReady && state.settings.autoPull !== false) await Promise.race([firstPull, new Promise(r => setTimeout(r, 6000))]);
+        const readable = due()?.dmPassword;
+        if (!readable) return false;
+        const hash = await DmPassword.make(readable, 'moved');
+        // Never drop the readable value for a hash that would not let the DM in.
+        if (!await DmPassword.matches({ dmPasswordHash: hash }, readable)) return false;
+        if (due()?.dmPassword !== readable) return false;                // replaced meanwhile
+        return await DmPassword.put(hash, 'Stored the DM password safely');
+      } catch (e) {
+        console.warn('The DM password could not be moved yet; it will be tried at the next unlock.');
+        return false;
+      } finally { securing = null; }
+    })();
+    return securing;
+  };
+
   // --- v39.52 DM password lock ------------------------------------------
   // A DM profile may set an optional password. While a password is set and the
   // current session hasn't been unlocked, selecting/switching to that DM
   // profile is stopped by a lock prompt, and — critically — App.isDM() reports
   // false so no DM-only or secret content renders until the password is
   // entered. This is table etiquette, not cryptographic security: the shared
-  // campaign row is readable by anyone with cloud access, and dev mode both
-  // bypasses the lock and can reveal the stored password in Settings. Dev mode
-  // is deliberately exempt so a developer is never locked out of their own app.
+  // campaign row is readable by anyone with cloud access, and dev mode
+  // bypasses the lock (and can set a new password, which is the way back in
+  // when it is forgotten). Dev mode is deliberately exempt so a developer is
+  // never locked out of their own app.
   // v41.74: the unlock used to live only in memory, so every refresh asked for
   // the password again. It is now remembered per campaign for the same window
   // the crew profile already uses, and can be dropped with Lock DM.
@@ -64,7 +273,7 @@
     return App.rosterEntries().find(r => r && r.role === 'dm') || null;
   };
   App.dmHasPassword = function(entry = App.dmRosterEntry()) {
-    return !!(entry && typeof entry.dmPassword === 'string' && entry.dmPassword.length);
+    return DmPassword.has(entry);
   };
   // Is the *currently selected* profile a DM whose password gate is satisfied?
   App.isDmUnlocked = function() {
@@ -110,6 +319,7 @@
     const previous = state?.settings?.playerName || '';
     const result = originalSelectPlayer(name);
     if (App.needsDmUnlock()) App.openDmLock(previous);
+    else App.secureDmPassword();
     return result;
   };
   const originalSavePlayerSettings = Actions.savePlayerSettings.bind(Actions);
@@ -117,6 +327,7 @@
     const previous = state?.settings?.playerName || '';
     const result = originalSavePlayerSettings(name, manual);
     if (App.needsDmUnlock()) App.openDmLock(previous);
+    else App.secureDmPassword();
     return result;
   };
   // On boot, a remembered DM cookie must also pass the lock. ensurePlayerSelected
@@ -125,6 +336,7 @@
   App.ensurePlayerSelected = function() {
     const result = originalEnsurePlayerSelected();
     if (App.needsDmUnlock()) App.openDmLock('');
+    else App.secureDmPassword();
     return result;
   };
 
@@ -159,7 +371,11 @@
     const err = document.getElementById('dmLockError');
     const dm = App.dmRosterEntry();
     const entered = input ? input.value : '';
-    if (dm && App.dmHasPassword(dm) && entered === dm.dmPassword) {
+    if (err) err.hidden = true;
+    const right = await DmPassword.matches(dm, entered);
+    // Checking takes a moment; the lock may have been cancelled meanwhile.
+    if (!document.getElementById('dmLockGate')?.classList.contains('active')) return;
+    if (right) {
       App.markDmUnlocked(dm);
       App._dmLockReturn = null;
       App.closeDmLock();
@@ -167,6 +383,7 @@
       App.renderNav?.();
       Render.all();
       App.toast(`DM seat unlocked. Signed in as ${App.displayName(state.settings.playerName) || dm.name}.`);
+      App.secureDmPassword();
     } else {
       if (err) err.hidden = false;
       if (input) { input.value = ''; input.focus(); }
@@ -189,13 +406,13 @@
     if (err) err.hidden = true;
     if (input) input.value = '';
   };
-  App.submitPlayerGateDm = function(e) {
+  App.submitPlayerGateDm = async function(e) {
     if (e) e.preventDefault();
     const input = document.getElementById('playerGateDmPassword');
     const err = document.getElementById('playerGateDmError');
     const dm = App.dmRosterEntry();
     const entered = input ? input.value : '';
-    if (dm && App.dmHasPassword(dm) && entered === dm.dmPassword && App.isCrewName(dm.name)) {
+    if (dm && App.isCrewName(dm.name) && await DmPassword.matches(dm, entered)) {
       App.markDmUnlocked(dm);
       if (input) input.value = '';
       App.selectPlayer(dm.name);   // already unlocked, so no lock prompt follows
@@ -451,13 +668,9 @@
       target.fleetNavSeeded = true;
     }
     const roster = Array.isArray(target.roster) ? target.roster : [];
-    // v39.52: optional DM password lives on the DM roster entry. Players never
-    // carry one; a non-string is coerced to '' (= no password / open access).
-    roster.forEach(r => {
-      if (!r) return;
-      if (r.role === 'dm') r.dmPassword = typeof r.dmPassword === 'string' ? r.dmPassword : '';
-      else if ('dmPassword' in r) delete r.dmPassword;
-    });
+    // v39.52: the optional DM password lives on the DM roster entry; players never
+    // carry one. v48.3: as a hash, and never as readable text beside one.
+    DmPassword.tidyRoster(roster);
     const normaliseIds = values => Utils.normaliseSecretIds(values, roster);
     SECRET_TYPES.forEach(([, key]) => {
       (target[key] || []).forEach(record => {

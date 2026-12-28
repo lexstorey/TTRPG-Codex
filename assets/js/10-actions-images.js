@@ -934,26 +934,25 @@ const Actions = {
     const next = (document.getElementById('dmPwNew')?.value ?? '');
     const confirm = (document.getElementById('dmPwConfirm')?.value ?? '');
     if (next !== confirm) return App.toast('The two passwords do not match.');
-    const had = typeof dm.dmPassword === 'string' && dm.dmPassword.length;
-    dm.dmPassword = String(next);
-    // The DM setting their own password is, by definition, unlocked already.
-    App.markDmUnlocked?.(dm);
+    if (!next) return Actions.clearDmPassword();
+    const had = App.dmHasPassword(dm);
     Modal.close();
-    if (!dm.dmPassword) {
-      await Actions.commit('Removed DM password', {});
-      return App.toast('DM password removed. The DM profile is open again.');
-    }
-    await Actions.commit(had ? 'Changed DM password' : 'Set DM password', {});
+    // v48.3: only a salted hash is kept (DmPassword, 13).
+    let hash;
+    try { hash = await DmPassword.make(next); }
+    catch (e) { return App.toast('This browser could not store the password safely, so nothing was changed. Try another browser.'); }
+    // The DM setting their own password is, by definition, unlocked already.
+    App.markDmUnlocked?.();
+    await DmPassword.put(hash, had ? 'Changed DM password' : 'Set DM password');
     App.toast('DM password saved. It applies the next time this profile is selected.');
   },
   async clearDmPassword() {
     const dm = App.dmRosterEntry ? App.dmRosterEntry() : null;
     if (!dm) return;
     if (!App.isDM()) return App.toast('Only the DM can change the DM password.');
-    dm.dmPassword = '';
     App.markDmUnlocked?.(dm);
     Modal.close();
-    await Actions.commit('Removed DM password', {});
+    await DmPassword.put(DmPassword.off(), 'Removed DM password');
     App.toast('DM password removed. The DM profile is open again.');
   },
   // --- v41.4 crew management (DM/dev only) --------------------------------
@@ -1153,6 +1152,8 @@ const Actions = {
     const snapshot = Utils.clone(state);
     // Don't carry session-only/cloud-handle bits into a portable backup.
     if (snapshot.settings) { delete snapshot.settings.playerName; delete snapshot.settings.cloudUrl; delete snapshot.settings.cloudKey; delete snapshot.settings.lastCloudSync; }
+    // v48.3: a file gets passed around, so the DM password isn't in it in any form.
+    DmPassword.strip(snapshot.roster);
 
     // Every photo is embedded as real base64 bytes in the backup file, same
     // as always — state itself only ever holds a short Storage URL (see
@@ -1228,7 +1229,10 @@ const Actions = {
   // v45.5: the restore itself, also used to import a backup as a new campaign (108).
   async restoreBackupData(incoming) {
     const keepSettings = { ...state.settings };
+    // v48.3: the DM password stays as it is now; backups don't carry one.
+    const dmPassword = await DmPassword.forRestore(incoming.roster, App.dmRosterEntry());
     state = Store.mergeDefaults(incoming);
+    Object.assign(App.dmRosterEntry(), dmPassword);
     state.settings = { ...state.settings, ...keepSettings };
     // Photos in a backup file are embedded as real base64 bytes. Move each
     // one into the local IndexedDB cache (see 03b-image-cache.js) and clear

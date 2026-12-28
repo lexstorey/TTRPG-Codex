@@ -748,7 +748,7 @@ const Forms = {
       <div><label>New password</label><input id="dmPwNew" type="password" autocomplete="new-password" placeholder="${has ? 'Enter a new password' : 'Choose a password'}" value=""></div>
       <div><label>Confirm password</label><input id="dmPwConfirm" type="password" autocomplete="new-password" placeholder="Re-enter to confirm" value=""></div>
       <label class="check-inline"><input type="checkbox" id="dmPwShow" onchange="Forms.toggleDmPwVisibility(this.checked)"> Show what I'm typing</label>
-      <div class="rule-note compact-rule">This is a table-privacy gate, not real security: the campaign is shared, and anyone in developer mode can read the stored password. Don't reuse an important password here.</div>
+      <div class="rule-note compact-rule">Nobody can read the password back, so write it down if you need to. Use a few words: a short one can be guessed. If it's forgotten, developer mode can set a new one. This keeps players out of the DM seat; it doesn't lock the campaign itself.</div>
     </div><div class="form-actions"><button class="button primary" onclick="Actions.saveDmPassword()">Save</button>${has ? '<button class="button danger" onclick="Actions.clearDmPassword()">Remove password</button>' : ''}</div>`);
   },
   toggleDmPwVisibility(show) {
