@@ -125,6 +125,7 @@ window.AskBridge = (() => {
   // long an answer usually takes today (bridge 2.2+; null before).
   let asking = '';
   let usual = null;
+  let room = 0;   // v48.10: characters it can read at once (bridge 2.8+; 0 before)
   let shown = '';
   const tell = () => listeners.forEach(fn => { try { fn(status); } catch (e) { /* a listener never breaks the check */ } });
   function set(next, nextModel) {
@@ -158,6 +159,7 @@ window.AskBridge = (() => {
         const m = String(b.model || '');
         asking = b.busy ? String(b.asking || '').slice(0, 40) : '';
         usual = Number.isFinite(b.usual) && b.usual > 0 ? Math.round(b.usual) : null;
+        room = Number.isFinite(b.room) && b.room > 0 ? Math.round(b.room) : 0;
         if (b.ok) return set('ready', m);
         if (b.busy) return set('busy', m);
         set(b.ollama === 'no-model' ? 'nomodel' : 'noollama', m);
@@ -385,7 +387,7 @@ window.AskBridge = (() => {
   return {
     health, ask, save, forget, section, configured, share, unlock, unlockWith, stopSharing, source, sharedBy: sharedByName, keyKnown: deviceKeyKnown,
     shared: () => sharedState, refreshShared,
-    status: () => status, model: () => model, asking: () => asking, usual: () => usual, ready: () => status === 'ready' || status === 'busy',
+    status: () => status, model: () => model, asking: () => asking, usual: () => usual, room: () => room, ready: () => status === 'ready' || status === 'busy',
     onChange: fn => listeners.push(fn), cleanUrl
   };
 })();

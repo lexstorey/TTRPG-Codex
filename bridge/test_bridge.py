@@ -50,13 +50,16 @@ class FakeOllama(BaseHTTPRequestHandler):
             pass
 
     def do_GET(self):
-        self._send({"models": [{"name": "qwen2.5:14b", "model": "qwen2.5:14b"}]})
+        m = {"name": "qwen2.5:14b", "model": "qwen2.5:14b"}
+        if self.path == "/api/ps":
+            m.update({"size": 1000, "size_vram": 950, "context_length": 8192})
+        self._send({"models": [m]})
 
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         FAKE["last"] = body
         time.sleep(FAKE["delay"])
-        self._send({"message": {"role": "assistant", "content": FAKE["reply"]}})
+        self._send({"message": {"role": "assistant", "content": FAKE["reply"]}, "prompt_eval_count": 1234})
 
 
 def free_port() -> int:
@@ -161,6 +164,9 @@ def main():
     check("with debug the reply carries the raw text, the model's time and the version",
           code == 200 and "Mara Vell is in Port Peril." in dbg.get("raw", "") and isinstance(dbg.get("model_ms"), int)
           and dbg.get("version") == cb.VERSION, dbg)
+    check("and how much the model read, of how much it can, and how it is loaded",
+          dbg.get("prompt_tokens") == 1234 and dbg.get("num_ctx") == 8192 and dbg.get("left_out") == 0
+          and dbg.get("loaded") == {"context": 8192, "gpu": 95}, dbg)
     check("and says what it dropped and why",
           "a relationship to an entry that was not sent" in whys and "not an entry that was sent" in whys
           and "a new entry with no usable fields" not in whys and len(whys) == 4, whys)
@@ -184,6 +190,26 @@ def main():
           got[1:2] == [{"type": "npc", "id": "n7", "field": "feels:Hostile", "value": "npc:n1"}] and len(got) == 3, got)
     check("a change that isn't a tie has no line", "line" not in (got[2:] or [{"line": 1}])[0], got[2:])
     FAKE["reply"] = keep
+
+    # 2c. room for the whole question (2.8.0): Ollama cuts the front off anything longer
+    check("the model is asked to read 8,192 tokens at once", sent.get("options", {}).get("num_ctx") == 8192, sent.get("options"))
+    check("a different size can be set, within reason, and nonsense is ignored",
+          [cb.context_size({"num_ctx": n}) for n in (4096, 10, "lots", None, 9 ** 9)] == [4096, 2048, 8192, 8192, 131072])
+    _, body, _ = call(bridge_port, "GET", "/health")
+    room = body.get("room")
+    check("health says how many characters it can read", isinstance(room, int) and room == bridge.room() and 12000 < room < 20000, body)
+    check("which leaves space for the rules and the answer",
+          room / cb.CHARS_PER_TOKEN + len(bridge.rules) / 3.5 + cb.REPLY_TOKENS < 8192, room)
+    long = [{"type": "npc", "id": "far", "name": "Far", "why": "linked", "notes": "x" * 3000}] + [
+        {"type": "npc", "id": f"m{i}", "name": f"Person {i}", "notes": "y" * 1500} for i in range(20)] + [{"type": "today", "id": "today", "name": "Today"}]
+    code, body, _ = call(bridge_port, "POST", "/ask", {"question": "Who?", "asker": "Alex", "entries": long, "debug": True})
+    text = FAKE["last"]["messages"][1]["content"]
+    ids = [e["id"] for e in json.loads(text)["entries"]]
+    check("too many entries from an older page: the last go, never the linked one or today",
+          code == 200 and len(text) <= room and ids[:3] == ["far", "m0", "m1"] and ids[-1] == "today"
+          and body["debug"]["left_out"] == len(long) - len(ids) > 0, (len(text), room, ids))
+    huge = [{"type": "npc", "id": "far", "name": "Far", "why": "linked", "notes": "x" * 30000}]
+    check("nothing left to drop doesn't loop for ever", cb.fit({"question": "q", "asker": "", "entries": huge}, 1000)[1] == 0)
 
     # 3. bad model output
     FAKE["reply"] = "not json at all"
@@ -229,8 +255,28 @@ def main():
     check("nobody is named once it's free", body.get("asking") == "" and body.get("busy") is False, body)
     check("health says how long an answer usually takes", isinstance(body.get("usual"), int), body)
     st = bridge.stats()
-    check("today counts answered questions and waits, not who asked", st["questions"] == 4 and st["waited"] == 1
+    check("today counts answered questions and waits, not who asked", st["questions"] == 5 and st["waited"] == 1
           and isinstance(st["usual"], int) and "Tamsin" not in json.dumps(bridge.today), st)
+
+    # 5b. free before the answer goes out (2.8.0): the other way round, a question asked the moment
+    # an answer arrived could be told the bridge was busy. A slow release makes the gap wide enough to see.
+    FAKE["delay"] = 0.0
+
+    class SlowRelease:
+        def __init__(self, lock):
+            self.lock = lock
+
+        def acquire(self, blocking=True):
+            return self.lock.acquire(blocking=blocking)
+
+        def release(self):
+            time.sleep(0.1)
+            self.lock.release()
+
+    real, bridge.lock = bridge.lock, SlowRelease(bridge.lock)
+    codes = [call(bridge_port, "POST", "/ask", {"question": f"again {i}", "entries": []})[0] for i in range(4)]
+    bridge.lock = real
+    check("questions asked one straight after another are never told it's busy", codes == [200] * 4, codes)
 
     # 6. too slow
     FAKE["delay"] = 4.0
@@ -473,8 +519,13 @@ def backup_checks():
         return {"ship": {"gold": gold}, "campaign": {"name": "Test"},
                 "npcs": [{"id": "n1", "name": "Mara Vell", "imageUrl": picture,
                           "photos": [{"id": "p1", "imageUrl": picture}]}]}
+    # Dated from now: copies past 48 hours are thinned to one a day, so fixed dates fail two days on.
+    first = datetime.now(timezone.utc).replace(microsecond=123000) - timedelta(hours=4)
+
+    def saved_at(minutes):
+        return (first + timedelta(minutes=minutes)).isoformat()
     FakeSupabase.rows = {
-        "the-eternal": {"id": "the-eternal", "updated_at": "2026-12-26T09:40:12.123+00:00", "data": state(10)},
+        "the-eternal": {"id": "the-eternal", "updated_at": saved_at(0), "data": state(10)},
         "__trash:old": {"id": "__trash:old", "updated_at": "2026-12-20T09:00:00+00:00", "data": {"kind": "trash"}},
         "gone": {"id": "gone", "updated_at": "2026-12-21T09:00:00+00:00", "data": {"__deleted": True}},
     }
@@ -485,7 +536,7 @@ def backup_checks():
     FakeSupabase.log.clear()
     saved = bk.run_once()
     files = sorted((home / "backups" / "the-eternal").glob("*.json"))
-    check("the first check saves a copy", saved == 1 and [f.name for f in files] == ["2026-12-26_09-40-12.json"], files)
+    check("the first check saves a copy", saved == 1 and [f.name for f in files] == [first.strftime("%Y-%m-%d_%H-%M-%S.json")], files)
     payload = json.loads(files[0].read_text())
     check("in the app's own backup format", payload["kind"] == "backup" and payload["data"]["ship"]["gold"] == 10
           and payload["data"]["campaign"]["name"] == "Test")
@@ -502,7 +553,7 @@ def backup_checks():
           and "data" not in FakeSupabase.log[0][0], FakeSupabase.log)
     check("and says it is up to date", bk2.message == "Up to date", bk2.message)
 
-    FakeSupabase.rows["the-eternal"].update(updated_at="2026-12-26T09:55:00+00:00", data=state(20))
+    FakeSupabase.rows["the-eternal"].update(updated_at=saved_at(15), data=state(20))
     FakeSupabase.log.clear()
     check("a change within the hour waits for the next check", bk.run_once() == 0 and len(FakeSupabase.log) == 1)
     check("Back up now doesn't wait", bk.run_once(force=True) == 1)
@@ -510,7 +561,7 @@ def backup_checks():
     check("two copies are kept", len(list((home / "backups" / "the-eternal").glob("*.json"))) == 2)
 
     FakeSupabase.pictures = {}
-    FakeSupabase.rows["the-eternal"].update(updated_at="2026-12-26T11:00:00+00:00",
+    FakeSupabase.rows["the-eternal"].update(updated_at=saved_at(80),
                                             data=state(30, pic.replace("n1.webp", "n2.webp")))
     bk.last_saved = 0
     bk.run_once()
@@ -521,7 +572,7 @@ def backup_checks():
     check("a restore file is made from the newest copy", data["ship"]["gold"] == 30)
     FakeSupabase.pictures = {"the-eternal/npcs/n2.webp": b"second-picture"}
     bk.last_saved = 0
-    FakeSupabase.rows["the-eternal"].update(updated_at="2026-12-26T12:00:00+00:00")
+    FakeSupabase.rows["the-eternal"].update(updated_at=saved_at(140))
     bk.run_once()
     data = json.loads(bk.restore_file().read_text())["data"]
     want = "data:image/webp;base64," + base64.b64encode(b"second-picture").decode()
