@@ -1,3 +1,13 @@
+# Bridge 2.4.1 — the bridge lets the live site in
+
+The bridge allowed only `https://the-shackles-campaign.pages.dev`, the old address, so the
+live site at `https://codex-plus.pages.dev` was refused (the browser reported a CORS block,
+the app said "Not reachable"). `SITES` now holds both, and they are always allowed, even when
+an older `config.json` saved its own list.
+
+**Gate:** `bridge/test_bridge.py` all passed (a 2.4.0 list still lets both in, and keeps its
+own extras). An installed copy updates itself within 6 hours, once nobody is asking.
+
 # Trying the Ask box: the test campaign
 
 A made-up campaign to try the Ask box on, so the real one is never touched:

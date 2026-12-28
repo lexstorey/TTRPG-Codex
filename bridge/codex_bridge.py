@@ -35,13 +35,17 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSION = "2.4.0"
+VERSION = "2.4.1"
+
+# The Codex+ site, at both of its addresses. Always allowed, whatever config.json says, so a
+# saved list from an older version still lets the site in (2.4.1: the site moved to codex-plus).
+SITES = ("https://codex-plus.pages.dev", "https://the-shackles-campaign.pages.dev")
 
 DEFAULTS = {
     "port": 8765,
     "ollama": "http://127.0.0.1:11434",
     "model": "qwen2.5:14b",
-    "allowed_origins": ["https://the-shackles-campaign.pages.dev"],
+    "allowed_origins": list(SITES),
     "timeout_seconds": 60,
     "keep_awake": True,  # Alex: keep the PC awake while the bridge runs
     # How long Ollama keeps the model in graphics memory after an answer.
@@ -153,6 +157,8 @@ def load_config() -> dict:
             cfg.update(json.loads(path.read_text(encoding="utf-8")))
         except (OSError, ValueError):
             pass
+    extra = [o for o in cfg.get("allowed_origins") or [] if isinstance(o, str) and o not in SITES]
+    cfg["allowed_origins"] = list(SITES) + extra
     in_file = cfg.get("secret") or ""
     stored = bridge_secret.read()
     if in_file and in_file != stored and bridge_secret.write(in_file):
