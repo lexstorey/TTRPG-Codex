@@ -140,6 +140,7 @@ python bridge/codex_bridge.py --show-secret
 python bridge/codex_bridge.py --self-test   # check every part is there
 python bridge/test_bridge.py                # checks against a fake Ollama and a fake GitHub
 python bridge/make_sounds.py                # remake sounds/*.wav
+python bridge/make_icon.py                  # remake sparkle.ico
 ```
 
 | File | What |
@@ -151,6 +152,7 @@ python bridge/make_sounds.py                # remake sounds/*.wav
 | `bridge_secret.py` | Windows Credential Manager |
 | `bridge_backup.py` | backups of the campaign |
 | `installer/CodexBridge.iss` | the Inno Setup installer |
+| `make_icon.py` | remakes `sparkle.ico`, the program picture |
 
 The server is the Python standard library only; the tray icon needs `pystray` and
 `pillow` (`requirements.txt`). `.github/workflows/bridge-exe.yml` runs the checks, then:

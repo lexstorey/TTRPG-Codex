@@ -14,7 +14,7 @@ The version lives in three places that always agree: `assets/js/00-config.js`,
 - **v47.6 — Bigger changes.** The Ask box can now suggest a relationship ("Mira is Brin's
   sister"), a membership (an organisation, a ship's crew, a god's followers) and a new quest or
   person. Each waits for the DM like any other change; approving does exactly what doing it by
-  hand does. Needs Codex Bridge 2.5.0 (2.4.0 refused the live site).
+  hand does. Needs Codex Bridge 2.5.1 (2.4.0 refused the live site).
 - **v47.5 — Suggested changes.** When you ask the Ask box for a change, it shows the change
   (old → new, and why) with Send to the DM · Leave it. Only allowed fields and valid values
   get through. You see when the DM approves or turns it down. Needs Codex Bridge 2.3.0 for the "why".
