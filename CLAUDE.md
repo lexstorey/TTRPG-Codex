@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v48.10**.
+Current version: **web-v48.11**.
 
 > **The live site is https://codex-plus.pages.dev** (Cloudflare Pages, deployed from
 > `main`). The old `the-shackles-campaign.pages.dev` no longer exists; nothing should
@@ -2019,6 +2019,16 @@ bridge. `changeableOnce` sends the list of what may change once a type (`"same a
 entries in the asked-for state at a linked place straight after it (`why: "Active, at Saltmere"`). **Adding a field or a
 rule costs room: measure it.** The log's `debug` has `prompt_tokens`, `num_ctx`, `left_out` and `loaded` (`gpu` under 100
 means the model has spilled off the card). `do_POST` frees the lock before it answers. `tools/v4810-check.py [words|sent|box]`.
+**v48.11 — plain answers, whole lists** (133, 134, 140; bridge 2.8.1). `AskWords.tidy` first takes out the model's `**`,
+`#`, backticks and bullet dashes (`plain`; bullets become •), in answers and in a suggestion's words. `LIMIT_ENTRIES` is 20,
+and The Shackles alone has more dead, more hostile and more at one place than that: `lists()` adds
+`{type: 'list', id, name, 'How many', names}` just before today, when over `LIST_FROM` (8) share a state the question asks
+for (at the linked place, if there is one), or are at a linked place or ship. None when a person is linked, and none of
+people when the question says quests, ships or items. A list isn't an entry: 134 doesn't count it or show it, `fit` and the
+bridge never drop it, and nothing points to it. **`stateOf(e, k)` reads a state**: a past character's is in Outcome, and
+Attitude may be "Romantic, with <character>". With a person linked, Attitude states bring nobody in: they are about
+the party. The bridge puts `question` after the entries: anything cut is cut off the front. `tools/v4811-check.py
+[words|lists|love|box]`.
 **The test campaign** (2026-12-27; version 3 2026-12-28): `tools/fixtures/ask-test-campaign.json`, made
 up, built and proved by `tools/ask-test-campaign.py` (restored as a new campaign on the live site;
 SETUP.md lists what to ask, in seven groups). Relationships are added through

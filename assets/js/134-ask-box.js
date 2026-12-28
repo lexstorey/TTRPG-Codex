@@ -407,7 +407,7 @@ const AskBox = (() => {
   function usedChip(u) {
     let name = '';
     let openable = false;
-    if (u.type === 'today') return '';
+    if (u.type === 'today' || u.type === 'list') return '';
     if (u.type === 'territory') name = (state.territories || []).find(t => String(t.id) === String(u.id))?.name || '';
     else {
       const r = CodexEntries.get(u.type, u.id);
@@ -493,7 +493,7 @@ const AskBox = (() => {
       <div class="ak-answer">${String(answer.text || '').split(/\n{2,}/).map(p => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('')}</div>
       ${src.length ? `<section class="ak-from" aria-label="Read from"><h3 class="ak-label">Read from</h3><div class="ak-chips">${src.join('')}</div></section>` : ''}
       ${changes}
-      <p class="ak-note">Answers can be wrong. Tap an entry to check it.${changed ? '' : ' Nothing has been changed.'}</p>
+      <p class="ak-note">Answers can be wrong.${src.length ? ' Tap an entry to check it.' : ''}${changed ? '' : ' Nothing has been changed.'}</p>
       ${typeof AskLog !== 'undefined' ? AskLog.button(answer.logId) : ''}
       <div class="ak-grow"></div>
       <button type="button" class="ak-ask" onclick="AskBox.again()">${icon('sparkles', 18)}Ask something else</button>`;
@@ -658,7 +658,7 @@ const AskBox = (() => {
     ctx.entries = AskContext.fit(ctx.entries, room - AskContext.size({ question: ctx.question, asker, entries: [] }));
     const sent = new Set(ctx.entries.map(e => `${e.type}:${e.id}`));
     const t = ++token;
-    mine = { token: t, question: q, chips: linked, draft: { ...draft, chips: draft.chips.slice() }, count: ctx.entries.filter(e => e.type !== 'today').length, at: Date.now() };
+    mine = { token: t, question: q, chips: linked, draft: { ...draft, chips: draft.chips.slice() }, count: ctx.entries.filter(e => e.type !== 'today' && e.type !== 'list').length, at: Date.now() };
     paint();
     // v47.7: debug asks bridge 2.6.0 for its notes (the raw reply, what it dropped); 136 logs it all.
     const payload = { question: ctx.question, asker, entries: ctx.entries, debug: true };

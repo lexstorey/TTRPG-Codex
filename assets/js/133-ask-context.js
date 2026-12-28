@@ -120,9 +120,14 @@ const AskContext = (() => {
       v = short(v, 160);
       if (v && !(label in out)) out[label] = v;
     });
+    // v48.11: "Romantic" alone read as romantic about whoever asked.
+    if (out.Attitude === 'Romantic' && typeof Utils.rosterForRomanticWith === 'function') {
+      const p = Utils.rosterForRomanticWith(r.romanticWith);
+      if (p) out.Attitude = `Romantic, with ${short(p.character || p.name, 80)}`;
+    }
     return out;
   }
-  function connections(type, id) {
+  function connections(type, id, most = 12) {
     if (typeof Utils.codexConnectionData !== 'function' || type === 'map' || type === 'territory') return [];
     let data;
     try { data = asNobody(() => Utils.codexConnectionData({ type, id })); } catch (e) { return []; }
@@ -139,7 +144,7 @@ const AskContext = (() => {
       seen.add(k);
       out.push({ type: item.type, id: item.id == null ? '' : String(item.id), name, how: str(c.label), tie: TIE_KEYS.has(c.key) });
     }));
-    return out.slice(0, 12);
+    return out.slice(0, most);
   }
   function entry(type, r) {
     const e = { type, id: String(r.id), name: short(nameOf(type, r), 120) };
@@ -255,20 +260,58 @@ const AskContext = (() => {
     [/^(done|finish(ed)?|complete[ds]?|solved)$/, ['Completed']],
     [/^(leads?|rumou?rs?)$/, ['Lead', 'Rumour']],
     [/^(retired)$/, ['Retired']],
+    [/^(sink|sinks|sank|sunk|sunken)$/, ['Sunk']],
+    [/^(capture[ds]?)$/, ['Captured']],
     [/^(enem(y|ies)|hostile|hates?)$/, ['Hostile', 'Enemy']],
-    [/^(friends?|friendly|allies|ally|helpful)$/, ['Friendly', 'Helpful']]
+    [/^(friends?|friendly|allies|ally|helpful)$/, ['Friendly', 'Helpful']],
+    [/^(romantic(ally)?|romances?|dating|lovers?|loves?)$/, ['Romantic']]
   ];
+  // "Romantic, with Wren" is Romantic; a past character's Status is their Outcome.
+  const stateOf = (e, k) => str(e[k] || (k === 'Status' ? e.Outcome : '')).split(',')[0];
   const sameName = (a, b) => str(a).toLowerCase() === str(b).toLowerCase() && !!str(a);
-  function byState(view, question, skip) {
-    const words = scrub(question).toLowerCase().split(/[^\p{L}\p{N}']+/u);
+  const wordsOf = question => scrub(question).toLowerCase().split(/[^\p{L}\p{N}']+/u);
+  function wanted(question) {
     const want = new Set();
-    words.forEach(w => STATES.forEach(([re, vals]) => { if (re.test(w)) vals.forEach(v => want.add(v)); }));
+    wordsOf(question).forEach(w => STATES.forEach(([re, vals]) => { if (re.test(w)) vals.forEach(v => want.add(v)); }));
+    return want;
+  }
+  // `aboutOne`: a person is named, so "who hates the doctor" is about their ties. An Attitude is
+  // about the party and would name everyone hostile to it.
+  const PERSON = ['npc', 'pc', 'player'];
+  function byState(view, question, skip, aboutOne = false) {
+    const words = wordsOf(question);
+    const want = wanted(question);
     if (!want.size) return [];
     const asksQuests = words.some(w => /^(quests?|jobs?|tasks?|missions?)$/.test(w));
-    const asksPeople = words.some(w => /^(who|whom|people|person|anyone|npcs?|characters?)$/.test(w));
+    const asksShips = words.some(w => /^(ships?|vessels?|boats?)$/.test(w));
+    const asksPeople = !asksShips && words.some(w => /^(who|whom|people|person|anyone|npcs?|characters?)$/.test(w));
     return view.filter(e => !skip.has(`${e.type}:${e.id}`)
-      && (!asksQuests || e.type === 'quest') && (!asksPeople || ['npc', 'pc', 'player'].includes(e.type))
-      && ['Status', 'Outcome', 'Attitude'].some(k => want.has(e[k])));
+      && (!asksQuests || e.type === 'quest') && (!asksShips || asksQuests || e.type === 'ship') && (!asksPeople || PERSON.includes(e.type))
+      && ['Status', ...(aboutOne ? [] : ['Attitude'])].some(k => want.has(stateOf(e, k))));
+  }
+  // v48.11: twenty entries can't hold the 46 dead of a long campaign, and an answer that names
+  // twenty reads as all of them. A state, or the people at a place asked about, that more than
+  // LIST_FROM share is sent once more as one line of names.
+  const LIST_FROM = 8;
+  const KINDS = [['people', 'person', PERSON], ['quests', 'quest', ['quest']], ['ships', 'ship', ['ship']]];
+  function lists(view, question, linkedRows) {
+    const out = [];
+    if (linkedRows.some(e => PERSON.includes(e.type))) return out;
+    const spots = linkedRows.filter(e => e.type === 'location' || e.type === 'ship');
+    const add = (id, name, rows, say = e => e.name) => {
+      if (rows.length > LIST_FROM && out.length < 3) out.push({ type: 'list', id, name, 'How many': String(rows.length), names: rows.slice(0, 90).map(say).join('; ') });
+    };
+    if (!wordsOf(question).some(w => /^(quests?|ships?|vessels?|boats?|items?)$/.test(w))) spots.forEach(at => add(`people-at-${at.id}`, `Every person whose Location is ${at.name}`,
+      view.filter(e => sameName(e.Location, at.name) && PERSON.includes(e.type)),
+      e => (['Dead', 'Missing', 'Retired'].includes(stateOf(e, 'Status')) ? `${e.name} (${stateOf(e, 'Status').toLowerCase()})` : e.name)));
+    const want = wanted(question);
+    const states = byState(view, question, new Set()).filter(e => !spots.length || spots.some(at => sameName(e.Location, at.name)));
+    KINDS.forEach(([id, one, types]) => ['Status', 'Attitude'].forEach(k => {
+      const rows = states.filter(e => types.includes(e.type) && want.has(stateOf(e, k)));
+      add(`${id}-${k.toLowerCase()}`, `Every ${one} whose ${k} is ${[...want].filter(v => rows.some(e => stateOf(e, k) === v)).join(' or ')}${spots.length ? `, at ${spots.map(at => at.name).join(' or ')}` : ''}`, rows,
+        e => { const who = str(e[k]).split(', ').slice(1).join(', '); return who ? `${e.name} (${who})` : e.name; });
+    }));
+    return out;
   }
   // v48.10: drop entries from the end until the lot fits: never a linked one, nor today. Then
   // shorten notes.
@@ -278,7 +321,7 @@ const AskContext = (() => {
     const list = entries.slice();
     while (size(list) > room) {
       let i = list.length - 1;
-      while (i >= 0 && (list[i].why === 'linked' || list[i].type === 'today')) i--;
+      while (i >= 0 && (list[i].why === 'linked' || list[i].type === 'today' || list[i].type === 'list')) i--;
       if (i < 0) break;
       list.splice(i, 1);
     }
@@ -306,7 +349,7 @@ const AskContext = (() => {
     linkedRows.forEach(e => take(e, 'linked'));
     // v48.10: "open quests in Saltmere": the ones at the place asked about come straight after it.
     const places = linkedRows.filter(e => e.type === 'location').map(e => e.name);
-    const states = byState(view, question, have);
+    const states = byState(view, question, have, linkedRows.some(e => PERSON.includes(e.type)));
     places.forEach(name => states.filter(e => sameName(e.Location, name)).forEach(e => take(e, `${e.Status || e.Attitude}, at ${name}`)));
     linkedRows.forEach(e => connections(e.type, e.id).forEach(c => { const x = byKey.get(`${c.type}:${c.id}`); if (x) take(x, `connected to ${e.name}`); }));
     linkedRows.filter(e => e.type === 'player').forEach(e => view
@@ -316,11 +359,12 @@ const AskContext = (() => {
     search(view, question, have).forEach(e => take(e));
     const now = today();
     let entries = chosen.map(e => {
-      const conns = connections(e.type, e.id).filter(c => !(c.tie && e.Ties)).map(c => c.how ? `${c.name} (${c.how.toLowerCase()})` : c.name);
+      const conns = connections(e.type, e.id, e.why === 'linked' ? 40 : 12).filter(c => !(c.tie && e.Ties)).map(c => c.how ? `${c.name} (${c.how.toLowerCase()})` : c.name);
       return conns.length ? { ...e, connections: conns } : e;
     });
     entries = fit(entries, LIMIT_BYTES);
-    if (now) entries = [...entries.slice(0, LIMIT_ENTRIES - 1), now];   // last, so linked stay first
+    const extra = [...lists(view, question, linkedRows), ...(now ? [now] : [])];   // last, so linked stay first
+    entries = [...entries.slice(0, LIMIT_ENTRIES - extra.length), ...extra];
     return { question: scrub(question).slice(0, 1000), entries };
   }
 
