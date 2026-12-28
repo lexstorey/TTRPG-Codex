@@ -1864,6 +1864,8 @@ first is closing for an update, else exits), and `_Server` binds the port alone 
 (`SO_REUSEADDR` let two copies share 8765). The window's foot has an updates row
 (`update_row`: the last check's words, a failed check in red, Check for updates · Install now).
 `bridge-exe.yml` starts two copies and fails unless the second exits.
+**Bridge 2.5.1:** its own picture, `bridge/sparkle.ico` (made by `make_icon.py`: the sparkle on a dark
+tile), for the exe, the installer, the Start menu and the taskbar, so it isn't mistaken for Codex+.
 **The test campaign** (2026-12-27): `tools/fixtures/ask-test-campaign.json`, made up, built and proved
 by `tools/ask-test-campaign.py` (restored as a new campaign on the live site; SETUP.md lists what to ask).
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still

@@ -35,7 +35,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSION = "2.5.0"
+VERSION = "2.5.1"
 
 # The Codex+ site. Always allowed, whatever config.json says. OLD_SITES no longer exist and are
 # dropped from a saved list (2.4.0 allowed only the old address and refused the live site).
@@ -742,6 +742,8 @@ def self_test() -> int:
     for name in ("online", "offline"):
         if not resource(f"sounds/{name}.wav").exists():
             return 3
+    if not resource("sparkle.ico").exists():
+        return 5
     import PIL.Image  # noqa: F401
     import pystray  # noqa: F401
     if sys.platform == "win32":
@@ -800,6 +802,7 @@ def main(argv: list[str] | None = None) -> None:
     updater = bridge_update.Updater(bridge, VERSION)
     win = bridge_window.Window(bridge, updater, VERSION, save_config, start_with_windows, keep_awake, base_dir,
                               picture=sparkle_picture, backups=backups)
+    win.ico = resource("sparkle.ico") if resource("sparkle.ico").exists() else None
     icon = run_tray(bridge, open_window=win.show_soon, quit_all=win.quit_soon)
     updater.quit = win.quit_soon
     updater.run()

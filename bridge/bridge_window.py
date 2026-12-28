@@ -39,6 +39,7 @@ class Window:
         self.bridge, self.updater, self.version = bridge, updater, version
         self.save_config, self.start_with_windows = save_config, start_with_windows
         self.keep_awake, self.base_dir, self.picture = keep_awake, base_dir, picture
+        self.ico = None  # the program picture (sparkle.ico), set by main
         self.q: queue.Queue = queue.Queue()
         self.root = None
         self.sig = None
@@ -133,6 +134,11 @@ class Window:
             self.root.iconphoto(True, self._img)
         except Exception:
             pass
+        if sys.platform == "win32" and self.ico:  # the taskbar and title bar: the program picture
+            try:
+                self.root.iconbitmap(default=str(self.ico))
+            except Exception:
+                pass
 
     def _styles(self):
         s = ttk.Style(self.root)

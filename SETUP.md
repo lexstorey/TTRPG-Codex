@@ -1,3 +1,12 @@
+# Bridge 2.5.1 — its own picture
+
+The bridge used the Codex+ book as its picture, so it looked like a shortcut to the site. It now has
+its own: the brass sparkle on a dark tile (`bridge/sparkle.ico`, made by `bridge/make_icon.py`), on the
+exe, the installer, the Start menu entry, the taskbar and the title bar. Windows can keep showing the
+old picture on a pinned shortcut until it's unpinned and pinned again.
+
+**Gate:** `bridge/test_bridge.py` all passed; the self-test now fails without `sparkle.ico`.
+
 # Bridge 2.5.0 — one copy, and updates in the window
 
 - **One copy at a time.** Opening Codex Bridge again shows the window of the copy already running
