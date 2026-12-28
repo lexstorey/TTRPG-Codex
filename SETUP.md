@@ -1,3 +1,33 @@
+# v48.3 — ties as a picture
+
+Part two of ties, from the approved "Codex+ ties" boards Picture and Desktop. New:
+`assets/js/138-ties-picture.js`, `assets/css/79-ties-picture.css`, `tools/v4803-check.py`. Nothing is
+stored and nothing needs setting up.
+
+- **Each kind of tie has its own side.** Family and heart above, Good terms on the left, Bad terms on
+  the right, Work and debts and The party below. Only sides with someone in them are drawn. The
+  organisations a person leads or belongs to stand with their work.
+- **Also tied** is a sixth side for ties that don't say good or bad: a line with no tag, or a word your
+  table made up under Friends and foes, such as Killer. If someone's feelings are set, the tie moves
+  to the side they point to.
+- **On a phone** a List · Picture switch sits beside Ties, and the device remembers it. Tap a face to
+  see what's between them, with Edit and Open. A full side ends in "+2", which opens it in place.
+- **Someone with a crowd** (forty workers, say) keeps a picture of the same size. A side holding more
+  than twice its share ends in "see all 42", which opens those people as a list with a search box, by
+  tag. Two people with the same first name show their full names.
+- **On a desktop** (from 1100px wide) the sheet opens wide with the picture beside it and every line in
+  it, so there's no list and no switch. Tap a line to change the tie, a face to open the person.
+- **People with one or two ties** keep the list, and so does anyone whose ties are all of one kind.
+- **Also fixed, everywhere:** opening one sheet from another started as far down as you had scrolled.
+  It now starts at the top, and Back still returns you to your place.
+- **Secrets.** The picture holds only what you can see, and its counts too. The DM's own ties carry a
+  lock.
+
+**Gate:** `tools/v4803-check.py` (360, 390, 800, 1100 and 1280, and by hand on a phone) all pass;
+`v4800` (all five parts), `node tools/globals-check.js`, `v4258` and `spacing-check` (now with the
+picture) and `contrast-check` pass; `layout-check` reports the same as v48.2. All 122 other checks were
+run because `Modal.open` changed: 98 pass, and the 24 that fail do so identically on v48.2.
+
 # v48.2 — quest givers, and finished quests out of the way
 
 - **Anyone picks the giver.** Linking a quest to its giver was the DM's; a player could only type a

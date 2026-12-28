@@ -1,0 +1,153 @@
+/* 79-ties-picture.css — v48.3, someone's ties as a picture (138; the "Codex+ ties" canvas, boards
+   Picture and Desktop). The panels' tints, borders and inks are the boards'; the line, chip and
+   ring colours are 78's. Weights: the Ties heading --fw-head; side headings, names and buttons
+   --fw-emph; what they are, lines and the unchosen view --fw-body. */
+.tie-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
+.tie-views { display: flex; flex: 0 0 auto; border: 1px solid #cdbd93; border-radius: 10px; overflow: hidden; }
+#modal .tie-views button { min-height: 44px !important; margin: 0; padding: 0 16px; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: #4a3b28; font: inherit; font-size: 14px; font-weight: var(--fw-body); cursor: pointer; }
+#modal .tie-views button[aria-pressed="true"] { background: #7d5a10; color: #fff8e8; font-weight: var(--fw-emph); }
+#modal .tie-views button:focus-visible { outline: 3px solid #231a10; outline-offset: -4px; }
+#modal .tie-views button[aria-pressed="true"]:focus-visible { outline-color: #fff8e8; }
+
+/* ---- the sides ---- */
+.tie-pic { --edge: #b6a680; --fill: #f1e8d2; display: grid; grid-template-columns: minmax(84px, 1fr) minmax(128px, 150px) minmax(84px, 1fr); row-gap: 14px; align-items: center; min-width: 0; }
+.is-family { --tp-edge: #c0a360; --tp-fill: #f7ecd0; --tp-ink: #5c4000; --tp-line: var(--tie-family); }
+.is-good { --tp-edge: #85a885; --tp-fill: #e3f0e3; --tp-ink: #00574a; --tp-line: var(--tie-ok); }
+.is-bad { --tp-edge: #be8965; --tp-fill: #f9e6d8; --tp-ink: #7d1d0a; --tp-line: var(--tie-foe); }
+.is-work { --tp-edge: #909c9c; --tp-fill: #e9edee; --tp-ink: #174a86; --tp-line: var(--tie-work); }
+.is-party, .is-also { --tp-edge: #b6a680; --tp-fill: #f1e8d2; --tp-ink: #4a3b28; --tp-line: var(--tie-plain); }
+.tp-side { position: relative; z-index: 1; box-sizing: border-box; min-width: 0; padding: 10px 6px 12px; border: 1px solid var(--tp-edge); border-radius: 16px; background: var(--tp-fill); display: flex; flex-direction: column; gap: 8px; }
+#modal .tp-side h4 { margin: 0; font-size: 13px; line-height: 17px; font-weight: var(--fw-emph); color: var(--tp-ink); text-align: center; }
+.tp-side.is-family { grid-column: 1 / -1; grid-row: 1; }
+.tp-side.is-good { grid-column: 1; grid-row: 2; }
+.tp-side.is-bad { grid-column: 3; grid-row: 2; }
+.tp-mid { grid-column: 2; grid-row: 2; align-self: stretch; position: relative; min-height: 146px; display: grid; place-items: center; }
+.tie-pic.is-even > :is(.is-good, .is-bad) { align-self: stretch; }   /* as many on each: the same height */
+.tp-foot { grid-column: 1 / -1; grid-row: 3; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+[data-foot="1"] .tp-foot { grid-template-columns: minmax(0, 1fr); }
+.is-narrow[data-foot="3"] .tp-foot > :last-child { grid-column: 1 / -1; }
+
+/* ---- the lines between: drawn from the middle of the middle, under the face and the panels ---- */
+.tp-lines { position: absolute; inset: 0; --gap: 14px; }
+.tp-line { position: absolute; width: 4px; background: var(--tp-line); }
+.tp-line.is-up { left: calc(50% - 2px); top: calc(-1 * var(--gap)); bottom: 50%; }
+.tp-line.is-down { left: calc(50% - 2px); top: 50%; bottom: calc(-1 * var(--gap)); }
+.tp-line:is(.is-left, .is-right) { width: auto; height: 4px; top: calc(50% - 2px); }
+.is-narrow .tp-line:is(.is-left, .is-right) { display: none; }   /* the badge fills the gap */
+.tp-line.is-left { left: 0; right: 50%; }
+.tp-line.is-right { left: 50%; right: 0; }
+.tp-slant { position: absolute; left: 0; top: 50%; width: 100%; height: calc(50% + var(--gap)); overflow: visible; fill: none; stroke: var(--tp-line); stroke-width: 4; }
+/* The third at the foot of a phone's picture hangs below the other two, down the gap between them. */
+.is-narrow[data-foot="3"] .tp-foot { position: relative; }
+.is-narrow[data-foot="3"] .tp-foot::before { content: ""; position: absolute; left: calc(50% - 2px); top: 0; bottom: 60px; width: 4px; background: var(--tie-plain); }
+.tp-disc { position: absolute; display: grid; place-items: center; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; background: var(--tp-line); color: #fff; box-shadow: 0 0 0 3px #f4ecd8; font-style: normal; }
+.tp-disc.at-up { left: 50%; top: 6px; }
+.tp-disc.at-down { left: 50%; top: calc(100% - 6px); }
+.tp-disc.at-left { left: 13px; top: 50%; }
+.tp-disc.at-right { left: calc(100% - 13px); top: 50%; }
+.tp-disc:is(.at-low-left, .at-low-right) { top: calc(50% + (50% + var(--gap)) * .74); }
+.tp-disc.at-low-left { left: 24%; }
+.tp-disc.at-low-right { left: 76%; }
+.tp-me { position: relative; border: 4px solid #c08a2e; }
+.tp-me.is-gone { opacity: 1; }
+
+@container ties (max-width: 318px) {
+  .is-narrow .tp-me { width: 80px !important; height: 80px !important; }
+  .is-narrow .tp-disc { width: 20px; height: 20px; margin: -10px 0 0 -10px; }
+  .is-narrow .tp-disc .cx-icon { width: 13px; height: 13px; }
+  .is-narrow .tp-disc.at-left { left: 13px; } .is-narrow .tp-disc.at-right { left: calc(100% - 13px); }
+}
+
+/* ---- everyone on a side ---- */
+.tp-people { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 4px; min-width: 0; }
+#modal button.tp-one { width: min(84px, calc((100% - (var(--across, 1) - 1) * 4px) / var(--across, 1))); min-height: 0 !important; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: #231a10; font: inherit; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.is-narrow .tp-side.is-family { --across: 4; }
+.is-narrow .tp-foot .tp-side { --across: 2; }
+.is-narrow[data-foot="1"] .tp-foot .tp-side, .is-narrow[data-foot="3"] .tp-foot > :last-child { --across: 4; }
+.tp-face { position: relative; display: block; flex: 0 0 auto; }
+.tp-one .tie-face { border: 3px solid var(--tie-line, var(--tie-plain)); }
+.tp-one.is-ok { --tie-line: var(--tie-ok); --tie-bg: var(--tie-ok-bg); --tie-ink: var(--tie-ok-ink); }
+.tp-one.is-warn { --tie-line: var(--tie-warn); --tie-bg: var(--tie-warn-bg); --tie-ink: var(--tie-warn-ink); }
+.is-narrow [data-n="1"] button.tp-one { width: min(140px, 100%) !important; }
+.is-narrow .tp-face { margin-bottom: 4px; }
+.tie-gh.is-bad { --tie-line: var(--tie-foe); --tie-ink: var(--tie-foe-ink); }
+#modal .tie-gn { font-weight: var(--fw-body); color: #5a4a34; }
+.tie-face.is-org { border-radius: 12px; background-color: #dfe5dc; color: #33403f; }
+#modal .tp-plus { width: 52px; height: 52px; border-style: dashed !important; border-width: 2px !important; background: transparent; font-size: 15px; color: #4a3b28; }
+#modal .tp-one b { max-width: 100%; font-size: 14px; line-height: 18px; font-weight: var(--fw-emph); color: #231a10; overflow-wrap: anywhere; }
+#modal .tp-one small { max-width: 100%; font-size: 13px; line-height: 17px; font-weight: var(--fw-body); color: #4a3b28; overflow-wrap: anywhere; }
+.is-narrow .tp-one[aria-pressed="true"] .tie-face { box-shadow: 0 0 0 2px #fffaf0, 0 0 0 5px #231a10; }
+#modal button.tp-one:focus-visible { outline: 3px solid #7d5a10; outline-offset: 2px; border-radius: 12px; }
+.tp-lock { position: absolute; right: -4px; bottom: -2px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--secret); color: #fff; border: 2px solid var(--tp-fill); box-sizing: border-box; }
+
+/* ---- what's between them ---- */
+.tp-card { scroll-margin-bottom: 18px; display: flex; flex-direction: column; gap: 8px; padding: 14px 14px 12px; border: 1px solid #cdbd93; border-radius: 14px; background: #fbf5e4; }
+#modal .tp-card p { margin: 0; font-size: 16px; line-height: 22px; font-weight: var(--fw-body); color: #231a10; overflow-wrap: anywhere; }
+#modal .tp-card p.tie-sub { font-size: 14px; line-height: 19px; color: #4a3b28; }
+.tp-top-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+#modal .tp-card .tp-top-line b { font-size: 17px; line-height: 22px; font-weight: var(--fw-emph); }
+.tp-card-foot { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+.tp-card-foot .tie-sub { flex: 1 1 auto; }
+#modal button.tie-btn.is-main { border-color: #7d5a10; background: #7d5a10; color: #fff8e8; }
+
+/* On a phone the picture needs the width a list doesn't, so its section gives up its own card. */
+.tie-block.is-picture { gap: 14px; }
+.rs-section:has(> .tie-block.is-picture) { padding: 0; border: 0; background: none; }
+@media (max-width: 1099px) { .tie-block.is-picture { margin-inline: -15px; } .tie-block.is-picture > :is(.tie-head, .tie-acts) { padding-inline: 15px; } }
+
+/* ---- a desktop: the sheet on the left, the picture beside it ---- */
+@media (min-width: 1100px) {
+  #modal:has(.tie-pic.is-wide) { width: min(1180px, calc(100vw - 48px)); max-width: 1180px; }
+  #modal :is(.record-sheet, .player-character-detail):has(.tie-pic.is-wide) { max-width: none; display: grid; grid-template-columns: 304px minmax(0, 1fr); grid-template-rows: repeat(14, auto) 1fr; column-gap: 36px; row-gap: 0; align-items: start; }
+  :is(.record-sheet, .player-character-detail):has(.tie-pic.is-wide) > * { grid-column: 1; margin-bottom: 14px; }
+  .record-sheet > .rs-section:has(.tie-pic.is-wide), .player-character-detail > .tie-block:has(.tie-pic.is-wide) { grid-column: 2; grid-row: 1 / -1; position: sticky; top: 88px; margin: 0; }
+  .record-sheet:has(.tie-pic.is-wide) .rs-split { display: grid; gap: 14px; }
+
+  .tie-pic.is-wide { grid-template-columns: minmax(0, 262fr) minmax(176px, 256fr) minmax(0, 262fr); row-gap: 36px; }
+  .is-wide .tp-mid { min-height: 168px; }
+  .is-wide .tp-lines { --gap: 36px; }
+  .is-wide .tp-side { gap: 10px; padding: 12px 16px 14px; }
+  .is-wide .tp-side h4 { text-align: left !important; }
+  .is-wide .tp-side.is-family { justify-self: center; width: 100%; max-width: 640px; }
+  .is-wide .tp-foot { gap: 28px; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .is-wide .tp-foot .is-also { order: 1; } .is-wide .tp-foot .is-party { order: 2; }
+  .is-wide:not(.is-open) .tp-side[data-n="1"] .tp-people { align-content: center; }
+  .is-wide .tp-people { flex: 1 1 auto; align-content: start; display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; gap: 12px 20px; }
+  .is-wide .tp-side.is-family:not([data-n="1"]) .tp-people, .is-wide[data-foot="1"] .tp-foot .tp-side:not([data-n="1"]) .tp-people { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .is-wide .tp-line { width: 5px; } .is-wide .tp-line:is(.is-left, .is-right) { width: auto; height: 5px; }
+  .is-wide .tp-slant { stroke-width: 5; }
+  .is-wide .tp-disc { width: 30px; height: 30px; margin: -15px 0 0 -15px; }
+  .is-wide .tp-disc.at-up { top: -6px; } .is-wide .tp-disc.at-down { top: calc(100% + 8px); }
+  .is-wide .tp-disc.at-left { left: 27px; } .is-wide .tp-disc.at-right { left: calc(100% - 27px); }
+  .is-wide .tp-one { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  #modal .is-wide .tp-one button { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: #231a10; font: inherit; text-align: left; cursor: pointer; }
+  #modal .is-wide button.tp-face { width: 52px; height: 52px; min-height: 52px !important; }
+  #modal .is-wide button.tp-text { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; gap: 3px; min-width: 0; min-height: 52px !important; }
+  #modal .is-wide .tp-one b { font-size: 16px; line-height: 21px; }
+  #modal .is-wide .tp-one small { font-size: 14px; line-height: 19px; }
+  .is-wide .tie-chip:not(.is-secret) { background: #fffaf0; white-space: nowrap; }
+  #modal .is-wide button.tp-more { min-height: 44px !important; justify-self: start; margin: 0; padding: 0 14px; border: 1px dashed var(--tp-edge); border-radius: 10px; background: transparent; box-shadow: none; color: var(--tp-ink); font: inherit; font-size: 14px; font-weight: var(--fw-emph); cursor: pointer; }
+  .tie-head .tie-add { flex: 0 0 auto !important; }
+}
+@container ties (max-width: 720px) { .is-wide .tp-me { width: 112px !important; height: 112px !important; } }
+/* 41 sizes everything in a record reader with !important; only this layer gets past it. */
+@layer editor-pilot {
+  #modal .tie-views button { font-size: 14px !important; }
+  #modal .tp-side h4 { font-size: 13px !important; line-height: 17px !important; }
+  #modal .tp-one b { font-size: 14px !important; line-height: 18px !important; }
+  #modal .tp-one small { font-size: 13px !important; line-height: 17px !important; }
+  @container ties (max-width: 318px) { #modal .is-narrow .tp-side h4 { font-size: 12px !important; } }
+  /* A long word is set smaller rather than broken in two. */
+  #modal .is-narrow .tp-one .is-long { font-size: 12px !important; }
+  #modal .is-narrow .tp-one .is-longer { max-width: calc(100% + 4px); margin-inline: -2px; font-size: 11px !important; }
+  #modal .is-narrow .tp-one .is-longer:not(.is-longest) { overflow-wrap: normal !important; }
+  #modal .tp-card p { font-size: 16px !important; line-height: 22px !important; }
+  #modal .tp-card p.tie-sub { font-size: 14px !important; line-height: 19px !important; }
+  #modal .tp-card .tp-top-line b { font-size: 17px !important; }
+  #modal .is-wide .tp-one b { font-size: 16px !important; line-height: 21px !important; }
+  #modal .is-wide .tp-one small { font-size: 14px !important; line-height: 19px !important; }
+  #modal .tp-plus { font-size: 15px !important; }
+  #modal .tp-face .tie-face:not(.tp-plus) { font-size: 19px !important; }
+  #modal .tp-me { font-size: 34px !important; }
+  #modal .is-wide .tp-me { font-size: 52px !important; }
+}

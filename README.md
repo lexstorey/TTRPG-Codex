@@ -4,23 +4,21 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v48.2**
+**Current version: web-v48.3**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v48.3 — Ties as a picture.** From three ties, a person's sheet can show them as a picture: family
+  above, good terms left, bad terms right, work and the party below. On a phone it's a List · Picture
+  switch and you tap a face; on a desktop it opens beside the sheet.
 - **v48.2 — Quest givers.** Anyone can pick who gave a quest: type a name, tap the match. The quests
   someone has given are listed on their sheet, with finished ones kept to one line that opens the
   full list.
 - **v48.1 — Names in ties.** Someone called Mr or Miss keeps their name in a tie (it said "Mr is
   Pip's boss"), and a nickname in quotes stands without them.
-- **v48.0 — Ties between people.** One place for how people know each other: a short tag (Parent,
-  Rival, Boss, or one of your own), a line of up to 80 characters, and how each feels about the
-  other. It replaces the list of about 70 roles and the two family and romance pickers. Changes from
-  the Ask box are now made by whoever asked, at once, with Undo; nothing goes to the DM. Needs Codex
-  Bridge 2.7.0 for the Ask box to suggest ties.
 
 ## Deploying (the zip for Cloudflare)
 
