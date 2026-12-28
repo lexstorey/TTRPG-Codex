@@ -135,12 +135,18 @@ jobs:
           Start-Process "$env:LOCALAPPDATA\Programs\CodexBridge\CodexBridge.exe" -ArgumentList '--hidden'
           $h = @{ Authorization = 'Bearer ci-secret'; Origin = 'https://codex-plus.pages.dev' }
           $was = ''; $now = ''; $until = (Get-Date).AddSeconds(200)
+          $seen = ''
           while ((Get-Date) -lt $until -and $now -ne $env:BRIDGE_VERSION) {
-            Start-Sleep -Seconds 3
+            Start-Sleep -Seconds 2
+            $who = (Get-Process | Where-Object { $_.Name -like 'CodexBridge*' } | Sort-Object Id | ForEach-Object { "$($_.Name)#$($_.Id)[$($_.MainWindowTitle)]" }) -join ' '
+            if ($who -ne $seen) { "$(Get-Date -Format HH:mm:ss) $who"; $seen = $who }
             try { $now = (Invoke-RestMethod -Uri http://127.0.0.1:8766/health -Headers $h -TimeoutSec 3).version } catch { $now = '' }
             if ($now -and $now -ne $env:BRIDGE_VERSION) { $was = $now }
           }
-          Get-Process CodexBridge -ErrorAction SilentlyContinue | Select-Object Id, MainWindowTitle | Format-Table | Out-String
+          "$(Get-Date -Format HH:mm:ss) answered: '$was' then '$now'"
+          if ($now -ne $env:BRIDGE_VERSION) {
+            Get-ChildItem $env:TEMP -Filter 'Setup Log*' | Sort-Object LastWriteTime | Select-Object -Last 2 | ForEach-Object { "--- $($_.Name)"; Get-Content $_.FullName -Tail 60 }
+          }
           $in = (Get-Content "$env:LOCALAPPDATA\Programs\CodexBridge\install.ini") -join ' '
           Get-Process CodexBridge -ErrorAction SilentlyContinue | Stop-Process -Force
           Stop-Process $web.Id
