@@ -1,3 +1,23 @@
+# v47.7 — the Ask box log (bridge 2.6.0)
+
+For working out why an answer went wrong, with Claude.
+
+- Every question asked in a tab is logged, the last 20: what was typed, the boxed entries, every
+  entry sent (exactly as sent, so no secret), how long it took, the reply, and what Codex+ did
+  with each suggested change (kept, or dropped and why), then whether you sent it or left it.
+- Bridge 2.6.0 adds its own notes when asked: the model's raw text (also when it couldn't be
+  used), what the bridge dropped and why, and how long the model took. Nothing is kept on the PC.
+- **Developer mode only** (five taps on the cloud): a **Copy for Claude** button under each answer
+  or error copies that question; Settings › This device › **Ask box log** has Copy the whole log
+  and Clear. Paste it into the chat. In developer mode the log survives a reload; closing the tab
+  clears it. Outside developer mode it's in memory only and nobody sees a button.
+
+**Gate:** `tools/v4707-check.py` 0 FAIL (no button or storage outside developer mode; the copy holds
+the entries sent and no secret, the reply, the bridge's notes, each proposal's reason and the card
+actions; a failed question's copy holds the error and the raw text; Settings counts, copies all,
+clears; survives a reload). v4700–v4706 and v47001 unchanged; `bridge/test_bridge.py` all passed
+(debug never reaches the model, without it nothing extra is returned); globals-check clean; v4258 passed.
+
 # Bridge 2.5.1 — its own picture
 
 The bridge used the Codex+ book as its picture, so it looked like a shortcut to the site. It now has

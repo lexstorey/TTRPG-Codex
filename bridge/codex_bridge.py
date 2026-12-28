@@ -35,7 +35,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSION = "2.5.1"
+VERSION = "2.6.0"
 
 # The Codex+ site. Always allowed, whatever config.json says. OLD_SITES no longer exist and are
 # dropped from a saved list (2.4.0 allowed only the old address and refused the live site).
@@ -250,14 +250,25 @@ def clean_request(body: dict) -> dict:
         if not (isinstance(e, dict) and isinstance(e.get("type"), str) and isinstance(e.get("id"), str)):
             raise BadRequest("each entry needs a type and an id")
     asker = body.get("asker", "")
-    return {"question": q.strip(), "asker": str(asker)[:60], "entries": entries}
+    return {"question": q.strip(), "asker": str(asker)[:60], "entries": entries, "debug": body.get("debug") is True}
 
 
 NEW_TYPES = ("quest", "npc")
 
 
-def clean_reply(raw: str, entries: list) -> dict:
-    """Parse the model's JSON and keep only what refers to entries that were sent."""
+class ModelReplyError(ValueError):
+    """The model's reply couldn't be used; keeps the raw text for a debug answer."""
+    def __init__(self, message: str, raw: str = "", ms: int | None = None):
+        super().__init__(message)
+        self.raw, self.ms = raw, ms
+
+
+def clean_reply(raw: str, entries: list, notes: list | None = None) -> dict:
+    """Parse the model's JSON and keep only what refers to entries that were sent.
+
+    2.6.0: `notes`, when given, collects every `used` item and proposal that was dropped,
+    with the reason, for the app's log (developer mode)."""
+    notes = notes if notes is not None else []
     try:
         data = json.loads(raw)
     except ValueError as err:
@@ -274,6 +285,8 @@ def clean_reply(raw: str, entries: list) -> dict:
         if known(u) and (u["type"], u["id"]) not in seen:
             seen.add((u["type"], u["id"]))
             used.append({"type": str(u["type"]), "id": str(u["id"])})
+        elif not known(u):
+            notes.append({"dropped": "used", "item": u, "why": "not an entry that was sent"})
 
     def sent_ref(value: object) -> bool:
         # 2.4.0: a relationship's value is "type:id" of another entry that was sent.
@@ -291,19 +304,25 @@ def clean_reply(raw: str, entries: list) -> dict:
             fields = {str(k)[:30]: str(v)[:2000] for k, v in list(p["fields"].items())[:12]
                       if isinstance(v, (str, int, float)) and str(v).strip()}
             if not fields:
+                notes.append({"dropped": "proposal", "item": p, "why": "a new entry with no usable fields"})
                 continue
             item = {"type": str(p["type"]), "id": "new", "field": "new",
                     "value": str(p.get("value") or "")[:200], "fields": fields}
         elif known(p) and isinstance(p.get("field"), str) and p.get("value") is not None:
             if p["field"].startswith("relation:") and not sent_ref(p["value"]):
+                notes.append({"dropped": "proposal", "item": p, "why": "a relationship to an entry that was not sent"})
                 continue
             item = {"type": str(p["type"]), "id": str(p["id"]),
                     "field": p["field"][:60], "value": str(p["value"])[:2000]}
         else:
+            notes.append({"dropped": "proposal", "item": p,
+                          "why": "no field or value" if known(p) else "not an entry that was sent"})
             continue
         if isinstance(p.get("why"), str) and p["why"].strip():
             item["why"] = p["why"].strip()[:200]  # 2.3.0: one line for the DM
         proposals.append(item)
+    for p in proposals[MAX_PROPOSALS:]:
+        notes.append({"dropped": "proposal", "item": p, "why": f"more than {MAX_PROPOSALS}"})
     return {"answer": data["answer"].strip()[:MAX_ANSWER], "used": used, "proposals": proposals[:MAX_PROPOSALS]}
 
 
@@ -399,9 +418,22 @@ class Bridge:
 
     def ask(self, body: dict) -> dict:
         req = clean_request(body)
+        debug = req.pop("debug")
         user = json.dumps(req, ensure_ascii=False)
+        t0 = time.monotonic()
         raw = self.ollama.chat(self.rules, user, self.cfg["timeout_seconds"])
-        return clean_reply(raw, req["entries"])
+        ms = round((time.monotonic() - t0) * 1000)
+        notes: list = []
+        try:
+            reply = clean_reply(raw, req["entries"], notes)
+        except ValueError as err:
+            raise ModelReplyError(str(err), raw, ms) from err
+        if debug:
+            # 2.6.0: for the app's log, only for the device that asked; nothing is kept here.
+            reply["debug"] = {"version": VERSION, "model": self.cfg["model"], "model_ms": ms,
+                              "prompt_chars": len(user), "rules_chars": len(self.rules),
+                              "raw": raw[:20000], "dropped": notes}
+        return reply
 
 
 def make_handler(bridge: Bridge):
@@ -498,6 +530,11 @@ def make_handler(bridge: Bridge):
                 timed_out = isinstance(err, TimeoutError) or "timed out" in str(err)
                 self.send_json(504 if timed_out else 502,
                                {"error": "the model took too long" if timed_out else "the model is not running"})
+            except ModelReplyError as err:
+                out = {"error": str(err)}
+                if isinstance(body, dict) and body.get("debug") is True:
+                    out["debug"] = {"version": VERSION, "model": bridge.cfg["model"], "model_ms": err.ms, "raw": err.raw[:20000]}
+                self.send_json(502, out)
             except ValueError as err:
                 self.send_json(502, {"error": str(err)})
             finally:

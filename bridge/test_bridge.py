@@ -153,6 +153,18 @@ def main():
           sent.get("messages", [{}])[0].get("role") == "system" and "I don't know" in sent["messages"][0]["content"])
     check("the entries reach the model", "Mara Vell" in sent.get("messages", [{}, {}])[1].get("content", ""))
     check("the model stays loaded 15 minutes between questions", sent.get("keep_alive") == "15m", sent.get("keep_alive"))
+    check("without debug the reply carries no notes", "debug" not in body, list(body))
+    check("the debug flag never reaches the model", '"debug"' not in sent.get("messages", [{}, {}])[1].get("content", ""))
+    code, body, _ = call(bridge_port, "POST", "/ask", {"question": "Where is Mara?", "asker": "Alex", "entries": ENTRIES, "debug": True})
+    dbg = body.get("debug") or {}
+    whys = [d.get("why") for d in dbg.get("dropped", [])]
+    check("with debug the reply carries the raw text, the model's time and the version",
+          code == 200 and "Mara Vell is in Port Peril." in dbg.get("raw", "") and isinstance(dbg.get("model_ms"), int)
+          and dbg.get("version") == cb.VERSION, dbg)
+    check("and says what it dropped and why",
+          "a relationship to an entry that was not sent" in whys and "not an entry that was sent" in whys
+          and "a new entry with no usable fields" not in whys and len(whys) == 4, whys)
+    check("debug changes nothing in the answer itself", [p["id"] for p in body.get("proposals", [])] == ["n1", "new"], body.get("proposals"))
     bridge.tick()
     check("the tray's state is cached by the background check", bridge.state() == "ready", bridge.state())
 
@@ -160,6 +172,9 @@ def main():
     FAKE["reply"] = "not json at all"
     code, body, _ = call(bridge_port, "POST", "/ask", {"question": "Hello", "entries": ENTRIES})
     check("a reply that isn't JSON is refused", code == 502, f"{code} {body}")
+    check("without debug its text stays on the PC", "debug" not in body, body)
+    code, body, _ = call(bridge_port, "POST", "/ask", {"question": "Hello", "entries": ENTRIES, "debug": True})
+    check("with debug the refusal carries the model's raw text", code == 502 and (body.get("debug") or {}).get("raw") == "not json at all", body)
     FAKE["reply"] = json.dumps({"used": [], "proposals": []})
     code, body, _ = call(bridge_port, "POST", "/ask", {"question": "Hello", "entries": ENTRIES})
     check("a reply with no answer is refused", code == 502, f"{code} {body}")
@@ -197,7 +212,7 @@ def main():
     check("nobody is named once it's free", body.get("asking") == "" and body.get("busy") is False, body)
     check("health says how long an answer usually takes", isinstance(body.get("usual"), int), body)
     st = bridge.stats()
-    check("today counts answered questions and waits, not who asked", st["questions"] == 2 and st["waited"] == 1
+    check("today counts answered questions and waits, not who asked", st["questions"] == 3 and st["waited"] == 1
           and isinstance(st["usual"], int) and "Tamsin" not in json.dumps(bridge.today), st)
 
     # 6. too slow

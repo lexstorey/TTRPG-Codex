@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v47.6**.
+Current version: **web-v47.7**.
 
 > **The live site is https://codex-plus.pages.dev** (Cloudflare Pages, deployed from
 > `main`). The old `the-shackles-campaign.pages.dev` no longer exists; nothing should
@@ -1866,6 +1866,16 @@ first is closing for an update, else exits), and `_Server` binds the port alone 
 `bridge-exe.yml` starts two copies and fails unless the second exits.
 **Bridge 2.5.1:** its own picture, `bridge/sparkle.ico` (made by `make_icon.py`: the sparkle on a dark
 tile), for the exe, the installer, the Start menu and the taskbar, so it isn't mistaken for Codex+.
+**v47.7 — the Ask box log** (`136-ask-log.js`, 134, 132; bridge 2.6.0). `AskLog`: every question
+from this tab (last 20) — typed text, boxed entries, every entry exactly as sent, bytes, time, the
+reply, the bridge's `debug` (2.6.0: `raw` up to 20,000 characters, `dropped` with reasons,
+`model_ms`, `prompt_chars`), each proposal kept or dropped with the reason (134's `suggested(list,
+sent, notes)`), then each card's action. Memory always; sessionStorage (`codex-ask-log`) only in
+developer mode. Seen only in developer mode (`devMode`, 02): `AskLog.button(id)` "Copy for Claude"
+under an answer or an error, and an "Ask box log" section appended to `AskBridge.section` (Copy
+the whole log · Clear). 134 always sends `debug: true`; an older bridge ignores it; 2.6.0 pops it
+before the model sees the request. 132's error carries `status` and `body`. It holds nothing the
+model didn't see except the question as typed. `tools/v4707-check.py`.
 **The test campaign** (2026-12-27): `tools/fixtures/ask-test-campaign.json`, made up, built and proved
 by `tools/ask-test-campaign.py` (restored as a new campaign on the live site; SETUP.md lists what to ask).
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still

@@ -180,7 +180,7 @@ window.AskBridge = (() => {
     if (r.status === 409) { const b = await r.json().catch(() => ({})); asking = String(b.asking || '').slice(0, 40); set('busy'); throw Object.assign(new Error('Someone else’s question is being answered. Try again in a moment.'), { code: 'busy' }); }
     if (r.status === 401) { set('secret', ''); throw Object.assign(new Error('The PC refused this device’s secret.'), { code: 'secret' }); }
     const body = await r.json().catch(() => ({}));
-    if (!r.ok) throw Object.assign(new Error(body.error ? 'The PC said: ' + body.error + '.' : 'The PC couldn’t answer.'), { code: 'error' });
+    if (!r.ok) throw Object.assign(new Error(body.error ? 'The PC said: ' + body.error + '.' : 'The PC couldn’t answer.'), { code: 'error', status: r.status, body });
     return body;
   }
 

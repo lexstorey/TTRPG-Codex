@@ -40,6 +40,7 @@ const AskBox = (() => {
   let mine = null;           // { token, question, chips, count, linked, at }
   let answer = null;         // { question, chips, text, used, changes }
   let error = '';
+  let lastLogId = '';       // v47.7: the log entry of the last failed question, for Copy for Claude
   let poll = null;
   let token = 0;
 
@@ -332,7 +333,7 @@ const AskBox = (() => {
             ${draft.chips.length < 6 ? `<button type="button" class="ak-name" aria-expanded="${finding !== null}" onclick="AskBox.find()">${icon('plus', 15)}Name an entry</button>` : ''}</div>
           ${found}
         </div></div>
-      ${error ? `<p class="ak-error" role="alert">${esc(error)}</p>` : ''}
+      ${error ? `<p class="ak-error" role="alert">${esc(error)}</p>${typeof AskLog !== 'undefined' ? AskLog.button(lastLogId) : ''}` : ''}
       <button type="button" class="ak-ask" id="askGo" ${canAsk ? '' : 'disabled'} onclick="AskBox.ask()">${icon(busy ? 'clock' : 'sparkles', 18)}${busy ? 'Free in a moment' : 'Ask'}</button>
       ${busy ? `<p class="ak-hint">Keep typing. Ask lights up as soon as ${esc(who ? possessive(who) : 'that')} answer is back, and your question stays here.</p>` : ''}
       ${yourRequests()}
@@ -409,28 +410,33 @@ const AskBox = (() => {
   // Only a proposal for an entry that was sent, a field PendingChanges allows and a valid
   // value is shown; everything else is dropped without a word.
   const FIELD_ALIAS = { role: 'job', job: 'job', note: 'notes', notes: 'notes', attitude: 'attitude', status: 'status', location: 'location', favour: 'favour', favor: 'favour' };
-  function suggested(list, sent) {
+  function suggested(list, sent, notes = []) {
     if (typeof PendingChanges === 'undefined' || !Array.isArray(list)) return [];
     const out = [];
+    // v47.7: why each proposal was kept or dropped, for 136's log.
+    const drop = (p, why) => { notes.push({ proposal: p, kept: false, why }); };
     list.slice(0, 10).forEach(p => {
-      if (!p || typeof p !== 'object') return;
+      if (!p || typeof p !== 'object') return drop(p, 'not an object');
       const raw = String(p.field || '').trim();
       let c = null;
       if (String(p.id) === 'new') {
         // v47.6: a new quest or person; nothing about it was sent, so it can't name a secret by id.
         c = PendingChanges.prepare({ type: String(p.type), id: 'new', fields: p.fields });
       } else {
-        if (!sent.has(`${p.type}:${p.id}`)) return;
+        if (!sent.has(`${p.type}:${p.id}`)) return drop(p, `${p.type}:${p.id} was not sent`);
         if (/^relation:/i.test(raw)) {
           // v47.6: a relationship or membership, to another entry that was sent.
-          if (!sent.has(String(p.value || '').trim())) return;
+          if (!sent.has(String(p.value || '').trim())) return drop(p, `the other entry, ${p.value}, was not sent`);
           c = PendingChanges.prepare({ type: String(p.type), id: String(p.id), field: `relation:${raw.slice(9).trim()}`, value: String(p.value).trim() });
         } else {
           const field = FIELD_ALIAS[raw.toLowerCase()];
-          c = field && PendingChanges.prepare({ type: String(p.type), id: String(p.id), field, value: p.value });
+          if (!field) return drop(p, `"${raw}" is not a field that can be changed`);
+          c = PendingChanges.prepare({ type: String(p.type), id: String(p.id), field, value: p.value });
         }
       }
-      if (!c || out.some(x => x.c.type === c.type && x.c.id === c.id && x.c.field === c.field && x.c.after === c.after)) return;
+      if (!c) return drop(p, 'PendingChanges.prepare refused it (an unknown value or place, a secret, already true, or a contradiction)');
+      if (out.some(x => x.c.type === c.type && x.c.id === c.id && x.c.field === c.field && x.c.after === c.after)) return drop(p, 'the same change twice');
+      notes.push({ proposal: p, kept: true, as: { type: c.type, id: c.id, field: c.field, mode: c.mode, before: c.before, after: c.after } });
       out.push({ c, why: String(p.why || '').trim().slice(0, 200), state: 'new' });
     });
     return out;
@@ -469,6 +475,7 @@ const AskBox = (() => {
       ${src.length ? `<section class="ak-from" aria-label="Read from"><h3 class="ak-label">Read from</h3><div class="ak-chips">${src.join('')}</div></section>` : ''}
       ${changes}
       <p class="ak-note">Answers can be wrong. Tap an entry to check it.${changed ? '' : ' Nothing has been changed.'}</p>
+      ${typeof AskLog !== 'undefined' ? AskLog.button(answer.logId) : ''}
       <div class="ak-grow"></div>
       <button type="button" class="ak-ask" onclick="AskBox.again()">${icon('sparkles', 18)}Ask something else</button>`;
   }
@@ -571,15 +578,24 @@ const AskBox = (() => {
     mine = { token: t, question: q, chips: linked, draft: { ...draft, chips: draft.chips.slice() }, count: ctx.entries.length, at: Date.now() };
     paint();
     const asker = firstName(me()?.name || '');
+    // v47.7: debug asks bridge 2.6.0 for its notes (the raw reply, what it dropped); 136 logs it all.
+    const payload = { question: ctx.question, asker, entries: ctx.entries, debug: true };
+    const logId = typeof AskLog !== 'undefined' ? AskLog.start({ typed: q, sentQuestion: ctx.question, linked, entries: ctx.entries, payload }) : '';
+    mine.logId = logId;
     try {
-      const res = await AskBridge.ask({ question: ctx.question, asker, entries: ctx.entries });
-      if (t !== token) return;
-      answer = { question: q, chips: mine.chips, text: String(res.answer || ''), used: Array.isArray(res.used) ? res.used : [], changes: suggested(res.proposals, sent) };
+      const res = await AskBridge.ask(payload);
+      if (t !== token) { if (logId) AskLog.fail(logId, { code: 'stopped', message: 'Stopped before the answer came' }); return; }
+      const notes = [];
+      const changes = suggested(res.proposals, sent, notes);
+      if (logId) AskLog.finish(logId, res, notes, changes);
+      answer = { question: q, chips: mine.chips, text: String(res.answer || ''), used: Array.isArray(res.used) ? res.used : [], changes, logId };
       mine = null;
       draft = blank();
       try { localStorage.setItem(LAST_KEY, String(Date.now())); } catch (e) { /* private mode */ }
     } catch (e) {
+      if (logId) AskLog.fail(logId, t !== token ? { code: 'stopped', message: 'Stopped before the answer came' } : e);
       if (t !== token) return;
+      lastLogId = logId;
       mine = null;
       error = e.code === 'busy' ? '' : (e.message || 'The PC couldn’t answer.');
     }
@@ -601,11 +617,12 @@ const AskBox = (() => {
     x.state = 'busy';
     const p = direct ? await PendingChanges.direct(req) : await PendingChanges.add(req);
     x.state = p ? (direct ? (x.c.mode === 'create' ? 'opened' : 'done') : 'sent') : 'gone';
+    if (typeof AskLog !== 'undefined' && answer.logId) AskLog.action(answer.logId, i, { state: x.state, direct, pending: p && p.id ? { id: p.id, status: p.status } : !!p });
     paint();
   }
   function leaveChange(i) {
     const x = answer && answer.changes && answer.changes[i];
-    if (x && x.state === 'new') { x.state = 'left'; paint(); }
+    if (x && x.state === 'new') { x.state = 'left'; if (typeof AskLog !== 'undefined' && answer.logId) AskLog.action(answer.logId, i, { state: 'left' }); paint(); }
   }
   function focusQ() {
     setTimeout(() => {
