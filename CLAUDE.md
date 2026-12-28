@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v48.15**.
+Current version: **web-v48.16**.
 
 > **The live site is https://codex-plus.pages.dev** (Cloudflare Pages, deployed from
 > `main`). The old `the-shackles-campaign.pages.dev` no longer exists; nothing should
@@ -2078,6 +2078,10 @@ quest title's first verb is never its name. **Feelings:** `Ties.FEELINGS` has Af
 words for them (`FEEL_LIKE`), also in 135's `valid`. 135's `taken()` covers aliases and characters, and says nothing of a secret. **Bridge 2.8.5:**
 `find_entry` mends a reference the model shortened (exact · same id, wrong or no type · id after its first dash · whole name or alias · one word of a name),
 only among what was sent and only when one fits; `debug.mended`. `tools/v4815-check.py [ties|new|fear|spot|own|look]` borrows v4814's page.
+**v48.16 — only what was asked** (134). `suggested` drops an `attitude` that comes with a tie for the same person unless the question says us. `asksDelete(q, marks)`
+answers a whole-entry delete itself (proposals dropped; the same words for a secret as for nothing there). `spot`: a lower-case `KIN` word is never one word of a
+longer name, and `ofAnother` refuses one capitalised word of a title when the capital beside it isn't the title's ("the Drowned Choir"); people are exempt.
+`UNKNOWN` answers show no Read from. `tellsMore`: a new entry's note needs a typed word its other fields don't have. `tools/v4816-check.py [logged|own]`.
 **Bridge 2.8.4:** an update starts the new copy by itself. A PyInstaller one-file exe leaves its unpacked folder in the environment
 (`_PYI_*`), and another copy of the same exe that inherits it uses that folder, which was deleted by then: "Failed to load Python
 DLL" after every update. `installer_env()` (`bridge_update.py`) and the installer's `InitializeSetup` both set

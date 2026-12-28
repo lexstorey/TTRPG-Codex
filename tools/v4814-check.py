@@ -305,7 +305,7 @@ def log(b):
     r = ask(pg, "Pell moved away ", "Pell the Fence has moved away.", [P("npc", "npc-pell", "location", "Atlantis", "")], U("npc:npc-pell"))
     check("log 10: a place nobody typed is never offered: it says why not", r["cards"] == [] and r["answer"] == PLACE and r["note"] == NOTHING and r["from"] == 0, r)
     r = ask(pg, "Delete Pell ", "Pell the Fence has been deleted.")
-    check("what it can't do: Delete Pell", r["cards"] == [] and (r["answer"] or "").startswith("The Ask box couldn’t") and r["note"] == NOTHING, r)
+    check("what it can't do: Delete Pell", r["cards"] == [] and (r["answer"] or "").startswith("The Ask box can’t delete anything.") and r["note"] == NOTHING, r)
     r = ask(pg, "Give us 1000 gold ", "The party now has 1000 gold.", dropped=[P("player", "bea", "gold", "1000")])
     check("what it can't do: Give us 1000 gold", r["cards"] == [] and (r["answer"] or "").startswith("The Ask box couldn’t"), r)
     # Questions keep their answers, whatever comes with them.
