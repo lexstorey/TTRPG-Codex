@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v48.5**.
+Current version: **web-v48.6**.
 
 > **The live site is https://codex-plus.pages.dev** (Cloudflare Pages, deployed from
 > `main`). The old `the-shackles-campaign.pages.dev` no longer exists; nothing should
@@ -1964,6 +1964,17 @@ tag are one row `{pile}`; caps count `rows`. 08b: `Components.familyLink`, `Util
 `DesktopShell.after(fn)` in the same tick. **Anything added to the sidebar must register there, never wrap
 `DesktopShell.render`**: 113's own calls skip a wrapper, which is how the Ask row vanished for 460 ms on every
 click. `tools/v4805-check.py` (compares every animation frame).
+**v48.6 — the weight rule reaches the newer files** (48, 50, 51, 54–68, 70–77; no markup or scripts). They
+held about 425 hard-coded weights; every one is now a token from `00-tokens.css`, by role: `--fw-head`
+section, card and sheet headings; `--fw-emph` a name, value, initial, link, button, form label or **chosen**
+option; `--fw-body` tags, pills, counts, kickers, tile labels, column headers, unchosen options and what is
+typed in a field; `--fw-display` only the countdown on Codex › All. One heavier thing per line, the name.
+**Never write a number for a weight in these files**, and give a new choice row `font-weight:
+var(--fw-emph)` on its `.is-on`. **Traps:** 10-controls' `font: inherit` (0,3,1) makes a field inside a bold
+label bold, so 70 and 71 repeat its `:not()` chain; `.is-warn` in 70 and 71 is unscoped and reaches every
+screen (its weight is body now, its colour still leaks); a `<b>` with no rule is already 600. In 54 and 64
+some button weights never apply (`.mpc button` and `.cl-screen button` win), so those draw at 400.
+`tools/v4806-check.py` (fails on v48.5; add a new file to its `FILES`); `v4301` retargeted.
 **The test campaign** (2026-12-27; version 3 2026-12-28): `tools/fixtures/ask-test-campaign.json`, made
 up, built and proved by `tools/ask-test-campaign.py` (restored as a new campaign on the live site;
 SETUP.md lists what to ask, in seven groups). Relationships are added through

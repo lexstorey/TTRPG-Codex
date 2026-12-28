@@ -1,3 +1,25 @@
+# v48.6 — less bold
+
+The newer screens follow the weight rule in `assets/css/00-tokens.css`. Weights only: no sizes, colours,
+layout or markup.
+
+- **26 CSS files** (48, 50, 51, 54 to 68, 70 to 77) held about 425 hard-coded weights. Each is now the token
+  for its role: headings 700; names, values, buttons, links and form labels 600; tags, counts, small labels
+  and column headings 400. The countdown on Codex › All keeps 800.
+- **Choices.** An option you haven't picked is 400 and the picked one is 600: arcs, stages, presets, steps,
+  filters, the bottom bar's label.
+- **A leak closed.** A warning style meant for Battle and Fleet was making small lines bold on Things to
+  watch, Captain's Favour, Holdings and the council.
+- **Typed text** in the Battle and Fleet editors is 400; it was taking its label's weight.
+- On the 166 views photographed, 2,145 pieces of text are at 700 or more, down from 5,726. No text got
+  bolder and none changed size.
+
+**Gate:** `tools/v4806-check.py` (new: rendered weights of rows, tags, buttons, labels, choices and headings at 390 and
+1280) passes, and fails 73 times on v48.5. `node tools/globals-check.js`, `v4258`, `spacing-check` and
+`contrast-check` pass; `layout-check` reports the same 13 overlaps as v48.5. 108 older checks ran on both
+builds: 98 pass (`v4626` and `v4629`, which time the opening, only when nothing else is running), and the 10
+that fail do so on v48.5 with the same failures. `v4301` retargeted (coin label and steps are 400).
+
 # v48.5 — ties say each thing once, and a steady sidebar
 
 From Alex's pictures of the ties screen: "a lot of info for not much pay off", and "is that just going to

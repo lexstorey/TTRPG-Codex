@@ -22,7 +22,7 @@
   background: none; border: 0; border-radius: 0; box-shadow: none;
   color: var(--ink-soft); font: inherit; text-align: left; cursor: pointer;
 }
-#modal.codex-editor .ed-section-name { flex: 0 0 auto; font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+#modal.codex-editor .ed-section-name { flex: 0 0 auto; font-size: 13px; font-weight: var(--fw-head); color: var(--ink-soft); }
 #modal.codex-editor .ed-section-summary {
   flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   font-size: 13px; color: var(--ink-soft); font-variant-numeric: tabular-nums;
@@ -88,7 +88,7 @@
 /* ---------- header: Cancel · title · Save ---------- */
 #modal.codex-editor .modal-head > .x.ed-cancel {
   width: auto !important; min-width: 44px; height: 44px; padding: 0 12px;
-  border-radius: 10px; font-size: 14px; font-weight: 600;
+  border-radius: 10px; font-size: 14px; font-weight: var(--fw-emph);
 }
 #modal.codex-editor .modal-head:has(> .ed-cancel) { grid-template-columns: auto minmax(0, 1fr) auto; }
 #modal.codex-editor .modal-head:has(> .ed-cancel) h2 { text-align: center; }
@@ -175,7 +175,7 @@
 #modal.codex-editor #questGiverCreate > summary {
   display: inline-flex; align-items: center; gap: 6px; width: auto; min-height: 44px; margin: 0; padding: 0 10px;
   border: 0; border-radius: 9px; background: transparent; box-shadow: none;
-  color: var(--brass-ink, #6e4f12); font: inherit; font-weight: 600; cursor: pointer; list-style: none;
+  color: var(--brass-ink, #6e4f12); font: inherit; font-weight: var(--fw-emph); cursor: pointer; list-style: none;
   text-shadow: none;
 }
 #modal.codex-editor .codex-rich-picker > summary::-webkit-details-marker,
@@ -198,7 +198,7 @@
 #modal.codex-editor .ed-delete-row { display: flex; justify-content: flex-start; margin: 18px 0 0 -10px; }
 #modal.codex-editor .ed-delete-row .ed-delete {
   min-height: 44px; padding: 0 10px; border: 0; background: transparent; box-shadow: none;
-  color: var(--danger); font-weight: 600;
+  color: var(--danger); font-weight: var(--fw-emph);
 }
 
 /* One Save colour: the header's Save was teal while the footer's was brass. */
@@ -213,5 +213,5 @@
 #modal.codex-editor .ed-skeleton .button.secondary:not(.rich-tool):not(:is(.codex-create, .ed-photo-strip, .codex-rich-picker, .family-connection-editor) .button) {
   width: auto; min-height: 44px; padding: 0 10px; margin-left: -10px;
   border: 0; background: transparent; box-shadow: none; text-shadow: none;
-  color: var(--brass-ink, #6e4f12); font-weight: 600;
+  color: var(--brass-ink, #6e4f12); font-weight: var(--fw-emph);
 }

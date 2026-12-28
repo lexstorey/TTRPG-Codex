@@ -11,8 +11,8 @@
   padding: 40px 16px 24px; border: 0; border-radius: 0; background: none; box-shadow: none; color: #f1e4c4; text-align: center;
 }
 .player-gate .player-panel::before { display: none; }
-.player-gate .gate-eyebrow { margin: 6px 0 0; font-size: 13px; font-weight: 700; letter-spacing: 0; text-transform: none; color: #e8c069; }
-.player-gate .player-panel h2 { margin: 4px 0 6px; font-size: 24px; font-weight: 700; line-height: 1.2; color: #f1e4c4; text-shadow: none; }
+.player-gate .gate-eyebrow { margin: 6px 0 0; font-size: 13px; font-weight: var(--fw-body); letter-spacing: 0; text-transform: none; color: #e8c069; }
+.player-gate .player-panel h2 { margin: 4px 0 6px; font-size: 24px; font-weight: var(--fw-head); line-height: 1.2; color: #f1e4c4; text-shadow: none; }
 .player-gate .gate-help, .player-gate .player-panel .row-sub { margin: 0 0 18px; font-size: 14px; line-height: 1.45; color: #bfae8c; }
 .player-gate .player-help { margin: 14px 0 0; font-size: 13px; line-height: 1.45; color: #bfae8c; display: block; }
 .gate-logo { align-self: center; width: 72px; height: 72px; border-radius: 18px; }
@@ -27,16 +27,16 @@
 .player-gate .campaign-choice[aria-current="true"] { border-color: #6e5b40; }
 .player-gate .campaign-choice:hover { border-color: #c18a2a; box-shadow: none; }
 .player-gate .campaign-choice .chev { margin-left: auto; color: #bfae8c; font-size: 20px; }
-.gate-badge { flex-shrink: 0; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #c18a2a; color: #1f1712; font-size: 17px; font-weight: 800; }
+.gate-badge { flex-shrink: 0; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #c18a2a; color: #1f1712; font-size: 17px; font-weight: var(--fw-emph); }
 .gate-badge-lg { width: 56px; height: 56px; border-radius: 16px; font-size: 24px; }
 .gate-camp-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.gate-camp-name { font-size: 16px; font-weight: 700; color: #f1e4c4; }
+.gate-camp-name { font-size: 16px; font-weight: var(--fw-emph); color: #f1e4c4; }
 .gate-camp-sub { font-size: 13px; color: #bfae8c; }
 
 /* Party password, DM password */
 .gate-head { display: flex; justify-content: center; margin-top: 8px; }
 .player-gate #accessForm, .player-gate #dmLockForm { display: flex; flex-direction: column; gap: 10px; text-align: left; }
-.gate-label { font-size: 13px; font-weight: 700; color: #bfae8c; }
+.gate-label { font-size: 13px; font-weight: var(--fw-emph); color: #bfae8c; }
 .gate-field { position: relative; }
 .player-gate .access-input,
 #accessGate input.access-input, #dmLockGate input.access-input {
@@ -50,10 +50,10 @@
 .gate-eye { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #bfae8c; cursor: pointer; }
 .gate-eye[aria-pressed="true"] { color: #e8c069; }
 .player-gate .access-error { margin: 0; font-size: 14px; color: #f0a48c; }
-.player-gate .access-submit { min-height: 52px; margin: 4px 0 0; border: 0; border-radius: 14px; background: #c18a2a; color: #1f1712; font-size: 17px; font-weight: 700; box-shadow: none; }
+.player-gate .access-submit { min-height: 52px; margin: 4px 0 0; border: 0; border-radius: 14px; background: #c18a2a; color: #1f1712; font-size: 17px; font-weight: var(--fw-emph); box-shadow: none; }
 .player-gate .dm-lock-cancel {
   margin: auto auto 0; padding: 24px 0 0; min-height: 44px; border: 0; background: none; box-shadow: none;
-  color: #e8c069; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px;
+  color: #e8c069; font-size: 15px; font-weight: var(--fw-emph); text-decoration: underline; text-underline-offset: 3px;
 }
 .player-gate #dmLockForm .dm-lock-cancel { margin-top: 18px; }
 
@@ -61,7 +61,7 @@
 .player-gate .gate-crest { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 8px; }
 .player-gate .gate-crest .gate-lock svg { display: block; stroke: currentColor; width: 28px; height: 28px; }
 .gate-lock { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 999px; background: #845c0f; color: #f1e4c4; }
-.gate-seat { font-size: 14px; font-weight: 700; color: #e8c069; }
+.gate-seat { font-size: 14px; font-weight: var(--fw-emph); color: #e8c069; }
 .player-gate .gate-crest h2 { margin-top: 6px; }
 
 /* Who's playing? */
@@ -71,9 +71,9 @@
   border: 1px solid #3a2a1d; border-radius: 16px; background: #2a1e15; color: #f1e4c4; box-shadow: none; font: inherit; cursor: pointer;
 }
 .player-gate .gate-player:hover { border-color: #c18a2a; box-shadow: none; }
-.gate-face { display: grid; place-items: center; width: 56px; height: 56px; overflow: hidden; border-radius: 999px; color: #1f1712; font-size: 22px; font-weight: 800; }
+.gate-face { display: grid; place-items: center; width: 56px; height: 56px; overflow: hidden; border-radius: 999px; color: #1f1712; font-size: 22px; font-weight: var(--fw-emph); }
 .gate-face img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
-.gate-player-name { max-width: 100%; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gate-player-name { max-width: 100%; font-size: 14px; font-weight: var(--fw-emph); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gate-dm-card {
   display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; margin-top: 12px; padding: 10px 12px;
   border: 1px solid #6e5b40; border-radius: 16px; background: #2a1e15; color: #f1e4c4; font: inherit; text-align: left; cursor: pointer;

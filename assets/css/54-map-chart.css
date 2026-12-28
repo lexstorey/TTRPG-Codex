@@ -34,7 +34,7 @@ body:has(#mpShell) #mapEditor { display: none !important; }
   display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
   border: 0; border-radius: 10px; background: none; color: #f1e4c4; text-align: left;
 }
-.mpc-name { max-width: 100%; font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mpc-name { max-width: 100%; font-size: 16px; font-weight: var(--fw-head); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mpc-sub { font-size: 12px; color: #c3b189; }
 
 /* edit bar */
@@ -45,16 +45,16 @@ body:has(#mpShell) #mapEditor { display: none !important; }
 @media (min-width: 900px) {
   .mpc-editbar { grid-template-columns: minmax(0, 1fr) 320px auto; grid-template-areas: "title seg done"; padding: calc(6px + env(safe-area-inset-top)) 8px 6px 16px; }
 }
-.mpc-edittitle { flex: 1 1 auto; min-width: 0; font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mpc-done { min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: #f4ecd8; color: #231a10; font-weight: 600; }
+.mpc-edittitle { flex: 1 1 auto; min-width: 0; font-size: 15px; font-weight: var(--fw-head); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mpc-done { min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: #f4ecd8; color: #231a10; font-weight: var(--fw-emph); }
 .mpc-seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 3px; border-radius: 12px; background: rgba(0, 0, 0, .25); }
 .mpc-seg button { min-height: 40px; border: 0; border-radius: 9px; background: none; color: #fff4dc; }
-.mpc-seg button[aria-pressed="true"] { background: #f4ecd8; color: #231a10; font-weight: 600; }
+.mpc-seg button[aria-pressed="true"] { background: #f4ecd8; color: #231a10; font-weight: var(--fw-emph); }
 
 /* body and chart */
 .mpc .mp-body { position: relative; flex: 1 1 auto; min-height: 0; display: flex; }
 .mpc .mp-map, .mpc .leaflet-container { flex: 1 1 auto; min-width: 0; min-height: 0; background: #1c130a; }
-.mpc-panel select { font-weight: 400; }
+.mpc-panel select { font-weight: var(--fw-body); }
 .mpc .mpc-draggable { cursor: grab; }
 
 /* sheet (phone) */
@@ -78,14 +78,14 @@ body:has(#mpShell) #mapEditor { display: none !important; }
 .mpc-tabs::-webkit-scrollbar { display: none; }
 .mpc-tabs[hidden] { display: none; }
 .mpc-tabs button { flex: 0 0 auto; min-height: 44px; padding: 10px 0 9px; border: 0; border-bottom: 3px solid transparent; background: none; color: #5c4a30; font-size: 14px; }
-.mpc-tabs button[aria-selected="true"] { color: #231a10; font-weight: 700; border-bottom-color: #c18a2a; }
-.mpc-count { font-weight: 400; color: #5c4a30; font-variant-numeric: tabular-nums; }
+.mpc-tabs button[aria-selected="true"] { color: #231a10; font-weight: var(--fw-emph); border-bottom-color: #c18a2a; }
+.mpc-count { font-weight: var(--fw-body); color: #5c4a30; font-variant-numeric: tabular-nums; }
 .mpc-peek { display: none; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 8px 16px calc(10px + env(safe-area-inset-bottom)); border: 0; background: none; color: #231a10; font-size: 13px; text-align: left; }
 .mpc[data-sheet="peek"] .mpc-peek { display: flex; }
 .mpc-dots { display: inline-flex; padding-left: 5px; }
 .mpc-dot { width: 16px; height: 16px; margin-left: -5px; border-radius: 50%; border: 2px solid #f4ecd8; }
 .mpc-peek-text { min-width: 0; }
-.mpc-peek-more { margin-left: auto; flex: 0 0 auto; color: #6e4f12; font-weight: 600; }
+.mpc-peek-more { margin-left: auto; flex: 0 0 auto; color: #6e4f12; font-weight: var(--fw-emph); }
 .mpc-panel { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 12px 16px calc(18px + env(safe-area-inset-bottom)); }
 
 /* chips */
@@ -94,7 +94,7 @@ body:has(#mpShell) #mapEditor { display: none !important; }
 .mpc-wrap { flex-wrap: wrap; overflow: visible; }
 .mpc-chip { flex: 0 0 auto; min-height: 36px; padding: 6px 12px; border: 1px solid #c9b88e; border-radius: 999px; background: #ece0c2; color: #231a10; font-size: 13px; white-space: nowrap; }
 .mpc-chip span { color: #5c4a30; font-variant-numeric: tabular-nums; }
-.mpc-chip[aria-pressed="true"] { background: #c18a2a; border-color: #c18a2a; font-weight: 600; }
+.mpc-chip[aria-pressed="true"] { background: #c18a2a; border-color: #c18a2a; font-weight: var(--fw-emph); }
 .mpc-chip[aria-pressed="true"] span { color: #231a10; }
 
 /* rows */
@@ -109,11 +109,11 @@ body:has(#mpShell) #mapEditor { display: none !important; }
 .mpc-tile img + .mpc-kind-dot { position: absolute; right: 3px; bottom: 3px; width: 10px; height: 10px; }
 .mpc-swatch { border: 1px solid rgba(35, 26, 16, .3); }
 .mpc-row-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
-.mpc-row-name { font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+.mpc-row-name { font-size: 15px; font-weight: var(--fw-emph); overflow-wrap: anywhere; }
 .mpc-row-sub { font-size: 13px; color: #5c4a30; }
 .mpc-chev svg { display: block; width: 16px; height: 16px; fill: none; stroke: #5c4a30; stroke-width: 2; }
-.mpc .mpc-tag { flex: 0 0 auto; white-space: nowrap; }
-.mpc-secret { padding: 1px 7px; border-radius: 999px; background: #3f3018; color: #f1e4c4; font-size: 11px; font-weight: 600; vertical-align: 1px; }
+.mpc .mpc-tag { flex: 0 0 auto; white-space: nowrap; font-weight: var(--fw-body); }
+.mpc-secret { padding: 1px 7px; border-radius: 999px; background: #3f3018; color: #f1e4c4; font-size: 11px; font-weight: var(--fw-body); vertical-align: 1px; }
 .mpc-faction { display: flex; align-items: center; gap: 8px; }
 .mpc-faction .mpc-row { flex: 1 1 auto; min-width: 0; }
 .mpc-faction.is-on .mpc-row { border-color: #c18a2a; box-shadow: 0 0 0 1px #c18a2a; background: #f4e6bf; }
@@ -123,22 +123,22 @@ body:has(#mpShell) #mapEditor { display: none !important; }
 .mpc-colour:focus-within { outline: 2px solid #14615c; outline-offset: 2px; }
 .mpc-avatar {
   position: relative; flex: 0 0 auto; width: 40px; height: 40px; display: grid; place-items: center; overflow: hidden;
-  border-radius: 999px; background: #d6c7a1; color: #231a10; font-size: 13px; font-weight: 700;
+  border-radius: 999px; background: #d6c7a1; color: #231a10; font-size: 13px; font-weight: var(--fw-emph);
   box-shadow: 0 0 0 2px #f4ecd8, 0 0 0 4px var(--owner, #c18a2a);
 }
 .mpc-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
 .mpc-avatar-s { width: 28px; height: 28px; font-size: 11px; box-shadow: 0 0 0 2px #efe4c3, 0 0 0 3px var(--owner, #c18a2a); }
 
 /* record sheets in the panel */
-.mpc-backlink { min-height: 40px; padding: 0; margin: 0 0 4px; border: 0; background: none; color: #6e4f12; font-weight: 600; }
+.mpc-backlink { min-height: 40px; padding: 0; margin: 0 0 4px; border: 0; background: none; color: #6e4f12; font-weight: var(--fw-emph); }
 .mpc-identity { display: flex; align-items: center; gap: 12px; margin: 2px 0 10px; }
 .mpc-identity .mpc-tile { width: 52px; height: 52px; border-radius: 12px; }
-.mpc .mpc-h2 { margin: 0 0 6px; font-size: 20px; font-weight: 700; line-height: 1.2; }
-.mpc .mpc-h { margin: 16px 0 8px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #5c4a30; }
+.mpc .mpc-h2 { margin: 0 0 6px; font-size: 20px; font-weight: var(--fw-head); line-height: 1.2; }
+.mpc .mpc-h { margin: 16px 0 8px; font-size: 12px; font-weight: var(--fw-head); letter-spacing: .06em; text-transform: uppercase; color: #5c4a30; }
 .mpc .mpc-facts { margin: 0 0 12px; background: #efe4c3; border-color: #ddd0ab; }
 .mpc .mpc-facts .rs-fact { align-items: center; min-height: 44px; }
-.mpc-link { min-height: 36px; padding: 4px 0; border: 0; background: none; color: #231a10; font-weight: 600; text-align: right; }
-.mpc-person { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; color: #231a10; font-weight: 600; }
+.mpc-link { min-height: 36px; padding: 4px 0; border: 0; background: none; color: #231a10; font-weight: var(--fw-emph); text-align: right; }
+.mpc-person { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; color: #231a10; font-weight: var(--fw-emph); }
 .mpc-notes { margin: 0 0 8px; }
 .mpc-muted { color: #5c4a30; }
 .mpc-history { display: flex; flex-direction: column; }
@@ -153,17 +153,17 @@ body:has(#mpShell) #mapEditor { display: none !important; }
 /* actions */
 .mpc-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; margin-top: 14px; }
 .mpc-actions-grow { grid-template-columns: minmax(0, 1fr) auto; margin: 4px 0 14px; }
-.mpc-primary { min-height: 46px; padding: 0 16px; border: 0; border-radius: 12px; background: #c18a2a; color: #231a10; font-weight: 600; }
+.mpc-primary { min-height: 46px; padding: 0 16px; border: 0; border-radius: 12px; background: #c18a2a; color: #231a10; font-weight: var(--fw-emph); }
 .mpc-quiet { min-height: 46px; padding: 0 14px; border: 1px solid #c9b88e; border-radius: 12px; background: none; color: #231a10; }
 .mpc-danger { border-color: #b06a5a; color: #8a2b1d; }
 
 /* the engine's own panels (draw, form, review, import) */
-.mpc-panel h2 { margin: 0 0 10px; font-size: 20px; font-weight: 700; }
+.mpc-panel h2 { margin: 0 0 10px; font-size: 20px; font-weight: var(--fw-head); }
 .mpc-panel label { display: block; margin-top: 12px; font-size: 14px; color: #4a3a28; }
 /* v44.6: the app's label weight (800) reached the fields inside each label, so
    every value in the border form read as bold (the field rule further down
    lost on specificity until it gained #mpPanel). */
-.mpc-panel label { font-weight: 600; }
+.mpc-panel label { font-weight: var(--fw-emph); }
 .mpc-panel label.mp-layer { display: flex; align-items: center; gap: 8px; min-height: 44px; }
 .mpc-panel :is(input:not([type="checkbox"]):not([type="color"]), select, textarea) {
   display: block; width: 100%; box-sizing: border-box; min-height: 44px; margin-top: 5px; padding: 8px 12px;
@@ -174,7 +174,7 @@ body:has(#mpShell) #mapEditor { display: none !important; }
 .mpc-panel input[type="checkbox"] { width: 20px; height: 20px; }
 .mpc-panel .mp-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .mpc-panel .mp-actions button { min-height: 46px; padding: 0 14px; border: 1px solid #c9b88e; border-radius: 12px; background: none; color: #231a10; }
-.mpc-panel .mp-actions .mp-primary { background: #c18a2a; border-color: #c18a2a; font-weight: 600; }
+.mpc-panel .mp-actions .mp-primary { background: #c18a2a; border-color: #c18a2a; font-weight: var(--fw-emph); }
 .mpc-panel .mp-danger { border-color: #b06a5a; color: #8a2b1d; }
 .mpc-panel .mp-note { color: #5c4a30; }
 .mpc-panel ul { padding-left: 20px; }
@@ -190,7 +190,7 @@ body:has(#mpShell) #mapEditor { display: none !important; }
 .mpc-menu button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: #231a10; text-align: left; }
 .mpc-menu button:hover, .mpc-menu button:focus-visible { background: #ece0c2; }
 .mpc-menu small { margin-left: auto; padding-left: 12px; color: #5c4a30; font-size: 13px; }
-.mpc-tick { width: 16px; color: #6e4f12; font-weight: 700; }
+.mpc-tick { width: 16px; color: #6e4f12; font-weight: var(--fw-emph); }
 
 /* marker callout */
 .mpc-callout {
@@ -213,7 +213,7 @@ body:has(#mpShell) #mapEditor { display: none !important; }
 .mpc.mp-editing .mp-status { top: calc(118px + env(safe-area-inset-top)); }
 
 /* full screen */
-.mpc .mpc-exit-full { display: none; position: absolute; top: 12px; right: 12px; z-index: 1200; min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: #f4ecd8; color: #231a10; font-weight: 600; box-shadow: 0 2px 10px rgba(0, 0, 0, .3); }
+.mpc .mpc-exit-full { display: none; position: absolute; top: 12px; right: 12px; z-index: 1200; min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: #f4ecd8; color: #231a10; font-weight: var(--fw-emph); box-shadow: 0 2px 10px rgba(0, 0, 0, .3); }
 .mpc.mp-full-view .mpc-bar, .mpc.mp-full-view .mpc-sheet, .mpc.mp-full-view .mpc-callout { display: none; }
 .mpc.mp-full-view .mpc-exit-full { display: block; }
 
@@ -231,7 +231,7 @@ body:has(#mpShell) #mapEditor { display: none !important; }
 }
 
 /* Maps › Charts grouped by kind */
-.map-grid.mpc-grouped .mpc-grid-head { grid-column: 1 / -1; margin: 10px 0 0; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.map-grid.mpc-grouped .mpc-grid-head { grid-column: 1 / -1; margin: 10px 0 0; font-size: 12px; font-weight: var(--fw-head); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .map-grid.mpc-grouped .mpc-grid-head:first-child { margin-top: 0; }
 .map-card-thumb { position: relative; }
 .mpc-levels { position: absolute; left: 8px; bottom: 8px; padding: 2px 8px; border-radius: 999px; background: rgba(35, 26, 16, .86); color: #fff4dc; font-size: 12px; }
@@ -246,10 +246,10 @@ body:has(#mpShell) #toast { top: calc(64px + env(safe-area-inset-top)); bottom: 
 .mpc:is(.mpc-edit-markers, .mpc-compact) .mpc-peek { display: none; }
 
 /* web-v44.2: drawing (99-map-drawing.js) */
-.mpc-panel .mpc-corners { margin: -4px 0 8px; font-size: 14px; font-weight: 600; color: #6e4f12; font-variant-numeric: tabular-nums; }
+.mpc-panel .mpc-corners { margin: -4px 0 8px; font-size: 14px; font-weight: var(--fw-emph); color: #6e4f12; font-variant-numeric: tabular-nums; }
 .mpc-panel .mpc-snap { margin-top: 10px; font-size: 14px; color: #4a3a28; }
 .mpc-panel .mpc-edit-tools { margin: 0 0 4px; grid-template-columns: minmax(0, 1fr); }
-.mpc-panel .mpc-edit-tools [aria-pressed="true"] { background: #f4e6bf; border-color: #c18a2a; font-weight: 600; }
+.mpc-panel .mpc-edit-tools [aria-pressed="true"] { background: #f4e6bf; border-color: #c18a2a; font-weight: var(--fw-emph); }
 .mpc .mpc-cut { display: block; margin: 10px 0 0; text-align: left; color: #6e4f12; }
 .mpc .leaflet-pm-tooltip, .mpc .leaflet-tooltip.leaflet-pm-tooltip { background: #231a10; color: #fff4dc; border: 0; border-radius: 8px; font-size: 13px; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
 .mpc .leaflet-pm-tooltip::before { border-right-color: #231a10; }
@@ -258,7 +258,7 @@ body:has(#mpShell) #toast { top: calc(64px + env(safe-area-inset-top)); bottom: 
 .mpc.mpc-compact .mpc-panel h2 { margin-bottom: 4px; font-size: 17px; }
 .mpc.mpc-compact .mpc-panel .mp-actions { margin-top: 8px; }
 .mpc.mpc-compact .mpc-panel .mpc-snap { min-height: 40px; margin-top: 4px; }
-#mpPanel.mpc-panel :is(input, select, textarea) { font-weight: 400; }
+#mpPanel.mpc-panel :is(input, select, textarea) { font-weight: var(--fw-body); }
 .mpc .mpc-panel input[type="color"] { width: 56px; max-width: 56px; }
 /* Corner handles big enough for a finger, in the chart's brass. */
 .mpc .marker-icon { width: 20px !important; height: 20px !important; margin: -10px 0 0 -10px !important; border: 2px solid #6e4f12; background: #fff4dc; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
@@ -275,12 +275,12 @@ body:has(#mpShell) #toast { top: calc(64px + env(safe-area-inset-top)); bottom: 
 
 /* Maps: the Charts board. Sections as underline tabs; World, Towns and places, Bastions. */
 #screen-maps.mpc-maps .status-chips[aria-label="Maps sections"] { display: flex; gap: 20px; padding: 0; margin: 4px 0 2px; border-bottom: 1px solid rgba(195, 177, 137, .35); overflow-x: auto; scrollbar-width: none; }
-#screen-maps.mpc-maps .status-chips[aria-label="Maps sections"] .fchip { flex: 0 0 auto; min-height: 44px; padding: 8px 0 9px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; box-shadow: none; color: #c3b189; font-weight: 400; }
-#screen-maps.mpc-maps .status-chips[aria-label="Maps sections"] .fchip.active { color: #f1e4c4; font-weight: 700; border-bottom-color: #c18a2a; }
-#screen-maps.mpc-maps .status-chips[aria-label="Maps sections"] .fchip .fcount { background: none; color: inherit; font-weight: 400; opacity: 1; padding: 0 0 0 2px; }
+#screen-maps.mpc-maps .status-chips[aria-label="Maps sections"] .fchip { flex: 0 0 auto; min-height: 44px; padding: 8px 0 9px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; box-shadow: none; color: #c3b189; font-weight: var(--fw-body); }
+#screen-maps.mpc-maps .status-chips[aria-label="Maps sections"] .fchip.active { color: #f1e4c4; font-weight: var(--fw-emph); border-bottom-color: #c18a2a; }
+#screen-maps.mpc-maps .status-chips[aria-label="Maps sections"] .fchip .fcount { background: none; color: inherit; font-weight: var(--fw-body); opacity: 1; padding: 0 0 0 2px; }
 #screen-maps .map-grid.mpc-grouped { display: flex; flex-direction: column; gap: 14px; }
 .mpc-chart-group { display: flex; flex-direction: column; gap: 10px; }
-#screen-maps .map-grid.mpc-grouped .mpc-chart-group .mpc-grid-head { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: 0; text-transform: none; color: #e8c069; }
+#screen-maps .map-grid.mpc-grouped .mpc-chart-group .mpc-grid-head { margin: 0; font-size: 18px; font-weight: var(--fw-head); letter-spacing: 0; text-transform: none; color: #e8c069; }
 .mpc-chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .mpc-chart-group.is-world .mpc-chart-grid { grid-template-columns: minmax(0, 1fr); }
 /* v44.6: as many columns as fit (they were three wide on a desktop, which made long lists slow to scan). */
@@ -289,11 +289,11 @@ body:has(#mpShell) #toast { top: calc(64px + env(safe-area-inset-top)); bottom: 
 #screen-maps .mpc-chart-card .map-card-open { display: flex; flex-direction: column; width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: left; }
 #screen-maps .mpc-chart-card .mpc-chart-thumb { position: relative; display: block; width: 100%; height: 90px; border-radius: 0; background-color: #d6c7a1; background-size: cover; background-position: center; }
 #screen-maps .mpc-chart-group.is-world .mpc-chart-thumb { height: 150px; }
-#screen-maps .mpc-chart-card .mpc-levels { left: 8px; bottom: 8px; background: rgba(244, 236, 216, .95); color: #231a10; font-weight: 600; }
+#screen-maps .mpc-chart-card .mpc-levels { left: 8px; bottom: 8px; background: rgba(244, 236, 216, .95); color: #231a10; font-weight: var(--fw-body); }
 #screen-maps .mpc-chart-card .mpc-secret-badge { left: auto; right: 8px; background: #3f3018; color: #f1e4c4; }
 .mpc-chart-body { display: flex; align-items: center; gap: 8px; padding: 9px 10px 10px 12px; min-width: 0; }
 .mpc-chart-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
-#screen-maps .mpc-chart-card .map-card-name { font-size: 15px; font-weight: 700; color: #231a10; overflow-wrap: anywhere; }
+#screen-maps .mpc-chart-card .map-card-name { font-size: 15px; font-weight: var(--fw-emph); color: #231a10; overflow-wrap: anywhere; }
 #screen-maps .mpc-chart-card .map-card-sub { font-size: 12px; color: #5c4a30; }
 .mpc-chart-counts { flex: 0 0 auto; display: inline-flex; gap: 8px; color: #5a4728; font-size: 13px; font-variant-numeric: tabular-nums; }
 .mpc-chart-counts > span { display: inline-flex; align-items: center; gap: 2px; }
@@ -310,7 +310,7 @@ body:has(#mpShell) #toast { top: calc(64px + env(safe-area-inset-top)); bottom: 
 .mpc-name-ideas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
 .mpc-name-ideas > span { font-size: 13px; color: #5c4a30; }
 /* v44.6: repeated markers (a plan's ballistae) as one row that opens. */
-.mpc-group-n { font-weight: 400; color: #5c4a30; font-variant-numeric: tabular-nums; }
+.mpc-group-n { font-weight: var(--fw-body); color: #5c4a30; font-variant-numeric: tabular-nums; }
 .mpc-group .mpc-group-chev { transition: transform .15s ease; transform: rotate(90deg); }
 .mpc-group[aria-expanded="true"] .mpc-group-chev { transform: rotate(-90deg); }
 .mpc-group-list { display: flex; flex-direction: column; gap: 6px; padding-left: 18px; margin: 2px 0 4px; border-left: 2px solid #d8c79c; margin-left: 20px; }
@@ -333,15 +333,15 @@ body:has(#mpShell) #toast { top: calc(64px + env(safe-area-inset-top)); bottom: 
 /* v44.13: people at a place — the People tab and a marker's "People here". */
 .mpc-face {
   position: relative; flex: 0 0 auto; width: 44px; height: 44px; display: grid; place-items: center; overflow: hidden;
-  border-radius: 999px; background: #d6c7a1; color: #3f3018; font-weight: 700; font-size: 17px;
+  border-radius: 999px; background: #d6c7a1; color: #3f3018; font-weight: var(--fw-emph); font-size: 17px;
   box-shadow: 0 0 0 2px #fff4dc, 0 0 0 3px rgba(193,138,42,.55);
 }
 .mpc-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
 .mpc-face.is-dead img { filter: grayscale(1); opacity: .75; }
 .mpc-person { min-height: 64px; }
-.mpc-group-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0 8px; font-size: 15px; font-weight: 700; color: #3f3018; }
+.mpc-group-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0 8px; font-size: 15px; font-weight: var(--fw-head); color: #3f3018; }
 .mpc-people-group:first-of-type .mpc-group-h { margin-top: 4px; }
-.mpc-group-h .mpc-link { padding: 0; font-size: 15px; font-weight: 700; }
+.mpc-group-h .mpc-link { padding: 0; font-size: 15px; font-weight: var(--fw-head); }
 .mpc-here { margin: 6px 0 12px; }
 .mpc-see-all { display: block; margin-top: 8px; min-height: 44px; }
 @media (max-width: 420px) { .mpc-tabs { gap: 13px; padding: 0 12px; } .mpc-tabs button { font-size: 13.5px; } }
@@ -363,7 +363,7 @@ body:has(#mpShell) #toast { top: calc(64px + env(safe-area-inset-top)); bottom: 
 .mpc-party.is-moving .mpc-party-flag { box-shadow: 0 0 0 2px #fff4dc, 0 0 0 5px #b3261e, 0 3px 8px rgba(0,0,0,.45); }
 .mpc-party-label {
   position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: -6px; white-space: nowrap;
-  padding: 1px 6px; border-radius: 999px; background: #b3261e; color: #fff4dc; font-size: 10.5px; font-weight: 700;
+  padding: 1px 6px; border-radius: 999px; background: #b3261e; color: #fff4dc; font-size: 10.5px; font-weight: var(--fw-emph);
 }
 @keyframes mpc-party-pulse { from { transform: scale(.8); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .mpc-party-ring { animation: none; opacity: .6; } }
@@ -397,7 +397,7 @@ body:has(#mpShell) #toast { top: calc(64px + env(safe-area-inset-top)); bottom: 
 .mpc-chart-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-height: 88px; padding: 10px 12px; text-align: left; border: 1px solid #ddd0ab; border-radius: 14px; background: #efe4c3; color: #231a10; font: inherit; cursor: pointer; }
 .mpc-chart-icon { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: rgba(193,138,42,.18); color: #845c0f; }
 .mpc-chart-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.mpc-chart-name { font-weight: 700; font-size: 15px; }
+.mpc-chart-name { font-weight: var(--fw-emph); font-size: 15px; }
 .mpc-chart-sub { font-size: 13px; color: #5c4a30; overflow-wrap: anywhere; }
 /* v44.29: one chart tile spans the row, icon beside its label, and is shorter. */
 .mpc-chart-tiles.is-one { grid-template-columns: minmax(0, 1fr); }

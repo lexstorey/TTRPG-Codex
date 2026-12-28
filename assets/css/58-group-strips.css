@@ -12,12 +12,12 @@
   padding: 10px 14px 0; background: #2a1e15; border-bottom: 1px solid #3a2a1d; color: #f1e4c4;
 }
 .group-strip[hidden] { display: none; }
-.gs-kicker { font-size: 13px; font-weight: 600; color: #bfae8c; }
+.gs-kicker { font-size: 13px; font-weight: var(--fw-body); color: #bfae8c; }
 .gs-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; padding-bottom: 10px; }
-.gs-title { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.2; color: #f1e4c4; letter-spacing: 0; text-shadow: none; font-family: inherit; }
+.gs-title { margin: 0; font-size: 22px; font-weight: var(--fw-head); line-height: 1.2; color: #f1e4c4; letter-spacing: 0; text-shadow: none; font-family: inherit; }
 .gs-aside { font-size: 13px; color: #bfae8c; }
-.gs-flag { font-weight: 600; color: #e8c069; }
-.gs-chip { padding: 2px 8px; border-radius: 999px; border: 1px solid #c18a2a; font-size: 12px; font-weight: 700; color: #e8c069; }
+.gs-flag { font-weight: var(--fw-emph); color: #e8c069; }
+.gs-chip { padding: 2px 8px; border-radius: 999px; border: 1px solid #c18a2a; font-size: 12px; font-weight: var(--fw-body); color: #e8c069; }
 .gs-tabs {
   display: flex; gap: 18px; overflow-x: auto; scrollbar-width: none; white-space: nowrap;
   -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
@@ -26,9 +26,9 @@
 .gs-tabs::-webkit-scrollbar { display: none; }
 .gs-tab {
   flex: 0 0 auto; min-height: 40px; padding: 0 0 9px; border: 0; border-bottom: 3px solid transparent; background: none;
-  color: #bfae8c; font: inherit; font-size: 15px; font-weight: 500; cursor: pointer;
+  color: #bfae8c; font: inherit; font-size: 15px; font-weight: var(--fw-body); cursor: pointer;
 }
-.gs-tab.is-on { color: #f1e4c4; font-weight: 700; border-bottom-color: #c18a2a; }
+.gs-tab.is-on { color: #f1e4c4; font-weight: var(--fw-emph); border-bottom-color: #c18a2a; }
 .gs-tab:focus-visible { outline: 2px solid #e8c069; outline-offset: 2px; }
 .gs-tabs + * { margin-top: 0; }
 .group-strip:not(:has(.gs-tabs)) .gs-head { padding-bottom: 12px; }

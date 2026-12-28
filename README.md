@@ -4,21 +4,21 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v48.5**
+**Current version: web-v48.6**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v48.6 — Less bold.** The newer screens follow the app's own weight rule: a name, a value or a
+  button is semi-bold, headings are bold, and tags, counts, small labels and choices you haven't
+  picked are plain. Nothing else about them changes.
 - **v48.5 — Ties say each thing once.** A feeling the tag already says isn't repeated, and the dead who
   share a tag are one row ("7 victims"). The desktop sidebar no longer jumps when you pick a category.
 - **v48.4 — Tags say good or bad.** A tag you make goes under Family, Heart, Good terms, Bad terms,
   Work and debts or Something else, which is its side of the picture and its colour. One you made
   earlier can be told from any tie that uses it.
-- **v48.3 — Ties as a picture.** From three ties, a person's sheet can show them as a picture: family
-  above, good terms left, bad terms right, work and the party below. On a phone it's a List · Picture
-  switch and you tap a face; on a desktop it opens beside the sheet.
 
 ## Deploying (the zip for Cloudflare)
 
