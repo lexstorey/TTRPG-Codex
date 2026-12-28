@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v48.6**.
+Current version: **web-v48.7**.
 
 > **The live site is https://codex-plus.pages.dev** (Cloudflare Pages, deployed from
 > `main`). The old `the-shackles-campaign.pages.dev` no longer exists; nothing should
@@ -1902,7 +1902,7 @@ entry is always last (linked entries stay first); 134 leaves it out of "Reading 
 used chips. **Trap:** a state word must be specific: "still" sent every open quest for "Does Mira
 still trust us". `tools/v4708-check.py`.
 **v48.0 — ties between people** (`137-ties.js`, `assets/css/78-ties.css`, 01, 04, 08, 08b, 09, 10, 63, 92, 101,
-116, 133–135; bridge 2.7.0; boards in `design/ties/`). `Ties`. `state.ties`: one row per pair,
+116, 133–135; bridge 2.7.0; boards in `design/ties/`). `Ties`. `state.ties`: one row per pair (and the DM's own, v48.7),
 `{id: 'tie:<key>|<key>', a, b, tags: {<tag id>: 'a' | 'b' | 'ab' | '='}, feel: {a, b}, line (80), secret, day,
 by, at}`; the value of a tag is **who holds the word**, and a word says what that person is to the
 other. `state.tieTags` holds custom tags (`{id, label, other, group}`). `STARTERS` (14 words) is the
@@ -1971,13 +1971,26 @@ tie and gives `{units, ties, gone, left}`. Neither writes. A unit is `said` (the
 `full` (the last four need a look at the tie: `ties[].need`), and is `free` (goes by default) only when it names no place or
 thing, one person or exact words, and the next sentence doesn't lean on it (`LEANS`). `move()` and `sweep()` write ties and
 note in one commit. `Ties.draft(fromKey, toKey, tie, fresh, into)` is the tie sheet handing a draft back instead of saving.
-Facts are dropped for a secret person (unless the note's owner is secret), a DM-only tie, a hidden link or no
+Facts are dropped for a secret person (unless the note's owner is secret), a hidden link or no
 `canEdit`; `mayTidy` keeps players out of each other's profiles; the log never names a secret entry. "Leave it" is
 `codex-tidy-left` (localStorage, a hash of the note). **A sheet prints a person's note with `TidyNotes.noteHtml(ref)`** (`[data-note-of]`,
 repainted on `Render.all` and Back), never `Utils.codexNote` directly. `names()` is cached until `invalidateDerivedCaches`
 or `Render.all`. The notes box is dressed through `CodexRich.attach` (`BOXES`); Save and make ties clicks the form's own Save
 and opens the step view when `Modal.close` runs. 54 indexes `ties` (the viewer's `Ties.list()`). **To add a word the reader knows, add
 it to `ROLES` or `VERBS` and a line to the check's `TABLE`.** `tools/v4806-check.py [reader|move|list|secrets|sheet|editor|search|360|390|1280]`.
+**v48.7 — the DM's hidden tie beside the players' one** (137, 138, 139). A pair had one row, so a player's new
+tie replaced a tie only the DM saw. `secret: true` now has its own row, id `tie:<key>|<key>|dm`; `slotted()` reads
+(and the next save writes) rows from before, whose hidden ones used the pair's own id. `Ties.between(x, y)` is the
+tie everyone sees; `between(x, y, true)` is the DM's own and is null for anyone else, so **anything a player can
+reach must use the first**: the Ask box (`plan`, `propose`), Tidy, Pending changes. `write(tie, fresh, was)`: `was`
+is the row it was opened from, which goes when the DM moves a tie from one to the other. `known()` keeps a word
+said only by ties a player can't see out of `resolve` and `makeTag`. `Store.mergeStates` is wrapped: ids are put
+right in all three copies, and a tie one device hid (or showed) is followed there by the other's edits, so hiding
+wins. For the DM the two are one row and one face (`beside`, 138's `own`), the tie sheet has a way across
+(`twinRow`), and the switch joins them to look at before Save (`take`); the same join stops one save going over a
+tie somebody made while the sheet was open. `tools/v4807-check.py [model|blind|merge|dm|tidy|360|390|1280]`; `blind`
+runs a player through every screen and answer with and without hidden ties and wants no difference: **a new place
+that reads ties goes in its `LOOK`.**
 **The test campaign** (2026-12-27; version 3 2026-12-28): `tools/fixtures/ask-test-campaign.json`, made
 up, built and proved by `tools/ask-test-campaign.py` (restored as a new campaign on the live site;
 SETUP.md lists what to ask, in seven groups). Relationships are added through
