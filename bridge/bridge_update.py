@@ -144,7 +144,7 @@ class Updater:
             self._set("checking")
             found = choose(json.loads(_get(self.url).decode()), self.version)
             if not found:
-                self._set("idle", "Up to date")
+                self._set("idle", f"Up to date · checked {time.strftime('%H:%M')}")
                 return None
             self.found = found
             if not installed():

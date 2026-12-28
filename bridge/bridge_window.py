@@ -458,6 +458,26 @@ class Window:
         f.pack(side="bottom", fill="x", pady=(8, 0))
         self.L(f, text, "small", MUTED).pack(side="left")
         self.B(f, "Settings folder", self.open_folder).pack(side="right")
+        self.update_row(page)
+
+    def update_row(self, page):
+        """Updates, as LectureWeave+ has them: what the last check said, and a button to check now."""
+        u = self.updater
+        f = tk.Frame(page, bg=PAGE)
+        f.pack(side="bottom", fill="x", pady=(8, 0))
+        words = {"idle": u.message or "Not checked yet", "checking": "Checking for updates…",
+                 "downloading": "Downloading the new version…", "failed": u.message}.get(u.state, u.message)
+        self.L(f, words, "small", RED if u.state == "failed" else MUTED, wrap=300).pack(side="left")
+        if u.state == "ready":
+            self.B(f, "Install now", lambda: u.install(), "primary").pack(side="right")
+        elif u.state == "newer":
+            self.B(f, "Download", lambda: webbrowser.open(u.found["page"])).pack(side="right")
+        else:
+            busy = u.state in ("checking", "downloading")
+            self.B(f, "Check for updates", self.check_updates, state="disabled" if busy else "normal").pack(side="right")
+
+    def check_updates(self):
+        threading.Thread(target=self.updater.check, daemon=True).start()
 
     def build_ready(self, page):
         b = self.bridge

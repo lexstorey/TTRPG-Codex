@@ -33,6 +33,10 @@ and can start with Windows. An installed copy **updates itself**: every 6 hours 
 for a newer `bridge-v…` release, checks the download against the release's
 `SHA256SUMS.txt`, and installs it silently once nobody has asked anything for two
 minutes. Switch that off in the window if you'd rather not.
+The foot of the window says what the last check found, with **Check for updates** to look now
+and **Install now** once a new version is downloaded.
+
+Only one copy runs at a time: opening it again shows the window of the copy already running.
 
 Or run it without installing: `CodexBridge.exe` from the same release, or
 `CodexBridge-Portable.zip` from a `bridge-v…` release. A portable copy only tells you when

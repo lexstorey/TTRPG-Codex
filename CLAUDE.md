@@ -1858,6 +1858,12 @@ proposals only to a sent entry and `id: 'new'` ones; bridge 2.4.0's `clean_reply
 **Bridge 2.4.2:** `SITES` (https://codex-plus.pages.dev) is always in `allowed_origins`,
 whatever `config.json` saved, and `OLD_SITES` are dropped from it; 2.4.0 allowed only the old,
 gone address and refused the live site (CORS).
+**Bridge 2.5.0:** one copy at a time (`one_copy`: mutex `Local\CodexBridge`; a second copy sets
+`Local\CodexBridge-Show`, which the first waits on to open its window, then waits 5 s in case the
+first is closing for an update, else exits), and `_Server` binds the port alone on Windows
+(`SO_REUSEADDR` let two copies share 8765). The window's foot has an updates row
+(`update_row`: the last check's words, a failed check in red, Check for updates · Install now).
+`bridge-exe.yml` starts two copies and fails unless the second exits.
 **The test campaign** (2026-12-27): `tools/fixtures/ask-test-campaign.json`, made up, built and proved
 by `tools/ask-test-campaign.py` (restored as a new campaign on the live site; SETUP.md lists what to ask).
 **Releases:** Cloudflare Pages deploys from `main` (Alex, 2026-10-28); the zip is still
