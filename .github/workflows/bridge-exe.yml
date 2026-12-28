@@ -88,6 +88,16 @@ jobs:
           Stop-Process $p.Id
           if ($r.version -ne $env:BRIDGE_VERSION) { throw "the installed exe answered $($r.version)" }
           "Health: $($r | ConvertTo-Json -Compress)"
+          # One copy at a time: a second start shows the first one's window and exits.
+          $a = Start-Process "$app\CodexBridge.exe" -ArgumentList '--hidden' -PassThru
+          Start-Sleep -Seconds 10
+          if ($a.HasExited) { throw "the first copy closed by itself: $($a.ExitCode)" }
+          $b = Start-Process "$app\CodexBridge.exe" -ArgumentList '--hidden' -PassThru
+          if (-not $b.WaitForExit(20000)) { Stop-Process $b.Id; Stop-Process $a.Id; throw "a second copy kept running" }
+          Start-Sleep -Seconds 2
+          if ($a.HasExited) { throw "the first copy closed when the second started" }
+          Stop-Process $a.Id
+          "One copy at a time: the second exited ($($b.ExitCode)), the first kept running"
 
       - name: Portable zip and checksums
         shell: pwsh

@@ -1,3 +1,17 @@
+# Bridge 2.5.0 — one copy, and updates in the window
+
+- **One copy at a time.** Opening Codex Bridge again shows the window of the copy already running
+  instead of starting a second. On Windows two copies could both listen on port 8765.
+- **Updates in the window.** The foot of the window says what the last check found (a failed check
+  in red, with the reason), with **Check for updates**, and **Install now** once it's downloaded.
+  A failed check used to show nothing.
+- 2.4.0 has none of this and refuses the live site, so install 2.5.0 by hand once:
+  https://github.com/lexstorey/TTRPG-Codex/releases/download/bridge/CodexBridge-Setup.exe
+
+**Gate:** `bridge/test_bridge.py` all passed; `bridge-exe.yml` starts two installed copies and
+fails unless the second exits and the first keeps running. The new row was not drawn here (no Tk
+in this container).
+
 # Bridge 2.4.2 — only the live site
 
 2.4.1 allowed the old `the-shackles-campaign.pages.dev` as well; that site no longer exists,

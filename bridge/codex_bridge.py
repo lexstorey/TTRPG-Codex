@@ -35,7 +35,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSION = "2.4.2"
+VERSION = "2.5.0"
 
 # The Codex+ site. Always allowed, whatever config.json says. OLD_SITES no longer exist and are
 # dropped from a saved list (2.4.0 allowed only the old address and refused the live site).
@@ -509,8 +509,13 @@ def make_handler(bridge: Bridge):
     return Handler
 
 
+class _Server(ThreadingHTTPServer):
+    # On Windows SO_REUSEADDR lets a second copy bind the same port beside the first.
+    allow_reuse_address = sys.platform != "win32"
+
+
 def serve(bridge: Bridge) -> ThreadingHTTPServer:
-    httpd = ThreadingHTTPServer(("127.0.0.1", int(bridge.cfg["port"])), make_handler(bridge))
+    httpd = _Server(("127.0.0.1", int(bridge.cfg["port"])), make_handler(bridge))
     httpd.daemon_threads = True
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     return httpd
@@ -677,6 +682,60 @@ def run_tray(bridge: Bridge, open_window=None, quit_all=None):
     return icon
 
 
+MUTEX = "Local\\CodexBridge"
+SHOW_EVENT = "Local\\CodexBridge-Show"
+_held = []  # the mutex and event handles, kept for the life of the process
+
+
+def one_copy() -> bool:
+    """True when this is the only copy running (Windows; elsewhere always True).
+
+    A second copy asks the first to show its window, then waits up to 5 seconds in case
+    the first is closing (an update relaunches the new version as the old one quits):
+    if the first goes, this copy carries on; if not, it exits.
+    """
+    if sys.platform != "win32":
+        return True
+    import ctypes
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    k32.CreateMutexW.restype = k32.CreateEventW.restype = k32.OpenEventW.restype = ctypes.c_void_p
+    k32.CreateMutexW.argtypes = k32.CreateEventW.argtypes = None
+    k32.WaitForSingleObject.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
+    k32.SetEvent.argtypes = k32.CloseHandle.argtypes = [ctypes.c_void_p]
+    mutex = k32.CreateMutexW(None, True, MUTEX)
+    if not mutex:
+        return True
+    if ctypes.get_last_error() == 183:  # ERROR_ALREADY_EXISTS: another copy holds it
+        event = k32.OpenEventW(0x0002, False, SHOW_EVENT)  # EVENT_MODIFY_STATE
+        if event:
+            k32.SetEvent(event)
+            k32.CloseHandle(event)
+        if k32.WaitForSingleObject(mutex, 5000) not in (0, 0x80):  # owned, or abandoned
+            return False
+    _held.append(mutex)
+    return True
+
+
+def watch_for_show(show) -> None:
+    """A second copy sets the show event; this copy opens its window."""
+    if sys.platform != "win32":
+        return
+    import ctypes
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    k32.CreateEventW.restype = ctypes.c_void_p
+    k32.WaitForSingleObject.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
+    event = k32.CreateEventW(None, False, False, SHOW_EVENT)  # auto-reset
+    if not event:
+        return
+    _held.append(event)
+
+    def loop():
+        while True:
+            if k32.WaitForSingleObject(event, 0xFFFFFFFF) == 0:
+                show()
+    threading.Thread(target=loop, daemon=True).start()
+
+
 def self_test() -> int:
     """Used by the build on the exe and on the installed copy: a missing piece fails here."""
     load_rules()
@@ -718,6 +777,8 @@ def main(argv: list[str] | None = None) -> None:
         return
     if args.port:
         cfg["port"] = args.port
+    if not args.no_tray and not one_copy():
+        return  # the copy already running has been asked to show its window
     bridge = Bridge(cfg)
     serve(bridge)
     bridge.watch(funnel=not args.no_tray)
@@ -742,6 +803,7 @@ def main(argv: list[str] | None = None) -> None:
     icon = run_tray(bridge, open_window=win.show_soon, quit_all=win.quit_soon)
     updater.quit = win.quit_soon
     updater.run()
+    watch_for_show(win.show_soon)
     # pystray runs in its own thread on Windows; Tk keeps the main thread.
     threading.Thread(target=icon.run, daemon=True).start()
     # Open the window on the first run, or when something needs fixing; otherwise stay in the tray.

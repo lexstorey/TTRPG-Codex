@@ -285,6 +285,8 @@ def more_checks(cb, home):
     check("1.x settings move to the new folder", moved and json.loads((new / "config.json").read_text())["model"] == "llama3.1:8b"
           and (new / "rules.txt").read_text() == "custom rules")
     check("and leave no copy behind", not (old / "config.json").exists())
+    check("off Windows there is no lock, so one copy always runs", cb.one_copy() is True)
+    check("the server binds the port alone on Windows", cb._Server.allow_reuse_address == (sys.platform != "win32"))
     check("new settings are on by default", cb.DEFAULTS["keep_awake"] and cb.DEFAULTS["auto_update"] and not cb.DEFAULTS["sounds"])
 
     # the update chooser
