@@ -223,16 +223,23 @@ def main():
     check("loading the model isn't counted in how long an answer usually takes", bridge.today["seconds"][-1] == 0.0, bridge.today["seconds"])
     FAKE["times"] = slow
     ask(); FAKE["times"] = quick; ask(); FAKE["times"] = slow; ask()
-    check("one slow answer now and then changes nothing", cb.context_size(bridge.cfg) == 5120, bridge.cfg.get("size_found"))
+    check("one slow answer now and then changes nothing", cb.context_size(bridge.cfg) == 5120, bridge.cfg.get("_size_now"))
     d = ask()
     check("two in a row, and it reads less at once from the next question", d["num_ctx"] == 5120 and ask()["num_ctx"] == 4096, d)
     _, body, _ = call(bridge_port, "GET", "/health")
     check("Codex+ is told there is less room", 6000 < body["room"] < 7500, body)
-    check("it is remembered", cb.load_config().get("size_found") == 4096, cb.load_config())
     ask(); ask(); ask()
     check("and it never goes below 4,096", cb.context_size(bridge.cfg) == 4096)
-    bridge.cfg.update(num_ctx=6144); bridge.cfg.pop("size_found"); ask(); ask(); ask()
-    check("a size set by hand is left alone", cb.context_size(bridge.cfg) == 6144 and "size_found" not in bridge.cfg, bridge.cfg)
+    # 2.8.3: something else had the card, and has let it go
+    cb.save_config(bridge.cfg)
+    check("it is for now only: nothing is saved", cb.context_size(cb.load_config()) == 5120, cb.load_config())
+    bridge.last_question -= 19 * 60; bridge.try_again()
+    check("a short quiet spell keeps the smaller size", cb.context_size(bridge.cfg) == 4096)
+    bridge.last_question -= 2 * 60; FAKE["times"] = quick; d = ask()
+    check("after 20 quiet minutes it reads the full size again", d["num_ctx"] == 5120 and bridge.room() == room, (d["num_ctx"], bridge.room()))
+    FAKE["times"] = slow
+    bridge.cfg.update(num_ctx=6144); ask(); ask(); ask()
+    check("a size set by hand is left alone", cb.context_size(bridge.cfg) == 6144 and "_size_now" not in bridge.cfg, bridge.cfg)
     cb.save_config({**bridge.cfg, "num_ctx": 8192})
     check("the 8,192 that 2.8.0 saved by itself is dropped", cb.context_size(cb.load_config()) == 5120, cb.load_config().get("num_ctx"))
     bridge.cfg["num_ctx"] = 0
@@ -284,7 +291,7 @@ def main():
     check("nobody is named once it's free", body.get("asking") == "" and body.get("busy") is False, body)
     check("health says how long an answer usually takes", isinstance(body.get("usual"), int), body)
     st = bridge.stats()
-    check("today counts answered questions and waits, not who asked", st["questions"] == 17 and st["waited"] == 1
+    check("today counts answered questions and waits, not who asked", st["questions"] == 18 and st["waited"] == 1
           and isinstance(st["usual"], int) and "Tamsin" not in json.dumps(bridge.today), st)
 
     # 5b. free before the answer goes out (2.8.0): the other way round, a question asked the moment

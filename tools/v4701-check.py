@@ -161,7 +161,8 @@ def main():
         check("4 then what it is connected to", any(e["id"] == "n-pub" and str(e.get("why", "")).startswith("connected to") for e in ents), [(e["id"], e.get("why")) for e in ents])
         check("4 a linked secret is not sent", not any(e["id"] == "n-sec" for e in ents))
         check("4 a secret named in the question is taken out of it", g["question"] == "What does someone want from Mara?", g["question"])
-        conns = json.dumps([e.get("connections", []) for e in ents])
+        # v48.13: an organisation's people are its Leader and Members; the rest are its connections.
+        conns = json.dumps([[e.get(k, "") for k in ("Leader", "Members", "Followers", "Captain", "connections")] for e in ents])
         check("6 connections go by name, never to a secret", "Mara Vell" in conns and not leaks(conns), conns)
         g = pg.evaluate("() => AskContext.gather('who is the harbourmaster', [])")
         check("6 without links the search finds the right entry", g["entries"] and g["entries"][0]["id"] == "n-pub", [e["name"] for e in g["entries"][:3]])

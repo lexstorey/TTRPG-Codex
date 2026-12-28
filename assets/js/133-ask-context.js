@@ -20,6 +20,7 @@
       every text, the question included.
    5. Connections come from 16's Utils.codexConnectionData run as that no-secrets player,
       then filtered again by (1).
+   6. Who holds which part (v48.13) is read as that same player, and checked again by (1).
    Nothing here is stored or sent; v47.2's Ask box sends gather()'s result to the bridge. */
 const AskContext = (() => {
   'use strict';
@@ -107,6 +108,55 @@ const AskContext = (() => {
     return s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s;
   };
 
+  // --- who holds which part ------------------------------------------------------------
+  // v48.13: a ship's captain, crew and passengers, an organisation's leader and members, a god's
+  // followers, a quest's people, each under its own word. They went as bare names among the
+  // connections, so "who sails on the Patient Gull?" left out the passenger (Alex's log,
+  // 2026-12-28). Read once a question, as a player told nothing; the owner's key → its people.
+  const PARTS = {
+    ship: { crew: 'Crew', passenger: 'Passengers' },
+    org: { leader: 'Leader', member: 'Members', playerMember: 'Members', ship: 'Ships' },
+    quest: { participant: 'Taking part', opponent: 'Against it', contact: 'Contacts' }
+  };
+  const PART_LABELS = ['Captain', 'Commodore', 'Crew', 'Passengers', 'Aboard', 'Leader', 'Members', 'Ships', 'Followers', 'Taking part', 'Against it', 'Contacts'];
+  let parts = new Map();
+  const partsOf = e => parts.get(`${e.type}:${e.id}`) || [];
+  function readParts() {
+    const out = new Map();
+    const add = (owner, label, type, id) => {
+      const r = CodexEntries.get(type, id);
+      if (!r || isSecret(r) || (type === 'player' && r.role === 'dm')) return;
+      const name = short(nameOf(type, r), 80), key = `${type}:${r.id}`;
+      if (!name || name === SOMEONE) return;
+      if (!out.has(owner)) out.set(owner, []);
+      const rows = out.get(owner);
+      // The captain is crew too, and lives aboard; once is enough.
+      if (rows.some(x => x.key === key && (x.label === label || !['Captain', 'Commodore', 'Leader'].includes(label)))) return;
+      const state = str(type === 'pc' ? r.outcome || 'Dead' : r.status).toLowerCase();
+      rows.push({ key, label, name, state: type !== 'ship' && ['dead', 'missing', 'retired'].includes(state) ? state : '' });
+    };
+    if (typeof CodexEntries === 'undefined') return out;
+    asNobody(() => {
+      records('ship').forEach(r => ['captain', 'commodore'].forEach(role => {
+        const o = Components.shipOfficerRef?.(r, role);
+        if (o?.id && !o.hidden) add(`ship:${r.id}`, role === 'captain' ? 'Captain' : 'Commodore', o.type, o.id);
+      }));
+      const facts = typeof CodexRelations !== 'undefined' ? CodexRelations.facts() : [];
+      Object.entries(PARTS).forEach(([type, roles]) => Object.keys(roles).forEach(role => facts
+        .filter(f => f.source.type === type && f.role === role).forEach(f => add(`${type}:${f.source.id}`, roles[role], f.target.type, f.target.id))));
+      const ships = new Map(records('ship').map(r => [Utils.locationKey(r.name), r]));
+      records('npc').forEach(n => { const at = str(n.location) && ships.get(Utils.locationKey(n.location)); if (at) add(`ship:${at.id}`, 'Aboard', 'npc', n.id); });
+      records('god').forEach(g => [['npc', g.followerNpcIds], ['player', g.followerPlayerIds]]
+        .forEach(([type, ids]) => (ids || []).forEach(id => add(`god:${g.id}`, 'Followers', type, id))));
+    });
+    return out;
+  }
+  const partFacts = (e, most) => Object.fromEntries(PART_LABELS.map(label => {
+    const rows = partsOf(e).filter(x => x.label === label);
+    const names = rows.slice(0, most).map(x => x.name + (x.state ? ` (${x.state})` : ''));
+    return [label, names.join(', ') + (rows.length > most ? `, and ${rows.length - most} more` : '')];
+  }).filter(([, v]) => v));
+
   // --- one entry -----------------------------------------------------------------------
   function facts(r) {
     const out = {};
@@ -127,6 +177,30 @@ const AskContext = (() => {
     }
     return out;
   }
+  // v48.13: how each is connected, in a word or two. Only these: a reason nobody listed is left
+  // off, so nothing new is said by accident. (Until now this read the wrong field and said none.)
+  const HOW = {
+    'Leads this organisation': 'leads it', 'Member of this organisation': 'member', 'Ship linked to this organisation': 'belongs to it',
+    'Follows this god': 'follows', 'Captains this vessel': 'captain', 'Commands this vessel': 'commodore', 'Crew of': 'crew', 'Passenger on': 'passenger',
+    'Gave this quest': 'gave it', 'Participates in': 'taking part', 'Opposes quest': 'against it', 'Contact for': 'contact',
+    'Linked to this quest': 'linked', 'Quest uses this handout': 'linked', 'Organisation seat': 'based here', 'Shared surname': 'same surname',
+    'Located here': 'here', 'Quest at this place': 'quest here', 'Based here': 'based here', 'Named in this record': 'in the notes'
+  };
+  // Already said by a field of the entry's own: Location, Home port, Given by.
+  const SAID = { quest: ['Quest takes place here', 'Gave this quest', 'Named in the quest giver field'], ship: ['Home port'], org: ['Organisation seat'] };
+  const howOf = reason => HOW[reason] || (/^Mentions .* in notes$/.test(reason) ? 'mentions this' : '');
+  // What an entry's connections are written as. Who else lives in a quest's town is not a
+  // connection of the quest; a place keeps the people and quests that are there.
+  function written(e) {
+    const held = new Set(partsOf(e).map(x => x.key));
+    // Someone its notes name is in the notes, which go too; and who else mentions it matters only
+    // for an entry the question is about. They cost more room than they told.
+    const whole = e.notes && !e.notes.endsWith('…');
+    const spare = c => (c.reason === 'Named in this record' ? whole : /^Mentions /.test(c.reason) && e.why !== 'linked');
+    return connections(e.type, e.id, e.why === 'linked' ? 40 : 12)
+      .filter(c => !(c.tie && e.Ties) && !(c.near && e.type !== 'location') && !held.has(`${c.type}:${c.id}`) && !(SAID[e.type] || []).includes(c.reason) && !spare(c))
+      .map(c => (howOf(c.reason) ? `${c.name} (${howOf(c.reason)})` : c.name));
+  }
   function connections(type, id, most = 12) {
     if (typeof Utils.codexConnectionData !== 'function' || type === 'map' || type === 'territory') return [];
     let data;
@@ -142,7 +216,7 @@ const AskContext = (() => {
       const k = `${item.type}:${item.id || name}`;
       if (seen.has(k)) return;
       seen.add(k);
-      out.push({ type: item.type, id: item.id == null ? '' : String(item.id), name, how: str(c.label), tie: TIE_KEYS.has(c.key) });
+      out.push({ type: item.type, id: item.id == null ? '' : String(item.id), name, reason: str(item.reason), tie: TIE_KEYS.has(c.key), near: c.group === 'story', maybe: c.group === 'suggestion' });
     }));
     return out.slice(0, most);
   }
@@ -162,6 +236,7 @@ const AskContext = (() => {
       const held = records('playerItem').filter(x => x && !isSecret(x) && holds(x.owner, r.id)).map(x => short(nameOf('playerItem', x), 60));
       if (held.length) e.Carries = held.join(', ');
     }
+    Object.assign(e, partFacts(e, 200));
     // v48.0: who they are to whom, as whole sentences; 137 leaves out a secret tie and one with a
     // secret person at either end, for everyone, and the lines go through scrub().
     if (TIED.has(type) && typeof Ties !== 'undefined') {
@@ -198,9 +273,26 @@ const AskContext = (() => {
     return e;
   }
 
+  // v48.13: who "us" is, and who "me" is, when the question says so. Without it "which of us does
+  // Brin know?" was answered with half the town.
+  const partyRows = () => records('player').filter(r => r && r.role !== 'dm' && !isSecret(r));
+  const ASIDE = /\b(?:tell|give|show|remind|let)\s+(?:me|us)\b/gi;   // "tell me about" is not about me
+  const saysUs = q => /\b(?:us|we|our|ours|ourselves|the party)\b/i.test(q.replace(ASIDE, ' '));
+  const saysMe = q => /\b(?:i|me|my|mine|myself)\b/i.test(q.replace(ASIDE, ' '));
+  const asking = () => { const r = App.currentRosterEntry?.(); return r && r.role !== 'dm' && !isSecret(r) && partyRows().some(x => String(x.id) === String(r.id)) ? r : null; };
+  function whoIs(question) {
+    const out = {}, mine = saysMe(question) && asking();
+    // Only in a question: on "Mira trusts us now" three names would ask for three ties, where one
+    // attitude is meant.
+    if (saysUs(question) && (/\?\s*$/.test(question) || /^\W*(?:who|whom|whose|which|what|when|where|why|how|do|does|did|is|are|was|were|has|have|had|can|could|will|would|should|tell|list|name)\b/i.test(question))) out['We, us, the party'] = partyRows().map(r => short(nameOf('player', r), 80)).filter(n => n && n !== SOMEONE).join(', ');
+    if (mine) out['I, me, my'] = short(nameOf('player', mine), 80);
+    return Object.fromEntries(Object.entries(out).filter(([, v]) => v));
+  }
+
   // --- the whole view -------------------------------------------------------------------
   function safeView() {
     const out = [];
+    parts = readParts();
     TYPES.forEach(type => records(type).forEach(r => {
       if (!r || isSecret(r) || r.id == null) return;
       if (type === 'player' && r.role === 'dm') return;
@@ -314,6 +406,12 @@ const AskContext = (() => {
     ['ships', 'ship', ['ship'], { Status: ['Sunk', 'Captured', 'Missing', 'Retired', 'Active'] }]
   ];
   const BEING_THERE = /\b(?:who(?:['’]?s|\s+(?:is|are|was|were|lives?|lived|works?|else|do we know|did we meet|have we met|can we (?:find|meet)))*(?:\s+(?:still|all|else|currently))*|everyone|everybody|anyone|people|npcs|characters|crew|passengers)\s+(?:in|at|on|aboard|of|from)\b/;
+  // v48.13: "who sails on her", "the crew of", "who is in the Watch"; not "who leads" or "who
+  // captains", which is one person and a field of the entry.
+  const GROUP = { ship: 'is aboard', org: 'is in', god: 'follows' };
+  const PART_SAY = { Captain: 'captain', Commodore: 'commodore', Crew: 'crew', Passengers: 'passenger', Leader: 'leader' };
+  const IN_IT = [BEING_THERE, /\bwho(?:\s+(?:else|all|still))*\s+(?:sails?|serves?|works?|crews?|belongs?|travels?|joined|follows?|worships?|prays?)\b/, /\b(?:crew|members?|followers|worshippers|passengers)\b/];
+  const ONE_PART = /\b(?:captain\w*|command\w*|commodore|lead(?:s|er|ing)?|led|heads?|boss|runs?|owns?|in charge)\b/i;
   const note = e => { const v = stateOf(e, 'Status'); return ['Dead', 'Missing', 'Retired'].includes(v) ? ` (${v.toLowerCase()})` : ''; };
   // A state word inside a name asked about is part of the name: "the drowned bell".
   const nameless = (question, linkedRows) => linkedRows.reduce((q, e) => q.replace(new RegExp(escRe(e.name.replace(/^the\s+/i, '')), 'gi'), ' '), scrub(question));
@@ -330,6 +428,11 @@ const AskContext = (() => {
     const spots = linkedRows.filter(e => e.type === 'location' || e.type === 'ship');
     const here = e => spots.some(at => sameName(e.Location, at.name) || sameName(e['Home port'], at.name));
     const where = spots.map(at => at.name).join(' or ');
+    // v48.13: and the people of a ship, an organisation or a god.
+    const groups = linkedRows.filter(e => GROUP[e.type]);
+    const within = e => groups.some(g => partsOf(g).some(x => x.key === `${e.type}:${e.id}`));
+    const among = [...(spots.some(at => at.type === 'location') ? [`whose Location is ${spots.filter(at => at.type === 'location').map(at => at.name).join(' or ')}`] : []),
+      ...groups.map(g => `who ${GROUP[g.type]} ${g.name}`)].join(' or ');
     const add = (id, name, rows, say) => {
       if (out.length >= 3) return;
       rows.forEach(e => listed.add(`${e.type}:${e.id}`));
@@ -340,16 +443,24 @@ const AskContext = (() => {
     if (!not) KINDS.forEach(([id, one, types, fields]) => Object.entries(fields).forEach(([k, all]) => {
       const vals = all.filter(v => want.has(v));
       if (!vals.length || (any && !asks[id]) || (!any && id === 'ships' && vals.includes('Active'))) return;
-      const placed = spots.length && id !== 'ships';   // a ship's home port isn't where it sank
-      const rows = view.filter(e => types.includes(e.type) && vals.includes(stateOf(e, k)) && (!placed || here(e)));
+      const people = id === 'people';
+      const placed = id !== 'ships' && (spots.length || (people && groups.length));   // a ship's home port isn't where it sank
+      const rows = view.filter(e => types.includes(e.type) && vals.includes(stateOf(e, k)) && (!placed || here(e) || (people && within(e))));
       if (!rows.length && !asks[id]) return;
-      add(`${id}-${k.toLowerCase()}`, `Every ${one} whose ${k} is ${vals.filter(v => !rows.length || rows.some(e => stateOf(e, k) === v)).join(' or ')}${placed ? ` and whose Location is ${where}` : ''}`, rows,
+      add(`${id}-${k.toLowerCase()}`, `Every ${one} whose ${k} is ${vals.filter(v => !rows.length || rows.some(e => stateOf(e, k) === v)).join(' or ')}${placed ? ` and ${people ? among : `whose Location is ${where}`}` : ''}`, rows,
         e => { const who = str(e[k]).split(', ').slice(1).join(', '); return who ? `${e.name} (${who})` : e.name; });
       if (asks[id] && id !== 'people') types.forEach(t => only.add(t));
     }));
+    if (groups.length && !want.size && !asks.quests && IN_IT.some(re => re.test(asked.toLowerCase().replace(/\s+/g, ' '))) && !ONE_PART.test(asked)) {
+      groups.forEach(g => {
+        const rows = partsOf(g).filter(x => x.label !== 'Ships');
+        if (rows.length) add(`people-of-${g.id}`, `Everyone who ${GROUP[g.type]} ${g.name}`, rows.map(x => ({ type: x.key.split(':')[0], id: x.key.slice(x.key.indexOf(':') + 1), x })),
+          e => { const how = [PART_SAY[e.x.label], e.x.state].filter(Boolean).join(', '); return e.x.name + (how ? ` (${how})` : ''); });
+      });
+    }
     if (spots.length && !want.size) {
       const people = view.filter(e => PERSON.includes(e.type) && here(e));
-      if (!asks.quests && !asks.ships && people.length && (BEING_THERE.test(asked.toLowerCase().replace(/\s+/g, ' ')) || (!asks.people && people.length > LIST_FROM))) {
+      if (!out.length && !asks.quests && !asks.ships && people.length && (BEING_THERE.test(asked.toLowerCase().replace(/\s+/g, ' ')) || (!asks.people && people.length > LIST_FROM))) {
         add('people-here', `Every person whose Location is ${where}`, people, e => e.name + note(e));
       }
       KINDS.slice(1).forEach(([id, one, types]) => {
@@ -366,10 +477,19 @@ const AskContext = (() => {
   function between(linkedRows, question) {
     const two = linkedRows.filter(e => PERSON.includes(e.type));
     if (two.length !== 2 || !ASKING.test(question)) return [];
-    const says = (x, y) => (x.Ties || []).some(t => t.includes(y.name)) || connections(x.type, x.id, 40).some(c => c.type === y.type && String(c.id) === y.id)
-      || str(x.notes).includes(y.name);
+    const says = (x, y) => (x.Ties || []).some(t => t.includes(y.name)) || connections(x.type, x.id, 40).some(c => !c.maybe && c.type === y.type && String(c.id) === y.id)
+      || y.name.split(' ').some(w => w.length > 2 && !/^(?:the|old|captain)$/i.test(w) && new RegExp(`(^|[^\\p{L}])${escRe(w)}(?![\\p{L}])`, 'u').test(str(x.notes)));
     const [a, b] = two;
     return says(a, b) || says(b, a) ? [] : [{ type: 'list', id: 'between', name: `Ties between ${a.name} and ${b.name}`, names: 'none recorded, so the Codex does not say' }];
+  }
+  // "Which of us does Brin know?": the ones with a tie to the person named. Only for knowing them;
+  // which of us somebody hates is in the ties themselves.
+  const OF_US = /\b(?:of|among|amongst|in)\s+(?:us|the party)\b/i, KNOWING = /\b(?:knows?|knew|known|met|ties?|tied|connect\w*|relat\w*|close)\b/i;
+  function ofUs(linkedRows, asked) {
+    const one = linkedRows.filter(e => e.type === 'npc' || e.type === 'pc');
+    if (one.length !== 1 || !OF_US.test(asked) || !KNOWING.test(asked)) return [];
+    const names = partyRows().map(r => short(nameOf('player', r), 80)).filter(n => n && n !== SOMEONE && (one[0].Ties || []).some(t => t.includes(n)));
+    return [{ type: 'list', id: 'people-of-us', name: `Everyone in the party with a tie to ${one[0].name}`, 'How many': String(names.length), names: names.join('; ') || 'none recorded' }];
   }
   // v48.10: drop entries from the end until the lot fits: never a linked one, nor today. Then
   // shorten notes.
@@ -417,13 +537,16 @@ const AskContext = (() => {
       .forEach(x => take(x, `carried by ${e.name}`)));
     states.forEach(e => take(e, 'matches the question'));
     search(view, question, have).forEach(e => take(e));
+    const mine = saysMe(question) && asking();
+    if (mine) take(byKey.get(`player:${mine.id}`), 'the person asking');
     const now = today();
+    if (now) Object.assign(now, whoIs(question));
     let entries = chosen.map(e => {
-      const conns = connections(e.type, e.id, e.why === 'linked' ? 40 : 12).filter(c => !(c.tie && e.Ties)).map(c => c.how ? `${c.name} (${c.how.toLowerCase()})` : c.name);
-      return conns.length ? { ...e, connections: conns } : e;
+      const conns = written(e);
+      return { ...e, ...(partsOf(e).length ? partFacts(e, e.why === 'linked' ? 60 : 12) : {}), ...(conns.length ? { connections: conns } : {}) };
     });
     entries = fit(entries, LIMIT_BYTES);
-    const extra = [...made.out, ...between(linkedRows, question), ...(now ? [now] : [])];   // last, so linked stay first
+    const extra = [...made.out, ...between(mine ? [...linkedRows.filter(e => e.id !== String(mine.id)), byKey.get(`player:${mine.id}`)].filter(Boolean) : linkedRows, question), ...ofUs(linkedRows, asked), ...(now ? [now] : [])];   // last, so linked stay first
     entries = [...entries.slice(0, LIMIT_ENTRIES - extra.length), ...extra];
     return { question: scrub(question).slice(0, 1000), entries };
   }

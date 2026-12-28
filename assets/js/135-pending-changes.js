@@ -250,7 +250,7 @@
     const out = {};
     Object.keys(f).forEach(k => {
       const kind = f[k][1] || 'text';
-      out[k] = kind === 'append' ? 'a line to add to the end' : kind === 'place' ? 'the name of a place' : kind === 'text' ? 'short text' : `one of ${(listFor(kind) || []).join(', ')}`;
+      out[k] = kind === 'append' ? 'a line to add to the end' : kind === 'place' ? 'the name of a place' : kind === 'text' ? 'short text' : `${kind === 'attitude' ? 'how they feel about us, the party: ' : ''}one of ${(listFor(kind) || []).join(', ')}`;
     });
     if (T() && isPerson(type)) {
       out['relation:<role>'] = `what this person is to the sent npc, player or pc whose type:id is the value; <role> is one of: ${T().openWords().join(', ')}. If none fits, a new short word, with "other" (what they are back, empty if the same) and "group" (${T().PLACES.map(g => g[1]).join(', ')})`;

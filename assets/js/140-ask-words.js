@@ -20,6 +20,8 @@ const AskWords = (() => {
   // Facts that hold a name, or a list of names.
   const NAMED = ['Location', 'Region', 'Home port', 'Given by', 'Held by', 'Character', 'Ruler', 'Controlled by', 'Chart'];
   const LISTED = ['Carries', 'Markers'];
+  // v48.13: a ship's, organisation's, god's or quest's people, "Harlan Moss (dead), Brin Saltwind, and 3 more".
+  const HOLDERS = ['Captain', 'Commodore', 'Crew', 'Passengers', 'Aboard', 'Leader', 'Members', 'Followers', 'Taking part', 'Against it', 'Contacts', 'We, us, the party', 'I, me, my'];
   const PROSE = ['notes', 'Date', 'Outcome', 'Reason', 'Reward', 'Relation'];
   // Capital inside a name, ordinary on their own.
   const ORDINARY = new Set(('a an the of and or in on at to for from with by is are was were be been it its he she they we you i his her their our '
@@ -33,6 +35,9 @@ const AskWords = (() => {
   const TITLES = 'captain|commodore|admiral|lord|lady|sir|dame|mr|mrs|ms|miss|dr|doctor|professor|prince|princess|king|queen|governor|baron|baroness|count|countess|duke|duchess';
   const SMALL = /^(?:of|the|and|in|on|at|to|for|a|an|de|la|le|van|von|der|den|du|da|di|al|el|bin|ibn)$/;
   const W = '[\\p{L}\\p{N}]';
+  // The character before a word, kept. A look back would be shorter, but Safari before iOS 16.4
+  // can't read one, and refuses the whole file.
+  const BEFORE = '(^|[^\\p{L}\\p{N}])';
   const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const str = v => (v == null ? '' : String(v)).trim();
   const isUp = w => /^\p{Lu}/u.test(w);
@@ -91,11 +96,12 @@ const AskWords = (() => {
       }
     };
     (Array.isArray(entries) ? entries : []).forEach(e => {
+      HOLDERS.forEach(k => str(e?.[k]).split(', ').filter(n => n && !/^and \d+ more$/.test(n)).forEach(n => { n = n.replace(/ \([^()]*\)$/, ''); phrase(n, true); person(n); }));
       if (!e || typeof e !== 'object' || e.type === 'today') { if (e && e.Date) prose(e.Date); return; }
       if (e.type === 'list') {   // v48.11
         if (e.names === 'none' || e.id === 'between') return;
         const who = /^people/.test(e.id);
-        str(e.names).split('; ').forEach(n => { n = n.replace(/ \((?:dead|missing|retired|with [^()]*)\)$/, ''); phrase(n, who); if (who) person(n); });
+        str(e.names).split('; ').forEach(n => { n = n.replace(who ? / \([^()]*\)$/ : / \((?:dead|missing|retired|with [^()]*)\)$/, ''); phrase(n, who); if (who) person(n); });
         return;
       }
       const names = [e.name, ...(Array.isArray(e.aliases) ? e.aliases : [])];
@@ -126,8 +132,8 @@ const AskWords = (() => {
   }
 
   // v48.11: the model's own marks for bold, headings and lists, which showed as they were.
-  const plain = text => text.replace(/\*\*|`+/g, '').replace(/(?<![\p{L}\p{N}_])__(?=\S)(.+?)__(?![\p{L}\p{N}_])/gu, '$1')
-    .replace(/(?<![\p{L}\p{N}*])\*(?=[^\s*])([^*\n]*[^\s*])\*(?![\p{L}\p{N}*])/gu, '$1')
+  const plain = text => text.replace(/\*\*|`+/g, '').replace(/(^|[^\p{L}\p{N}_])__(?=\S)(.+?)__(?![\p{L}\p{N}_])/gu, '$1$2')
+    .replace(/(^|[^\p{L}\p{N}*])\*(?=[^\s*])([^*\n]*[^\s*])\*(?![\p{L}\p{N}*])/gu, '$1$2')
     .replace(/^[ \t]*#{1,6}[ \t]+/gm, '').replace(/^([ \t]*)[-*][ \t]+(?=\S)/gm, '$1• ').replace(/[ \t]+$/gm, '');
 
   function tidy(text, entries) {
@@ -137,17 +143,17 @@ const AskWords = (() => {
     const lowered = writtenLow(s);
     const list = [...phrases.keys()].filter(k => lowered || k.includes(' ')).sort((a, b) => b.length - a.length);
     if (list.length) {
-      s = s.replace(new RegExp(`(?<!${W})(?:${list.map(esc).join('|')})(?!${W})`, 'giu'), m => raise(m, phrases.get(m.toLowerCase()) || m));
+      s = s.replace(new RegExp(`${BEFORE}(${list.map(esc).join('|')})(?!${W})`, 'giu'), (_m, b, m) => b + raise(m, phrases.get(m.toLowerCase()) || m));
     }
     if (lowered) {
-      s = s.replace(/(?<![\p{L}\p{N}’'-])\p{Ll}[\p{L}\p{N}]*(?![\p{L}\p{N}])/gu, (w, at) => {
+      s = s.replace(/(^|[^\p{L}\p{N}’'-])(\p{Ll}[\p{L}\p{N}]*)(?![\p{L}\p{N}])/gu, (_m, b, w, at) => {
         const name = parts.get(w);
         // "the moss", "a reed": the thing, not the person.
-        if (name && !/\b(?:a|an|the|some|this|that)\s+$/i.test(s.slice(0, at))) return name;
-        return seen.get(w) || w;
+        if (name && !/\b(?:a|an|the|some|this|that)\s+$/i.test(s.slice(0, at + b.length))) return b + name;
+        return b + (seen.get(w) || w);
       });
-      s = s.replace(new RegExp(`(?<!${W})(${TITLES})(?=\\.? \\p{Lu})`, 'gu'), m => m[0].toUpperCase() + m.slice(1));
-      s = s.replace(/(?<![\p{L}\p{N}.’'-])i(?=$|[’'\s,;:!?)])/gu, 'I');
+      s = s.replace(new RegExp(`${BEFORE}(${TITLES})(?=\\.? \\p{Lu})`, 'gu'), (_m, b, m) => b + m[0].toUpperCase() + m.slice(1));
+      s = s.replace(/(^|[^\p{L}\p{N}.’'-])i(?=$|[’'\s,;:!?)])/gu, '$1I');
     }
     return starts(s, ch => ch.toUpperCase());
   }

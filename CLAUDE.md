@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v48.12**.
+Current version: **web-v48.13**.
 
 > **The live site is https://codex-plus.pages.dev** (Cloudflare Pages, deployed from
 > `main`). The old `the-shackles-campaign.pages.dev` no longer exists; nothing should
@@ -2040,6 +2040,20 @@ open. `between()` says so when two linked people have nothing recorded; hidden t
 in one campaign and a player's name in another**: compare through `holds(owner, id)`. **Room:** the bridge reads `SIZES` (5,120, then
 4,096 after two slow answers in a row, kept as `size_found`); 8,192 spilled a 12 GB card while Ollama still said 100%. `num_ctx` 0 means
 the bridge chooses. The log's `debug.speed` has tokens read and written a second and `load_ms`. `tools/v4812-check.py [lists|items|names|box]`.
+**v48.13 — who's who** (133, 134, 135, 140; bridge 2.8.3). `readParts()` (once a `safeView`, inside `asNobody`, each person through `isSecret`
+again) files who holds which part: ship Captain/Commodore (`Components.shipOfficerRef`), Crew, Passengers, Aboard (an NPC whose
+Location is the ship); org Leader, Members, Ships; god Followers; quest Taking part, Against it, Contacts. They are fields of the
+entry (`partFacts`), left out of its `connections`. **A connection's own word is `item.reason`; a category has `title`, never `label`**
+(why no roles went from v47.1 to v48.12). `HOW` maps the reasons that may be said; one not listed sends the bare name. `written()` drops
+what a field or the notes already say, and who else lives at a quest's place. `lists()` adds "Everyone who is aboard/in/follows X"
+(`GROUP`, `IN_IT`, not `ONE_PART`: who leads or captains is one person); `ofUs()` answers "which of us knows X"; `whoIs()` puts "We, us,
+the party" and "I, me, my" on the today entry, only when a question says so (never on a statement: three names invite three ties
+where one attitude is meant). 134 doesn't box an entry for a lower-case possessive in its title ("smuggler" is not "The smuggler's
+ledger"). A shared surname is not a recorded tie. The bridge's
+smaller size is `_size_now`, in memory only, and goes back after `TRY_AGAIN` (20 quiet minutes). `tools/v4813-check.py
+[parts|lists|us|secrets|room|phones]`; its `room` sizes were measured on v48.12: **measure before adding a field, guesses were wrong.**
+**Trap: no look-behind (`(?<!`, `(?<=`) in any pattern**: Safari before iOS 16.4 refuses the whole file, so 134 and 140 (v48.10 to v48.12)
+took the Ask box off older iPhones. Capture the character before instead (140's `BEFORE`); the check scans every file.
 **The test campaign** (2026-12-27; version 3 2026-12-28): `tools/fixtures/ask-test-campaign.json`, made
 up, built and proved by `tools/ask-test-campaign.py` (restored as a new campaign on the live site;
 SETUP.md lists what to ask, in seven groups). Relationships are added through
