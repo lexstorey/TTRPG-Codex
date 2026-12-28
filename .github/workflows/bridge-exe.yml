@@ -147,6 +147,7 @@ jobs:
           if ($now -ne $env:BRIDGE_VERSION) {
             Get-ChildItem $env:TEMP -Filter 'Setup Log*' | Sort-Object LastWriteTime | Select-Object -Last 2 | ForEach-Object { "--- $($_.Name)"; Get-Content $_.FullName -Tail 60 }
           }
+          Get-ChildItem $env:TEMP -Filter 'Setup Log*' | Sort-Object LastWriteTime | Select-Object -Last 1 | Get-Content | Select-String 'old copy'
           $in = (Get-Content "$env:LOCALAPPDATA\Programs\CodexBridge\install.ini") -join ' '
           Get-Process CodexBridge -ErrorAction SilentlyContinue | Stop-Process -Force
           Stop-Process $web.Id
