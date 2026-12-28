@@ -37,7 +37,15 @@ BASE = os.environ.get("BASE_URL", "http://localhost:8899/index.html")
 WIDTHS = [360, 390, 1280]
 
 # (name, js to open it). Groups and channels go through AppNav.pick, the way a tap does.
+# v48.2: a busy quest giver (made-up quests, open and finished), for the three screens that show it.
+GIVER = ("const g = state.npcs[0]; for (let i = 0; i < 9; i++) if (!state.quests.some(q => q.id === 'sp' + i)) state.quests.push({ id: 'sp' + i,"
+         " title: ['Settle the long quarrel at the old harbour light', 'Find the ledger', 'Mend the bell'][i % 3], giver: g.name, giverRef: { type: 'npc', id: g.id },"
+         " status: i < 5 ? ['Active', 'Lead', 'On Hold'][i % 3] : 'Completed', completedDay: i < 5 ? '' : i, location: 'Saltmere', notes: '', secret: false, visible: true, handoutIds: [] });"
+         " Utils.invalidateDerivedCaches(); ")
+
 VIEWS = [
+    ("giver/sheet", GIVER + "App.openNpc(g.id)"), ("giver/list", GIVER + "App.openQuestsGiven('npc', g.id); document.querySelector('#modal .qg-done').open = true"),
+    ("giver/picker", GIVER + "Forms.quest('sp0'); const f = document.getElementById('qGiver'); f.focus(); f.value = g.name.slice(0, 2); f.dispatchEvent(new Event('input', { bubbles: true }))"),
     ("codex/all", "AppNav.pick('codex','all')"), ("codex/npcs", "AppNav.pick('codex','npcs')"),
     ("codex/quests", "AppNav.pick('codex','quests')"), ("codex/places", "AppNav.pick('codex','places')"),
     ("codex/orgs", "AppNav.pick('codex','orgs')"), ("codex/ships", "AppNav.pick('codex','ships')"),

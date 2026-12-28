@@ -112,7 +112,7 @@
     };
     (state.loot || []).forEach(x=>add('loot',x,x.name,[x.type,x.rarity,`×${x.qty}`].filter(Boolean).join(' · '),x.note||''));
     (state.playerItems || []).forEach(x=>add('playerItem',x,x.name,[x.owner,x.type,x.rarity,`×${x.qty}`].filter(Boolean).join(' · '),x.note||''));
-    (state.quests || []).forEach(q => add('quest', q, q.title, [q.status, q.location, q.giver].filter(Boolean).join(' · '), `${q.giver || ''} ${q.notes || ''}`));
+    (state.quests || []).forEach(q => add('quest', q, q.title, [q.status, q.location, CodexEntries.giverName(q)].filter(Boolean).join(' · '), `${CodexEntries.giverName(q)} ${q.notes || ''}`));
     (state.npcs || []).forEach(n => add('npc', n, n.name, [n.status, n.attitude, n.job, n.location].filter(Boolean).join(' · '), `${n.race || ''} ${n.notes || ''}`));
     (state.ships || []).forEach(ship => {
       const crewNames = shipCrewNames(ship);

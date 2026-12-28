@@ -571,10 +571,12 @@ const Actions = {
     if(!q)return;
     const giverField=document.getElementById('qGiverRef');let giverRef=q.giverRef||null;
     if(giverField){try{giverRef=giverField.value?JSON.parse(giverField.value):null;}catch(_){return App.toast('Choose a valid giver or enter free text.');}
-      if(JSON.stringify(giverRef)!==JSON.stringify(q.giverRef||null)&&giverRef){if(!App.isDM()||!QuestGivers.targets().some(t=>t.type===giverRef.type&&t.id===String(giverRef.id)))return App.toast('That giver is unavailable.');}
+      if(JSON.stringify(giverRef)!==JSON.stringify(q.giverRef||null)&&giverRef){if(!QuestGivers.targets().some(t=>t.type===giverRef.type&&t.id===String(giverRef.id)))return App.toast('That giver is unavailable.');if(QuestGivers.blocked(giverRef,qSecret.checked))return App.toast(QuestGivers.blockedText(giverRef));}
     }else if(q.giverRef&&qGiver.value.trim()!==String(q.giver||'').trim())giverRef=null;
+    // A giver this person can't see shows as blank here; saving something else must not wipe it (v48.2).
+    const keep=giverRef&&!qGiver.value.trim()&&JSON.stringify(giverRef)===JSON.stringify(q.giverRef||null)?q.giver:'';
     q.giverRef=giverRef;
-    Object.assign(q,{title:qTitle.value.trim(),giver:qGiver.value.trim(),status:qStatus.value,location:Utils.canonicalLocation(qLocation.value),notes:qNotes.value,secret:qSecret.checked,visible:!qSecret.checked});
+    Object.assign(q,{title:qTitle.value.trim(),giver:qGiver.value.trim()||keep,status:qStatus.value,location:Utils.canonicalLocation(qLocation.value),notes:qNotes.value,secret:qSecret.checked,visible:!qSecret.checked});
     if(document.querySelector('.handout-pick-list')) q.handoutIds=CodexEntries.mergeSelection('handout',q.handoutIds,[...document.querySelectorAll('.handout-pick-list input:checked')].map(el=>el.value));
     if(!id)state.quests.push(q);
     Modal.close();

@@ -57,7 +57,7 @@ const CodexRows = (() => {
 
   const adapters = {
     quest(record) {
-      return { className: 'quest-row', subtitle: join([record.giver, record.location]),
+      return { className: 'quest-row', subtitle: join([CodexEntries.giverName(record), record.location]),
         detail: record.completedDay || record.createdDay ? `Day ${record.completedDay || record.createdDay}` : '', detailClass: 'lrow-day',
         badges: [badge(record.status || 'Unknown')], data: { 'ref-type': 'quest', 'ref-id': record.id, status: record.status || 'Unknown' } };
     },

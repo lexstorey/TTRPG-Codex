@@ -276,7 +276,7 @@ def run(width, height, first):
         pg.evaluate("() => { AskBox.close(); __me(); }")
 
         if first:
-            # as a player: members, leaders and followers are anyone's to edit in their own editors; a quest's giver link is the DM's (61)
+            # as a player: members, leaders and followers and, since v48.2, a quest's giver are anyone's to edit
             r = pg.evaluate("""async () => { const out = {}; const me = App.isDM();
               for (const [k, ch] of Object.entries({
                 member: { type: 'org', id: 'o1', field: 'relation:member', value: 'npc:n3' },
@@ -289,8 +289,8 @@ def run(width, height, first):
                 const c = PendingChanges.prepare(ch); out[k] = c ? !!(await PendingChanges.direct({ request: 'x', changes: [ch] })) : 'refused'; await __wait(60); }
               const o = state.orgs.find(x => x.id === 'o1');
               return { me, out, member: (o.memberNpcIds || []).includes('n3'), side: (o.memberNpcIds || []).includes('n1') && (o.memberPlayerIds || []).map(String).includes(String(App.nonDmRoster()[0].id)), leader: o.leaderNpcId, giver: state.quests[0].giverRef, follower: state.gods[0].followerNpcIds, asked: CodexRelations.asked || '' }; }""")
-            check("6 a player's membership, leader and follower are saved too; the giver link stays the DM's",
-                  r["me"] is False and r["out"] == {"member": True, "leader": True, "giver": "refused", "fromHerSide": True, "ours": True, "noSuch": "refused", "follower": True} and r["side"] and r["member"] and r["leader"] == "n4" and not r["giver"] and "n4" in r["follower"] and r["asked"] == "", r)
+            check("6 a player's membership, leader, quest giver and follower are saved too",
+                  r["me"] is False and r["out"] == {"member": True, "leader": True, "giver": True, "fromHerSide": True, "ours": True, "noSuch": "refused", "follower": True} and r["side"] and r["member"] and r["leader"] == "n4" and r["giver"] == {"type": "npc", "id": "n4"} and "n4" in r["follower"] and r["asked"] == "", r)
 
         check(f"7 no script errors {tag}", not errors, errors)
         b.close()

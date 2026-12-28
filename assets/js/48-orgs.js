@@ -110,8 +110,9 @@
             : `<button type="button" class="rs-row" onclick="Forms.orgMembers('${esc(o.id)}')"><span>Add members\u2026</span><span class="rs-row-end"><span class="rs-chevron" aria-hidden="true">\u203a</span></span></button>` },
         { title: 'Ships', html: ships.length
             ? Components.facePile(ships, `Forms.orgShips('${esc(o.id)}')`)
-            : `<button type="button" class="rs-row" onclick="Forms.orgShips('${esc(o.id)}')"><span>Add ships\u2026</span><span class="rs-row-end"><span class="rs-chevron" aria-hidden="true">\u203a</span></span></button>` }
-      ],
+            : `<button type="button" class="rs-row" onclick="Forms.orgShips('${esc(o.id)}')"><span>Add ships\u2026</span><span class="rs-row-end"><span class="rs-chevron" aria-hidden="true">\u203a</span></span></button>` },
+        { title: 'Quests given', html: Components.questsGiven({ type: 'org', id: o.id }, { heading: false }) }
+      ].filter(x => x.html),
       connections: Components.codexConnectionsHub({ type: 'org', id: o.id }),
       actions: {
         primary: { label: 'Members\u2026', onclick: `Forms.orgMembers('${esc(o.id)}')` },

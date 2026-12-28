@@ -38,6 +38,11 @@ const CodexEntries = {
     if(meta?.open && typeof App[meta.open]==='function')return App[meta.open](id);
     return App.toast('That entry is unavailable.');
   },
+  // v48.2: a quest's giver as this person may read it: a linked entry they can't see is never named.
+  giverName(q){
+    const ref=q?.giverRef,rec=ref&&this.types[ref.type]?this.get(ref.type,ref.id):null;
+    return !rec?String(q?.giver||''):this.visible(ref.type,rec)?this.name(ref.type,rec):'';
+  },
   mergeSelection(type,existingIds,selectedIds){
     // A form only offers visible endpoints. Preserve links it cannot edit.
     return [...new Set([...(Array.isArray(existingIds)?existingIds:[]).map(String).filter(id=>!this.visible(type,this.get(type,id))),

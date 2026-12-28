@@ -256,10 +256,10 @@
       // Aliases identify this record; they are not relationships to other records.
     }
 
-    if (['npc','player','pc','org'].includes(safeRef.type)) add(category('givenQuests','Quests given','direct',(state.quests||[]).filter(q=>q.giverRef?.type===safeRef.type&&String(q.giverRef.id)===safeRef.id).map(q=>makeItem('quest',q.id,'Selected quest giver')),{method:'explicit-id'}));
+    if (['npc','player','pc','org'].includes(safeRef.type)) add(category('givenQuests','Quests given','direct',(state.quests||[]).filter(q=>q.giverRef?.type===safeRef.type&&String(q.giverRef.id)===safeRef.id).map(q=>makeItem('quest',q.id,'Gave this quest')),{method:'explicit-id'}));
     if (safeRef.type === 'quest') {
       const giverRefs=record.giverRef ? [record.giverRef] : exactNameRefs(record.giver,safeRef);
-      add(category('giver',giverRefs.length>1?'Possible quest givers':'Quest giver',giverRefs.length>1?'suggestion':'direct',giverRefs.map(row=>makeItem(row.type,row.id,record.giverRef?'Selected quest giver':giverRefs.length>1?'Ambiguous giver name':'Named in the quest giver field')),{method:record.giverRef?'explicit-id':'name-field-match',description:record.giverRef?'Selected by entry identity.':giverRefs.length>1?'Several entries match the giver name; use Choose quest giver to select the intended entry.':'Matched from the recorded quest giver field.'}));
+      add(category('giver',giverRefs.length>1?'Possible quest givers':'Quest giver',giverRefs.length>1?'suggestion':'direct',giverRefs.map(row=>makeItem(row.type,row.id,record.giverRef?'Gave this quest':giverRefs.length>1?'Ambiguous giver name':'Named in the quest giver field')),{method:record.giverRef?'explicit-id':'name-field-match',description:record.giverRef?'Selected by entry identity.':giverRefs.length>1?'Several entries match the giver name; use Choose quest giver to select the intended entry.':'Matched from the recorded quest giver field.'}));
       add(category('location','Quest location','direct',[locationReference(record.location,'Quest takes place here')]));
       const location = Utils.tidyLocation(record.location);
       if (location) {
@@ -436,7 +436,7 @@
     const record = item?.record;
     if (!record) return item.kind || '';
     if (item.type === 'npc') return [record.job, Utils.tidyLocation(record.location)].filter(Boolean).join(' · ') || 'NPC';
-    if (item.type === 'quest') return [record.giver, Utils.tidyLocation(record.location)].filter(Boolean).join(' · ') || 'Quest';
+    if (item.type === 'quest') return [CodexEntries.giverName(record), Utils.tidyLocation(record.location)].filter(Boolean).join(' · ') || 'Quest';
     if (item.type === 'ship') return Utils.tidyLocation(record.homePort) ? `Home port: ${Utils.tidyLocation(record.homePort)}` : 'Ship';
     if (item.type === 'event') return typeof Calendar !== 'undefined' ? `${Calendar.formatARShort(record.day)} · Day ${record.day}` : `Day ${record.day || '?'}`;
     if (item.type === 'location' || item.type === 'placeName') return Utils.tidyLocation(record.region) || 'Place';
@@ -499,7 +499,7 @@
     if (!record) return false;
     if (item.type === 'pc') return true;
     if (item.type === 'npc') return /^dead$/i.test(record.status || '');
-    if (item.type === 'quest') return /^completed$/i.test(record.status || '');
+    if (item.type === 'quest') return /^(?:completed|failed)$/i.test(record.status || '');
     if (item.type === 'event') return record.completed === true;
     if (item.type === 'ship') return /^(?:sunk|squibbed|wrecked|destroyed|retired)$/i.test(record.status || '');
     return false;
@@ -711,8 +711,10 @@
     if (!data.categories.length) return App.toast('No visible Codex connections were found.');
     const seen = new Set(), sections = new Map(EXPLORER_SECTIONS.map(([key]) => [key, []])), aliases = [];
     for (const entry of orderedCategories(data)) {
-      const key = sectionFor(entry);
+      const own = sectionFor(entry);
       for (const item of entry.items) {
+        // v48.2: a finished quest is archived however it is tied, or one busy giver fills the page.
+        const key = item.type === 'quest' && (own === 'data' || own === 'hand') && QuestGivers.finished(item.record || item) ? 'past' : own;
         if (item.alias) { aliases.push(item.name); continue; }
         // One row per record per section: a record recorded twice (Family and
         // Social) is one row with both reasons, not two.

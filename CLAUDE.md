@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v48.1**.
+Current version: **web-v48.2**.
 
 > **The live site is https://codex-plus.pages.dev** (Cloudflare Pages, deployed from
 > `main`). The old `the-shackles-campaign.pages.dev` no longer exists; nothing should
@@ -1924,6 +1924,15 @@ for its grab handle (63-ship.css). `tools/v4800-check.py [logic|hands|360|390|12
 **v48.1 — short names** (137). `shortName` keeps Mr, Mrs, Ms and Miss with the name after them, and drops the
 quotes from a nickname that stands alone. The Shackles' ties were filled in from its public notes on
 2026-12-28 (78 ties, `day: 0`, `by: ''`). `tools/v4801-check.py`.
+**v48.2 — quest givers** (61, 03c, 10, 16, 48, 08, 08b, 135, 137; styles in 37 and the end of 48). Anyone picks a
+quest's giver (`QuestGivers.find` → `#qGiverPicks`; `pickDraft`; `#qGiverRef` still carries it to `saveQuest`);
+the DM's nested picker is gone and 62's "+ New giver" stays the DM's. `QuestGivers.blocked`: a secret entry
+can be the giver of a secret quest only, since `quest.giver` is printed text. **Print a giver with
+`CodexEntries.giverName(q)`, never `q.giver`** (a linked giver this person can't see is not named; `saveQuest`
+keeps it). `Components.questsGiven(ref)` is the sheets' "Quests given" (up to four open, else three and See all;
+finished ones are always one line), `App.openQuestsGiven` its list, `Components.questList` the folded list that
+Quests at a place also uses. 137's `hiding` drops given quests from the hub (organisations too), and 16's full
+view files a finished quest under Archived. `Forms.questGiver` (61, 70) is unreached. `tools/v4802-check.py`.
 **The test campaign** (2026-12-27; version 3 2026-12-28): `tools/fixtures/ask-test-campaign.json`, made
 up, built and proved by `tools/ask-test-campaign.py` (restored as a new campaign on the live site;
 SETUP.md lists what to ask, in seven groups). Relationships are added through

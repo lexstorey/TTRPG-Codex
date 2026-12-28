@@ -166,8 +166,6 @@
     const d = roleDef(ch.type, role);
     const src = record(ch.type, ch.id);
     if (!d || !src || src.secret === true) return null;
-    // Linking a quest to its giver is the DM's in the quest editor (61); players type a name there.
-    if (ch.type === 'quest' && role === 'giver' && !canDecide()) { if (notes) notes.push('only the DM links a quest to its giver'); return null; }
     const ref = targetRef(ch.target ? keyOf(ch.target) : (ch.value != null ? ch.value : ch.after), d.targets);
     const t = ref && record(ref.type, ref.id);
     if (!t || t.secret === true || isDmRow(ref.type, t) || keyOf(ref) === keyOf({ type: ch.type, id: src.id })) return null;
@@ -265,7 +263,7 @@
     const roles = type === 'god' ? { follower: GOD_FOLLOWER } : (RELATE_TYPES.includes(type) && rel ? rel.definitions[type] || {} : {});
     // One compact line (an NPC has some 70 roles): roles grouped by what they may point to.
     const groups = {};
-    Object.keys(roles).filter(role => !(type === 'quest' && role === 'giver' && !canDecide())).forEach(role => { const t = roles[role].targets.join(', '); (groups[t] = groups[t] || []).push(role); });
+    Object.keys(roles).forEach(role => { const t = roles[role].targets.join(', '); (groups[t] = groups[t] || []).push(role); });
     const lines = Object.keys(groups).map(t => `${groups[t].join(', ')} → the type:id of a sent ${t.replace(/, ([^,]*)$/, ' or $1')}`);
     if (lines.length) out['relation:<role>'] = `<role> is one of: ${lines.join('; ')}`;
     return out;
@@ -418,8 +416,8 @@
     const commit = Actions.commit;
     Actions.commit = function(_l, details, ...rest) { Actions.commit = commit; prune(); return commit.call(Actions, label, { ...(details || {}), request }, ...rest); };
     // A ship's crew and an organisation's members are anyone's to edit in their own editors; this
-    // lets the same edit through 63's path, which otherwise asks for the DM. (prepare() has already
-    // kept a quest's giver for the DM.)
+    // lets the same edit through 63's path, which otherwise asks for the DM. (A quest's
+    // giver is anyone's to pick since v48.2.)
     rel.asked = keyOf(source);
     try { await rel.change(source, role, { ...c.target }, 'add'); }
     finally { rel.asked = ''; Actions.commit = commit; }

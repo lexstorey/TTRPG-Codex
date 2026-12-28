@@ -18,7 +18,7 @@ const CodexFacets = (() => {
     if(row.type==='npc'){d.life=r.status==='Dead'?'Dead':'Living';d.attitude=clean(r.attitude);d.job=clean(r.job);d.race=clean(r.race);}
     if(row.type==='ship'){d.relation=clean(r.relation);d.attitude=d.relation;}
     if(['npc','quest','ship','org'].includes(row.type))d.location=Utils.tidyLocation(row.type==='ship'?r.homePort:r.location)||'Unplaced';
-    if(row.type==='quest')d.giver=clean(r.giver,'Unassigned');
+    if(row.type==='quest')d.giver=clean(CodexEntries.giverName(r),'Unassigned');
     if(['loot','playerItem'].includes(row.type)){d.rarity=clean(r.rarity,'mundane').toLowerCase().replace(/\s+/g,'-');d.itemType=clean(r.type,'Other').toLowerCase();d.owner=row.type==='loot'?'Unassigned':clean(r.owner,'Unassigned');}
     if(row.type==='location'){d.region=Utils.tidyLocation(r.region)||'Untagged';d.kind=clean(r.kind,'Other');}
     if(row.type==='map')d.chartType=r.chartType==='world'?'World':'Place';
