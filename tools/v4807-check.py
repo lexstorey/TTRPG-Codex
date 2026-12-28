@@ -157,7 +157,7 @@ def merge(p):
       both('show', [dm], [t(false, { creditor: 'b' }, 'Pays.', 2)], [t(true, { creditor: 'b', enemy: '=' }, 'Pays.', 3)]);
       both('showadd', [dm], [t(false, { creditor: 'b' }, 'Pays.', 2)], [dm, t(false, { friend: '=' }, 'Drink.', 3)]);
       both('oldbase', [old(dm)], [old(dm), t(false, { friend: '=' }, 'Drink.', 2)].slice(1).concat(dm), [old(t(true, { creditor: 'b' }, 'Pays well.', 3))]);
-      both('nobase', null, [dm], [open]);
+      both('nobase', null, [dm], [{ ...open, at: at(2) }]);   // v48.9: made at different moments, as two ties are
       both('twice', [], [dm], [old(t(true, { enemy: '=' }, 'Hunts her.', 2))]);
       both('remove', [open, dm], [dm], [open, dm]);
       return out; }""")

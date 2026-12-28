@@ -1,3 +1,21 @@
+# v48.9 — hidden ties stay hidden between devices
+
+v48.7 kept the DM's hidden ties safe from a player's. It was tried again with two browsers and a made-up
+cloud, and three ways were left for a player to hear of one.
+
+- **The message.** When the DM saved a hidden tie, everyone else's device said "Changed a tie only the DM sees.
+  Latest loaded." It says "updated the campaign" now.
+- **A sheet left open.** If the DM hid a tie while a player had it open, the player's Save showed everyone the
+  whole tie again. Only what the player changed is kept now, as a tie of its own.
+- **A device whose last save failed** brought a tie back that the DM had hidden since. It stays hidden now.
+
+A hidden tie a player had already replaced before v48.7 can't be brought back by this: look in a backup, or write it
+again.
+
+**Gate:** `tools/v4809-check.py` (two browsers on one made-up cloud, an open sheet, a device with nothing to compare with) passes,
+and fails on v48.8 for each of the three; `v4800`–`v4808`, `v4701`, `v4704`–`v4708`, `v4411`, `v4425`, `v4505`, `v4605`, `v4635`,
+`globals-check`, `v4258`, `spacing-check` and `contrast-check` pass; `v4184` and `layout-check` report the same as v48.8.
+
 # v48.8 — the Ask box on phones
 
 Alex: "the ai isnt there on phones". It was set up on the PC only, and shared with neither campaign. Sharing

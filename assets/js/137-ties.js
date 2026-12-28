@@ -21,6 +21,9 @@
      for the same two never replaces it, and nothing a player does or reads says it is there.
      Before, a pair had one row: rows() and mergeStates read those as the DM's (slotted), and the
      next save writes them that way.
+     v48.9: nor does it come back into the open by itself: from a sheet somebody had open when the DM
+     hid it (save, since), or from a device that lost track of the cloud (mergeStates). And the
+     summary of the DM's save, which every other device shows, doesn't mention it (cloudPayload).
      AskContext (133) reads Ties.sentences(), which leaves both out for everyone.
    - 63's CodexRelations stays for ships, organisations and quests. Between people its facts(),
      change(), open() and contradiction() are answered from here, so connections (16, 76, 102),
@@ -385,7 +388,8 @@ const Ties = (() => {
     return row;
   }
   const pairName = t => `${shortName(t.a)} and ${shortName(t.b)}`;
-  const label = (verb, t) => (t.secret ? `${verb} a tie only the DM sees` : `${verb} the tie between ${pairName(t)}`);
+  const DM_TIE = 'a tie only the DM sees';
+  const label = (verb, t) => (t.secret ? `${verb} ${DM_TIE}` : `${verb} the tie between ${pairName(t)}`);
   const copy = t => ({ ...t, tags: { ...(t.tags || {}) }, feel: { a: '', b: '', ...(t.feel || {}) } });
   // One word, feeling or line, from outside the sheet (Pending changes, CodexRelations.change).
   // { source, target, word | tag, line, feel }: "source is target's <word>", "source feels <feel> about target".
@@ -514,7 +518,25 @@ const Ties = (() => {
         [B, still].forEach(s => { s.ties = s.ties.map(x => (x.id === t.id ? { ...x, id: to, secret: t.secret !== true } : x)); });
       });
     });
+    // v48.9: no base, on a device whose last save failed. The open copy of a tie that is the DM's own on
+    // the other side (the same one: it keeps the moment it was made) was hidden since.
+    else if ([L, R].every(s => Array.isArray(s?.ties))) [[L, R], [R, L]].forEach(([hid, still]) => {
+      const has = (s, id) => s.ties.some(t => t.id === id);
+      hid.ties.filter(t => good(t) && t.secret === true && t.at).forEach(t => {
+        const open = slotId(t.id, false);
+        if (!has(hid, open) && !has(still, t.id)) still.ties = still.ties.map(x => (x.id === open && x.at === t.at ? { ...x, id: t.id, secret: true } : x));
+      });
+    });
     return mergeStates.call(this, B, L, R);
+  };
+  // What `t` says that `base` didn't, alone.
+  const since = (base, t) => Store.mergeRecord(base, t, { ...base, tags: {}, feel: { a: '', b: '' }, line: '' });
+  // Every other device shows a save's summary as it arrives.
+  const cloudPayload = Store.cloudPayload;
+  Store.cloudPayload = function(...args) {
+    const out = cloudPayload.apply(this, args);
+    if (String(out.meta?.lastChangeSummary || '').includes(DM_TIE)) out.meta.lastChangeSummary = 'updated the campaign';
+    return out;
   };
 
   // --- on a person's sheet ---------------------------------------------------------------------
@@ -799,7 +821,7 @@ const Ties = (() => {
     const seen = t && mayKnow(t);
     d.tie = copy(seen ? t : blank(from, to));
     d.isNew = !seen;
-    d.slot = seen ? t.id : ''; d.apart = null;
+    d.slot = seen ? t.id : ''; d.apart = null; d.base = copy(d.tie);
     d.side = sideOf(d.tie, from);
     d.was = gist(d.tie);
     d.fresh = []; d.open = ''; d.error = ''; d.find = ''; d.view = 'edit';
@@ -922,9 +944,14 @@ const Ties = (() => {
       leave();
       return into(tie, fresh);
     }
+    // The open tie went while this was open, hidden or removed: only what was changed here is kept.
+    if (d.slot && d.base.secret !== true && d.tie.secret !== true && !rows().some(t => t.id === d.slot)) {
+      d.tie = since(d.base, d.tie);
+      if (isEmpty(d.tie)) { leave(); return App.toast('That tie was changed a moment ago. Have another look.'); }
+    }
     // Somebody tied them while this was open: neither goes over the other.
-    const since = d.apart || slotId(d.tie.id, d.tie.secret === true) === d.slot ? null : between(d.tie.a, d.tie.b, d.tie.secret === true);
-    if (since) { take(d, since); d.error = 'They were given a tie a moment ago. The two are together here: have a look, then save.'; return paint('save'); }
+    const twin = d.apart || slotId(d.tie.id, d.tie.secret === true) === d.slot ? null : between(d.tie.a, d.tie.b, d.tie.secret === true);
+    if (twin) { take(d, twin); d.error = 'They were given a tie a moment ago. The two are together here: have a look, then save.'; return paint('save'); }
     d.busy = true;
     const t = d.tie, fresh = d.fresh, isNew = d.isNew;
     // Only the tag's place changed: the tie itself is left as it was.
