@@ -828,8 +828,11 @@ const Ties = (() => {
       if (!hiding || !d || !Array.isArray(d.categories)) return d;
       // Someone tied and dead is listed under Dead NPCs too; the tie above already names them.
       const tied = new Set(forRef(d.ref || ref).map(t => keyOf(t[flip(sideOf(t, d.ref || ref))])));
-      const categories = d.categories.filter(c => !TIE_KEYS.has(c.key))
-        .map(c => (c.group === 'past' ? { ...c, items: c.items.filter(i => !tied.has(k(i))) } : c)).filter(c => c.items.length);
+      // v48.2: the quests they gave have their own block too (61).
+      const own = d.ref || ref;
+      const given = new Set((state.quests || []).filter(q => QuestGivers.gave(own, q)).map(q => `quest:${q.id}`));
+      const categories = d.categories.filter(c => !PEOPLE.includes(own.type) || !TIE_KEYS.has(c.key))
+        .map(c => ({ ...c, items: c.items.filter(i => !given.has(k(i)) && !(c.group === 'past' && tied.has(k(i)))) })).filter(c => c.items.length);
       const keys = cs => new Set(cs.flatMap(c => c.items.filter(i => !i.alias).map(k)));
       return { ...d, categories, totalRecords: keys(categories).size, totalCategories: categories.length,
         semanticCounts: Object.fromEntries(['recorded', 'context', 'reference', 'suggestion'].map(x => [x, keys(categories.filter(c => c.semantics === x)).size])),
@@ -837,7 +840,7 @@ const Ties = (() => {
     };
     const hub = Components.codexConnectionsHub;
     Components.codexConnectionsHub = function(ref, ...rest) {
-      if (!PEOPLE.includes(ref?.type)) return hub.call(this, ref, ...rest);
+      if (![...PEOPLE, 'org'].includes(ref?.type)) return hub.call(this, ref, ...rest);
       hiding = true;
       try { return hub.call(this, ref, ...rest); } finally { hiding = false; }
     };

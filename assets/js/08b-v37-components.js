@@ -186,6 +186,10 @@ var holdingsPane = 'all';       // all | ships | islands
     const locHtml = loc
       ? `<button type="button" class="loc-jump" onclick="App.openLocationByName(decodeURIComponent('${encodeURIComponent(loc)}'))">${esc(loc)}</button>`
       : '';
+    // v48.2: a linked giver opens; one this person can't see is not named.
+    const giver = QuestGivers.record(q.giverRef);
+    const giverHtml = !giver || !CodexEntries.visible(q.giverRef.type, giver) ? esc(CodexEntries.giverName(q))
+      : `<button type="button" class="loc-jump" onclick="CodexEntries.open('${esc(q.giverRef.type)}','${esc(q.giverRef.id)}')">${esc(CodexEntries.giverName(q))}</button>`;
     const running = (!done && started && day > started) ? `${day - started} day${day - started === 1 ? '' : 's'}` : '';
     App.openSheet(q.title || 'Quest', Components.recordSheet({
       name: q.title || 'Untitled quest',
@@ -194,7 +198,7 @@ var holdingsPane = 'all';       // all | ships | islands
       glyph: '\u2726',
       chips: [{ label: q.status || 'Active', lead: true }, { label: 'Quest' }],
       facts: [
-        { label: 'Giver', value: q.giver || '' },
+        { label: 'Giver', value: giverHtml, html: true },
         { label: 'Place', value: locHtml, html: true },
         { label: done ? 'Completed' : 'Started', value: done
             ? (q.completedDay ? `Day ${q.completedDay}` : '') : (started ? `Day ${started}` : '') },
@@ -296,7 +300,7 @@ var holdingsPane = 'all';       // all | ships | islands
       ],
       media: src ? { src, alt: `${p.name || 'Character'} portrait`, onclick: `Forms.pcImage('${esc(p.id)}')` } : null,
       body: Utils.codexNote(p.notes || '', { type: 'pc', id: p.id }),
-      sections: typeof Components.tiesSection === 'function' ? [{ html: Components.tiesSection({ type: 'pc', id: p.id }) }] : [],
+      sections: [Components.tiesSection?.({ type: 'pc', id: p.id }), Components.questsGiven({ type: 'pc', id: p.id })].filter(Boolean).map(html => ({ html })),
       quietEmpty: typeof Ties !== 'undefined' && Ties.forRef({ type: 'pc', id: String(p.id) }).length > 0,
       connections: Components.codexConnectionsHub({ type: 'pc', id: p.id }),
       actions: {
@@ -485,6 +489,7 @@ var holdingsPane = 'all';       // all | ships | islands
       ${App.canEditRosterProfile(r) ? `<div class="codex-source-actions"><button type="button" class="button secondary" onclick="Forms.rosterMember('${esc(r.id)}')">Edit character &amp; photos</button></div>` : ''}
       ${aliasHtml}
       ${!isDm && typeof Components.tiesSection === 'function' ? Components.tiesSection({ type:'player', id:r.id }) : ''}
+      ${!isDm ? Components.questsGiven({ type:'player', id:r.id }) : ''}
     </article>`;
   };
   App.openRosterProfile = function(id) {
@@ -1478,12 +1483,8 @@ App.openPlaceList = function(name, kind) {
   };
   let rows = '', title = '';
   if (kind === 'quests') {
-    const order = { Active: 0, 'In progress': 0, Open: 1, Completed: 3, Failed: 4 };
-    const list = (links.quests || []).filter(vis).slice().sort((a, b) => ((order[a.status] ?? 2) - (order[b.status] ?? 2)) || String(a.title || '').localeCompare(String(b.title || '')));
     title = `Quests at ${name}`;
-    rows = list.map(q => `<button type="button" class="place-list-row" onclick="App.openQuest('${esc(q.id)}')">
-      <span class="place-list-text"><span class="place-list-name">${esc(q.title || q.name || 'Untitled quest')}</span>${q.giver ? `<span class="place-list-sub">From ${esc(q.giver)}</span>` : ''}</span>
-      ${q.status ? `<span class="chip place-list-tag">${esc(q.status)}</span>` : ''}<span class="place-list-chev" aria-hidden="true">›</span></button>`).join('');
+    rows = Components.questList((links.quests || []).filter(vis), { from: true });   // v48.2: finished ones folded (61)
   } else {
     const list = (links.npcs || []).filter(vis).slice().sort((a, b) => ((a.status === 'Dead') - (b.status === 'Dead')) || String(a.name || '').localeCompare(String(b.name || '')));
     title = `People at ${name}`;

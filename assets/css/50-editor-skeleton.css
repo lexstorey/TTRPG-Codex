@@ -54,7 +54,7 @@
 #modal.codex-editor .ed-section[data-ed-section="identity"] .ed-section-body > :first-child,
 #modal.codex-editor .ed-section-body > :only-child { grid-column: 1 / -1; }
 /* A field with "Create and link a new entry" under it needs the whole row. */
-#modal.codex-editor .ed-section-body > :has(details, .codex-create) { grid-column: 1 / -1; }
+#modal.codex-editor .ed-section-body > :has(details, .codex-create, #qGiver) { grid-column: 1 / -1; }
 /* Long text and anything with a picker under it gets the full width. */
 #modal.codex-editor .ed-section[data-ed-section="notes"] .ed-section-body > *,
 #modal.codex-editor .ed-section[data-ed-section="links"] .ed-section-body > * { grid-column: 1 / -1; }
@@ -172,7 +172,7 @@
 #modal.codex-editor .codex-rich-tools .rich-tool,
 #modal.codex-editor .codex-rich-picker > summary.rich-tool,
 #modal.codex-editor .codex-create > summary,
-#modal.codex-editor #questGiverDraftPicker > summary {
+#modal.codex-editor #questGiverCreate > summary {
   display: inline-flex; align-items: center; gap: 6px; width: auto; min-height: 44px; margin: 0; padding: 0 10px;
   border: 0; border-radius: 9px; background: transparent; box-shadow: none;
   color: var(--brass-ink, #6e4f12); font: inherit; font-weight: 600; cursor: pointer; list-style: none;
@@ -180,19 +180,19 @@
 }
 #modal.codex-editor .codex-rich-picker > summary::-webkit-details-marker,
 #modal.codex-editor .codex-create > summary::-webkit-details-marker,
-#modal.codex-editor #questGiverDraftPicker > summary::-webkit-details-marker { display: none; }
+#modal.codex-editor #questGiverCreate > summary::-webkit-details-marker { display: none; }
 #modal.codex-editor .codex-rich-picker > summary.rich-tool::before { content: '\1F517'; font-size: .9em; }
 #modal.codex-editor .codex-rich-tools .rich-tool:hover,
-#modal.codex-editor :is(.codex-rich-picker, .codex-create, #questGiverDraftPicker) > summary:hover { background: rgba(193, 138, 42, .14); }
+#modal.codex-editor :is(.codex-rich-picker, .codex-create, #questGiverCreate) > summary:hover { background: rgba(193, 138, 42, .14); }
 #modal.codex-editor .codex-rich-tools .rich-tool:focus-visible,
-#modal.codex-editor :is(.codex-rich-picker, .codex-create, #questGiverDraftPicker) > summary:focus-visible { outline: 2px solid var(--lagoon-deep); outline-offset: 0; }
+#modal.codex-editor :is(.codex-rich-picker, .codex-create, #questGiverCreate) > summary:focus-visible { outline: 2px solid var(--lagoon-deep); outline-offset: 0; }
 /* Undo and Redo: two glyphs at the end of the row. */
 #modal.codex-editor .codex-rich-tools .rich-tool-icon { width: 44px; padding: 0; justify-content: center; font-size: 1.15rem; }
 #modal.codex-editor .codex-rich-tools .rich-tool-icon:first-of-type,
 #modal.codex-editor .codex-rich-tools .rich-tool:not(.rich-tool-icon) + .rich-tool-icon { margin-left: auto; }
 /* "+ New …" opens the same panel; the box only appears once it is open. */
 #modal.codex-editor .codex-create:not([open]) { padding: 0; margin: 2px 0 0 -10px; border: 0; background: none; box-shadow: none; }
-#modal.codex-editor #questGiverDraftPicker:not([open]) { padding: 0; margin: 2px 0 0 -10px; border: 0; background: none; box-shadow: none; }
+#modal.codex-editor #questGiverCreate:not([open]) { padding: 0; margin: 2px 0 0 -10px; border: 0; background: none; box-shadow: none; }
 
 /* Events and charts have no sheet: their Delete is the form's last row. */
 #modal.codex-editor .ed-delete-row { display: flex; justify-content: flex-start; margin: 18px 0 0 -10px; }

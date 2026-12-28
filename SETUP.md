@@ -1,3 +1,25 @@
+# v48.2 — quest givers, and finished quests out of the way
+
+- **Anyone picks the giver.** Linking a quest to its giver was the DM's; a player could only type a
+  name. The field now suggests as you type (people, characters, organisations; five rows, the dead
+  last). Tap one, or leave the field on one entry's exact name. "Linked to … · Unlink" sits under it.
+  It replaces the DM's "Choose an entry" panel; the DM keeps "+ New giver".
+- **Quests given**, on the sheet of a person, a character, a past character or an organisation: up to
+  four open quests, then one line ("11 finished", or "See all 14 · 11 finished") that opens the list.
+  In the list, open quests come first and finished ones are folded. Quests at a place folds them too.
+- **Connections** no longer repeats those quests on the sheet. In the full view a finished quest,
+  completed or failed, is under Archived.
+- **Secrets.** A secret entry can be the giver of a secret quest only, because the name is printed on
+  the quest. If a giver is made secret later, whoever can't see them no longer sees the name in the
+  lists, on the sheet or in the editor, and saving something else on that quest keeps the giver.
+- **The Ask box** can link a giver for anyone.
+- **Also fixed:** the words in every editor's "Who can see this" box touched its edge.
+
+**Gate:** `tools/v4802-check.py` (390, 360 and 1280) all pass; `v4706` retargeted (a player's giver
+link is saved); `node tools/globals-check.js`, `v4258`,
+`spacing-check` (now with the giver's sheet, list and picker) and `contrast-check` pass; `layout-check` reports
+the same as v48.1. 46 related checks: 36 pass, and the 10 that fail do so identically on v48.1.
+
 # v48.1 — names in ties
 
 - A person called Mr, Mrs, Ms or Miss keeps their name in a tie; it was cut to "Mr".

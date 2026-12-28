@@ -7,6 +7,18 @@
 @media(max-width:430px){.family-connection-option{align-items:flex-start;flex-direction:column}.family-connection-actions{justify-content:flex-start}}
 
 #qNewGiverDuplicateRow[hidden]{display:none}
-#questGiverCreate{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
 
-#qGiverSelection{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0}
+/* v48.2: a quest's giver, picked as you type (61). */
+.qg-state{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:4px;color:var(--muted)}
+.qg-state:empty{display:none}
+#modal.codex-editor .qg-unlink{flex:0 0 auto;min-height:44px;padding:0 10px;border:0;background:none;color:var(--brass-ink,#6e4f12);font:inherit;font-weight:600;cursor:pointer}
+.qg-picks{display:flex;flex-direction:column;margin-top:6px;border:1px solid #cdb98c;border-radius:12px;overflow:hidden;background:#fbf4e2}
+.qg-picks:empty{display:none}
+#modal.codex-editor .qg-pick{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin:0;padding:6px 12px;border:0;border-radius:0;background:none;color:#231a10;font:inherit;text-align:left;cursor:pointer}
+#modal.codex-editor .qg-pick + .qg-pick{border-top:1px solid #e3d5b0}
+.qg-pick-text{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.qg-pick-text b{font-weight:600;overflow-wrap:anywhere}
+.qg-pick-text small{color:#5c4a30}
+.qg-face{flex:0 0 auto;display:grid;place-items:center;width:34px;height:34px;overflow:hidden;border-radius:999px;background:#d6c7a1;color:#3f3018;font-weight:600}
+.qg-face.is-org{border-radius:9px}
+.qg-face img{width:100%;height:100%;object-fit:cover;object-position:top center}
