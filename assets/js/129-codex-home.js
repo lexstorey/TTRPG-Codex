@@ -160,7 +160,7 @@
     const threadSec = section('Story threads', `<span class="ch-hint">by place · ${storyThreads.length}</span>`, threads, 'ch-threads codex-story-section');
     const left = `${nextGame()}${privateRow || ''}${threadSec}${openQuests(records)}`;
     const right = `${comingUp()}${recentlyChanged(records)}${healthRow(health)}`;
-    return `<div class="ch-grid"><div class="ch-col">${left}</div><div class="ch-col">${right}${Components.codexRecentViews ? Components.codexRecentViews() : ''}</div></div>`;
+    return `<div class="ch-grid"><div class="ch-col">${left}</div><div class="ch-col">${right}${Components.codexRecentViews ? Components.codexRecentViews() : ''}${typeof TidyNotes !== 'undefined' ? TidyNotes.home() : ''}</div></div>`;
   };
 
   // --- the thread row on All ------------------------------------------------------------------

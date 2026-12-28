@@ -10,11 +10,14 @@ const CodexSearch = (() => {
     // Resolve callers' references against fresh, authorized canonical records.
     // Never trust an old caller's notes, permissions or cached DM result rows.
     const visible = Utils.codexOverviewRecords().filter(row => Utils.canViewSecret(row.record));
-    const documents = visible.map(row => ({id:key(row),name:row.name,aliases:(row.aliases||[]).join(' '),meta:row.meta,notes:row.notes}));
+    // v48.6: who they're tied to, the tags and the line, so words tidied out of a note still find them.
+    const tied = new Map();
+    if (typeof Ties !== 'undefined') Ties.list().forEach(t => ['a','b'].forEach(side => { const k = Ties.parts.keyOf(t[side]), o = t[side === 'a' ? 'b' : 'a']; tied.set(k, `${tied.get(k) || ''} ${Ties.nameOf(o)} ${['a','b'].flatMap(s => Ties.words(t,s).map(w => w.word)).join(' ')} ${t.line || ''}`); }));
+    const documents = visible.map(row => ({id:key(row),name:row.name,aliases:(row.aliases||[]).join(' '),meta:row.meta,notes:row.notes,ties:tied.get(key(row))||''}));
     const next = JSON.stringify([App.isDM(),App.currentRosterEntry()?.id||'guest',documents]);
     if (!index || next !== fingerprint) {
       clear();
-      index = new MiniSearch({fields:['name','aliases','meta','notes'],processTerm:normalize,searchOptions:{combineWith:'AND',prefix:term=>term.length>=2,fuzzy:term=>term.length>=5?0.2:false,maxFuzzy:1,boost:{name:6,aliases:4,meta:2,notes:1}}});
+      index = new MiniSearch({fields:['name','aliases','meta','notes','ties'],processTerm:normalize,searchOptions:{combineWith:'AND',prefix:term=>term.length>=2,fuzzy:term=>term.length>=5?0.2:false,maxFuzzy:1,boost:{name:6,aliases:4,meta:2,notes:1,ties:0.5}}});
       index.addAll(documents);
       fingerprint = next;
     }
@@ -24,7 +27,7 @@ const CodexSearch = (() => {
     return index.search(query).filter(hit=>scope.has(hit.id)).map(hit=>{
       const row=rows.get(hit.id);
       const fields=new Set(Object.values(hit.match).flat());
-      const match=fields.has('name')?'Matched name':fields.has('aliases')?'Matched alias':fields.has('meta')?'Matched details':'Matched notes';
+      const match=fields.has('name')?'Matched name':fields.has('aliases')?'Matched alias':fields.has('meta')?'Matched details':fields.has('notes')?'Matched notes':'Matched ties';
       return {...row,score:hit.score,match};
     });
   }

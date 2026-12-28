@@ -299,7 +299,7 @@ var holdingsPane = 'all';       // all | ships | islands
         { label: 'Also known as', value: aliases.join(', ') }
       ],
       media: src ? { src, alt: `${p.name || 'Character'} portrait`, onclick: `Forms.pcImage('${esc(p.id)}')` } : null,
-      body: Utils.codexNote(p.notes || '', { type: 'pc', id: p.id }),
+      body: TidyNotes.noteHtml({ type: 'pc', id: String(p.id) }),   // v48.6: why they died or retired, then any notes
       sections: [Components.tiesSection?.({ type: 'pc', id: p.id }), Components.questsGiven({ type: 'pc', id: p.id })].filter(Boolean).map(html => ({ html })),
       quietEmpty: typeof Ties !== 'undefined' && Ties.forRef({ type: 'pc', id: String(p.id) }).length > 0,
       connections: Components.codexConnectionsHub({ type: 'pc', id: p.id }),

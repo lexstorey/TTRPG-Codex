@@ -1,4 +1,4 @@
-# v48.6 — less bold
+# v48.7 — less bold
 
 The newer screens follow the weight rule in `assets/css/00-tokens.css`. Weights only: no sizes, colours,
 layout or markup.
@@ -11,14 +11,43 @@ layout or markup.
 - **A leak closed.** A warning style meant for Battle and Fleet was making small lines bold on Things to
   watch, Captain's Favour, Holdings and the council.
 - **Typed text** in the Battle and Fleet editors is 400; it was taking its label's weight.
-- On the 166 views photographed, 2,145 pieces of text are at 700 or more, down from 5,726. No text got
+- On the 166 views photographed, 2,143 pieces of text are at 700 or more, down from 5,725. No text got
   bolder and none changed size.
 
-**Gate:** `tools/v4806-check.py` (new: rendered weights of rows, tags, buttons, labels, choices and headings at 390 and
-1280) passes, and fails 73 times on v48.5. `node tools/globals-check.js`, `v4258`, `spacing-check` and
-`contrast-check` pass; `layout-check` reports the same 13 overlaps as v48.5. 108 older checks ran on both
-builds: 98 pass (`v4626` and `v4629`, which time the opening, only when nothing else is running), and the 10
-that fail do so on v48.5 with the same failures. `v4301` retargeted (coin label and steps are 400).
+**Gate:** `tools/v4807-check.py` (new: rendered weights of rows, tags, buttons, labels, choices and headings at 390 and
+1280) passes, and fails 73 times on v48.6. `node tools/globals-check.js`, `v4258`, `spacing-check` and
+`contrast-check` pass; `layout-check` reports the same 13 overlaps as v48.6. Of 109 older checks, 99
+pass, and the 10 that fail do so on v48.6 with the same failures (`v4144` and `v4145` in JS, `v4303`, `v4400`,
+`v4401`, `v4403`, `v4404`, `v4408`, `v4508`, `v4612`). `v4301` retargeted (coin label and steps are 400).
+
+# v48.6 — tidy the notes (part 3 of the ties)
+
+Notes were the only place to say "Sister of Brin". Now that a tie says it, the note says it twice.
+
+- **Tidy the notes**, at the foot of Codex › All, lists everyone whose note repeats a tie, or has a sentence
+  that could become one. One button takes out everything a tie already says. The rest open one at a time:
+  the note now, the tie it becomes, and what the note is left as. **Move it** or **Leave it**.
+- Tap a sentence to move it or keep it. Tap the tie to change its tag, its line or how they feel first.
+- Nothing moves until you say so, and one Undo puts it back. A sentence goes whole or stays whole, and one the
+  next sentence leans on ("Hates him.") stays unless you tap it. If it says otherwise than the tie, or won't
+  fit the tie's one line, it asks you to look at the tie first.
+- The same thing is one tap from a person's sheet: **Tidy this note**, under the note, only when there is
+  something to tidy.
+- **The notes box** says "Two or three lines is plenty". Past 240 letters it says "Getting long", names the
+  people in the note, and offers **Save and make ties**. It never stops you typing.
+- It works on people, characters and past characters. You can tidy your own profile's notes, not another
+  player's. Nobody is shown anything about a secret entry, and it works with Alex's PC asleep: it is plain
+  rules, not the AI.
+- **Search finds people by their ties**: the tags, the line, and who it is with.
+- A past character's sheet now shows why they died or retired. The editor always saved it, and the sheet never
+  showed it.
+- A person with ties and no note no longer says "No notes recorded."
+
+**Gate:** `tools/v4806-check.py` (94 assertions: 40 sentences, one change and one Undo, secrets, the three editors,
+360 to 1280) passes; `v4800`–`v4805`, `v4701`–`v4708`, `v4631`–`v4634`, `v4600`, `v46001`, `v4604`–`v4606`, `v4611`,
+`v4504`, `v4509`, `v4302`, `v4260`, `v4263`–`v4266`, `v4411`, `v4425`, `v4500`, `v4503`, `v4505`, `globals-check`, `v4258`,
+`spacing-check` (now with the new views) and `contrast-check` pass; `v4508`, `v4257` and `layout-check` report the
+same as v48.5.
 
 # v48.5 — ties say each thing once, and a steady sidebar
 

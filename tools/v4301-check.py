@@ -53,8 +53,8 @@ def main():
           return { bg: cs(card).backgroundImage, label: [cs(card.querySelector('.coin-label')).fontWeight, cs(card.querySelector('.coin-label')).textTransform],
             step: [cs(card.querySelector('.coin-step')).fontWeight, cs(card.querySelector('.coin-step')).backgroundColor] }; }""")
         check("flat card, no gradient", c["bg"] == "none", c["bg"])
-        check("label 400, not uppercase (v48.6)", c["label"] == ["400", "none"], str(c["label"]))
-        check("steps are 400-weight outlines (v48.6)", c["step"] == ["400", "rgba(0, 0, 0, 0)"], str(c["step"]))
+        check("label 400, not uppercase (v48.7)", c["label"] == ["400", "none"], str(c["label"]))
+        check("steps are 400-weight outlines (v48.7)", c["step"] == ["400", "rgba(0, 0, 0, 0)"], str(c["step"]))
 
         print("\nThe adjust sheet (v46.15: gold and plunder use the Stores sheet; steps add up)")
         pg.click(".treasure-coins .coin-card:nth-child(1) .coin-value"); pg.wait_for_timeout(500)
