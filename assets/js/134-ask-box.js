@@ -395,6 +395,7 @@ const AskBox = (() => {
   function usedChip(u) {
     let name = '';
     let openable = false;
+    if (u.type === 'today') return '';
     if (u.type === 'territory') name = (state.territories || []).find(t => String(t.id) === String(u.id))?.name || '';
     else {
       const r = CodexEntries.get(u.type, u.id);
@@ -575,7 +576,7 @@ const AskBox = (() => {
     const sent = new Set(ctx.entries.map(e => `${e.type}:${e.id}`));
     if (typeof PendingChanges !== 'undefined') ctx.entries.forEach(e => { const c = PendingChanges.changeable(e.type); if (c) e.changeable = c; });
     const t = ++token;
-    mine = { token: t, question: q, chips: linked, draft: { ...draft, chips: draft.chips.slice() }, count: ctx.entries.length, at: Date.now() };
+    mine = { token: t, question: q, chips: linked, draft: { ...draft, chips: draft.chips.slice() }, count: ctx.entries.filter(e => e.type !== 'today').length, at: Date.now() };
     paint();
     const asker = firstName(me()?.name || '');
     // v47.7: debug asks bridge 2.6.0 for its notes (the raw reply, what it dropped); 136 logs it all.

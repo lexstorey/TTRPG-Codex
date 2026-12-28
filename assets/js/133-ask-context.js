@@ -35,7 +35,7 @@ const AskContext = (() => {
     rarity: 'Rarity', qty: 'Quantity', price: 'Price', type: 'Kind', owner: 'Held by',
     favour: 'Favour', domains: 'Domains', character: 'Character', pirateLord: 'Pirate lord',
     councilAllegiance: 'Council allegiance', ruler: 'Ruler', controller: 'Controlled by',
-    completed: 'Done', day: 'Day', createdDay: 'Started on day', completedDay: 'Finished on day'
+    completed: 'Done', day: 'Campaign day', createdDay: 'Started on day', completedDay: 'Finished on day'
   };
   const PROSE = ['notes', 'note', 'summary', 'description', 'text', 'body'];
   const TYPES = ['npc', 'quest', 'location', 'ship', 'org', 'god', 'loot', 'playerItem', 'handout', 'pc', 'event', 'player', 'map'];
@@ -139,11 +139,36 @@ const AskContext = (() => {
     if (type === 'event' && typeof Calendar !== 'undefined' && Number.isFinite(Number(r.day))) {
       try { e.Date = Calendar.formatAR(Number(r.day)); } catch (err) { /* simple calendars */ }
     }
+    if (type === 'event' && Number.isFinite(Number(r.hour)) && r.hour !== '' && r.hour != null) e.Time = clock(Number(r.hour));
+    // v47.8: an item says whose it is by character, not by roster id.
+    if ((type === 'playerItem' || type === 'loot') && str(r.owner)) e['Held by'] = short(holderName(r.owner), 80);
+    if (type === 'player') {
+      const held = records('playerItem').filter(x => x && !isSecret(x) && String(x.owner) === String(r.id)).map(x => short(nameOf('playerItem', x), 60));
+      if (held.length) e.Carries = held.join(', ');
+    }
     if (type !== 'player') {
       const prose = PROSE.map(k => r[k]).filter(v => typeof v === 'string' && v.trim()).join('\n');
       const notes = short(prose);
       if (notes) e.notes = notes;
     }
+    return e;
+  }
+
+  function clock(h) {
+    const hh = ((Math.round(h) % 24) + 24) % 24;
+    return hh === 0 ? 'midnight' : hh === 12 ? 'noon' : `${hh % 12} in the ${hh < 12 ? 'morning' : hh < 18 ? 'afternoon' : 'evening'}`;
+  }
+  function holderName(owner) {
+    const p = records('player').find(x => String(x.id) === String(owner));
+    if (!p || p.role === 'dm') return str(owner) === 'party' ? 'the party' : str(owner);
+    return str(p.character) || str(p.name);
+  }
+  // Today (sent last), so "how long until" and "when" can be answered.
+  function today() {
+    const day = Number(state && state.campaign && state.campaign.currentDay);
+    if (!Number.isFinite(day)) return null;
+    const e = { type: 'today', id: 'today', name: 'Today', 'Campaign day': String(day) };
+    try { if (typeof Calendar !== 'undefined') e.Date = Calendar.formatAR(day); } catch (err) { /* simple */ }
     return e;
   }
 
@@ -202,6 +227,31 @@ const AskContext = (() => {
     if (!words.length) return [];
     return ms.search(words.join(' ')).map(hit => byKey.get(hit.id)).filter(Boolean);
   }
+  // v47.8: words that ask for a state rather than a name ("who has died", "what did we
+  // fail"). Each maps to field values; every entry whose Status, Outcome or Attitude holds
+  // one of them is sent, before the word search.
+  const STATES = [
+    [/^(die[ds]?|dead|death|deaths|killed|kill(ed)?|deceased|fallen|drowned)$/, ['Dead']],
+    [/^(fail(ed|s|ure|ures)?)$/, ['Failed']],
+    [/^(missing|vanish(ed)?|disappear(ed)?|gone)$/, ['Missing']],
+    [/^(open|ongoing|current|active|unfinished|outstanding)$/, ['Active', 'Lead']],
+    [/^(done|finish(ed)?|complete[ds]?|solved)$/, ['Completed']],
+    [/^(leads?|rumou?rs?)$/, ['Lead', 'Rumour']],
+    [/^(retired)$/, ['Retired']],
+    [/^(enem(y|ies)|hostile|hates?)$/, ['Hostile', 'Enemy']],
+    [/^(friends?|friendly|allies|ally|helpful)$/, ['Friendly', 'Helpful']]
+  ];
+  function byState(view, question, skip) {
+    const words = scrub(question).toLowerCase().split(/[^\p{L}\p{N}']+/u);
+    const want = new Set();
+    words.forEach(w => STATES.forEach(([re, vals]) => { if (re.test(w)) vals.forEach(v => want.add(v)); }));
+    if (!want.size) return [];
+    const asksQuests = words.some(w => /^(quests?|jobs?|tasks?|missions?)$/.test(w));
+    const asksPeople = words.some(w => /^(who|whom|people|person|anyone|npcs?|characters?)$/.test(w));
+    return view.filter(e => !skip.has(`${e.type}:${e.id}`)
+      && (!asksQuests || e.type === 'quest') && (!asksPeople || ['npc', 'pc', 'player'].includes(e.type))
+      && ['Status', 'Outcome', 'Attitude'].some(k => want.has(e[k])));
+  }
   function gather(question, linked = []) {
     const view = safeView();
     const byKey = new Map(view.map(e => [`${e.type}:${e.id}`, e]));
@@ -217,7 +267,12 @@ const AskContext = (() => {
     const linkedRows = (Array.isArray(linked) ? linked : []).map(l => byKey.get(`${l?.type}:${l?.id}`)).filter(Boolean);
     linkedRows.forEach(e => take(e, 'linked'));
     linkedRows.forEach(e => connections(e.type, e.id).forEach(c => { const x = byKey.get(`${c.type}:${c.id}`); if (x) take(x, `connected to ${e.name}`); }));
+    linkedRows.filter(e => e.type === 'player').forEach(e => view
+      .filter(x => x.type === 'playerItem' && records('playerItem').some(r => String(r.id) === x.id && String(r.owner) === e.id))
+      .forEach(x => take(x, `carried by ${e.name}`)));
+    byState(view, question, have).forEach(e => take(e, 'matches the question'));
     search(view, question, have).forEach(e => take(e));
+    const now = today();
     let entries = chosen.map(e => {
       const conns = connections(e.type, e.id).map(c => c.how ? `${c.name} (${c.how.toLowerCase()})` : c.name);
       return conns.length ? { ...e, connections: conns } : e;
@@ -230,6 +285,7 @@ const AskContext = (() => {
       e.notes = e.notes.length > 80 ? e.notes.slice(0, Math.floor(e.notes.length / 2)) + '…' : '';
       if (!e.notes) delete e.notes;
     }
+    if (now) entries = [...entries.slice(0, LIMIT_ENTRIES - 1), now];   // last, so linked stay first
     return { question: scrub(question).slice(0, 1000), entries };
   }
 

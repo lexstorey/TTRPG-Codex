@@ -1,3 +1,20 @@
+# v47.8 — the Ask box finds more
+
+From the first round of Ask box tests (group 1, 15 questions):
+- "Who has died?" and "What did we fail to do?" sent the model nothing, because no entry is
+  named "died" or "fail". Now a state word in the question sends every entry in that state.
+- "What does Wren carry?" sent only Wren. Now a player's entry lists what they carry, and their
+  items go with it; an item says who holds it by character name.
+- "When is the spring tide?" got "the 18th day of the month": the field said "Day". It says
+  "Campaign day" now, events have a time, and today's day is always sent.
+
+**Gate:** `tools/v4708-check.py` 0 FAIL; v4701–v4707 and `tools/ask-test-campaign.py` pass;
+`node tools/globals-check.js` clean.
+
+**Also seen in the log, not app bugs:** the campaign was still version 1 of the test file (no Nell,
+so "Pell runs the Brass Lantern" was right for that data), and the bridge was 2.6.2 (lower-case
+answers; 2.6.3 fixes it).
+
 # Bridge 2.6.3 — normal capitals, and updates that work
 
 - The repository is public (Alex, 2026-12-28), so the bridge's unsigned-in releases call works
