@@ -39,7 +39,7 @@ const TiesPicture = (() => {
     ['family', 'Family and heart', 'heart', 4, 4], ['good', 'Good terms', 'beer', 3, 3], ['bad', 'Bad terms', 'swords', 3, 3],
     ['work', 'Work and debts', 'coins', 4, 3], ['party', 'The party', 'users', 4, 3], ['also', 'Also tied', 'ellipsis', 4, 3]
   ];
-  const ORDER = ['Romantic', 'Friendly', 'Helpful', 'Indifferent', 'Suspicious', 'Hostile', 'Enemy'];
+  const ORDER = ['Romantic', 'Friendly', 'Helpful', 'Indifferent', 'Suspicious', 'Afraid', 'Hostile', 'Enemy'];
   const ours = ref => ref.type !== 'npc';   // a player's character, past or present
 
   // What each person's picture is showing: the face tapped, the sides opened past their "+3".

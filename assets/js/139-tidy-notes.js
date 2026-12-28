@@ -209,6 +209,7 @@ const TidyNotes = (() => {
   }
   const ONE = "@\\d+(?:'s)?", MANY = `${ONE}(?:(?:\\s*,\\s*(?:and\\s+)?|\\s+and\\s+|\\s*&\\s*)${ONE})*`;
   // Verbs that say a tag or a feeling. me: the note's person holds the word; them: the one named does.
+  const GREW = '(?:(?:has |have )?(?:come|grown|learned|learnt|begun|started) to |came to |grew to |learned to |began to )';
   const VERBS = [
     ['married to|married|wed to', { word: 'Spouse' }], ['engaged to|betrothed to', { word: 'Betrothed' }],
     ['divorced from|separated from', { word: 'Ex' }],
@@ -221,8 +222,13 @@ const TidyNotes = (() => {
     ['in debt to|owes money to', { word: 'Debtor' }], ['owes', { word: 'Debtor', tail: /^(?: (?:some |a lot of )?(?:money|gold|coin|\d[\d,]* ?(?:gp|gold|sp|silver)))/ }], ['related to', { word: 'Relative' }],
     ['friends with', { word: 'Friend' }], ['allied with|allied to', { word: 'Ally' }], ['rivals with', { word: 'Rival' }], ['enemies with', { word: 'Enemy' }],
     ["hates|loathes|despises|detests|can't stand|cannot stand", { feel: 'Hostile' }],
+    ['afraid of|scared of|terrified of|frightened of|petrified of|fearful of|in fear of|lives in fear of|fears', { feel: 'Afraid' }],
     ["dislikes|distrusts|mistrusts|doesn't trust|does not trust|suspicious of|wary of", { feel: 'Suspicious' }],
-    ['likes|fond of|friendly with|friendly to|friendly towards|adores', { feel: 'Friendly' }]
+    ['likes|fond of|friendly with|friendly to|friendly towards|adores', { feel: 'Friendly' }],
+    // v48.15: near enough for the feeling; the words themselves are kept as the line.
+    ['trusts|respects|looks up to', { feel: 'Friendly', near: true }], ['furious with|furious at|angry with|angry at|resents', { feel: 'Hostile', near: true }],
+    [`${GREW}(?:trust|like|respect|admire)`, { feel: 'Friendly', near: true }], [`${GREW}(?:hate|loathe|despise|detest|resent)`, { feel: 'Hostile', near: true }],
+    [`${GREW}(?:distrust|mistrust|suspect)`, { feel: 'Suspicious', near: true }], [`${GREW}fear`, { feel: 'Afraid', near: true }]
   ].map(([re, says]) => [new RegExp(`^(?:(?:really|truly|absolutely|utterly|very|deeply|also|still|now) )*(?:${re}) (${MANY})(.*)$`), says]);
   const TAIL = /^\s*(?:a lot|very much|so much|deeply|<3)?\s*$/;
   const HEDGE = /\s*(?:\((?:i think|\?+|maybe|probably|apparently|not sure)\)|[,…]?\s*\b(?:i think|maybe|probably|apparently)\b|\?+)\s*$/;
@@ -236,7 +242,7 @@ const TidyNotes = (() => {
     for (const [re, says] of VERBS) {
       const m = p.match(re);
       if (m && says.tail && m[2].trim()) { if (says.tail.test(m[2])) return { ids: ids(m[1]), word: says.word, by: 'me', feel: '', exact: !m[2].replace(says.tail, '').trim() }; continue; }
-      if (m && !owned(m[1])) return { ids: ids(m[1]), word: says.word || '', by: says.by || 'me', feel: says.feel || '', exact: TAIL.test(m[2]) && !(says.feel && m[2].trim() === '<3') };
+      if (m && !owned(m[1])) return { ids: ids(m[1]), word: says.word || '', by: says.by || 'me', feel: says.feel || '', exact: !says.near && TAIL.test(m[2]) && !(says.feel && m[2].trim() === '<3') };
     }
     if (DOUBT.test(p)) return null;
     let m = p.match(new RegExp(`^(.+?) (?:of|to|for|with) (${MANY})(.*)$`));
@@ -254,7 +260,8 @@ const TidyNotes = (() => {
     if (m && !owned(m[1])) { const r = roleOf(m[2], own); if (r) return { ids: ids(m[1]), word: r.word, by: 'them', feel: '', exact: r.exact }; }
     return null;
   }
-  const PLURAL = { siblings: 'Sibling', brothers: 'Sibling', sisters: 'Sibling', married: 'Spouse', lovers: 'Lover', friends: 'Friend', allies: 'Ally', rivals: 'Rival', enemies: 'Enemy', relatives: 'Relative' };
+  const PLURAL = { siblings: 'Sibling', brothers: 'Sibling', sisters: 'Sibling', married: 'Spouse', lovers: 'Lover', friends: 'Friend', allies: 'Ally', rivals: 'Rival', enemies: 'Enemy', relatives: 'Relative',
+    twins: 'Sibling', cousins: 'Cousin', related: 'Relative', 'brother and sister': 'Sibling', 'sister and brother': 'Sibling', 'husband and wife': 'Spouse', 'wife and husband': 'Spouse' };
   const LEAD = /^(?:(?:he|she|they|@0)(?:\s+(?:is|are)|'s|'re)?|is|are)\s+(?=\S)/;
 
   // One sentence → who it's about and what it says of each: [{ ref, word, by, feel, exact, doubt, line }]
@@ -277,7 +284,8 @@ const TidyNotes = (() => {
     const hedge = () => { const q = p.replace(HEDGE, '').replace(/[.!…]+$/, '').trim(); if (q !== p) { doubt = doubt || HEDGE.test(p); p = q; } };
     hedge(); hedge();
     const said = new Map();
-    const both = p.match(new RegExp(`^(?:@0|he|she|they) and (${MANY}) are (?:\\w+ )?(\\w+)$`)) || p.match(new RegExp(`^(${MANY}) and @0 are (?:\\w+ )?(\\w+)$`));
+    const pair = p.replace(/ now$/, ''), what = 'are (?:\\w+ )?(\\w+(?: and \\w+)?)$';
+    const both = pair.match(new RegExp(`^(?:@0|he|she|they) and (${MANY}) ${what}`)) || pair.match(new RegExp(`^(${MANY}) and @0 ${what}`));
     let whole = false;
     if (both && PLURAL[both[2]]) { [...both[1].matchAll(/@(\d+)/g)].forEach(m => said.set(Number(m[1]), { word: PLURAL[both[2]], by: 'me', feel: '', exact: true })); whole = true; }
     else {

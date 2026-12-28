@@ -4,19 +4,19 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v48.14**
+**Current version: web-v48.15**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v48.15 — What was said.** A tie said in plain words is offered as that tie, a new entry holds only what was said, and
+  someone can be Afraid of someone. When the Ask box can't tell which tag is meant, it opens their tie (Codex Bridge 2.8.5).
 - **v48.14 — Said and done.** The Ask box no longer says a change was made before it is, or when it can't be, and
   says why instead. A place that isn't in the Codex yet is added with the change that names it (Codex Bridge 2.8.4, which also restarts itself after an update).
 - **v48.13 — Who's who.** The Ask box is told who captains, crews and sails on a ship, who leads and belongs to a
   group, and who "us" and "me" are, so it no longer guesses (Codex Bridge 2.8.3).
-- **v48.12 — Names you can tap.** The people, places and quests an Ask box answer names are tiles with their
-  picture, and open the entry. Codex+ works out "which quests are open in Saltmere?" itself, and answers are quick again.
 
 ## Deploying (the zip for Cloudflare)
 

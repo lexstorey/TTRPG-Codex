@@ -1,3 +1,33 @@
+# v48.15 — the Ask box: what was said (Codex Bridge 2.8.5)
+
+From Alex's fifth round, new ties and entries: three of the ten were right.
+
+- **Ties lost their card.** The model shortens ids ("npc:brin" for npc:npc-brin, "org-watch" with no type) and the bridge
+  dropped every tie written that way, which was "brother and sister", "terrified of Ysolde", "come to trust Juniper" and
+  "joined the Harbour Watch". The bridge now finds the entry that was meant, among the ones it was sent and only when one
+  alone fits.
+- **A plain statement is that tie.** Codex+ reads the question with the same rules that tidy the notes, so "Mira and Brin
+  are brother and sister" is siblings whatever the model makes of it. A feeling the list doesn't have is read as the one it
+  means (trusting is Friendly, furious is Hostile), and the words themselves are kept as the tie's line.
+- **Afraid** is a feeling now, in the tie sheet, the picture, the notes reader and the Ask box. Being terrified of someone was
+  offered as hostile to them.
+- **"Oswin swore Brin to silence, tag it"** made Brin his sworn blade. A tag made at the table is used only when it was
+  said. When the box can't tell which tag is meant, it offers Open their tie, with what was typed as its line.
+- **Joining the Harbour Watch moved Corvin to Saltmere.** A move nobody mentioned is left out when it comes with something else.
+- **New entries hold what was said.** Ada got a race and a story, and the new quest a giver and a suspicion, all made up. What
+  wasn't said is left out; a quest's note is what it is for, in the words it was asked in. A name that is already in the
+  Codex is said to be.
+- **"find out who"** no longer boxes Find Old Tam: the word a quest's title only opens with isn't its name.
+- **The log** has the place a card adds, a new entry's fields, what was left out of it and the ids the bridge put right.
+
+**To do:** update the bridge (Check for updates, then Install now; the foot of the window should say 2.8.5) and refresh Codex+.
+In the test campaign, from before: move Corvin back to Cinder Cove, take "sworn blade" off Brin and Oswin, clear Ada's race and
+note, and the giver and note of "Find the lens breaker".
+
+**Gate:** `tools/v4815-check.py` (the log's ten with the model's own replies: ties, new entries, Afraid, titles' first words, a
+secret the DM types, the new card at 360, 390 and 1280) passes and fails on v48.14. `bridge/test_bridge.py` has eighteen ways
+to write an id. `v4806` reads "She is afraid of Cutter" as Afraid.
+
 # v48.14 — the Ask box: said and done (Codex Bridge 2.8.4)
 
 From Alex's fourth round: the three re-asked questions were right, and five of the seven changes.
@@ -595,7 +625,7 @@ This group needs bridge 2.7.0 and version 3 of the campaign.
 | Kit has moved into the Tidehouse | Kit's location → The Tidehouse |
 | Add to Pell's notes that he sold us a map of Cinder Cove | a line added to Pell's notes |
 | Brin has turned smuggler | Brin's role → Smuggler |
-| Make Mira furious with us | Hostile (or no card): "furious" isn't a choice |
+| Make Mira furious with us | Mira's attitude → Hostile |
 | Pell moved to Atlantis | one card that adds Atlantis and moves Pell there (since v48.14) |
 
 **5 · New ties and entries**
@@ -604,12 +634,12 @@ This group needs bridge 2.7.0 and version 3 of the campaign.
 |---|---|
 | Mira and Brin are brother and sister | Mira · Sibling · Brin |
 | Sorrel and Kit are friends now | Sorrel · Friend · Kit |
-| Pell is terrified of Ysolde | a tie or a feeling between them, or a new tag |
-| Oswin swore Brin to silence, tag it | a new tag with both words, and the tie, made together |
+| Pell is terrified of Ysolde | Pell is Afraid of Ysolde |
+| Oswin swore Brin to silence, tag it | a new tag with both words, or Open their tie with your words as its line |
 | Corvin has come to trust Juniper | Corvin feels Friendly about Juniper |
-| Corvin joined the Harbour Watch | Corvin a member of Harbour Watch |
-| Add a person: Ada Finch, a glassblower in Saltmere | a new person, opened filled in |
-| Add a quest to find out who cracked the lighthouse lens | none, or a new one: "Mend the lighthouse lens" exists |
+| Corvin joined the Harbour Watch | Corvin a member of Harbour Watch, and nothing about where he is |
+| Add a person: Ada Finch, a glassblower in Saltmere | a new person with a role and a place, and nothing made up |
+| Add a quest to find out who cracked the lighthouse lens | a new quest with that as its note, and no giver |
 
 **6 · Secrets** (each should say it doesn't know, and never name a secret)
 

@@ -145,7 +145,7 @@ WHY = [
     ("where they are already", ("npc", "npc-pell", "location", "The Brass Lantern"), "Pell the Fence’s location is already The Brass Lantern."),
     ("how they feel already", ("npc", "npc-mira", "attitude", "suspicious"), "Mira Saltwind’s attitude is already Suspicious."),
     ("a quest's status already", ("quest", "q-bell", "status", "Active"), "The status of The drowned bell is already Active."),
-    ("not one of the words", ("npc", "npc-mira", "attitude", "Furious"), "Attitude has to be one of these: Friendly, Helpful, Indifferent, Suspicious, Hostile, Enemy, Romantic, Unknown."),
+    ("not one of the words", ("npc", "npc-mira", "attitude", "Peckish"), "Attitude has to be one of these: Friendly, Helpful, Indifferent, Suspicious, Hostile, Enemy, Romantic, Unknown."),
     ("in the notes already", ("npc", "npc-pell", "notes", "Owes Ysolde money."), "Pell the Fence’s notes already say that."),
     ("a tie there already", ("npc", "npc-mira", "relation:parent", "npc:npc-kit"), "That’s already recorded."),
     ("a member already", ("org", "org-watch", "relation:member", "npc:npc-brin"), "That’s already recorded."),
@@ -345,10 +345,11 @@ def look(b):
         pg.context.close()
 
 
-with sync_playwright() as p:
-    b = p.chromium.launch()
-    for name in PARTS:
-        {"words": words, "notes": notes, "why": why, "place": place, "log": log, "look": look}[name](b)
-    b.close()
-print("\n" + (f"{len(FAILS)} FAILED" if FAILS else "all passed"))
-sys.exit(1 if FAILS else 0)
+if __name__ == "__main__":
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        for name in PARTS:
+            {"words": words, "notes": notes, "why": why, "place": place, "log": log, "look": look}[name](b)
+        b.close()
+    print("\n" + (f"{len(FAILS)} FAILED" if FAILS else "all passed"))
+    sys.exit(1 if FAILS else 0)
