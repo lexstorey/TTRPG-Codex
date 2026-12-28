@@ -1,3 +1,25 @@
+# v48.8 — the Ask box on phones
+
+Alex: "the ai isnt there on phones". It was set up on the PC only, and shared with neither campaign. Sharing
+alone would not have helped: a phone that was already signed in showed nothing until someone found the
+password field in Settings.
+
+- **Once it is shared, the button shows on every device.** The first tap asks for the party password. That
+  device then remembers it.
+- **The device that set it up says so**, at the foot of the Ask box: "Only this device has the Ask box. Share it
+  with the party". The line goes once it is shared, and comes back if the party password changes underneath it.
+- A wrong password says so and keeps what you typed. If it was shared under an older password, it says who to
+  ask to share it again.
+- **Restoring a backup** no longer drops the shared Ask box, or brings in another campaign's.
+- Settings no longer says everyone gets it "without typing anything", which was not so.
+
+**To turn it on:** on the PC, in each campaign, open Ask the Codex and tap Share it with the party. It asks for
+the party password if that device doesn't know it. Then tap the sparkle on each phone and type it once.
+
+**Gate:** `tools/v4808-check.py` (a PC and a phone as two browsers, a fake bridge, 360 to 1280) passes; `v4700`,
+`v47001`, `v4701`–`v4708`, `v4800`, `v4805`, `v4807`, `v4505`, `v4507`, `v4509`, `v4600`, `v46001`, `globals-check`,
+`v4258`, `spacing-check` and `contrast-check` pass; `v4508` and `layout-check` report the same as v48.7.
+
 # v48.7 — the DM's hidden ties are safe
 
 A pair of people had one tie. When the DM's was hidden and a player tied the same two, the player's replaced

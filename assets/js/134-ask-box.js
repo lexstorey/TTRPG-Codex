@@ -45,7 +45,9 @@ const AskBox = (() => {
   let token = 0;
 
   const status = () => (typeof AskBridge !== 'undefined' ? AskBridge.status() : 'unset');
-  const available = () => typeof AskBridge !== 'undefined' && AskBridge.configured() && !['unset'].includes(status());
+  // v48.8: shared with the party, but this device hasn't had the party password yet.
+  const needsPassword = () => typeof AskBridge !== 'undefined' && !AskBridge.configured() && ['locked', 'stale'].includes(AskBridge.shared());
+  const available = () => needsPassword() || (typeof AskBridge !== 'undefined' && AskBridge.configured() && status() !== 'unset');
   const asleep = () => ['off', 'noollama', 'nomodel', 'secret'].includes(status());
   const wide = () => window.matchMedia('(min-width: 900px)').matches;
   const me = () => (App.currentRosterEntry && App.currentRosterEntry()) || null;
@@ -232,12 +234,13 @@ const AskBox = (() => {
 
   // --- the button(s) -------------------------------------------------------------------
   function buttonState() {
+    if (needsPassword()) return 'locked';
     if (asleep()) return 'asleep';
     if (answer && !open) return 'answer';
     if (mine || status() === 'busy') return 'busy';
     return 'ready';
   }
-  const LABEL = { asleep: 'Ask the Codex, asleep', answer: 'Ask the Codex, your answer is ready', busy: 'Ask the Codex, answering a question', ready: 'Ask the Codex' };
+  const LABEL = { locked: 'Ask the Codex, needs the party password once', asleep: 'Ask the Codex, asleep', answer: 'Ask the Codex, your answer is ready', busy: 'Ask the Codex, answering a question', ready: 'Ask the Codex' };
   let row = null;
   function paintButtons() {
     const show = available();
@@ -264,7 +267,7 @@ const AskBox = (() => {
     if (show && row.dataset.drawn !== st) {
       row.dataset.drawn = st;
       row.dataset.state = st;
-      const words = { asleep: 'Asleep', answer: 'Your answer is ready', busy: 'Answering a question', ready: 'Ready' }[st];
+      const words = { locked: 'Needs the party password', asleep: 'Asleep', answer: 'Your answer is ready', busy: 'Answering a question', ready: 'Ready' }[st];
       row.innerHTML = `${icon('sparkles', 18)}<span class="dk-ask-text"><span class="dk-ask-name">Ask the Codex</span><span class="dk-ask-sub">${words}</span></span><span class="ak-dot" aria-hidden="true"></span>`;
     }
   }
@@ -285,6 +288,7 @@ const AskBox = (() => {
   }
   function statusLine() {
     const st = status();
+    if (needsPassword()) return ['locked', 'One step left on this device'];
     if (mine) return ['busy', 'Answering your question'];
     if (st === 'busy') return ['busy', `Answering ${possessive(AskBridge.asking())} question`];
     if (st === 'ready') return ['ready', AskBridge.usual() ? `Ready · answers in about ${AskBridge.usual()} seconds` : 'Ready'];
@@ -340,7 +344,13 @@ const AskBox = (() => {
       ${busy ? `<p class="ak-hint">Keep typing. Ask lights up as soon as ${esc(who ? possessive(who) : 'that')} answer is back, and your question stays here.</p>` : ''}
       ${yourRequests()}
       ${tries.length ? `<section class="ak-tries" aria-label="Try asking"><h3 class="ak-label">Try asking</h3>${tries.map((t, i) => `<button type="button" class="ak-try" onclick="AskBox.tryAsk(${i})"><span>${esc(t.text)}</span>${icon('chevron-right', 16)}</button>`).join('')}</section>` : ''}
-      <div class="ak-grow"></div>${LOCK()}`;
+      <div class="ak-grow"></div>${onlyHere()}${LOCK()}`;
+  }
+  // Set up here and not shared: nobody else, and none of your other devices, has it.
+  function onlyHere() {
+    if (AskBridge.source() !== 'device' || !['none', 'stale'].includes(AskBridge.shared())) return '';
+    return `<p class="ak-only">${AskBridge.shared() === 'stale' ? 'The party password changed, so nobody else can use this.' : 'Only this device has the Ask box.'}
+      <button type="button" class="ak-only-go" onclick="AskBox.shareIt()">${AskBridge.shared() === 'stale' ? 'Share it again' : 'Share it with the party'}</button></p>`;
   }
   // What happened to what you asked for (v47.5): the last three, newest first.
   function yourRequests() {
@@ -504,6 +514,44 @@ const AskBox = (() => {
         <button type="button" class="ak-quiet" onclick="AskBox.recheck()">${icon('refresh-cw', 16)}Check again</button>
         ${when ? `<p class="ak-hint">Last answered ${esc(when)}.</p>` : ''}</div>`;
   }
+  // --- the party password, once (v48.8) ------------------------------------------------
+  let pwError = '';
+  function locked() {
+    const words = AskBridge.shared() === 'stale' ? 'The party password has changed. Type the new one once, and this device remembers it.'
+      : `${AskBridge.sharedBy()} shared the Ask box with the party. Type the password once, and this device remembers it.`;
+    return `${head()}
+      <form class="ak-pw" onsubmit="AskBox.unlock(event)">
+        <p class="ak-note">${esc(words)}</p>
+        <label class="ak-label" for="askPw">Party password</label>
+        <div class="ak-pw-box"><input id="askPw" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false"${pwError ? ' aria-invalid="true" aria-describedby="askPwError"' : ''}>
+          <button type="button" class="ak-eye" aria-label="Show the password" aria-pressed="false" onclick="App.toggleGatePassword(this)">${icon('eye', 20)}</button></div>
+        ${pwError ? `<p class="ak-error" id="askPwError" role="alert">${esc(pwError)}</p>` : ''}
+        <button type="submit" class="ak-ask">Use it here</button>
+      </form>
+      <div class="ak-grow"></div>${LOCK()}`;
+  }
+  async function unlock(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const go = sheet().querySelector('.ak-pw .ak-ask');
+    if (go && go.disabled) return;
+    if (go) go.disabled = true;
+    pwError = '';
+    try { pwError = await AskBridge.unlockWith(document.getElementById('askPw')?.value || ''); }
+    catch (err) { pwError = 'This browser couldn’t check the password.'; }
+    paint();
+    if (pwError) document.getElementById('askPw')?.focus(); else focusQ();
+  }
+  async function shareIt() {
+    if (AskBridge.keyKnown()) { await AskBridge.share(); paint(); return; }
+    // The password it is locked with has to be typed: that field is in Settings.
+    close();
+    App.go('more');
+    SettingsPages.open('device');
+    setTimeout(() => {
+      document.getElementById('askParty')?.scrollIntoView({ block: 'center' });
+      document.getElementById('askPartyPw')?.focus({ preventScroll: true });
+    }, 60);
+  }
   function lastWords(t) {
     if (!Number.isFinite(t) || !t) return '';
     const d = new Date(t);
@@ -521,9 +569,11 @@ const AskBox = (() => {
     const focusId = document.activeElement && el.contains(document.activeElement) ? document.activeElement.id : '';
     const caret = focusId === 'askFind' ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
     const qCaret = focusId === 'askQ' ? caretOf(document.activeElement) : null;
-    const view = mine ? 'asking' : answer ? 'answer' : asleep() ? 'asleep' : 'compose';
+    const view = mine ? 'asking' : answer ? 'answer' : needsPassword() ? 'locked' : asleep() ? 'asleep' : 'compose';
+    const typed = view === 'locked' ? document.getElementById('askPw')?.value || '' : '';
     el.dataset.view = view;
-    el.innerHTML = `<div class="ak-inner">${{ asking, answer: answered, asleep: sleeping, compose }[view]()}</div>`;
+    el.innerHTML = `<div class="ak-inner">${{ asking, answer: answered, asleep: sleeping, compose, locked }[view]()}</div>`;
+    if (typed) document.getElementById('askPw').value = typed;   // a repaint never loses what was typed
     el.hidden = false;
     document.body.classList.add('ask-open');
     if (focusId) {
@@ -552,7 +602,7 @@ const AskBox = (() => {
     paint();
     AskBridge.health();
     setTimeout(() => {
-      const f = document.getElementById('askQ') || sheet().querySelector('button');
+      const f = document.getElementById('askQ') || document.getElementById('askPw') || sheet().querySelector('button');
       if (f && !wide()) f.focus({ preventScroll: true });
       else if (f) f.focus();
     }, 0);
@@ -563,6 +613,7 @@ const AskBox = (() => {
     finding = null;
     error = '';
     picking = null;
+    pwError = '';
     if (!mine) { draft = blank(); answer = null; }
     paint();
     const b = wide() ? document.querySelector('#deskNav .dk-ask') : document.getElementById('cbAsk');
@@ -745,7 +796,7 @@ const AskBox = (() => {
   window.addEventListener('resize', () => { if (open) document.body.classList.toggle('ask-open', true); });
   setTimeout(paintButtons, 0);
 
-  return { toggle, show, close, ask, stop, again, sendChange, leaveChange, edit, blurQ, paste, pick, choose, leave, key, find, search, findKey, link, unlink, tryAsk, openEntry, recheck,
+  return { toggle, show, close, ask, stop, again, sendChange, leaveChange, edit, blurQ, paste, pick, choose, leave, key, find, search, findKey, link, unlink, tryAsk, openEntry, recheck, unlock, shareIt,
     isOpen: () => open, view: () => sheet().dataset.view || '', _targets: targets,
     _spot: (text, done = true) => { index = null; return spot(text, done).map(sp => ({ typed: sp.typed, exact: sp.exact, entry: spanRef(sp).name, others: sp.cands.length - 1 })); } };
 })();
