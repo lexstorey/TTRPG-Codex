@@ -119,3 +119,7 @@
    drawn under the sync sheet the first tap opened (toast 90, sheet 145). Any toast now
    sits above a campaign-bar sheet while one is open. */
 body.cb-sheet-open #toast.tst { z-index: 160; }
+
+/* v48.5: styles.css shades every .button's words for light text on dark. On a dialog's cream ones it
+   smudged dark text ("Edit character & photos"). */
+#modal .button { text-shadow: none; }

@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v48.4**.
+Current version: **web-v48.5**.
 
 > **The live site is https://codex-plus.pages.dev** (Cloudflare Pages, deployed from
 > `main`). The old `the-shackles-campaign.pages.dev` no longer exists; nothing should
@@ -1954,6 +1954,16 @@ it back, and 135 keeps the place in a request, not the group, or the tone is los
 a copy in the draft's `fresh` with `moved: true` (`defOf` looks there first), so Cancel drops it; Save with
 nothing else changed writes only the tag ("Changed where the tag X goes"; a DM-only tie's log doesn't name it).
 `design/ties/source/NewTag.dc.html` still shows the four groups. `tools/v4804-check.py`.
+**v48.5 — each thing once, and a steady sidebar** (137, 138, 79, 08b, 113, 134). `Ties.parts.unsaid(t, shown)`
+is the feelings a row's chips don't already say (same tone as a tag, or the feeling drawn as the chip);
+137's rows and 138 use it, the Ask box still gets every feeling (`sentences`). `inLove(t, side)`: a tag already
+says that side is in love, so 138 adds no Romantic; a feeling in the tie also beats `npc.attitude`. In 138 a side
+has `all` (everyone) and `rows` (what is drawn): on `bad` and `also`, two or more **dead** with the same first
+tag are one row `{pile}`; caps count `rows`. 08b: `Components.familyLink`, `Utils.tellingAliases`.
+**The sidebar:** 113 writes `#deskNav` only when its html changed, keeps scroll and focus, and calls
+`DesktopShell.after(fn)` in the same tick. **Anything added to the sidebar must register there, never wrap
+`DesktopShell.render`**: 113's own calls skip a wrapper, which is how the Ask row vanished for 460 ms on every
+click. `tools/v4805-check.py` (compares every animation frame).
 **The test campaign** (2026-12-27; version 3 2026-12-28): `tools/fixtures/ask-test-campaign.json`, made
 up, built and proved by `tools/ask-test-campaign.py` (restored as a new campaign on the live site;
 SETUP.md lists what to ask, in seven groups). Relationships are added through

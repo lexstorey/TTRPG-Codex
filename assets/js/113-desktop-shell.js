@@ -25,6 +25,23 @@ const DesktopShell = (() => {
   const HEAD_EXTRA = {};
   // v46.3: group id → () => [{ label, rows: [{ title, call, on, icon }] }], in place of its channels.
   const SIDE_EXTRA = {};
+  // v48.5: what others add to the sidebar (134's Ask the Codex row) goes back in the same moment it is
+  // redrawn. Added a beat later, it pushed everything under it down on every category click.
+  const AFTER = [];
+  let drawn = '';
+  function put(nav, html, group) {
+    if (html !== drawn || !nav.firstElementChild) {
+      const top = nav.dataset.group === group ? nav.querySelector('.dk-scroll')?.scrollTop || 0 : 0;
+      const on = nav.contains(document.activeElement) ? document.activeElement.getAttribute('onclick') : '';
+      nav.innerHTML = html;
+      drawn = html;
+      nav.dataset.group = group;
+      AFTER.forEach(fn => fn());
+      const box = nav.querySelector('.dk-scroll');
+      if (box && top) box.scrollTop = top;
+      if (on) [...nav.querySelectorAll('button')].find(b => b.getAttribute('onclick') === on)?.focus({ preventScroll: true });
+    } else AFTER.forEach(fn => fn());
+  }
   const GROUP_ICON = { codex: 'book-open', maps: 'map', ship: 'ship-wheel', holdings: 'castle', calendar: 'calendar-days', table: 'users', dm: 'drama', settings: 'settings', menu: 'menu' };
   const CHANNEL_ICON = {
     'codex.all': 'menu', 'codex.npcs': 'user-round', 'codex.quests': 'scroll', 'codex.places': 'map-pin', 'codex.orgs': 'flag',
@@ -107,7 +124,7 @@ const DesktopShell = (() => {
         ${open ? `<div class="dk-pins">${pins.length ? pins.map(r => `<button type="button" class="dk-channel dk-pin" onclick="App.openCodexReference(decodeURIComponent(${Utils.jsArg(r.type)}), decodeURIComponent(${Utils.jsArg(r.id)}))"><span class="dk-channel-name">${esc(r.name)}</span></button>`).join('') : '<div class="dk-empty">Nothing pinned yet. Pin an entry from its row.</div>'}</div>` : ''}`;
     }
 
-    nav.innerHTML = `<div class="dk-rail">
+    put(nav, `<div class="dk-rail">
         <button type="button" class="dk-badge" aria-label="${esc(name)}, campaigns" onclick="CampaignBar.toggle('switch', this)">${esc(initial)}</button>
         <span class="dk-rule" aria-hidden="true"></span>
         <nav class="dk-tiles" aria-label="Groups">${tiles}</nav>
@@ -127,7 +144,7 @@ const DesktopShell = (() => {
           ${pinned}
         </div>
         ${nextBox()}
-      </div>`;
+      </div>`, here.group);
 
     const c = App.groupChannels(here.group).find(x => x.id === here.channel);
     const title = AppNav.here().group === 'menu' ? 'Menu'
@@ -166,5 +183,5 @@ const DesktopShell = (() => {
     const d = TableScreens.daysTo(nx.iso);
     return `<button type="button" class="dk-next" onclick="AppNav.pick('table', 'nextgame')"><small>Next game</small><b>${esc(TableScreens.longDate(nx.iso))}</b><span>${esc(`${TableScreens.time(nx.iso)} · ${d === 0 ? 'today' : `in ${d} day${d === 1 ? '' : 's'}`}`)}</span></button>`;
   }
-  return { render, togglePinned, wide, headExtra: (group, fn) => { HEAD_EXTRA[group] = fn; }, sideExtra: (group, fn) => { SIDE_EXTRA[group] = fn; } };
+  return { render, togglePinned, wide, after: fn => { AFTER.push(fn); }, headExtra: (group, fn) => { HEAD_EXTRA[group] = fn; }, sideExtra: (group, fn) => { SIDE_EXTRA[group] = fn; } };
 })();

@@ -1,3 +1,26 @@
+# v48.5 — ties say each thing once, and a steady sidebar
+
+From Alex's pictures of the ties screen: "a lot of info for not much pay off", and "is that just going to
+list forever everyone he's killed".
+
+- **Once, not three times.** A feeling the tag already says (Friend, and friendly) is no longer written out
+  under it. One that differs still is: a crush who is hostile. Romantic isn't added beside Lover, Spouse or
+  Admirer, or when how they feel about that player is already recorded. The list does the same.
+- **The dead who share a tag are one row** on Bad terms and Also tied: two faces, "7 victims", two names and
+  "5 more". A tap opens them all. One alone is still a person. Family, friends and work never fold.
+- **A character's sheet** no longer prints the name twice. The way to everyone with the surname is a link
+  beside the player's name ("Coyne family"). Also known as leaves out aliases that are only part of the
+  name; they are still in the editor, where the app uses them to recognise mentions.
+- Buttons in dialogs lost the shadow that smudged dark words, such as "Edit character & photos".
+- **The desktop sidebar stays still.** Every category click redrew it without the Ask the Codex row and put
+  the row back 460 ms later, moving everything under it 68px up and down again. It is put back in the same
+  moment now, the sidebar is only redrawn when something in it changed, and it keeps its scroll and focus.
+
+**Gate:** `tools/v4805-check.py` passes (the sidebar is compared in every animation frame); `v4800`–`v4804`,
+`v4701`–`v4708`, `v4509`, `v46001`, `v4600`, `v4603`, `v4604`, `v4609`, `v4611`, `v4633`, `v4504`, `v45081`,
+`globals-check`, `v4258`, `spacing-check` (now with a trail of victims) and `contrast-check` pass; `v4508`, `v4257`
+and `layout-check` report the same as v48.4.
+
 # v48.4 — tags say good or bad
 
 - **A new tag says where it goes:** Family, Heart, Good terms, Bad terms, Work and debts, or Something

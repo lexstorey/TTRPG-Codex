@@ -19,6 +19,8 @@
      picture beside it, every line in it, and no list repeating it (board Desktop).
    - A full side ends in "+3", which opens that side where it is. One holding more than twice its
      share (forty workers, say) ends in "see all 42" instead: a list with a search, by tag.
+   - v48.5: each thing once. A feeling the tag already says isn't repeated under it, and the dead
+     who share a tag on Bad terms or Also tied are one row ("7 victims"), however many there are.
    - 137 draws the section and repaints it; this file only says what goes in it. */
 const TiesPicture = (() => {
   'use strict';
@@ -65,11 +67,10 @@ const TiesPicture = (() => {
       // An NPC's sheet says how they feel; a character's own sheet, how people feel about them.
       const first = ours(ref) ? t.feel?.[them] || t.feel?.[me] : t.feel?.[me] || t.feel?.[them];
       const tone = words[0] && words[0].tone !== 'plain' ? words[0].tone : first ? FEEL_TONE[first] : 'plain';
-      const plainly = !words.length && feel.length === 1 && Ties.parts.inBlock(t, ref);
       return { ref: other, side: sideFor(ref, other, words, feel.map(f => FEEL_TONE[f])), tone, first,
         tagged: words.length > 0,
         chips: words.length ? words.map(w => [w.word, w.tone]) : first ? [[first, FEEL_TONE[first]]] : [],
-        line: str(t.line), said: plainly ? '' : Ties.feelings(t).join(' '), day: Number(t.day) || 0, secret: t.secret === true, tie: true };
+        line: str(t.line), said: Ties.parts.unsaid(t, words.length ? '' : first).join(' '), day: Number(t.day) || 0, secret: t.secret === true, tie: true };
     });
     // A Romantic attitude names one player and isn't a tie (npc.romanticWith).
     Ties.parts.soft(ref).forEach(([npc, player]) => {
@@ -77,7 +78,11 @@ const TiesPicture = (() => {
       if (!Ties.parts.canSee(other)) return;
       const has = out.find(p => keyOf(p.ref) === keyOf(other));
       if (!has) out.push({ ref: other, side: 'family', tone: 'heart', first: 'Romantic', chips: [['Romantic', 'heart']], line: '', said: '', day: 0 });
-      else if (!has.chips.some(([w]) => w === 'Romantic')) has.chips.push(['Romantic', 'heart']);
+      else {
+        // How they feel about this one player, or a tag that says it, comes before the attitude.
+        const t = Ties.between(npc, player), side = t && sideOf(t, npc);
+        if (!t || (!t.feel?.[side] && !Ties.parts.inLove(t, side))) has.chips.push(['Romantic', 'heart']);
+      }
     });
     out.forEach(p => { p.key = keyOf(p.ref); p.name = Ties.nameOf(p.ref); p.short = Ties.shortName(p.ref); p.gone = goneWord(p.ref); });
     // Two Bessas need more than "Bessa".
@@ -100,10 +105,22 @@ const TiesPicture = (() => {
         line: n > 1 ? `${n} members` : '', said: '', day: 0, gone: '', org };
     });
   }
+  // The dead who share a tag are one row: a captain's victims shouldn't outgrow everyone living.
+  const plural = w => w.toLowerCase().replace(/([^aeiou])y$/, '$1ie').replace(/(s|x|z|ch|sh)$/, '$1e') + 's';
+  function rows(id, all) {
+    if (id !== 'bad' && id !== 'also') return all;
+    const by = new Map();
+    all.filter(p => p.tagged && p.gone === 'Dead').forEach(p => by.set(p.chips[0][0], [...(by.get(p.chips[0][0]) || []), p]));
+    const piles = [...by].filter(([, list]) => list.length > 1);
+    if (!piles.length) return all;
+    const names = list => { const two = list.slice(0, 2).map(p => p.name), n = list.length - two.length; return n ? `${two.join(', ')} and ${n} more` : two.join(' and '); };
+    return [...all.filter(p => !piles.some(([, list]) => list.includes(p))),
+      ...piles.map(([word, list]) => ({ key: `dead-${word}`, pile: list, name: `${list.length} ${plural(word)}`, line: names(list), tone: list[0].tone }))];
+  }
   function sides(ref) {
     const who = people(ref);
     const all = [...who, ...orgs(ref)];
-    const list = SIDES.map(([id, name, ic, narrow, wide]) => ({ id, name, icon: ic, cap: WIDE.matches ? wide : narrow, all: all.filter(p => p.side === id) })).filter(s => s.all.length);
+    const list = SIDES.map(([id, name, ic, narrow, wide]) => ({ id, name, icon: ic, cap: WIDE.matches ? wide : narrow, all: all.filter(p => p.side === id) })).filter(s => s.all.length).map(s => ({ ...s, rows: rows(s.id, s.all) }));
     return who.length >= LEAST && list.length > 1 ? list : null;
   }
 
@@ -117,6 +134,14 @@ const TiesPicture = (() => {
   const open = p => `CodexEntries.open('${esc(p.ref.type)}','${esc(p.ref.id)}')`;
   const dmChip = '<span class="tie-chip is-secret">DM only</span>';
   const chips = p => p.chips.map(([w, tone]) => chip(w, tone)).join('') + (p.gone ? chip(p.gone, 'plain') : '') + (p.secret ? dmChip : '');
+  // Two faces and a count, opening that side's list.
+  const heap = p => `<span class="tp-face tp-heap">${p.pile.slice(0, 2).map(x => face(x, 38)).join('')}</span>`;
+  const listOf = (ref, id) => `Ties.page('${esc(ref.type)}','${esc(ref.id)}','${id}')`;
+  function pileRow(p, ref, id) {
+    const attrs = `data-k="${esc(p.key)}" aria-label="${esc(`${p.name}, dead: ${p.line}. See them`)}" onclick="${listOf(ref, id)}"`;
+    return WIDE.matches ? `<div class="tp-one is-gone"><button type="button" class="tp-text tp-pile" ${attrs}>${heap(p)}<span><span class="tp-top-line"><b>${esc(p.name)}</b>${chip('Dead', 'plain')}</span><small>${esc(p.line)}</small></span></button></div>`
+      : `<button type="button" class="tp-one is-gone" ${attrs}>${heap(p)}<b>${esc(p.name)}</b><small>Dead</small></button>`;
+  }
   function small(p, now) {
     const cap = p.chips[0]?.[0] || '';
     const size = text => { const n = Math.max(...text.split(/\s+/).map(w => w.length)); return n > 12 ? ' class="is-longer is-longest"' : n > 10 ? ' class="is-longer"' : n > 9 ? ' class="is-long"' : ''; };
@@ -131,16 +156,16 @@ const TiesPicture = (() => {
   function side(s, ref) {
     const now = at(keyOf(ref));
     const wide = WIDE.matches;
-    const many = s.all.length > s.cap * 2;
-    const full = many || (s.all.length > s.cap && !now.open.has(s.id));
-    const shown = full ? s.all.slice(0, s.cap - 1) : s.all;
-    const more = s.all.length - shown.length;
-    const all = `onclick="Ties.page('${esc(ref.type)}','${esc(ref.id)}','${s.id}')" aria-label="See all ${s.all.length} under ${esc(s.name)}"`;
+    const many = s.rows.length > s.cap * 2;
+    const full = many || (s.rows.length > s.cap && !now.open.has(s.id));
+    const shown = full ? s.rows.slice(0, s.cap - 1) : s.rows;
+    const more = s.rows.length - shown.length;
+    const all = `onclick="${listOf(ref, s.id)}" aria-label="See all ${s.all.length} under ${esc(s.name)}"`;
     const rest = !more ? '' : many && wide ? `<button type="button" class="tp-more" data-k="all-${s.id}" ${all}>See all ${s.all.length} ›</button>`
       : many ? `<button type="button" class="tp-one" data-k="all-${s.id}" ${all}><span class="tp-face"><span class="tie-face tp-plus">+${more}</span></span><small>see all</small></button>`
       : wide ? `<button type="button" class="tp-more" data-k="more-${s.id}" aria-label="Show ${more} more under ${esc(s.name)}" onclick="TiesPicture.more('${s.id}', this)">+${more} more</button>`
       : `<button type="button" class="tp-one" data-k="more-${s.id}" aria-label="Show ${more} more under ${esc(s.name)}" onclick="TiesPicture.more('${s.id}', this)"><span class="tp-face"><span class="tie-face tp-plus">+${more}</span></span><small>more</small></button>`;
-    return `<section class="tp-side is-${s.id}" aria-label="${esc(s.name)}" data-n="${s.all.length}"><h4>${esc(s.name)}</h4><div class="tp-people">${shown.map(p => (wide ? large(p, ref) : small(p, now))).join('')}${rest}</div></section>`;
+    return `<section class="tp-side is-${s.id}" aria-label="${esc(s.name)}" data-n="${s.rows.length}"><h4>${esc(s.name)}</h4><div class="tp-people">${shown.map(p => (p.pile ? pileRow(p, ref, s.id) : wide ? large(p, ref) : small(p, now))).join('')}${rest}</div></section>`;
   }
   const disc = (s, cls) => `<i class="tp-disc is-${s.id} ${cls}">${icon(s.icon, WIDE.matches ? 18 : 15)}</i>`;
   const slant = (s, x) => `<svg class="tp-slant is-${s.id}" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="50" y1="0" x2="${x}" y2="100" vector-effect="non-scaling-stroke"/></svg>${disc(s, x < 50 ? 'at-low-left' : 'at-low-right')}`;
@@ -152,7 +177,7 @@ const TiesPicture = (() => {
     const down = foot.length === 1 ? foot[0] : foot[2];
     const lines = `${top ? `<i class="tp-line is-up is-family"></i>${disc(top, 'at-up')}` : ''}${left ? `<i class="tp-line is-left is-good"></i>${disc(left, 'at-left')}` : ''}${right ? `<i class="tp-line is-right is-bad"></i>${disc(right, 'at-right')}` : ''}
       ${foot.length > 1 ? slant(foot[0], 15) + slant(foot[1], 85) : ''}${down ? `<i class="tp-line is-down is-${down.id}"></i>${foot.length === 1 || WIDE.matches ? disc(down, 'at-down') : ''}` : ''}`;
-    const even = left && right && left.all.length === right.all.length;
+    const even = left && right && left.rows.length === right.rows.length;
     return `<div class="tie-pic ${WIDE.matches ? 'is-wide' : 'is-narrow'}${even ? ' is-even' : ''}${at(keyOf(ref)).open.size ? ' is-open' : ''}" data-foot="${foot.length}">${top ? side(top, ref) : ''}${left ? side(left, ref) : ''}
       <div class="tp-mid"><div class="tp-lines" aria-hidden="true">${lines}</div>${Ties.face(ref, WIDE.matches ? 140 : 92, 'tp-me')}</div>
       ${right ? side(right, ref) : ''}${foot.length ? `<div class="tp-foot">${foot.map(s => side(s, ref)).join('')}</div>` : ''}</div>`;
@@ -237,7 +262,8 @@ const TiesPicture = (() => {
     const it = of && sides(refOf(of))?.find(s => s.id === id);
     if (!it) return;
     at(of).open.add(id);
-    redraw(btn, `p-${it.all[it.cap - 1].key}`);
+    const next = it.rows[it.cap - 1];
+    redraw(btn, next.pile ? next.key : `p-${next.key}`);
   }
   WIDE.addEventListener?.('change', () => Ties.refresh());
 

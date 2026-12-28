@@ -238,6 +238,7 @@ const AskBox = (() => {
     return 'ready';
   }
   const LABEL = { asleep: 'Ask the Codex, asleep', answer: 'Ask the Codex, your answer is ready', busy: 'Ask the Codex, answering a question', ready: 'Ask the Codex' };
+  let row = null;
   function paintButtons() {
     const show = available();
     const st = buttonState();
@@ -250,18 +251,19 @@ const AskBox = (() => {
       if (!b.firstElementChild) b.innerHTML = `${icon('sparkles', 20)}<span class="ak-dot" aria-hidden="true"></span>`;
     }
     const side = document.querySelector('#deskNav .dk-scroll');
-    let row = document.querySelector('#deskNav .dk-ask');
-    if (side && show && !row) {
+    if (!row) {
       row = document.createElement('button');
       row.type = 'button';
       row.className = 'dk-ask';
       row.onclick = () => AskBox.toggle();
-      side.prepend(row);
     }
-    if (row && !show) row.remove();
-    if (row && show) {
+    // The same button every time: 113 redraws the sidebar around it.
+    if (side && show && side.firstElementChild !== row) side.prepend(row);
+    if (!show) row.remove();
+    row.setAttribute('aria-pressed', open ? 'true' : 'false');
+    if (show && row.dataset.drawn !== st) {
+      row.dataset.drawn = st;
       row.dataset.state = st;
-      row.setAttribute('aria-pressed', open ? 'true' : 'false');
       const words = { asleep: 'Asleep', answer: 'Your answer is ready', busy: 'Answering a question', ready: 'Ready' }[st];
       row.innerHTML = `${icon('sparkles', 18)}<span class="dk-ask-text"><span class="dk-ask-name">Ask the Codex</span><span class="dk-ask-sub">${words}</span></span><span class="ak-dot" aria-hidden="true"></span>`;
     }
@@ -735,10 +737,7 @@ const AskBox = (() => {
     const tog = CampaignBar.toggle.bind(CampaignBar);
     CampaignBar.toggle = function(...a) { if (open) close(); return tog(...a); };
   }
-  if (typeof DesktopShell !== 'undefined' && typeof DesktopShell.render === 'function') {
-    const render = DesktopShell.render.bind(DesktopShell);
-    DesktopShell.render = function(...a) { const out = render(...a); paintButtons(); return out; };
-  }
+  if (typeof DesktopShell !== 'undefined' && typeof DesktopShell.after === 'function') DesktopShell.after(paintButtons);
   if (typeof Render !== 'undefined' && typeof Render.all === 'function') {
     const all = Render.all.bind(Render);
     Render.all = function(...a) { const out = all(...a); index = null; paintButtons(); return out; };
