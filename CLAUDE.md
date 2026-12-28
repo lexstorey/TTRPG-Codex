@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v48.2**.
+Current version: **web-v48.3**.
 
 > **The live site is https://codex-plus.pages.dev** (Cloudflare Pages, deployed from
 > `main`). The old `the-shackles-campaign.pages.dev` no longer exists; nothing should
@@ -1933,6 +1933,19 @@ keeps it). `Components.questsGiven(ref)` is the sheets' "Quests given" (up to fo
 finished ones are always one line), `App.openQuestsGiven` its list, `Components.questList` the folded list that
 Quests at a place also uses. 137's `hiding` drops given quests from the hub (organisations too), and 16's full
 view files a finished quest under Archived. `Forms.questGiver` (61, 70) is unreached. `tools/v4802-check.py`.
+**v48.3 — ties as a picture** (138, 79; boards Picture and Desktop). `TiesPicture.section(ref, add, keep)`
+is asked by 137's `Components.tiesSection`: null (the list as before), `{head}` (the list under the List ·
+Picture switch) or `{html}` (the picture instead; the feelings block goes, its people are in it). `sides(ref)`
+files everyone by `sideFor`: the tag's group first (Friends and foes splits by tone), then the party, then
+feelings. A made-up Friends and foes word has no tone, so it lands in **Also tied** unless a feeling decides:
+never file one under Good terms. Offered from `LEAST` (3) people on two sides. A side over its cap opens in place
+(`more`); over twice its cap it opens `Ties.page(type, id, side)`, 138's `sideList`, so the picture never grows
+with a crowd. `Modal.open` (06) now starts a dialog with another title at its top; it kept the last one's scroll. View kept in localStorage
+`codex-ties-view`; the face tapped and the sides opened are per person (`showing`), because Back brings an
+earlier sheet's markup back. From 1100px (`WIDE`, repainted on change) `#modal:has(.tie-pic.is-wide)` is
+1180px and the record sheet becomes two columns: everything else keeps to 304px on the left, the ties
+section is the right one and sticks. The slanted lines are a stretched SVG inside `.tp-mid`, so nothing is
+measured in JS. `Ties.parts` is what 138 borrows from 137. `tools/v4803-check.py`.
 **The test campaign** (2026-12-27; version 3 2026-12-28): `tools/fixtures/ask-test-campaign.json`, made
 up, built and proved by `tools/ask-test-campaign.py` (restored as a new campaign on the live site;
 SETUP.md lists what to ask, in seven groups). Relationships are added through
@@ -1956,7 +1969,7 @@ canvas runtime to render). `shell` (pass A: campaign bar, strips, bottom
 bar, Menu, desktop rail, 11), `settings` (B and C: gates, Settings, new
 campaigns, 17), `ship` (D, 9), `calendar` (E, with Crafting, 7), `holdings`
 (F, 6), `table` (G and H, with the DM Screen, 8), `shared` (J, pop-ups, 9)
-and `icons` (I, 7). `council` (v46.6, 6 boards; board 1 chosen) `maps-screen` (the Maps screen redesign, source only), `ties` (v48.0, source only; Tidy, Picture, Notes and Desktop aren't built, and Ask predates direct changes; canvas https://claude.ai/artifact/8DE5TPnCvPzhfwVuLh5ydX) and `ship-battle` (v46.22: the battle stages, Fleet and Loadout, source only; canvas https://claude.ai/artifact/DUZoUyCw6HEy6bF3UnKY1g) came after. The snapshots freeze moving parts (the next-game
+and `icons` (I, 7). `council` (v46.6, 6 boards; board 1 chosen) `maps-screen` (the Maps screen redesign, source only), `ties` (v48.0–v48.3, source only; Tidy and Notes aren't built, and Ask predates direct changes; canvas https://claude.ai/artifact/8DE5TPnCvPzhfwVuLh5ydX) and `ship-battle` (v46.22: the battle stages, Fleet and Loadout, source only; canvas https://claude.ai/artifact/DUZoUyCw6HEy6bF3UnKY1g) came after. The snapshots freeze moving parts (the next-game
 countdown). To change a design, change the canvas, then re-render.
 
 **`design/codex-entries/`** — 17 boards. The shared skeleton (`Main`), then one

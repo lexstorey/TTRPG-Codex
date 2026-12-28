@@ -479,14 +479,17 @@ const Ties = (() => {
       return `<button type="button" class="tie-felt-one is-${esc(FEEL_TONE[x.feel])}" onclick="${open}">${face(x.other, ref.type === 'npc' ? 46 : 58)}<span><b>${esc(shortName(x.other))}</b>${chip(x.feel, FEEL_TONE[x.feel])}</span></button>`;
     }).join('')}</div>${people.length > shown.length ? `<button type="button" class="tie-link" onclick="Ties.page('${esc(ref.type)}','${esc(ref.id)}')">See all ${people.length} ›</button>` : ''}</div>`;
   }
-  Components.tiesSection = function(ref) {
+  Components.tiesSection = function(ref, { keep = false } = {}) {
     ref = { type: String(ref?.type || ''), id: String(ref?.id || '') };
     if (!canSee(ref)) return '';
     const all = sorted(ref);
     const shown = all.length > SHOWN + 1 ? all.slice(0, SHOWN) : all;
     const add = `<button type="button" class="tie-add" onclick="Ties.add('${esc(ref.type)}','${esc(ref.id)}')">Add a tie</button>`;
     const more = all.length > shown.length ? `<button type="button" class="tie-btn" onclick="Ties.page('${esc(ref.type)}','${esc(ref.id)}')">See all ${all.length}</button>` : '';
-    return `<div class="tie-block" data-ties-for="${esc(keyOf(ref))}">${feltBlock(ref)}<h3 class="tie-h">Ties</h3>
+    // v48.3: from three people the same ties can be a picture (138): on a phone by choice, on a desktop always.
+    const pic = typeof TiesPicture === 'undefined' ? null : TiesPicture.section(ref, add, keep);
+    if (pic?.html) return `<div class="tie-block is-picture" data-ties-for="${esc(keyOf(ref))}">${pic.html}</div>`;
+    return `<div class="tie-block" data-ties-for="${esc(keyOf(ref))}">${feltBlock(ref)}${pic?.head || '<h3 class="tie-h">Ties</h3>'}
       ${shown.length ? `<div class="tie-rows">${shown.map(t => row(t, ref)).join('')}</div>` : ''}<div class="tie-acts">${add}${more}</div></div>`;
   };
   // Read-only, in the two editors: ties are changed on the sheet, so there is one way to do it.
@@ -498,8 +501,10 @@ const Ties = (() => {
   };
 
   // --- everyone they're tied to ------------------------------------------------------------------
+  // side: only one side of the picture (138), when it holds too many to open in place.
   let find = '';
-  function pageHtml(ref) {
+  function pageHtml(ref, side = '') {
+    if (side) return TiesPicture.sideList(ref, side, find);
     const all = sorted(ref);
     const want = find.toLowerCase();
     const hit = t => { const o = t[flip(sideOf(t, ref))]; return !want || `${nameOf(o)} ${words(t, flip(sideOf(t, ref))).map(w => w.word).join(' ')} ${str(t.line)}`.toLowerCase().includes(want); };
@@ -512,33 +517,34 @@ const Ties = (() => {
       <div data-tie-groups>${groups || `<p class="tie-sub">${want ? 'Nobody matches.' : 'No ties yet.'}</p>`}</div>
       <div class="tie-acts"><button type="button" class="tie-add" onclick="Ties.add('${esc(ref.type)}','${esc(ref.id)}')">Add a tie</button></div></div>`;
   }
-  function page(type, id) {
+  function page(type, id, side = '') {
     const ref = { type, id: String(id) };
     if (!canSee(ref)) return App.toast('That entry is not available.');
     find = '';
-    Modal.open(`${s(nameOf(ref))} ties`, pageHtml(ref));
+    Modal.open(side ? TiesPicture.sideName(side) : `${s(nameOf(ref))} ties`, pageHtml(ref, side));
   }
   function filter(v) {
     find = String(v || '');
     const box = document.querySelector('#modal [data-ties-page]');
     if (!box) return;
     const next = document.createElement('div');
-    next.innerHTML = pageHtml(refOf(box.dataset.tiesPage));
+    next.innerHTML = pageHtml(refOf(box.dataset.tiesPage), box.dataset.tiesSide);
     box.querySelector('[data-tie-groups]').replaceWith(next.querySelector('[data-tie-groups]'));
   }
   // Whatever is on screen follows the campaign: a save, Undo, or someone else's change.
   function refresh() {
     document.querySelectorAll('[data-ties-for]').forEach(el => {
-      const html = Components.tiesSection(refOf(el.dataset.tiesFor));
+      const html = Components.tiesSection(refOf(el.dataset.tiesFor), { keep: true });
       const next = document.createElement('div');
       next.innerHTML = html;
+      if (next.firstElementChild) el.className = next.firstElementChild.className;
       if (next.firstElementChild && next.firstElementChild.innerHTML !== el.innerHTML) el.innerHTML = next.firstElementChild.innerHTML;
       else if (!next.firstElementChild) el.replaceChildren();
     });
     document.querySelectorAll('#modal [data-ties-page]').forEach(el => {
       if (el.contains(document.activeElement) && document.activeElement.id === 'tieFind') return filter(find);
       const next = document.createElement('div');
-      next.innerHTML = pageHtml(refOf(el.dataset.tiesPage));
+      next.innerHTML = pageHtml(refOf(el.dataset.tiesPage), el.dataset.tiesSide);
       if (next.firstElementChild.innerHTML !== el.innerHTML) el.innerHTML = next.firstElementChild.innerHTML;
     });
   }
@@ -847,5 +853,6 @@ const Ties = (() => {
   }
 
   return { GROUPS, STARTERS, OLD, LEGACY, FEELINGS, list, rows, forRef, between, words, says, feelings, sentences, resolve, makeTag, plan, apply, propose, suggestionHtml, openWords, write, absorb, forget,
+    parts: { keyOf, refOf, sideOf, flip, chip, goneWord, inBlock, soft, canSee, canEdit, FEEL_TONE },   // for the picture (138)
     shortName, nameOf, isOpen, options, usedCustoms, facts, face, refresh, page, filter, edit, add, choose, show, back, toggle, openFeel, feel, line, secret, findTag, findWho, making, make, save, remove };
 })();

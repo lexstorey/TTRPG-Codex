@@ -185,11 +185,13 @@ const Modal = {
       uiState: restoreEntry?.uiState || null
     };
 
+    let moved = false;
     if (wasOpen && Modal._current && !Modal._restoring && !opts.replace) {
       Modal._snapshotCurrent();
       const same = Modal._current.title === next.title
         && Modal._current.body === next.body
         && Modal._current.footer === next.footer;
+      moved = Modal._current.title !== next.title;
       if (!same) {
         Modal._history.push(Modal._current);
         if (Modal._history.length > 20) Modal._history.shift();
@@ -215,6 +217,8 @@ const Modal = {
         <button class="x" type="button" aria-label="Close all dialogs" onclick="Modal.close()">✕</button>
       </div>
       <div data-modal-body>${next.body}</div>${next.footer}`;
+    // Another dialog starts at its top; it used to keep how far down the last one was.
+    if (moved) modal.scrollTop = 0;
 
     if (typeof CodexEditor !== 'undefined') CodexEditor.mount(modal, next.opts.editor);
 
