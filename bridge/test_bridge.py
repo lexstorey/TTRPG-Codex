@@ -523,7 +523,9 @@ def log_checks(cb, bridge, port, home):
     _, body, _ = call(port, "GET", "/health")
     check("on, it is told that too", body["log"] is True, body)
 
-    log.folder = lambda: Path("/proc/nowhere")
+    blocked = Path(tempfile.mkdtemp(prefix="codex-full-"), "a-file")   # a folder can't be made inside a file, on any system
+    blocked.write_text("")
+    log.folder = lambda: blocked / "questions"
     code, _, _ = call(port, "POST", "/ask", {**ask, "ref": "ask-full-8"})
     time.sleep(0.1)
     check("a disk that can't be written to never stops an answer", code == 200 and "couldn't be written" in log.trouble, (code, log.trouble))
