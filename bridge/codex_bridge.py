@@ -708,6 +708,10 @@ def make_handler(bridge: Bridge):
             except ValueError:
                 length = -1
             if length <= 0 or length > (MAX_BODY if route == "/ask" else MAX_NOTE):
+                # Read and dropped first: hanging up on someone still sending loses them the reply (Windows).
+                left = min(max(length, 0), 4 * MAX_BODY)
+                while left > 0 and (got := self.rfile.read(min(left, 65536))):
+                    left -= len(got)
                 return self.send_json(413, {"error": "the request is empty or too large"})
             try:
                 body = json.loads(self.rfile.read(length).decode("utf-8"))
