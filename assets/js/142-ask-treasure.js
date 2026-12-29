@@ -272,6 +272,21 @@ const AskTreasure = (() => {
     if (n === Utils.n(p.hp)) return fail(`${p.name} is already at ${num(n)}.`);
     return [[{ k: 'hp', id: String(p.id), set: n }]];
   }
+  // v48.21: any order. "Damage the hull 20" was missed for want of a "by". One part, one number, one
+  // word for damage or repair, and nothing else but the small words: that can only mean one thing.
+  const LITTLE = new Set("the our ship ships ship's its a an by for of on in to from off another about around roughly more extra some up please can could you just now has have had been was were got gets take takes took taken they it point points hp".split(' '));
+  function loose(c) {
+    const all = c.toLowerCase().replace(/⟦s⟧/g, 'ship').replace(/\b(?:hit|hull) points?\b/g, 'points').replace(/(^|\s)[-−]\s?(?=\d)/g, '$1minus ').match(/[\d,]*\d|[\p{L}']+|[^\s\p{L}\d]/gu) || [];
+    const is = re => all.filter(w => re.test(w)), n = is(/\d/), part = is(/^(?:hull|helm|wheel|rudder|sails?|rigging|masts?|weapons|guns)$/);
+    const mend = is(/^(?:repair|fix|patch|mend|heal|restore)(?:s|es|ed|d|ing)?$/), harm = is(/^(?:damage[ds]?|hurts?|hits?|struck|strikes?|shot|lose|loses|lost|suffer(?:s|ed)?|minus|down)$/), took = is(/^(?:take|takes|took|taken)$/);
+    if (n.length !== 1 || part.length !== 1 || !(mend.length || harm.length || took.length)) return null;
+    // "to 20" is a number to end at; "2 sails" is two of them.
+    const at = all.indexOf(n[0]);
+    if (/^(?:to|at|is)$/.test(all[at - 1] || '') || (all[at + 1] === part[0] && !/^(?:hull|helm|rudder)$/.test(part[0]))) return null;
+    const known = w => LITTLE.has(w) || n.includes(w) || part.includes(w) || mend.includes(w) || harm.includes(w) || (w === 'we' && (mend.length || took.length || harm.some(x => /^(?:lose|lost|suffer)/.test(x))));
+    if (!all.every(known)) return null;
+    return mend.length ? repair(part[0], value(n[0]), false) : struck(part[0], value(n[0]));
+  }
   const names = who => (who.players || []).length;
   // +n or −n of a coin for a holder; one op a person.
   function coin(who, t, sign, soft) {
@@ -425,8 +440,11 @@ const AskTreasure = (() => {
         && (/\bour\b/i.test(c) || !/^(?:we|they|he|she|it|⟦x\d+⟧) (?:have |has |just )*(?:do|did|deal|dealt|add)\b/i.test(c))) return struck(m[3], amount(m[1], m[2]));
       // "We lost 2 sails" is two sails gone, not two points.
       if ((m = c.match(R.hurtOf)) && (m[4] || /^(?:hull|helm|rudder)$/i.test(m[3]))) return struck(m[3], amount(m[1], m[2]));
-      if ((m = c.match(R.stands))) return stands(m[1], amount(m[2], m[3]));
+      // "Hull damage is 20" isn't a hull at 20.
+      if (!/\bdamage\b/i.test(c) && (m = c.match(R.stands))) return stands(m[1], amount(m[2], m[3]));
       if ((m = c.match(R.mend)) && !(m[1] && whoIs(m[1], ctx)?.out)) return repair(m[2], m[3] ? amount(m[3], m[4]) : null, false);
+      const free = loose(c);
+      if (free) return free;
     }
     if ((m = c.match(R.has))) return setTo(whoIs(m[1], ctx), unitOf(m[4]), amount(m[2], m[3]));
     if ((m = c.match(R.split))) {

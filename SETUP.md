@@ -1,3 +1,13 @@
+# v48.21 — ship damage, however you word it
+
+- **Any order.** "Damage the hull 20" wasn't read because there was no "by" in it. A part of the ship, a number and a word for damage or
+  repair is now enough: "20 off the hull", "Hull lost 20", "Damage sails 30", "Repair the hull 20".
+- **"Hull damage is 20"** no longer offers to set the hull to 20.
+
+**To do:** refresh Codex+. The bridge is unchanged (2.8.5).
+
+**Gate:** `tools/v4820-check.py`.
+
 # v48.20 — damage to the ship, and a tidier Treasure
 
 - **Damage.** "Hull hurt 20", "The sails took 30 damage" or "The hull is at 200" gives a card first, then one tap and Undo. "The ship took 20

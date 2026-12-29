@@ -32,11 +32,17 @@ DOWN = [(q, ["Hull 223 → 203"], "") for q in ("Hull hurt 20", "The hull took 2
     ("The ship took 20 damage", ["Hull 223 → 203"], "Taken off the hull. If another part was hit, name it, like “The sails took 20 damage”."),
     ("The hull is at 200", ["Hull 223 → 200"], ""), ("Set the sails to 60", ["Sails 100 → 60"], ""), ("The hull is down to 150", ["Hull 223 → 150"], ""), ("Hull is now 250", ["Hull 223 → 250"], ""), ("Hull at 200 hp", ["Hull 223 → 200"], ""),
 ]
+# v48.21: the same words in any order.
+DOWN += [(q, ["Hull 223 → 203"], "") for q in ("Damage the hull 20", "damage hull 20", "Hit the hull 20", "Hull damage 20", "20 hull damage", "Hurt the hull 20", "Hull 20 damage", "Hull lost 20", "Hull takes 20", "We lost 20 hull points",
+                                              "20 off the hull", "minus 20 hull", "Damage our ship's hull 20 points", "Please damage the hull twenty", "Hull took a 20 hit")] + [
+    ("Damage sails 30", ["Sails 100 → 70"], ""), ("Repair the hull 20", ["Hull 223 → 243; Lumber 150 → 130"], ""), ("Repair 20 damage to the hull", ["Hull 223 → 243; Lumber 150 → 130"], ""),
+    ("Hull repaired 20", ["Hull 223 → 243; Lumber 150 → 130"], ""), ("Fix 20 hull", ["Hull 223 → 243; Lumber 150 → 130"], ""),
+]
 DOWN_WHY = [("The hull is at 400", "Hull has 300 at most."), ("Set the helm to 50", "Helm is already at 50.")]
 DOWN_NOT = ["We lost 2 sails", "We did 20 damage to the hull", "The Sea Bride's hull took 20 damage", "If the hull takes 20 damage we sink", "How much damage did the hull take?", "We should set the hull to 200",
-            "Mira was hurt", "The crew took 20 damage", "The ship is at Saltmere", "What is the hull at?", "Take 20 from the ship"]
+            "Mira was hurt", "The crew took 20 damage", "The ship is at Saltmere", "What is the hull at?", "We took 2 weapons", "We hit the hull for 20", "We damaged the hull 20", "Hit the enemy hull 20", "Damage the hull to 20", "Hull damage is 20", "Sails cost 20", "They took 20 sails", "Mira hit the hull 20 times", "Take 20 from the ship"]
 READ = "q => { const r = AskTreasure.read(q, AskBox._marks(q)); return r && { say: r.changes.map(c => c.after), note: r.changes.map(c => c.note).join(''), why: r.why, whole: r.whole }; }"
-SEED = "() => { const hp = (id, n) => { state.shipSystems.find(p => p.id === id).hp = n; }; hp('hull', 223); hp('helm', 50); hp('sails', 100); hp('weapons', 50); Store.saveLocal(); Render.all(); UndoHistory.baseline = UndoHistory.snapshot(); }"
+SEED = "() => { const hp = (id, n) => { state.shipSystems.find(p => p.id === id).hp = n; }; hp('hull', 223); hp('helm', 50); hp('sails', 100); hp('weapons', 50); Utils.getResource('lumber').qty = 150; Store.saveLocal(); Render.all(); UndoHistory.baseline = UndoHistory.snapshot(); }"
 HP = "() => state.shipSystems.find(p => p.id === 'hull').hp"
 GO = "() => [...document.querySelectorAll('#askSheet .ak-change button')].find(x => /Make the change/.test(x.textContent)).click()"
 CANT = "say it like “The hull took 20 damage” or “We used 20 lumber on the hull”."
