@@ -768,7 +768,8 @@ const AskBox = (() => {
       const field = String(p?.field || ''), at = FIELD_ALIAS[field.toLowerCase()];
       return PendingChanges.whyNot({ ...p, field: /^(relation|feels):/i.test(field) ? field : at, value: at === 'location' ? typedPlace(p.value, q) || p.value : p.value });
     }).find(Boolean);
-    return tie ? '' : why || (told ? CANT : null);
+    // v48.17: "I don't know" is no answer to "Give us 1000 gold".
+    return tie ? '' : why || (told || UNKNOWN.test(String(text || '')) ? CANT : null);
   }
   function changeCard(x, i) {
     const adds = x.state === 'new' ? PendingChanges.adding(x.c) : '';

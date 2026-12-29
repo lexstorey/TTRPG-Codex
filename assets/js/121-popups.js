@@ -271,9 +271,14 @@ const Popups = (() => {
       const hadController = !!navigator.serviceWorker.controller;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (!hadController || Store._campaignDeleted) return;
+        tellNewer();
+      });
+      // Never over a form somebody has open: it waits until that is closed.
+      const tellNewer = () => {
+        if (document.getElementById('modalBackdrop')?.classList.contains('active')) return void setTimeout(tellNewer, 3000);
         notice('update', 'A newer Codex+ is ready', 'Reload to get it. Anything you haven&rsquo;t saved stays in its form.',
           '<button type="button" class="pp-btn" onclick="Modal.close()">Later</button><button type="button" class="pp-btn is-primary" onclick="location.reload()">Reload</button>');
-      });
+      };
     }
   } catch (e) { /* no service worker here */ }
 

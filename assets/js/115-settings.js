@@ -254,6 +254,10 @@ const SettingsPages = (() => {
         isDM() ? `<button type="button" class="st-row st-row-danger" onclick="Forms.importBackup()">${icon('undo-2')}<span class="st-row-text"><span class="st-row-title">Restore this campaign from a backup</span><span class="st-row-sub">DM only · replaces ${esc(Campaign.displayName())} for everyone</span></span>${chev}</button>` : ''
       ].join(''))}
       <p class="st-note st-note-box">A backup holds every picture inside it, so it can be large (90 MB is normal). The campaign itself is small.</p>
+      ${typeof CodexExport !== 'undefined' ? section('The Codex as text', [
+        row('scroll-text', 'Download the Codex', 'Every entry in one small file, to read or give to Claude. Nothing marked secret', "CodexExport.download('all')"),
+        row('file-text', 'Download the names', 'Only names, for spelling a session transcript', "CodexExport.download('names')")
+      ].join('')) : ''}
       ${isDev() ? `<div class="st-label">Dev mode</div><div class="st-actions">${typeof Forms.imageRescue === 'function' ? '<button type="button" class="st-btn" onclick="Forms.imageRescue()">Photos in the save</button>' : ''}${ready ? '<button type="button" class="st-btn" onclick="Store.pushCloud()">Push this device’s copy</button>' : ''}</div>` : ''}`;
   }
   function setAutoPull(on) {
