@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v48.21**.
+Current version: **web-v48.22**.
 
 > **The live site is https://codex-plus.pages.dev** (Cloudflare Pages, deployed from
 > `main`). The old `the-shackles-campaign.pages.dev` no longer exists; nothing should
@@ -2115,6 +2115,11 @@ bare text with "…"; 48 makes a `.lrow-sub` with no child spans a block. 143 he
 otherwise only words in `LITTLE` is read whatever the order ("Damage the hull 20", "20 off the hull", "Hull repaired 20"). Any other word leaves it alone, which is
 what keeps names, "enemy" and "times" out: **don't add a word to `LITTLE` that could say whose hull it is.** "we" counts only with a word that can't mean we did it to someone else.
 "Hull damage is 20" is no longer a hull at 20. New sentences go in v4820's `DOWN` and `DOWN_NOT`. `tools/v4820-check.py hurt`.
+**v48.22 — whose gold it is** (142, 134, 76; Alex said yes to the switch on 2026-12-29). A card that only gives players money has a switch, off to start with: "Take it from the
+ship's gold" and what that leaves. `c.fund` (`fundOf`) is set when every op is a player's coin going up; on, `AskTreasure.pick(c)` puts the op "from the ship" makes first (`fund: true`), so the log, Undo and
+`Beyond`'s "from the ship" need nothing else. Never on when the words say whose money it was: `ops.theirs` (`THEIRS`: found, won, from, by, somebody boxed who isn't ours; or `hand()` from an outsider).
+Not whole gold, or more than there is: the row says why and has no switch; an empty pot has no row. If the gold goes while the card waits, Make the change does nothing until the switch is off (`lacking`). While it waits
+the switch row says what happens to the shared gold; once made, the card does. `pickFund` changes the row in place, never `paint()`: it keeps the focus and nothing moves. `tools/v4822-check.py [offer|made|look]`.
 **Bridge 2.8.4:** an update starts the new copy by itself. A PyInstaller one-file exe leaves its unpacked folder in the environment
 (`_PYI_*`), and another copy of the same exe that inherits it uses that folder, which was deleted by then: "Failed to load Python
 DLL" after every update. `installer_env()` (`bridge_update.py`) and the installer's `InitializeSetup` both set

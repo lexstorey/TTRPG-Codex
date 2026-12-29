@@ -774,11 +774,25 @@ const AskBox = (() => {
   }
   // v48.18: gold, stores and items, read by 142 rather than the model.
   function treasureCard(x, i) {
-    const made = (x.state === 'done' && x.c.made) || [];
+    const made = (x.state === 'done' && x.c.made) || [], waiting = x.state === 'new' || x.state === 'busy';
     const foot = x.state === 'done' ? `<p class="ak-sent" role="status">${icon('check', 16)}Changed, like any edit, with Undo.</p>${made.length ? `<div class="ak-change-acts">${made.slice(0, 3).map(m => `<button type="button" class="ak-quiet ak-open" onclick="AskBox.openEntry(${arg(m.type)}, ${arg(m.id)})">Open ${esc(m.name)}</button>`).join('')}</div>` : ''}`
       : x.state === 'gone' ? `<p class="ak-sent is-gone" role="status">That can’t be changed any more. Someone may have changed it already.</p>`
       : `<div class="ak-change-acts"><button type="button" class="ak-send" onclick="AskBox.sendChange(${i})">Make the change</button><button type="button" class="ak-quiet" onclick="AskBox.leaveChange(${i})">Leave it</button></div>`;
-    return `<section class="ak-change" aria-label="Suggested change"><h3 class="ak-label">Suggested change</h3>${AskTreasure.card(x.c)}${foot}</section>`;
+    return `<section class="ak-change" aria-label="Suggested change"><h3 class="ak-label">Suggested change</h3>${AskTreasure.card(x.c, waiting)}${waiting && x.c.fund ? fundHtml(x, i) : ''}${foot}</section>`;
+  }
+  // v48.22: whose gold it is, when nobody said. The row is redrawn in place, so it slides and keeps focus.
+  function fundHtml(x, i) {
+    const f = AskTreasure.fundRow(x.c);
+    if (!f) return '';
+    return `<button type="button" class="ak-fund" id="akFund${i}" role="switch" aria-checked="${f.on}" aria-describedby="akFundSub${i}" aria-label="${esc(f.label)}"${f.off ? ' disabled' : ''} onclick="AskBox.pickFund(${i})"><span class="ak-fund-text"><span>${esc(f.label)}</span><small id="akFundSub${i}">${esc(f.sub)}</small></span><span class="ak-fund-track" aria-hidden="true"></span></button>`;
+  }
+  function pickFund(i) {
+    const x = answer && answer.changes && answer.changes[i], el = document.getElementById(`akFund${i}`);
+    if (!x || x.state !== 'new' || !el) return;
+    const f = AskTreasure.pick(x.c);
+    if (!f || f.off) return paint();
+    el.setAttribute('aria-checked', String(f.on));
+    el.querySelector('small').textContent = f.sub;
   }
   function changeCard(x, i) {
     if (x.c.mode === 'treasure') return treasureCard(x, i);
@@ -1071,9 +1085,10 @@ const AskBox = (() => {
     const x = answer && answer.changes && answer.changes[i];
     if (!x || x.state !== 'new' || typeof PendingChanges === 'undefined') return;
     if (x.c.mode === 'treasure') {
+      if (AskTreasure.lacking(x.c)) return paint();   // the switch says what's left, and can be turned off
       x.state = 'busy';
       x.state = (await AskTreasure.apply(x.c, AskContext.scrub(answer.question))) ? 'done' : 'gone';
-      if (answer && answer.logId && typeof AskLog !== 'undefined') AskLog.action(answer.logId, i, { state: x.state });
+      if (answer && answer.logId && typeof AskLog !== 'undefined') AskLog.action(answer.logId, i, { state: x.state, ...(x.c.fund ? { made: x.c.after } : {}) });
       return paint();
     }
     const req = { request: AskContext.scrub(x.why || answer.question), changes: [{ adds: x.c.adds, type: x.c.type, id: x.c.id, field: x.c.field, value: x.c.after, target: x.c.target, fields: x.c.fields, tie: x.c.tie }] };
@@ -1200,7 +1215,7 @@ const AskBox = (() => {
   window.addEventListener('resize', () => { if (open) document.body.classList.toggle('ask-open', true); });
   setTimeout(paintButtons, 0);
 
-  return { named, answerHtml, fresh: () => { index = null; }, toggle, show, close, ask, stop, again, sendChange, leaveChange, openTie: openTheirTie, edit, blurQ, paste, pick, choose, leave, key, find, search, findKey, link, unlink, tryAsk, openEntry, recheck, unlock, shareIt,
+  return { named, answerHtml, fresh: () => { index = null; }, toggle, show, close, ask, stop, again, sendChange, leaveChange, pickFund, openTie: openTheirTie, edit, blurQ, paste, pick, choose, leave, key, find, search, findKey, link, unlink, tryAsk, openEntry, recheck, unlock, shareIt,
     isOpen: () => open, view: () => sheet().dataset.view || '', _targets: targets,
     _marks: q => { index = null; return spot(q, true).map(sp => ({ start: sp.start, end: sp.end, ref: spanRef(sp), typed: sp.typed })); },
     _spot: (text, done = true) => { index = null; return spot(text, done).map(sp => ({ typed: sp.typed, exact: sp.exact, entry: spanRef(sp).name, others: sp.cands.length - 1 })); } };

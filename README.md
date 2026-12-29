@@ -4,18 +4,17 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v48.21**
+**Current version: web-v48.22**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v48.22 — Whose gold it is.** "Give Wren 50 gold" has a switch to take it from the ship's gold, and shows what that leaves.
 - **v48.21 — Ship damage in any order.** "Damage the hull 20", "20 off the hull" and "Hull repaired 20" are all read.
 - **v48.20 — Ship damage in the Ask box.** "Hull hurt 20" gives a card to approve, and an answer can't claim a change that wasn't made.
   Treasure's table names everybody, and long lines end in "…".
-- **v48.19 — Repairs and D&D Beyond.** "We used 40 lumber on the hull" repairs the hull too. Money given to a player waits in teal at the
-  top of their treasure until they've put it in D&D Beyond and removed it. Platinum, electrum, silver and copper are turned into gold, and sums are worked out in the app.
 
 ## Deploying (the zip for Cloudflare)
 
