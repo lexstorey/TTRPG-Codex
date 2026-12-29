@@ -1457,6 +1457,9 @@ const UndoHistory = {
     const norm = s => Store.mergeDefaults(Utils.clone(s));
     this.restore(entry.after ? Store.mergeStates(norm(entry.after), norm(entry.snapshot), norm(now)) : entry.snapshot);
     state.meta = { ...state.meta, ...(now.meta || {}) };
+    // v48.23: the log only grows. Each copy is taken before its own line is written, so
+    // the merge read the line of the change before this one as taken back too.
+    state.log = now.log || [];
     // The baseline is now this restored state (so a later change records correctly).
     this.baseline = this.snapshot();
     Store.log(`Undid: ${entry.label}`, { restoredTo: `Day ${state.campaign.currentDay}` });

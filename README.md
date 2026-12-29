@@ -4,17 +4,16 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v48.22**
+**Current version: web-v48.23**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v48.23 — What was given away stays gone.** An item sold, given or returned is no longer offered back as missing, or doubled.
 - **v48.22 — Whose gold it is.** "Give Wren 50 gold" has a switch to take it from the ship's gold, and shows what that leaves.
 - **v48.21 — Ship damage in any order.** "Damage the hull 20", "20 off the hull" and "Hull repaired 20" are all read.
-- **v48.20 — Ship damage in the Ask box.** "Hull hurt 20" gives a card to approve, and an answer can't claim a change that wasn't made.
-  Treasure's table names everybody, and long lines end in "…".
 
 ## Deploying (the zip for Cloudflare)
 
