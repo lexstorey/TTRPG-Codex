@@ -1,3 +1,15 @@
+# v48.22 — take it from the ship's gold
+
+- **A switch on cards that give a player money.** "Give Wren 50 gold" now has "Take it from the ship's gold" under it, with what that
+  leaves. It starts off, so nothing changes unless you turn it on. One Undo puts both back.
+- **Several people** ("Give each player 50 gold") shows the total as well.
+- **It isn't there** when you've said where the money came from: "Wren found 50 gold", "Mira gave Wren 50 gold", "… from the ship".
+- If the ship hasn't enough, or it doesn't come to whole gold, the card says so instead.
+
+**To do:** refresh Codex+. The bridge is unchanged (2.8.5).
+
+**Gate:** `tools/v4822-check.py`.
+
 # v48.21 — ship damage, however you word it
 
 - **Any order.** "Damage the hull 20" wasn't read because there was no "by" in it. A part of the ship, a number and a word for damage or

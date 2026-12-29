@@ -344,7 +344,7 @@ const AskTreasure = (() => {
   function hand(list, from, to, ctx, sure = true) {
     if (!to || to.why || (from && from.why)) return to && to.why ? to : from && from.why ? from : null;
     if (to.out && (!from || from.out)) return null;
-    return each(list, t => {
+    const got = each(list, t => {
       if (t.coin) {
         const plus = to.out ? { ops: [] } : coin(to, t, 1);
         const all = names(to) > 1 ? times(t, names(to)) : t;
@@ -361,6 +361,9 @@ const AskTreasure = (() => {
       if (got.hit && targets.length > 1 && t.qty * targets.length > qtyOf(got.hit.r)) return short(got.hit.r, t.qty * targets.length);
       return join(targets.map(p => (got.hit ? move(got.hit, t.qty, p) : make(t, p, sure, ctx))));
     });
+    // "Mira gave Wren 50 gold": somebody else's money, so the ship isn't offered (v48.22).
+    if (Array.isArray(got) && from && from.out && from !== out) got.forEach(ops => { ops.theirs = true; });
+    return got;
   }
   const out = { out: 'someone' };
 
@@ -527,13 +530,27 @@ const AskTreasure = (() => {
     }
     return null;
   }
+  // v48.22: "Give Wren 50 gold" doesn't say whose gold it is, so its card can take it from the shared
+  // money. Words that do say (found, won, from Mira) leave the switch off the card altogether.
+  const THEIRS = /⟦x|\b(?:from|by|f(?:ou|i)nds?|earn(?:s|ed)?|w[io]ns?|loot(?:s|ed)?|ma[dk]es?|steals?|stole|collect(?:s|ed)?|recover(?:s|ed)?|picks?(?:ed)? up|pocketed)\b/i;
+  function told(s, ctx, who0) {
+    const got = clause(s, ctx, who0);
+    if (Array.isArray(got) && THEIRS.test(s)) got.forEach(ops => { ops.theirs = true; });
+    return got;
+  }
+  // { n: whole gold it comes to, odd: what that is when it isn't whole, many } or null.
+  function fundOf(ops) {
+    if (ops.theirs || !ops.length || purse(party, 'gold').why || !ops.every(op => op.k === 'coin' && op.purse.player && op.delta > 0)) return null;
+    const m = mix(ops.map(op => [op.purse.unit, op.delta])), cp = inCopper(m);
+    return { n: Math.floor(cp / 100), odd: cp % 100 ? spell(mix([['copper', cp]])) : '', many: ops.length > 1 && new Set(ops.map(op => op.purse.player)).size > 1 };
+  }
   // "We found 200 gold and spent 50 on ale": clauses, when the whole isn't one.
   function sentence(s, ctx, who0, depth = 0) {
-    const got = clause(s, ctx, who0);
+    const got = told(s, ctx, who0);
     if (got || depth > 4) return got;
     const re2 = /,? (?:and|then|but) |, /gi;
     for (let m; (m = re2.exec(s));) {
-      const left = clause(s.slice(0, m.index), ctx, who0);
+      const left = told(s.slice(0, m.index), ctx, who0);
       if (!left) continue;
       const by = s.match(new RegExp(`^${WHO}(?= )`, 'iu'));
       const right = sentence(s.slice(m.index + m[0].length), ctx, by ? whoIs(by[0], ctx) || who0 : who0, depth + 1);
@@ -578,7 +595,7 @@ const AskTreasure = (() => {
       const got = sentence(s, ctx, null);
       if (!got) { whole = false; return; }
       if (got.why) { why.push(got.why); return; }
-      got.forEach(ops => { if (ops.length) changes.push({ mode: 'treasure', type: 'treasure', id: '', field: 'treasure', ops, note: ops.note || '' }); });
+      got.forEach(ops => { if (ops.length) changes.push({ mode: 'treasure', type: 'treasure', id: '', field: 'treasure', ops, note: ops.note || '', fund: fundOf(ops) }); });
     });
     if (!changes.length && !why.length) return null;
     changes.forEach(c => { c.after = say(c); c.before = ''; });
@@ -608,10 +625,30 @@ const AskTreasure = (() => {
         : op.k === 'drop' ? `${v.what} ${op.how.charAt(0).toLowerCase()}${op.how.slice(1)}` : `${op.k === 'move' && op.qty > 1 ? `${num(op.qty)} × ` : ''}${v.what} ${v.old} → ${v.now}`;
     }).filter(Boolean).join('; ');
   }
+  // The switch (v48.22). On, the change is the one "from the ship" makes: the same op, put first.
+  const picked = c => c.ops.find(op => op.fund);
+  const lacking = c => { const op = picked(c); return !!op && purseHas(op.purse) < -op.delta; };
+  function fundRow(c) {
+    const f = c.fund, has = purseHas(party), on = !!picked(c), low = has < f.n;
+    if (has <= 0 && !on) return null;   // an empty pot isn't worth a line
+    const sub = f.odd ? `It’s kept in whole gold, and this is ${f.odd}.`
+      : low ? (f.many ? `This is ${num(f.n)} gold in all, and it only has ${num(has)}.` : has > 0 ? `It only has ${num(has)} gold.` : 'It has none left.')
+      : f.many ? `${num(f.n)} gold in all. Leaves ${num(has - f.n)}.` : `Leaves ${num(has - f.n)} gold.`;
+    const off = !on && (low || !!f.odd), pot = `the ${partyLabel() === 'Ship gold' ? 'ship' : 'party'}’s gold`;
+    return { on, off, label: off ? `This can’t come from ${pot}` : `Take it from ${pot}`, sub };
+  }
+  function pick(c) {
+    if (!c.fund || c.done) return null;
+    if (picked(c)) c.ops = c.ops.filter(op => !op.fund);
+    else if (fundRow(c) && !fundRow(c).off) c.ops = [{ k: 'coin', purse: party, delta: -c.fund.n, fund: true }, ...c.ops];
+    c.after = say(c);
+    return fundRow(c);
+  }
   // The card's body is kept as it was when the change is made, so it still says what it did.
-  function card(c) {
+  // While it waits, the switch says what happens to the shared gold; once made, the card does.
+  function card(c, waiting) {
     if (c.done && c.html) return c.html;
-    c.html = c.ops.map(op => {
+    c.html = c.ops.filter(op => !(waiting && op.fund)).map(op => {
       const v = view(op);
       if (!v) return '';
       return `<div class="ak-treasure"><b class="ak-change-what">${esc(v.what)}</b>${v.facts
@@ -714,5 +751,5 @@ const AskTreasure = (() => {
     const p = App.displayName(everyone()[0] || '').split(' ')[0];
     return `The Ask box couldn’t turn that into a change. For money and items, say it like “We found 200 gold”${p ? `, “Give ${p} 50 gold” or “Give ${p} a potion of healing”` : ' or “We found a potion of healing”'}.`;
   }
-  return { read, card, say, apply, facts, hint, _digits: digits, _kind: kindOf, _single: single };
+  return { read, card, say, apply, facts, hint, fundRow, pick, lacking, _digits: digits, _kind: kindOf, _single: single };
 })();
