@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v48.20**.
+Current version: **web-v48.21**.
 
 > **The live site is https://codex-plus.pages.dev** (Cloudflare Pages, deployed from
 > `main`). The old `the-shackles-campaign.pages.dev` no longer exists; nothing should
@@ -2111,6 +2111,10 @@ hull, with a note) and `stands()` ("The hull is at 200"); "We did 20 damage to t
 done with nothing changed: `AskWords.echoes(text, q, sent)` is a statement's own number said back when nothing sent has it, and 134's `instead()` leaves such an answer out. A question about the ship's
 parts gets their hit points on the today entry. `playerItems[].owner` is a player's **name**: `mergeDefaults` turns a roster id into one (the test campaign's fixture had ids). **Trap:** a flex box can't end its own
 bare text with "…"; 48 makes a `.lrow-sub` with no child spans a block. 143 heads two or more people's rows once. `tools/v4820-check.py [hurt|main]`.
+**v48.21 — damage and repairs in any order** (142). `loose(c)` runs after the `R` patterns: one ship part, one number, one word for damage or repair and
+otherwise only words in `LITTLE` is read whatever the order ("Damage the hull 20", "20 off the hull", "Hull repaired 20"). Any other word leaves it alone, which is
+what keeps names, "enemy" and "times" out: **don't add a word to `LITTLE` that could say whose hull it is.** "we" counts only with a word that can't mean we did it to someone else.
+"Hull damage is 20" is no longer a hull at 20. New sentences go in v4820's `DOWN` and `DOWN_NOT`. `tools/v4820-check.py hurt`.
 **Bridge 2.8.4:** an update starts the new copy by itself. A PyInstaller one-file exe leaves its unpacked folder in the environment
 (`_PYI_*`), and another copy of the same exe that inherits it uses that folder, which was deleted by then: "Failed to load Python
 DLL" after every update. `installer_env()` (`bridge_update.py`) and the installer's `InitializeSetup` both set
