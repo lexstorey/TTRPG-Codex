@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v48.18**.
+Current version: **web-v48.19**.
 
 > **The live site is https://codex-plus.pages.dev** (Cloudflare Pages, deployed from
 > `main`). The old `the-shackles-campaign.pages.dev` no longer exists; nothing should
@@ -2096,6 +2096,16 @@ to what is there now. It must match a whole clause or say nothing: "Mira offered
 `kindOf` knows the word, unless it goes to a player or the loot by name. **An item match goes through `rows()`, which leaves out what this person can't see;** a new row never
 joins a secret one. `facts(q)` puts the sums or the loot on the today entry when a question is about them. Add to Codex has Gold (Ship on). **To add a way of saying it, add a line to the check's `SAID` or `NOT`.**
 `tools/v4818-check.py [said|made|secrets|asked|look]`.
+**v48.19 — lumber mends the ship, and a D&D Beyond reminder** (142, `143-dnd-beyond.js`, 51, 29). "We used 40 lumber on the hull" is an `hp` op
+and a `coin` op, one lumber a hit point as on Ship › Helm (`repair()`, `PART`); no more lumber goes than the part needs, "repairs" is whichever part is damaged
+(it asks when two are), and with nothing to mend only the lumber changes. `Beyond` (143): `state.beyond` (`{id, to: roster id, unit, n, from, at, by}`) gets a row for every
+coin 142 moves to or from a player (`handed`), in the same commit; a count set outright ("Wren has 50 gold") writes none, because it was read off the sheet. Drawn as one teal
+row a person, above the items on Treasure (your own, or whoever's list is open; the DM sees all) and, for your own, on Codex › All. Remove is that player's or the DM's, takes only the
+ids it was showing, and leaves `playerCoins` alone: that is the end-of-session count. **Another way of giving a player money must call `Beyond.note` before its commit.**
+The today entry gains "All of it together" (the model added four numbers up wrong) and what plunder sells for (`Components.plunderRates`). **Coins:** `COPPER` holds the rates (1 platinum = 10 gold; 2 electrum,
+10 silver or 100 copper = 1 gold; Alex's picture says 500 copper, which contradicts its own top row). Several coins in a sentence are one sum (`cashOf`, `mixOf`): the shared money takes whole gold and
+the card's note says what is left over; a player's takes gold and silver. A spend that isn't whole gold is refused, not rounded. A bare conversion ("How much is 30 platinum in gold?") is `convert()`,
+answered without the PC. `tools/v4819-check.py [mend|coins|beyond|sync|asked|look]`.
 **Bridge 2.8.4:** an update starts the new copy by itself. A PyInstaller one-file exe leaves its unpacked folder in the environment
 (`_PYI_*`), and another copy of the same exe that inherits it uses that folder, which was deleted by then: "Failed to load Python
 DLL" after every update. `installer_env()` (`bridge_update.py`) and the installer's `InitializeSetup` both set

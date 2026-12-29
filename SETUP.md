@@ -1,3 +1,18 @@
+# v48.19 — repairs, and a reminder for D&D Beyond
+
+- **Lumber repairs the ship.** "We used 40 lumber on the hull" takes 40 lumber and puts 40 on the hull, one for one as on Ship › Helm.
+  "Repair the hull" uses what it needs. It never spends more than the part is missing.
+- **Money for a player waits for their D&D Beyond.** Give somebody gold or silver from the Ask box and a teal row sits at the top of their
+  treasure: "Add 50 gold to D&D Beyond". They tap Remove once it's in. Their own also shows on Codex › All; the DM sees everyone's on
+  Treasure. Several add up into one row, and money they give or spend is taken off it. The end-of-session coin count isn't touched by Remove.
+- **Other coins become gold.** "We found 12 platinum, 40 silver and 350 copper" goes in as 127 gold, and the card says 5 silver is left
+  over. A player's silver stays silver. "How much is 30 platinum in gold?" is answered at once.
+- **Right sums.** "How much gold do we have?" is added up by Codex+, and "How much is a plunder worth?" gets the real sale prices.
+
+**To do:** refresh Codex+. The bridge is unchanged (2.8.5).
+
+**Gate:** `tools/v4819-check.py`.
+
 # v48.18 — gold and items in the Ask box
 
 The Ask box now takes money and items, and does the sums itself, so there is no wait and no PC needed for these:

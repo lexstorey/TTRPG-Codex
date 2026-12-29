@@ -81,12 +81,13 @@
 
   // The three settlement rows, inline. This is the same arithmetic the old
   // collapsed "Plunder Sale Value" board used.
+  // `each` gold a plunder sells for, `cut` of it the crew's. 142 reads it too (v48.19).
+  const settle = [
+    { name: 'Village', each: 300, cut: 100 },
+    { name: 'Town', each: 600, cut: 200 },
+    { name: 'City', each: 900, cut: 300 }
+  ];
   function plunderSaleTable(plunder) {
-    const settle = [
-      { name: 'Village', each: 300, cut: 100 },
-      { name: 'Town', each: 600, cut: 200 },
-      { name: 'City', each: 900, cut: 300 }
-    ];
     if (plunder <= 0) {
       return `<div class="empty empty-compact empty-centered">Nothing to sell.${plunder < 0 ? ' Plunder is showing a deficit.' : ''}</div>
         <div class="rule-note compact-rule">1 plunder = 1,000 gp of goods. Sell 1 per day in a settlement; a Charisma DC 15 adds +100 gp.</div>`;
@@ -103,6 +104,7 @@
   // v42.62: Treasure (90-treasure.js) reuses both.
   Components.coinCard = coinCard;
   Components.plunderSaleTable = plunderSaleTable;
+  Components.plunderRates = () => settle;
 
   Components.coinPane = function() {
     const shipOn = App.featureEnabled('ship');
