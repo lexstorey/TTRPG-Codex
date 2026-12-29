@@ -237,8 +237,9 @@ def lost(p):
 
 
 PARTS = {"devices": devices, "sheet": sheet, "lost": lost}
-with sync_playwright() as p:
-    for part in sys.argv[1:] or PARTS:
-        PARTS[part](p)
-print(f"\n{fails} FAIL" if fails else "\nall ok")
-sys.exit(1 if fails else 0)
+if __name__ == "__main__":
+    with sync_playwright() as p:
+        for part in sys.argv[1:] or PARTS:
+            PARTS[part](p)
+    print(f"\n{fails} FAIL" if fails else "\nall ok")
+    sys.exit(1 if fails else 0)

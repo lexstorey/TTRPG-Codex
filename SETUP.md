@@ -1,3 +1,17 @@
+# v48.23 — what was given away stays gone
+
+- **No more doubled items.** Something sold, given to a player, returned to the ship or removed could be offered back as an entry "only this
+  device has", because only deletes were recognised. Every change now records what it took out. Something really lost is still offered.
+- **The same after a failed save.** A device that lost track of the cloud could quietly put a given or removed item back. It no longer does.
+- **What changed** keeps every line. Undo used to drop the line of the change before it.
+- The ship's gold switch in the Ask box has a little more room, and a thinner ring.
+
+Items doubled before this update stay doubled: remove the extra one by hand.
+
+**To do:** refresh Codex+ on every device. The bridge is unchanged (2.8.5).
+
+**Gate:** `tools/v4823-check.py`.
+
 # v48.22 — take it from the ship's gold
 
 - **A switch on cards that give a player money.** "Give Wren 50 gold" now has "Take it from the ship's gold" under it, with what that

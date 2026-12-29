@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v48.22**.
+Current version: **web-v48.23**.
 
 > **The live site is https://codex-plus.pages.dev** (Cloudflare Pages, deployed from
 > `main`). The old `the-shackles-campaign.pages.dev` no longer exists; nothing should
@@ -2120,6 +2120,13 @@ ship's gold" and what that leaves. `c.fund` (`fundOf`) is set when every op is a
 `Beyond`'s "from the ship" need nothing else. Never on when the words say whose money it was: `ops.theirs` (`THEIRS`: found, won, from, by, somebody boxed who isn't ours; or `hand()` from an outsider).
 Not whole gold, or more than there is: the row says why and has no switch; an empty pot has no row. If the gold goes while the card waits, Make the change does nothing until the switch is off (`lacking`). While it waits
 the switch row says what happens to the shared gold; once made, the card does. `pickFund` changes the row in place, never `paint()`: it keeps the focus and nothing moves. `tools/v4822-check.py [offer|made|look]`.
+**v48.23 — what was given away stays gone** (101, 04). 101 told a deleted entry from a lost one only by log lines starting "Deleted", so a compass
+given to a player from the Ask box was offered back to the DM's older copy, and there were two. `Store.log` is wrapped in 101: a line now carries `gone` (ids of id-array
+rows the change took out, from `UndoHistory`'s snapshot; `TRACK` leaves ties out, as **a tie's id names both people**), `back` (ids an Undo or Put them back returned) and `part`
+(the change did more than move rows, `onlyRows`). `StateRecovery.goneIds(log)` reads them; older sold, taken, removed and returned lines count by name. `Store.mergeStates` with
+no base drops a row the cloud's log says is gone; a row of the cloud's goes only for a line without `part`, because **the cloud's gold wins that clash and a sale must not lose the item and the gold**.
+A new way of removing something needs nothing as long as it goes through `Actions.commit`. `UndoHistory.undo` keeps the log as it is now: it used to drop the line of the change before the one undone.
+`v4809` can be imported (its run is under `__main__`). `tools/v4823-check.py [offer|lost|log]`.
 **Bridge 2.8.4:** an update starts the new copy by itself. A PyInstaller one-file exe leaves its unpacked folder in the environment
 (`_PYI_*`), and another copy of the same exe that inherits it uses that folder, which was deleted by then: "Failed to load Python
 DLL" after every update. `installer_env()` (`bridge_update.py`) and the installer's `InitializeSetup` both set

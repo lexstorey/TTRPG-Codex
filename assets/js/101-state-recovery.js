@@ -19,16 +19,77 @@
  // deleted on purpose, not lost. Dave deleted six people on 29 November; a device
  // of his with an older copy offered them back on 11 December, he put them back,
  // and their pictures, removed from Storage with the delete, were broken links.
- const deletions=log=>{
-  const out=new Map();
-  (Array.isArray(log)?log:[]).forEach(e=>{
-   if(!e||!/^Deleted\b/i.test(String(e.action||'')))return;
-   const at=String(e.at||''),d=e.details||{};
-   [d.name,d.title,d.id].forEach(v=>{const key=String(v||'');if(key&&at>(out.get(key)||''))out.set(key,at);});
+ // v48.23: selling, giving and returning an item remove entries too, and their
+ // lines don't start with Deleted. Alex gave a compass to a player, was offered
+ // the ship's old one back, and had two. So every change now says which ids it
+ // took out (`gone`, below) and which of those it put back (`back`); the names
+ // are for lines written before that.
+ const REMOVED=/^(Deleted|Sold loot|Removed loot|Player took loot|Returned item to ship loot)\b/i;
+ const oldestFirst=log=>(Array.isArray(log)?log:[]).filter(Boolean).slice().sort((a,b)=>String(a.at||'')<String(b.at||'')?-1:1);
+ const goneIds=(log,out=new Map(),whole=false)=>{
+  oldestFirst(log).forEach(e=>{
+   (Array.isArray(e.gone)&&!(whole&&e.part)?e.gone:[]).forEach(id=>out.set(String(id),String(e.at||'')));
+   (Array.isArray(e.back)?e.back:[]).forEach(id=>out.delete(String(id)));
   });
   return out;
  };
+ const deletions=log=>{
+  const out=new Map();
+  oldestFirst(log).forEach(e=>{
+   if(Array.isArray(e.gone)||!REMOVED.test(String(e.action||'')))return;
+   const at=String(e.at||''),d=e.details||{};
+   [d.name,d.title,d.id].forEach(v=>{const key=String(v||'');if(key)out.set(key,at);});
+  });
+  return goneIds(log,out);
+ };
  const wasDeleted=(r,del)=>{const at=del.get(String(r.id))||del.get(String(r.name||r.title||''));return !!at&&at>String(r.updatedAt||'');};
+ // What a change took out, written on its log line by id. Never a tie's id: it
+ // names both people, and the log is everyone's.
+ const TRACK=k=>k==='beyond'||!SKIP.has(k);
+ const idsOf=s=>{const m=new Map();Object.keys(s||{}).forEach(k=>{if(TRACK(k)&&isIdArray(s[k]))s[k].forEach(r=>m.set(String(r.id),k));});return m;};
+ // Rows came and went and nothing else changed: a sale also adds gold, and taking
+ // one more of what you have changes the row you had.
+ const onlyRows=(a,b)=>Object.keys({...a,...b}).every(k=>{
+  if(k==='log'||k==='meta'||k==='settings'||Store.deepEqual(a[k],b[k]))return true;
+  if(!Array.isArray(a[k])||!Array.isArray(b[k])||![...a[k],...b[k]].every(r=>r&&typeof r==='object'&&'id' in r))return false;
+  const was=new Map(a[k].map(r=>[String(r.id),r]));
+  return b[k].every(r=>!was.has(String(r.id))||Store.deepEqual(was.get(String(r.id)),r));
+ });
+ let undoFrom=null;
+ const oldLog=Store.log;
+ Store.log=function(action,details){
+  const top=UndoHistory.stack[0],before=undoFrom||(top&&top.label===String(action||'change')?top.snapshot:null),from=before&&idsOf(before);
+  const taken=goneIds(state.log),out=oldLog.apply(this,arguments),entry=state.log[0];
+  if(from&&entry){
+   const now=idsOf(state),gone=[...from.keys()].filter(id=>!now.has(id)),back=[...now.keys()].filter(id=>!from.has(id)&&taken.has(id));
+   if(gone.length){entry.gone=gone;if(!onlyRows(before,state))entry.part=true;}
+   if(back.length)entry.back=back;
+  }
+  return out;
+ };
+ const oldUndo=UndoHistory.undo;
+ UndoHistory.undo=function(){undoFrom=UndoHistory.snapshot();try{return oldUndo.apply(this,arguments);}finally{undoFrom=null;}};
+
+ // A device that lost track of the cloud (no base) keeps what only one side
+ // has, so an item given away on one of them came back. The log says it was taken
+ // out. The cloud's log holds for this device's rows. This device's holds for the
+ // cloud's only where that was the whole change: in a clash the cloud's gold wins,
+ // and dropping the item as well would lose a sale's item and its gold.
+ const oldMerge=Store.mergeStates;
+ Store.mergeStates=function(base,local,remote){
+  if(base||!local||!remote)return oldMerge.call(this,base,local,remote);
+  const without=(mine,theirs,whole)=>{
+   const del=goneIds(theirs.log,new Map(),whole);if(!del.size)return mine;
+   const out={...mine};
+   Object.keys(mine).forEach(k=>{
+    if(!TRACK(k)||!isIdArray(mine[k]))return;
+    const have=new Set((Array.isArray(theirs[k])?theirs[k]:[]).map(r=>String(r?.id)));
+    out[k]=mine[k].filter(r=>have.has(String(r.id))||!((del.get(String(r.id))||'')>String(r.updatedAt||'')));
+   });
+   return out;
+  };
+  return oldMerge.call(this,base,without(local,remote),without(remote,local,true));
+ };
  // { key: [records] } in `from` whose id is not in `against`.
  const missing=(from,against)=>{
   const out={},del=deletions(against?.log);
@@ -46,7 +107,7 @@
  const write=m=>{try{count(m)?localStorage.setItem(KEY(),JSON.stringify(m)):localStorage.removeItem(KEY());return true;}catch(e){return false;}};
 
  const Recovery=window.StateRecovery={
-  missing,read,deletions,wasDeleted,
+  missing,read,deletions,wasDeleted,goneIds,
   pending(){return missing(read(),state);},
   offer(){
    const m=this.pending();write(m);
