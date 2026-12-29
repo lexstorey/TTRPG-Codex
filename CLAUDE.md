@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v48.16**.
+Current version: **web-v48.17**.
 
 > **The live site is https://codex-plus.pages.dev** (Cloudflare Pages, deployed from
 > `main`). The old `the-shackles-campaign.pages.dev` no longer exists; nothing should
@@ -2082,6 +2082,12 @@ only among what was sent and only when one fits; `debug.mended`. `tools/v4815-ch
 answers a whole-entry delete itself (proposals dropped; the same words for a secret as for nothing there). `spot`: a lower-case `KIN` word is never one word of a
 longer name, and `ofAnother` refuses one capitalised word of a title when the capital beside it isn't the title's ("the Drowned Choir"); people are exempt.
 `UNKNOWN` answers show no Read from. `tellsMore`: a new entry's note needs a typed word its other fields don't have. `tools/v4816-check.py [logged|own]`.
+**v48.17 — the Codex as text** (`141-codex-export.js`, 133, 115). `CodexExport.text()` / `names()` / `download('all' | 'names')`: `codex-export.md`, `codex-names.md`,
+from Settings › Backups and sync, for Alex's session-log prompts. Built inside `AskContext._asNobody`, so the DM and a player told a secret get the same file as anyone.
+Its own `SECTIONS` table names the fields it reads: **never list one that holds DM-only text**. It doesn't use `AskContext.scrub`: a player reads this file, and a
+"someone" in a public note would say there is a secret there. `AskContext.parts()` is who holds which part. Also: 05 calls `reg.update()` when somebody comes back to the tab (15 minutes at most) and 121's
+"A newer Codex+ is ready" waits for an open dialog; 133's `ahead()` puts Next session and Coming up on the today entry when the question asks; an UNKNOWN answer to a
+request is `CANT` (134). `tools/v4817-check.py [whole|secrets|page|asked|newer]`.
 **Bridge 2.8.4:** an update starts the new copy by itself. A PyInstaller one-file exe leaves its unpacked folder in the environment
 (`_PYI_*`), and another copy of the same exe that inherits it uses that folder, which was deleted by then: "Failed to load Python
 DLL" after every update. `installer_env()` (`bridge_update.py`) and the installer's `InitializeSetup` both set

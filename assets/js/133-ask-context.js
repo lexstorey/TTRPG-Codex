@@ -6,6 +6,7 @@
 
    AskContext.safeView()          every entry the model may read, as plain objects
    AskContext.gather(q, linked)   the ~20 entries for one question, linked chips first
+   AskContext.parts()             who holds which part, by key (141 names them itself)
    AskContext.scrub(text)         a text with secret names and secret links taken out
 
    How it keeps secrets out (belt and braces, each on its own enough for the common case):
@@ -292,6 +293,19 @@ const AskContext = (() => {
     return Object.fromEntries(Object.entries(out).filter(([, v]) => v));
   }
 
+  // v48.17: "What happens next session?" went with nothing but today's date, and the model made a
+  // session up (Alex's log, 2026-12-29). What is written down: the next game, and what's coming.
+  const AHEAD = /\b(?:next|upcoming|coming up|happens? soon|when (?:do|are|will) we (?:next )?(?:play|meet|playing|meeting))\b/i;
+  function ahead(question, view) {
+    if (!AHEAD.test(question)) return {};
+    const next = typeof TableScreens !== 'undefined' && TableScreens.upcoming()[0], day = Number(state.campaign.currentDay);
+    const soon = view.filter(e => e.type === 'event' && !e.Done && Number(e['Campaign day']) >= day).sort((a, b) => a['Campaign day'] - b['Campaign day']).slice(0, 4);
+    return {
+      'Next session': next ? `${TableScreens.longDate(next.iso)}, ${TableScreens.time(next.iso)}. What happens in it is not known` : 'no date set. What happens in it is not known',
+      'Coming up': soon.map(e => `${e.name} (campaign day ${e['Campaign day']})`).join(', ') || 'nothing in the calendar'
+    };
+  }
+
   // --- the whole view -------------------------------------------------------------------
   function safeView() {
     const out = [];
@@ -543,7 +557,7 @@ const AskContext = (() => {
     const mine = saysMe(question) && asking();
     if (mine) take(byKey.get(`player:${mine.id}`), 'the person asking');
     const now = today();
-    if (now) Object.assign(now, whoIs(question));
+    if (now) Object.assign(now, whoIs(question), ahead(question, view));
     let entries = chosen.map(e => {
       const conns = written(e);
       return { ...e, ...(partsOf(e).length ? partFacts(e, e.why === 'linked' ? 60 : 12) : {}), ...(conns.length ? { connections: conns } : {}) };
@@ -554,5 +568,5 @@ const AskContext = (() => {
     return { question: scrub(question).slice(0, 1000), entries };
   }
 
-  return { safeView, gather, fit, size, scrub, hiddenIn, LIMIT_ENTRIES, LIMIT_BYTES, OLD_ROOM, _asNobody: asNobody };
+  return { parts: readParts, safeView, gather, fit, size, scrub, hiddenIn, LIMIT_ENTRIES, LIMIT_BYTES, OLD_ROOM, _asNobody: asNobody };
 })();

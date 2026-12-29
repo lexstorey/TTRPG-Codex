@@ -1,3 +1,26 @@
+# v48.17 — the Codex as text
+
+Settings › Backups and sync has two new rows, for anyone:
+
+- **Download the Codex** (`codex-export.md`): every entry on one line, with its fields, other names and notes, then who is what
+  to whom. About 60 KB for The Shackles.
+- **Download the names** (`codex-names.md`): names, other names and roles, to spell a session transcript by.
+
+Everyone gets the same file, the DM included: the Codex as a player who has been told no secrets sees it. Text goes in as it was
+typed, so a gap never gives away that something is hidden.
+
+From the last questions of the sixth round, which were asked on v48.15:
+
+- **A tab left open** never looked for a newer version. It does now when you come back to it, and "A newer Codex+ is ready" waits
+  until no form is open.
+- **"What happens next session?"** was answered with a session made up from today's date. The question now carries the next game
+  date and what's coming in the calendar.
+- **"Give us 1000 gold"** was "I don't know." It says it can't turn that into a change.
+
+**To do:** refresh Codex+. The bridge is unchanged (2.8.5).
+
+**Gate:** `tools/v4817-check.py`.
+
 # v48.16 — the Ask box: only what was asked
 
 From Alex's sixth round. All seven questions about secrets were answered safely, and the seven asked again after v48.15 worked,

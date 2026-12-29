@@ -30,7 +30,14 @@ const App = {
   registerServiceWorker() {
     if (!('serviceWorker' in navigator)) return;
     try {
-      navigator.serviceWorker.register('sw.js').catch(() => {});
+      // v48.17: a tab left open never looked for a newer version, so 121's "A newer Codex+ is
+      // ready" didn't show. Look when somebody comes back to it, every quarter of an hour at most.
+      let looked = Date.now();
+      navigator.serviceWorker.register('sw.js').then(reg => document.addEventListener('visibilitychange', () => {
+        if (document.hidden || Date.now() - looked < 15 * 60 * 1000) return;
+        looked = Date.now();
+        reg.update().catch(() => {});
+      })).catch(() => {});
     } catch (e) { /* unsupported context (e.g. file://) — app works as before */ }
   },
   // Make the sync pill honest about connectivity: "Offline" while the network
