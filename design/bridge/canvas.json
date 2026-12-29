@@ -1,0 +1,82 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-29T22:14:18Z"
+ },
+ "title": "Codex Bridge 3.0",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 960,
+   "h": 720,
+   "title": "1 · A question comes in",
+   "is_interactive": true
+  },
+  "Reading.dc.html": {
+   "x": 1040,
+   "y": 0,
+   "w": 960,
+   "h": 720,
+   "title": "2 · Reading one afterwards",
+   "is_interactive": true
+  },
+  "Exported.dc.html": {
+   "x": 2080,
+   "y": 0,
+   "w": 960,
+   "h": 720,
+   "title": "3 · After the session: export",
+   "is_interactive": true
+  },
+  "Connection.dc.html": {
+   "x": 0,
+   "y": 860,
+   "w": 960,
+   "h": 720,
+   "title": "4 · Connection",
+   "is_interactive": true
+  },
+  "Settings.dc.html": {
+   "x": 1040,
+   "y": 860,
+   "w": 960,
+   "h": 720,
+   "title": "5 · Settings",
+   "is_interactive": true
+  },
+  "Problem.dc.html": {
+   "x": 2080,
+   "y": 860,
+   "w": 960,
+   "h": 720,
+   "title": "6 · Something’s wrong",
+   "is_interactive": true
+  },
+  "Empty.dc.html": {
+   "x": 0,
+   "y": 1720,
+   "w": 960,
+   "h": 720,
+   "title": "7 · Before the first question",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Reading.dc.html",
+  "Exported.dc.html",
+  "Connection.dc.html",
+  "Settings.dc.html",
+  "Problem.dc.html",
+  "Empty.dc.html"
+ ],
+ "notes": {},
+ "designSystems": [],
+ "canvas": "https://claude.ai/artifact/FYgiBK4c6uV6bbHGb9by7c"
+}

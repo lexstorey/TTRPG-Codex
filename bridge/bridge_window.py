@@ -1,5 +1,11 @@
-"""The Codex Bridge window (the "Bridge on the PC" boards: Ready, Answering a question,
-Something is missing, First run). Tkinter, which comes with Python.
+"""The Codex Bridge window. Tkinter, which comes with Python.
+
+3.0.0: a strip that says how it is, over three tabs. Questions (the log: who asked, from which
+campaign, as it comes in; then the answer and what they changed; Export) · Connection (the
+address, the secret, what it needs) · Settings (the switches, the log, backups). The first run
+is still one page of steps. The strip, the tabs, the page and the foot are redrawn only when
+their own words change, and a page is built out of sight and swapped in, so nothing flickers
+or jumps while someone is reading.
 
 The window opens from the tray icon; closing it hides it and the bridge keeps running.
 Other threads (the tray, the bridge) never touch Tk: they put work on a queue that the
@@ -15,9 +21,11 @@ import threading
 import time
 import tkinter as tk
 import webbrowser
+from pathlib import Path
 from tkinter import font as tkfont
-from tkinter import ttk
+from tkinter import messagebox, ttk
 
+import bridge_log
 import bridge_setup
 
 INK, MUTED, LINE = "#231a10", "#5c4a30", "#ddd0ab"
@@ -27,7 +35,11 @@ GREEN, AMBER, RED, GREY = "#2f6b3e", "#845c0f", "#8a2f20", "#5c4a30"
 DOT = {"ready": "#3c8f55", "busy": "#e0a43a", "problem": "#a33a2a", "setup": "#845c0f"}
 OLLAMA_URL = "https://ollama.com/download"
 TAILSCALE_URL = "https://tailscale.com/download"
-W, H = 520, 900
+STRIP_MUTED, STRIP_LINE = "#cdbb93", "#3a2c20"
+STRIP_WORD = {"ready": "#bfe3c8", "busy": "#f3cf86", "problem": "#f2b3a5"}
+W, H = 760, 860
+SHOW = 40   # questions drawn at once
+TABS = (("questions", "Questions"), ("connection", "Connection"), ("settings", "Settings"))
 APP_ID = "CodexBridge.Bridge"
 
 
@@ -102,11 +114,18 @@ class Window:
         self.keep_awake, self.base_dir, self.picture = keep_awake, base_dir, picture
         self.ico = None  # the program picture (sparkle.ico), set by main
         self.scale = 1.0
-        self.foot = None
-        self.scroll_at = 0.0
+        self.log = bridge.log
+        self.tab = "questions"
+        self.pick = None          # the campaign shown: its id, or None for all
+        self.open: set = set()    # questions opened to read
+        self.most = SHOW
+        self.exported = None      # the file just made
+        self.said = ""            # or why it couldn't be
+        self.keys: dict = {}      # what can hold the keyboard, by name, so a redraw can give it back
+        self.first = None         # the newest question drawn, to keep the reader's place
         self.q: queue.Queue = queue.Queue()
         self.root = None
-        self.sig = None
+        self.sigs: dict = {}
         self.vars: dict = {}
         self.pull = {"active": False, "done": 0, "total": 0, "error": ""}
         self.busy_action = ""  # "ollama" · "funnel" while a fix runs
@@ -114,6 +133,7 @@ class Window:
         if backups:
             backups.listeners.append(lambda: self.q.put(("refresh",)))
         bridge.listeners.append(lambda _s: self.q.put(("refresh",)))
+        self.log.listeners.append(lambda: self.q.put(("refresh",)))
         updater.listeners.append(lambda: self.q.put(("refresh",)))
 
     # ------------------------------------------------------------ threads ----
@@ -124,6 +144,13 @@ class Window:
         self.q.put(("quit",))
 
     def run(self, start_shown: bool = True):
+        self.make()
+        if not start_shown:
+            self.root.withdraw()
+        self.root.after(200, self._poll)
+        self.root.mainloop()
+
+    def make(self):
         dpi_aware()
         self.root = root = tk.Tk()
         root.title("Codex Bridge")
@@ -131,19 +158,14 @@ class Window:
         self.scale = max(1.0, root.winfo_fpixels("1i") / 96)
         sw, sh = root.winfo_screenwidth(), root.winfo_screenheight()
         root.geometry(f"{min(int(W * self.scale), sw - 40)}x{min(int(H * self.scale), sh - 80)}")
-        root.minsize(int(460 * self.scale), int(420 * self.scale))
+        root.minsize(int(540 * self.scale), int(420 * self.scale))
         root.configure(bg=PAGE)
         root.protocol("WM_DELETE_WINDOW", self.hide)
         self._fonts()
         self._icon()
         self._styles()
-        self.body = tk.Frame(root, bg=PAGE)
-        self.body.pack(fill="both", expand=True)
+        self.frame()
         self.refresh(force=True)
-        if not start_shown:
-            root.withdraw()
-        root.after(200, self._poll)
-        root.mainloop()
 
     def _poll(self):
         try:
@@ -180,15 +202,20 @@ class Window:
         fam = "Segoe UI" if sys.platform == "win32" else "DejaVu Sans"
         serif = "Georgia" if sys.platform == "win32" else "DejaVu Serif"
         mono = "Consolas" if sys.platform == "win32" else "DejaVu Sans Mono"
+        # The app's style: 600 for names and buttons. Tk only has bold (700), so use the family's own.
+        has = "Segoe UI Semibold" in tkfont.families(self.root)
+
+        def semi(size):
+            return tkfont.Font(family="Segoe UI Semibold", size=size) if has else tkfont.Font(family=fam, size=size, weight="bold")
         self.f = {
             "body": tkfont.Font(family=fam, size=10),
             "small": tkfont.Font(family=fam, size=9),
-            "bold": tkfont.Font(family=fam, size=10, weight="bold"),
-            "label": tkfont.Font(family=fam, size=9, weight="bold"),
+            "ask": tkfont.Font(family=fam, size=11),
+            "bold": semi(10),
+            "label": semi(9),
             "title": tkfont.Font(family=serif, size=16, weight="bold"),
-            "big": tkfont.Font(family=fam, size=18, weight="bold"),
             "mono": tkfont.Font(family=mono, size=9),
-            "button": tkfont.Font(family=fam, size=10, weight="bold"),
+            "button": semi(10),
         }
 
     def _icon(self):
@@ -249,16 +276,40 @@ class Window:
         if kind == "primary":
             colours = dict(bg=BRASS, fg="#fbf7ec", activebackground="#6b4a0c", activeforeground="#fbf7ec")
         elif kind == "danger":
-            colours = dict(bg=PAGE, fg=RED, activebackground=PALE, activeforeground=RED)
+            colours = dict(bg=CARD, fg=RED, activebackground=PALE, activeforeground=RED)
         else:
-            colours = dict(bg=PAGE, fg=INK, activebackground=PALE, activeforeground=INK)
+            colours = dict(bg=CARD, fg=INK, activebackground=PALE, activeforeground=INK)
         if kw.get("state") == "disabled" and kind == "primary":
             colours["bg"] = "#cdb98f"
             colours["disabledforeground"] = "#fbf7ec"
         b = tk.Button(parent, text=text, command=cmd, font=self.f["button"], relief="flat", bd=0,
-                      padx=12, pady=6, cursor="hand2", highlightthickness=1,
-                      highlightbackground="#b9a77f" if kind != "primary" else BRASS, highlightcolor=BRASS, **colours, **kw)
+                      padx=12, pady=5, cursor="hand2", **colours, **kw)
+        # 3.0.0: Windows draws no edge on a flat button, so a quiet one was bare words. A frame is its edge.
         return b
+
+    def BB(self, parent, text, cmd, kind="quiet", key=None, **kw):
+        """A button with an edge; pack the frame, `.button` is the button."""
+        edge = {"primary": BRASS, "danger": "#c99a8f"}.get(kind, "#b9a77f")
+        off = kw.get("state") == "disabled"
+        f = tk.Frame(parent, bg="#ddd0ab" if off else edge, padx=1, pady=1)
+        f.button = b = self.B(f, text, cmd, kind, **kw)
+        if off:
+            b.configure(cursor="arrow")
+        b.pack(fill="both", expand=True)
+        b.bind("<FocusIn>", lambda _e: f.configure(bg=INK if kind == "primary" else BRASS, padx=2, pady=2))
+        b.bind("<FocusOut>", lambda _e: f.configure(bg=edge, padx=1, pady=1))
+        if key:
+            self.keys[key] = b
+        return f
+
+    def flow(self, label, less=0):
+        """Wrap a label to the room it has, whatever the window's width."""
+        def fit(e):
+            want = max(80, e.width - less)
+            if abs(int(str(label.cget("wraplength")) or 0) - want) > 2:
+                label.configure(wraplength=want)
+        label.bind("<Configure>", fit)
+        return label
 
     def card(self, parent, bg=CARD, border=LINE, pad=14):
         f = tk.Frame(parent, bg=bg, highlightthickness=1, highlightbackground=border, padx=pad, pady=pad)
@@ -293,7 +344,7 @@ class Window:
         txt.pack(side="left", fill="x", expand=True)
         self.L(txt, title, "bold").pack(anchor="w")
         self.L(txt, hint, "small", MUTED).pack(anchor="w")
-        c = tk.Canvas(row, width=44, height=26, bg=row["bg"], highlightthickness=1, highlightbackground=row["bg"],
+        c = self.keys["switch-" + title] = tk.Canvas(row, width=44, height=26, bg=row["bg"], highlightthickness=1, highlightbackground=row["bg"],
                       highlightcolor=BRASS, takefocus=1, cursor="hand2")
         c.pack(side="right")
 
@@ -328,7 +379,8 @@ class Window:
         e.insert(0, shown)
         e.configure(state="readonly")
         e.pack(side="left", fill="x", expand=True, ipady=7, padx=(0, 8))
-        btn = self.B(line, "Copy", None)
+        edge = self.BB(line, "Copy", None, key="copy-" + label, state="normal" if value else "disabled")
+        btn = edge.button
 
         def copy():
             if not value:
@@ -337,8 +389,8 @@ class Window:
             self.root.clipboard_append(value)
             btn.configure(text="Copied")
             self.root.after(1500, lambda: btn.winfo_exists() and btn.configure(text="Copy"))
-        btn.configure(command=copy, state="normal" if value else "disabled")
-        btn.pack(side="right")
+        btn.configure(command=copy)
+        edge.pack(side="right")
         return box
 
     # -------------------------------------------------------------- state ----
@@ -352,36 +404,37 @@ class Window:
             return "problem"
         return "ready"
 
-    def signature(self):
-        b, u = self.bridge, self.updater
-        return (self.mode(), b.ollama_state, tuple(sorted(b.funnel.items())), self.pull["active"], self.pull["error"],
-                self.busy_action, u.state, bool(b.last_answer_at), bool(b.cfg.get("setup_done")),
-                (self.backups.state, self.backups.message) if self.backups else None)
-
     def refresh(self, force=False):
         if not self.root:
             return
-        sig = self.signature()
-        if force or sig != self.sig:
-            self.sig = sig
-            if getattr(self, "canvas", None):
-                try:
-                    self.scroll_at = self.canvas.yview()[0]   # keep the place across a redraw
-                except tk.TclError:
-                    pass
-            for w in self.body.winfo_children():
-                w.destroy()
-            self.vars = {}
-            self.build()
+        b, u, m = self.bridge, self.updater, self.mode()
+        needs = (b.ollama_state, tuple(sorted(b.funnel.items())), self.pull["active"], self.pull["error"], self.busy_action)
+        backs = (self.backups.state, self.backups.message, b.cfg.get("backups")) if self.backups else None
+        page = {
+            "questions": (self.log.rev, self.pick, frozenset(self.open), self.most, str(self.exported), self.said, m == "problem", needs if m == "problem" else None),
+            "connection": needs,
+            "settings": (backs, self.log.on(), len(self.log.items)),
+        }[self.tab] if m != "setup" else needs
+        want = {
+            "strip": (m, b.asking, b.asking_from, b.stats()["usual"], b.stats()["questions"], b.ollama_state),
+            "tabs": (m == "setup", self.tab),
+            "page": (m == "setup", self.tab, page),
+            "foot": (u.state, u.message),
+        }
+        for name, sig in want.items():
+            if force or self.sigs.get(name) != sig:
+                self.sigs[name] = sig
+                getattr(self, "draw_" + name)()
         self.tick()
 
     def tick(self):
         """The few words that change every second."""
         b = self.bridge
-        if "since" in self.vars and b.busy:
+        if b.busy:
             n = int(time.monotonic() - b.busy_since)
-            who = f"For {b.asking} · " if b.asking else ""
-            self.vars["since"].set(f"{who}{n} second{'s' if n != 1 else ''} so far")
+            for name in ("since", "row"):
+                if name in self.vars:
+                    self.vars[name].set(f"{self.vars[name].before}{n} s")
         if "pull" in self.vars and self.pull["active"]:
             d, t = self.pull["done"], self.pull["total"]
             if t:
@@ -390,80 +443,376 @@ class Window:
         if "update" in self.vars and self.updater.state == "downloading":
             self.vars["update"].set(f"Downloading version {self.updater.found['tag'][8:]} · {int(self.updater.progress * 100)}%")
 
-    # -------------------------------------------------------------- build ----
-    def build(self):
-        """2.6.2: the page scrolls; the version and updates rows stay below it.
+    def ticking(self, name, before=""):
+        v = self.vars[name] = tk.StringVar(value=before)
+        v.before = before
+        return v
 
-        2.5.1 and 2.6.1 packed everything into one frame the height of the window, so a short
-        window (or a scaled screen) cut off whatever came last."""
-        self.foot = tk.Frame(self.body, bg=PAGE, padx=20, pady=10)
+    # -------------------------------------------------------------- frame ----
+    def frame(self):
+        """The parts that stay: the strip, the tabs, the page that scrolls, the foot below it."""
+        root = self.root
+        self.strip = tk.Frame(root, bg=BAR, padx=20, pady=12)
+        self.strip.pack(side="top", fill="x")
+        self.tabs = tk.Frame(root, bg=PAGE, padx=12)
+        self.tabs.pack(side="top", fill="x")
+        self.foot = tk.Frame(root, bg=PAGE, padx=20, pady=10)
         self.foot.pack(side="bottom", fill="x")
-        tk.Frame(self.body, bg=LINE, height=1).pack(side="bottom", fill="x")
-        holder = tk.Frame(self.body, bg=PAGE)
+        tk.Frame(root, bg=LINE, height=1).pack(side="bottom", fill="x")
+        holder = tk.Frame(root, bg=PAGE)
         holder.pack(side="top", fill="both", expand=True)
         canvas = self.canvas = tk.Canvas(holder, bg=PAGE, highlightthickness=0, bd=0)
-        bar = ttk.Scrollbar(holder, orient="vertical", command=canvas.yview)
+        bar = self.bar = ttk.Scrollbar(holder, orient="vertical", command=canvas.yview)
         canvas.configure(yscrollcommand=bar.set)
         canvas.pack(side="left", fill="both", expand=True)
-        page = tk.Frame(canvas, bg=PAGE, padx=20, pady=16)
-        win = canvas.create_window(0, 0, window=page, anchor="nw")
-
-        def fit(_e=None):
-            canvas.itemconfigure(win, width=canvas.winfo_width())
-            canvas.configure(scrollregion=(0, 0, canvas.winfo_width(), page.winfo_reqheight()))
-            if page.winfo_reqheight() > canvas.winfo_height() + 1:
-                if not bar.winfo_ismapped():
-                    bar.pack(side="right", fill="y")
-            elif bar.winfo_ismapped():
-                bar.pack_forget()
-                canvas.yview_moveto(0)
-        page.bind("<Configure>", fit)
-        canvas.bind("<Configure>", fit)
+        self.page = None
+        self.slot = canvas.create_window(0, 0, anchor="nw")
+        canvas.bind("<Configure>", lambda _e: self.fit())
 
         def wheel(e):
-            if page.winfo_reqheight() <= canvas.winfo_height() + 1:
+            if not self.page or self.page.winfo_reqheight() <= canvas.winfo_height() + 1:
                 return
             step = -1 if (getattr(e, "delta", 0) > 0 or getattr(e, "num", 0) == 4) else 1
             canvas.yview_scroll(step * 3, "units")
         for seq in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
-            self.root.bind_all(seq, wheel)
-        at = self.scroll_at
-        self.root.after_idle(lambda: (fit(), canvas.yview_moveto(at)))
-        self.update_banner(page)
-        m = self.mode()
-        {"setup": self.build_setup, "busy": self.build_busy, "problem": self.build_problem, "ready": self.build_ready}[m](page)
+            root.bind_all(seq, wheel)
+        for key, unit in (("<Prior>", -1), ("<Next>", 1)):
+            root.bind_all(key, lambda _e, u=unit: canvas.yview_scroll(u, "pages"))
 
-    def update_banner(self, page):
-        u = self.updater
-        if u.state not in ("ready", "newer", "downloading"):
+    def fit(self):
+        canvas, page, bar = self.canvas, self.page, self.bar
+        if not page or not page.winfo_exists():
             return
-        f = tk.Frame(page, bg=NOTE, padx=12, pady=8)
-        f.pack(fill="x", pady=(0, 12))
-        if u.state == "downloading":
-            self.vars["update"] = tk.StringVar(value="Downloading the new version")
-            self.L(f, var=self.vars["update"], fg=MUTED).pack(side="left")
+        canvas.itemconfigure(self.slot, width=canvas.winfo_width())
+        high = page.winfo_reqheight()
+        canvas.configure(scrollregion=(0, 0, canvas.winfo_width(), max(high, canvas.winfo_height())))
+        if high > canvas.winfo_height() + 1:
+            if not bar.winfo_ismapped():
+                bar.pack(side="right", fill="y")
+        elif bar.winfo_ismapped():
+            bar.pack_forget()
+            canvas.yview_moveto(0)
+
+    def draw_strip(self):
+        for w in self.strip.winfo_children():
+            w.destroy()
+        self.vars.pop("since", None)
+        b, m = self.bridge, self.mode()
+        if m == "setup":
+            self.strip.pack_forget()
             return
-        self.L(f, u.message, "bold").pack(side="left")
-        if u.state == "ready":
-            self.B(f, "Install now", lambda: u.install(show=True), "primary").pack(side="right")
+        if not self.strip.winfo_ismapped():
+            self.strip.pack(side="top", fill="x", before=self.tabs)
+        st = b.stats()
+        self.dot(self.strip, DOT[m]).pack(side="left", padx=(0, 10))
+        words = tk.Frame(self.strip, bg=BAR)
+        words.pack(side="left", fill="x", expand=True)
+        title = {"ready": "Ready", "busy": f"Answering {b.asking}" if b.asking else "Answering a question", "problem": "Not answering"}[m]
+        self.L(words, title, "title", STRIP_WORD[m]).pack(anchor="w")
+        if m == "busy":
+            self.L(words, var=self.ticking("since", f"{b.asking_from} · " if b.asking_from else ""), fg=STRIP_MUTED).pack(anchor="w")
         else:
-            self.B(f, "Download", lambda: webbrowser.open(u.found["page"])).pack(side="right")
+            sub = {"off": "Ollama isn’t running, so the Ask box shows as asleep", "no-model": "The model isn’t downloaded yet"}.get(
+                b.ollama_state, "Phones can’t reach this PC yet") if m == "problem" else b.cfg["model"] + (
+                f" · answers in about {st['usual']} seconds" if st["usual"] else "")
+            self.L(words, sub, fg=STRIP_MUTED).pack(anchor="w")
+        if st["questions"]:
+            self.L(self.strip, f"{st['questions']} today", fg=STRIP_MUTED).pack(side="right", anchor="s")
 
-    def status(self, page, dot, title, sub, colour, extra=None, sub_var=None):
+    def draw_tabs(self):
+        for w in self.tabs.winfo_children():
+            w.destroy()
+        if self.mode() == "setup":
+            return
+        for key, word in TABS:
+            on = key == self.tab
+            f = tk.Frame(self.tabs, bg=PAGE)
+            f.pack(side="left")
+            b = tk.Button(f, text=word, font=self.f["button"], fg=INK if on else MUTED, bg=PAGE, activebackground=PALE,
+                          activeforeground=INK, relief="flat", bd=0, padx=12, pady=9, cursor="hand2", command=lambda k=key: self.go(k))
+            b.pack()
+            tk.Frame(f, bg=BRASS if on else PAGE, height=3).pack(fill="x", padx=10)
+        tk.Frame(self.tabs, bg=PAGE).pack(side="left", fill="x", expand=True)
+
+    def go(self, tab):
+        if tab != self.tab:
+            self.tab, self.exported, self.said = tab, None, ""
+            self.canvas.yview_moveto(0)
+            self.refresh()
+
+    def draw_page(self):
+        """Built beside the old page, then swapped in, with the reader's place kept."""
+        old, canvas = self.page, self.canvas
+        was, high = canvas.canvasy(0), old.winfo_reqheight() if old else 0
+        held = next((k for k, w in self.keys.items() if w.winfo_exists() and w == self.root.focus_get()), None)
+        self.keys = {}
+        for name in ("row", "pull", "pullbar"):
+            self.vars.pop(name, None)
+        where = (self.mode() == "setup", self.tab)
+        moved = where != getattr(self, "where", where)
+        self.where = where
+        newest = (self.log.list(self.pick) or [{}])[0].get("id")
+        above = self.tab == "questions" and newest != self.first and not moved
+        self.first = newest
+        page = tk.Frame(canvas, bg=PAGE, padx=20, pady=16)
+        self.page = page
+        (self.build_setup if where[0] else getattr(self, "build_" + self.tab))(page)
+        canvas.itemconfigure(self.slot, window=page, width=canvas.winfo_width())
+        page.update_idletasks()   # a second pass, for the words that wrap to the width they were given
+        page.bind("<Configure>", lambda _e: self.fit())
+        if old:
+            old.destroy()
+        self.fit()
+        # A question that arrives above doesn't push what is being read down the page.
+        at = 0 if moved or was <= 0 else was + (page.winfo_reqheight() - high if above else 0)
+        canvas.yview_moveto(at / max(1, page.winfo_reqheight(), canvas.winfo_height()))
+        if held in self.keys:
+            self.keys[held].focus_set()
+
+    # ---------------------------------------------------------- questions ----
+    def build_questions(self, page):
+        log = self.log
+        if self.mode() == "problem":
+            c = self.card(page)
+            c.pack(fill="x", pady=(0, 14))
+            self.L(c, "What to fix", "label", MUTED).pack(anchor="w", pady=(0, 4))
+            self.checklist(c, bad_only=True)
+        rows = log.list(self.pick)
+        if not log.list():
+            c = self.card(page, pad=20)
+            c.pack(fill="x")
+            self.L(c, "No questions yet", "bold").pack(anchor="w")
+            words = ("Each one shows here as it’s asked: who asked, from which campaign, the answer and what they changed. "
+                     "After a game night, export them in one file for Claude.") if log.on() else (
+                     "The log is off, so a question shows here only while it’s being answered. Turn it on in Settings.")
+            self.flow(self.L(c, words, fg=MUTED)).pack(fill="x", pady=(4, 0))
+            return
+        top = tk.Frame(page, bg=PAGE)
+        top.pack(fill="x", pady=(0, 10))
+        camps = log.campaigns()
+        new = log.new(self.pick)
+        self.BB(top, f"Export {len(new)} new" if new else "Nothing new to export", lambda: self.export(new), "primary", key="export",
+                state="normal" if new else "disabled").pack(side="right", anchor="n")
+        chips = tk.Frame(top, bg=PAGE)
+        chips.pack(side="left", fill="x", expand=True)
+        if len(camps) > 1:
+            for i, name in [(None, "All")] + camps[:4]:
+                self.chip(chips, name, i).pack(side="left", padx=(0, 6))
+        else:
+            self.L(chips, camps[0][1], "bold").pack(side="left", pady=6)
+        if self.exported or self.said:
+            f = tk.Frame(page, bg=NOTE, padx=12, pady=8)
+            f.pack(fill="x", pady=(0, 12))
+            if self.exported:
+                self.BB(f, "Show it", lambda: self.reveal(self.exported), key="show").pack(side="right", padx=(10, 0))
+                line = f"Saved {self.exported.name} in {self.exported.parent.name}. Drop it into the chat with Claude."
+            else:
+                line = self.said
+            self.flow(self.L(f, line, fg=INK if self.exported else RED)).pack(side="left", fill="x", expand=True)
+        if log.trouble:
+            self.flow(self.L(page, log.trouble, fg=RED)).pack(fill="x", pady=(0, 10))
+        left = self.most
+        for group in log.sittings(self.pick):
+            if left <= 0:
+                break
+            self.sitting(page, group, group[:left])
+            left -= len(group)
+        if len(rows) > self.most:
+            self.BB(page, f"Show {min(SHOW, len(rows) - self.most)} older", self.older, key="older").pack(anchor="w", pady=(4, 0))
+
+    def chip(self, parent, name, i):
+        on = i == self.pick
+        f = tk.Frame(parent, bg=BRASS if on else LINE, padx=1, pady=1)
+        b = self.keys[f"chip-{i}"] = tk.Button(
+            f, text=name if len(name) < 26 else name[:24] + "…", font=self.f["label"], relief="flat", bd=0, padx=10, pady=5, cursor="hand2",
+            bg=NOTE if on else PAGE, fg=INK if on else MUTED, activebackground=PALE, activeforeground=INK, command=lambda: self.choose(i))
+        b.pack()
+        return f
+
+    def choose(self, i):
+        self.pick, self.most, self.exported, self.said = i, SHOW, None, ""
+        self.canvas.yview_moveto(0)
+        self.first = (self.log.list(i) or [{}])[0].get("id")
+        self.refresh()
+
+    def older(self):
+        self.most += SHOW
+        self.refresh()
+
+    def sitting(self, page, group, shown):
+        """Questions asked close together: their day and times, then a row each."""
+        head = tk.Frame(page, bg=PAGE)
+        head.pack(fill="x", pady=(4, 6))
+        done = [x for x in group if x["outcome"] != "asking"]
+        a, z = bridge_log.when(group[-1]["at"]), bridge_log.when(group[0]["at"])
+        self.L(head, bridge_log.day_name(group[-1]["at"]), "bold").pack(side="left")
+        self.L(head, f" · {a}{f' to {z}' if z != a else ''} · {bridge_log.count(len(group), 'question')}", fg=MUTED).pack(side="left")
+        if done:
+            ids = [x["id"] for x in reversed(done)]
+            again = all(x.get("exported") for x in done)
+            self.BB(head, "Export again" if again else "Export these", lambda: self.export(ids), key="export-" + group[-1]["id"]).pack(side="right")
+        c = tk.Frame(page, bg=CARD, highlightthickness=1, highlightbackground=LINE)
+        c.pack(fill="x", pady=(0, 14))
+        for n, x in enumerate(shown):
+            if n:
+                tk.Frame(c, bg="#ece2c6", height=1).pack(fill="x", padx=14)
+            self.question(c, x)
+
+    def tag(self, x):
+        """The word at the right of a row."""
+        o = bridge_log.outcome(x)
+        made = sum(1 for c in x.get("cards") or [] if c["state"] in ("done", "opened"))
+        if o in ("failed", "stopped", "busy"):
+            return {"failed": ("Failed", RED), "stopped": ("Stopped", MUTED), "busy": ("Turned away", AMBER)}[o]
+        if made:
+            return bridge_log.count(made, "change") + " made", GREEN
+        if x.get("cards"):
+            return bridge_log.count(len(x["cards"]), "change") + " offered", MUTED
+        return (f"{x['ms'] / 1000:.1f} s" if x.get("ms") else ""), MUTED
+
+    def question(self, parent, x):
+        i, live = x["id"], x["outcome"] == "asking"
+        bg = NOTE if live else CARD
+        row = tk.Frame(parent, bg=bg, padx=14, pady=10, highlightthickness=1, highlightbackground=bg, highlightcolor=BRASS)
+        row.pack(fill="x")
+        top = tk.Frame(row, bg=bg)
+        top.pack(fill="x")
+        if live:
+            tag = self.L(top, var=self.ticking("row", "Answering · "), font="label", fg=AMBER)
+        else:
+            word, colour = self.tag(x)
+            tag = self.L(top, word, "label", colour)
+        tag.pack(side="right", anchor="n", padx=(12, 0), pady=(2, 0))
+        words = self.flow(self.L(top, x["said"] or "(no words)", "ask"))
+        words.pack(side="left", fill="x", expand=True)
+        meta = [x["asker"] or "Someone"]
+        if self.pick is None:
+            meta.append(self.log.name_of(x))
+        meta.append(bridge_log.when(x["at"]))
+        under = self.L(row, " · ".join(meta), "small", MUTED)
+        under.pack(anchor="w", pady=(2, 0))
+        if live:
+            p = ttk.Progressbar(row, style="Brass.Horizontal.TProgressbar", mode="indeterminate")
+            p.pack(fill="x", pady=(8, 0))
+            p.start(12)
+            return
+        row.configure(takefocus=1, cursor="hand2")
+        self.keys["row-" + i] = row
+
+        def flip(_e=None):
+            self.open ^= {i}
+            self.refresh()
+        for w in (row, top, words, under, tag):
+            w.bind("<Button-1>", flip)
+        row.bind("<Return>", flip)
+        row.bind("<space>", flip)
+        if i in self.open:
+            self.answer(row, x)
+
+    def answer(self, row, x):
+        """What came of it: what they saw, what they changed, and what it read."""
+        box = tk.Frame(row, bg=row["bg"], cursor="arrow")
+        box.pack(fill="x", pady=(10, 0))
+
+        def part(label, words, fg=INK):
+            self.L(box, label, "label", MUTED).pack(anchor="w")
+            self.flow(self.L(box, words, fg=fg)).pack(fill="x", pady=(0, 8))
+        back = bridge_log.said_back(x)
+        if back:
+            part(f"{x['asker'] or 'They'} saw" if x.get("seen") else "The model said", back)
+        for c in x.get("cards") or []:
+            part(bridge_log.STATES.get(c["state"], c["state"]), c["text"], GREEN if c["state"] in ("done", "opened") else INK)
+        if x.get("error"):
+            part("What went wrong", x["error"], RED)
+        if bridge_log.outcome(x) == "stopped":
+            part("Stopped", "They stopped waiting before the answer came.")
+        if x.get("local"):
+            part("Read by Codex+ itself", "Gold, stores and items don’t need the model.")
+        elif x.get("sent"):
+            most = 8
+            more = len(x["sent"]) - most
+            part("It read", ", ".join(x["sent"][:most]) + (f" and {more} more" if more > 0 else ""))
+        foot = tk.Frame(box, bg=box["bg"])
+        foot.pack(fill="x")
+        edge = self.BB(foot, "Copy for Claude", None, key="one-" + x["id"])
+        btn = edge.button
+
+        def copy():
+            self.root.clipboard_clear()
+            self.root.clipboard_append(self.log.export_text([x["id"]], self.version, self.bridge.cfg["model"]))
+            btn.configure(text="Copied")
+            self.root.after(1500, lambda: btn.winfo_exists() and btn.configure(text="Copy for Claude"))
+        btn.configure(command=copy)
+        edge.pack(side="left")
+        if x.get("ms"):
+            self.L(foot, bridge_log.result(x), "small", MUTED).pack(side="left", padx=10)
+
+    def downloads(self) -> Path:
+        d = Path.home() / "Downloads"
+        return d if d.is_dir() else Path(self.base_dir()) / "exports"
+
+    def export(self, ids):
+        try:
+            self.exported, self.said = self.log.export(ids, self.downloads(), self.version, self.bridge.cfg["model"]), ""
+        except (OSError, ValueError) as err:
+            self.exported, self.said = None, f"Couldn’t save the file: {str(err)[:100]}"
+        self.canvas.yview_moveto(0)
+        self.refresh()
+
+    def reveal(self, path):
+        if sys.platform == "win32":
+            import subprocess
+            subprocess.Popen(f'explorer /select,"{path}"')
+
+    # --------------------------------------------------------- connection ----
+    def build_connection(self, page):
+        b = self.bridge
+        c = self.card(page, pad=16)
+        c.pack(fill="x", pady=(0, 16))
+        self.L(c, "What it needs", "label", MUTED).pack(anchor="w", pady=(0, 4))
+        self.checklist(c)
         c = self.card(page, pad=16)
         c.pack(fill="x")
-        top = tk.Frame(c, bg=CARD)
-        top.pack(fill="x")
-        self.dot(top, dot).pack(side="left", padx=(0, 10))
-        words = tk.Frame(top, bg=CARD)
-        words.pack(side="left", fill="x", expand=True)
-        self.L(words, title, "title", colour).pack(anchor="w")
-        self.L(words, sub, "body", MUTED, var=sub_var, wrap=400).pack(anchor="w")
-        if extra:
-            extra(c)
-        return c
+        self.L(c, "For Codex+", "label", MUTED).pack(anchor="w")
+        self.flow(self.L(c, "Paste both into Codex+ on one device, then Share with the party. Nobody else needs them.",
+                         fg=MUTED)).pack(fill="x", pady=(2, 4))
+        self.copyrow(c, "Address", b.funnel.get("address", ""))
+        self.copyrow(c, "Secret", b.cfg["secret"], masked=True)
 
-    def checklist(self, parent, with_fixes=True):
+    # ----------------------------------------------------------- settings ----
+    def build_settings(self, page):
+        c = self.card(page, pad=16)
+        c.pack(fill="x", pady=(0, 16))
+        self.switches(c)
+        self.log_card(page)
+        self.backup_card(page)
+        self.BB(page, "Open the settings folder", self.open_folder, key="folder").pack(anchor="w")
+
+    def log_card(self, page):
+        cfg, n = self.bridge.cfg, len(self.log.items)
+        c = self.card(page, pad=16)
+        c.pack(fill="x", pady=(0, 16))
+
+        def set_(v):
+            cfg["question_log"] = v
+            self.save_config(cfg)
+            self.refresh()
+        self.switch(c, "Keep a log of questions", f"On this PC only, for {bridge_log.DAYS} days. The Ask box tells people when it’s on",
+                    self.log.on, set_)
+        f = tk.Frame(c, bg=CARD)
+        f.pack(fill="x", pady=(8, 0))
+        self.L(f, f"{bridge_log.count(n, 'question')} kept" if n else "Nothing kept yet", fg=MUTED).pack(side="left")
+        self.BB(f, "Clear the log", self.clear_log, "danger", key="clear", state="normal" if n else "disabled").pack(side="right")
+
+    def clear_log(self):
+        n = len(self.log.items)
+        if messagebox.askyesno("Clear the log", f"Delete the log of {bridge_log.count(n, 'question')} from this PC?\n\n"
+                               "Files you’ve exported stay where they are.", icon="warning", default="no", parent=self.root):
+            self.open, self.exported = set(), None
+            self.log.clear()
+
+    # -------------------------------------------------------------- parts ----
+    def checklist(self, parent, bad_only=False):
         b = self.bridge
         o, fn = b.ollama_state, b.funnel
         model = b.cfg["model"]
@@ -497,15 +846,17 @@ class Window:
         else:
             rows.append((False, "Phones can't reach this PC", "Tailscale isn't installed", ("Get Tailscale", lambda: webbrowser.open(TAILSCALE_URL))))
         for ok, t, hint, fix in rows:
+            if bad_only and ok:
+                continue
             r = tk.Frame(parent, bg=parent["bg"])
             r.pack(fill="x", pady=3)
             self.mark(r, ok).pack(side="left", padx=(0, 10))
+            if fix:   # before the words, so they take what room is left
+                self.BB(r, fix[0], fix[1], "primary", key="fix-" + t, state="disabled" if self.busy_action else "normal").pack(side="right", padx=(10, 0))
             words = tk.Frame(r, bg=r["bg"])
             words.pack(side="left", fill="x", expand=True)
             self.L(words, t, "bold").pack(anchor="w")
-            self.L(words, hint, "small", MUTED, wrap=300).pack(anchor="w")
-            if fix and with_fixes:
-                self.B(r, fix[0], fix[1], "primary", state="disabled" if self.busy_action else "normal").pack(side="right")
+            self.flow(self.L(words, hint, "small", MUTED)).pack(fill="x")
         if self.pull["active"]:
             self.vars["pull"] = tk.StringVar(value="Starting the download…")
             self.vars["pullbar"] = tk.DoubleVar(value=0)
@@ -530,20 +881,21 @@ class Window:
                     lambda: c.get("auto_update", True), setter("auto_update"))
         self.switch(page, "Play a sound", "When it comes on or goes off",
                     lambda: c.get("sounds"), setter("sounds"))
-        if self.backups:
-            self.switch(page, "Back up the campaign", "Copies on this PC; restore them in Codex+",
-                        lambda: c.get("backups", True), setter("backups", lambda v: self.refresh(force=True)))
 
     def backup_card(self, page):
         bk = self.backups
         if not bk:
             return
-        c = self.card(page, pad=12)
-        c.pack(fill="x", pady=(10, 0))
-        top = tk.Frame(c, bg=CARD)
-        top.pack(fill="x")
-        self.L(top, "Backups of the campaign", "label", MUTED).pack(side="left")
-        on = self.bridge.cfg.get("backups", True)
+        c = self.card(page, pad=16)
+        c.pack(fill="x", pady=(0, 16))
+        cfg = self.bridge.cfg
+
+        def set_(v):
+            cfg["backups"] = v
+            self.save_config(cfg)
+            self.refresh()
+        self.switch(c, "Back up the campaign", "Copies on this PC; restore them in Codex+", lambda: cfg.get("backups", True), set_)
+        on = cfg.get("backups", True)
         sm = bk.summary()
         if not on:
             line, colour = "Off. Nothing is copied to this PC.", MUTED
@@ -558,14 +910,14 @@ class Window:
             colour = INK
         else:
             line, colour = "The first copy is made a minute or two after the bridge starts.", MUTED
-        self.L(c, line, "body", colour, wrap=460).pack(anchor="w", pady=(4, 8))
+        self.flow(self.L(c, line, "body", colour)).pack(fill="x", pady=(6, 8))
         row = tk.Frame(c, bg=CARD)
         row.pack(fill="x")
         busy = bk.state in ("checking", "saving")
-        self.B(row, "Back up now", self.backup_now, state="disabled" if busy or not on else "normal").pack(side="left")
-        self.B(row, "Make a restore file", self.restore_file,
+        self.BB(row, "Back up now", self.backup_now, key="backup", state="disabled" if busy or not on else "normal").pack(side="left")
+        self.BB(row, "Make a restore file", self.restore_file, key="restore",
                state="normal" if sm["kept"] and not busy else "disabled").pack(side="left", padx=6)
-        self.B(row, "Open folder", self.open_backups).pack(side="left")
+        self.BB(row, "Open folder", self.open_backups, key="backups").pack(side="left")
 
     def backup_now(self):
         threading.Thread(target=lambda: self.backups.run_once(force=True), daemon=True).start()
@@ -588,102 +940,29 @@ class Window:
         if sys.platform == "win32":
             os.startfile(str(path))  # type: ignore[attr-defined]
 
-    def footer(self, page, text):
-        f = tk.Frame(self.foot or page, bg=PAGE)
-        f.pack(side="top", fill="x")
-        self.L(f, text, "small", MUTED).pack(side="left")
-        self.B(f, "Settings folder", self.open_folder).pack(side="right")
-        self.update_row(page)
-
-    def update_row(self, page):
-        """Updates, as LectureWeave+ has them: what the last check said, and a button to check now."""
-        u = self.updater
-        f = tk.Frame(self.foot or page, bg=PAGE)
-        f.pack(side="top", fill="x", pady=(6, 0))
-        words = {"idle": u.message or "Not checked yet", "checking": "Checking for updates…",
-                 "downloading": "Downloading the new version…", "failed": u.message}.get(u.state, u.message)
-        self.L(f, words, "small", RED if u.state == "failed" else MUTED, wrap=300).pack(side="left")
+    def draw_foot(self):
+        """The version, what the last check for a newer one said, and the button that goes with it."""
+        for w in self.foot.winfo_children():
+            w.destroy()
+        self.vars.pop("update", None)
+        u, f = self.updater, self.foot
         if u.state == "ready":
-            self.B(f, "Install now", lambda: u.install(show=True), "primary").pack(side="right")
+            self.BB(f, "Install now", lambda: u.install(show=True), "primary").pack(side="right")
         elif u.state == "newer":
-            self.B(f, "Download", lambda: webbrowser.open(u.found["page"])).pack(side="right")
+            self.BB(f, "Download", lambda: webbrowser.open(u.found["page"])).pack(side="right")
         else:
             busy = u.state in ("checking", "downloading")
-            self.B(f, "Check for updates", self.check_updates, state="disabled" if busy else "normal").pack(side="right")
+            self.BB(f, "Check for updates", self.check_updates, state="disabled" if busy else "normal").pack(side="right")
+        words = {"idle": u.message or "Not checked for updates yet", "checking": "Checking for updates…"}.get(u.state, u.message)
+        if u.state == "downloading":
+            self.vars["update"] = v = tk.StringVar(value="Downloading the new version")
+            self.L(f, var=v, font="small", fg=MUTED).pack(side="left")
+            return
+        self.flow(self.L(f, f"Version {self.version} · {words[:1].lower() + words[1:] if u.state != 'ready' else words}", "small",
+                         RED if u.state == "failed" else MUTED)).pack(side="left", fill="x", expand=True, padx=(0, 12))
 
     def check_updates(self):
         threading.Thread(target=self.updater.check, daemon=True).start()
-
-    def build_ready(self, page):
-        b = self.bridge
-        usual = b.stats()["usual"]
-        sub = f"{b.cfg['model']} · answers in about {usual} seconds" if usual else b.cfg["model"]
-        self.status(page, DOT["ready"], "Ready", sub, GREEN)
-        self.copyrow(page, "Address for Codex+", b.funnel.get("address", ""))
-        self.copyrow(page, "Secret", b.cfg["secret"], masked=True)
-        self.L(page, "Paste both into Codex+ on one device, then Share with the party. Nobody else needs them.",
-               "small", MUTED, wrap=470).pack(anchor="w", pady=(6, 8))
-        self.L(page, "Everything it needs", "label", MUTED).pack(anchor="w")
-        self.checklist(page)
-        self.rule(page)
-        self.switches(page)
-        self.backup_card(page)
-        last = clock(b.last_answer_at)
-        self.footer(page, (f"Last answered {last} · " if last else "") + f"version {self.version}")
-
-    def build_busy(self, page):
-        b = self.bridge
-        self.vars["since"] = tk.StringVar(value="")
-
-        def bar(c):
-            p = ttk.Progressbar(c, style="Brass.Horizontal.TProgressbar", mode="indeterminate")
-            p.pack(fill="x", pady=(10, 0))
-            p.start(12)
-        self.status(page, DOT["busy"], "Answering a question", "", AMBER, bar, sub_var=self.vars["since"])
-        note = tk.Frame(page, bg=NOTE, padx=12, pady=10)
-        note.pack(fill="x", pady=12)
-        self.L(note, "The question and the entries it reads stay in memory and are gone once the answer is sent. "
-                     "Nothing is written to this PC.", "body", MUTED, wrap=450).pack(anchor="w")
-        st = b.stats()
-        c = self.card(page)
-        c.pack(fill="x")
-        self.L(c, "Today", "label", MUTED).pack(anchor="w")
-        g = tk.Frame(c, bg=CARD)
-        g.pack(fill="x", pady=4)
-        for i, (n, label) in enumerate([(st["questions"], "questions"),
-                                        (f"{st['usual']} s" if st["usual"] else "–", "usual answer"),
-                                        (st["waited"], "waited their turn")]):
-            col = tk.Frame(g, bg=CARD)
-            col.grid(row=0, column=i, sticky="w")
-            g.grid_columnconfigure(i, weight=1, uniform="today")
-            self.L(col, str(n), "big").pack(anchor="w")
-            self.L(col, label, "small", MUTED).pack(anchor="w")
-        self.L(c, "Counts only, never who asked what. Cleared at midnight.", "small", MUTED).pack(anchor="w")
-        self.rule(page)
-        self.switches(page)
-        who = f"{b.asking}’s" if b.asking else "this"
-        f = tk.Frame(page, bg=PAGE)
-        f.pack(side="bottom", fill="x")
-        self.L(f, f"Quitting now drops {who} question; Codex+ tells them to ask again.", "small", MUTED, wrap=470).pack(anchor="w")
-
-    def build_problem(self, page):
-        b = self.bridge
-        if b.ollama_state == "off":
-            sub = "Ollama isn’t running, so Codex+ shows the Ask box as asleep"
-        elif b.ollama_state == "no-model":
-            sub = "The model isn’t downloaded yet"
-        else:
-            sub = "Phones can’t reach this PC yet"
-        self.status(page, DOT["problem"], "Not answering", sub, RED)
-        c = self.card(page)
-        c.pack(fill="x", pady=12)
-        self.L(c, "What to fix", "label", MUTED).pack(anchor="w", pady=(0, 4))
-        self.checklist(c)
-        self.L(page, "It checks again every 15 seconds and goes back to Ready by itself.", "body", MUTED, wrap=470).pack(anchor="w")
-        self.rule(page)
-        self.copyrow(page, "Address for Codex+", b.funnel.get("address", ""))
-        self.backup_card(page)
-        self.footer(page, f"version {self.version}")
 
     def build_setup(self, page):
         b = self.bridge
@@ -720,8 +999,8 @@ class Window:
                 self.setup_action(i, words)
         f = tk.Frame(page, bg=PAGE)
         f.pack(side="bottom", fill="x", pady=(8, 0))
-        self.B(f, "Finish later", self.hide).pack(side="left", fill="x", expand=True, padx=(0, 6))
-        self.B(f, "Done", self.finish_setup, "primary", state="normal" if all(done) else "disabled").pack(side="left", fill="x", expand=True)
+        self.BB(f, "Finish later", self.hide).pack(side="left", fill="x", expand=True, padx=(0, 6))
+        self.BB(f, "Done", self.finish_setup, "primary", state="normal" if all(done) else "disabled").pack(side="left", fill="x", expand=True)
 
     def setup_action(self, i, parent):
         b = self.bridge
@@ -729,9 +1008,9 @@ class Window:
         row.pack(fill="x", pady=(8, 0))
         if i == 0:
             if bridge_setup.find_ollama():
-                self.B(row, "Starting…" if self.busy_action == "ollama" else "Start Ollama", self.start_ollama, "primary").pack(side="left")
+                self.BB(row, "Starting…" if self.busy_action == "ollama" else "Start Ollama", self.start_ollama, "primary").pack(side="left")
             else:
-                self.B(row, "Get Ollama", lambda: webbrowser.open(OLLAMA_URL), "primary").pack(side="left")
+                self.BB(row, "Get Ollama", lambda: webbrowser.open(OLLAMA_URL), "primary").pack(side="left")
         elif i == 1:
             if self.pull["active"]:
                 self.vars["pull"] = tk.StringVar(value="Starting the download…")
@@ -741,13 +1020,13 @@ class Window:
             else:
                 if self.pull["error"]:
                     self.L(row, self.pull["error"], "small", RED, wrap=360).pack(anchor="w", pady=(0, 4))
-                self.B(row, "Download the model", self.start_pull, "primary").pack(side="left")
+                self.BB(row, "Download the model", self.start_pull, "primary").pack(side="left")
         elif i == 2:
             if b.funnel.get("installed"):
-                self.B(row, "Turning it on…" if self.busy_action == "funnel" else "Turn it on", self.start_funnel, "primary").pack(side="left")
+                self.BB(row, "Turning it on…" if self.busy_action == "funnel" else "Turn it on", self.start_funnel, "primary").pack(side="left")
             else:
-                self.B(row, "Get Tailscale", lambda: webbrowser.open(TAILSCALE_URL), "primary").pack(side="left")
-                self.B(row, "Check again", lambda: threading.Thread(target=b.check_funnel, daemon=True).start()).pack(side="left", padx=8)
+                self.BB(row, "Get Tailscale", lambda: webbrowser.open(TAILSCALE_URL), "primary").pack(side="left")
+                self.BB(row, "Check again", lambda: threading.Thread(target=b.check_funnel, daemon=True).start()).pack(side="left", padx=8)
         else:
             self.copyrow(parent, "Address for Codex+", b.funnel.get("address", ""))
             self.copyrow(parent, "Secret", b.cfg["secret"], masked=True)

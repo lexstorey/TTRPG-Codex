@@ -7,11 +7,12 @@ Routes
   GET  /health  -> {"ok", "model", "busy", "asking", "usual", "ollama", "version"}
   POST /ask     -> {"question", "asker", "entries": [...]} in,
                    {"answer", "used", "proposals"} out
+  POST /note    -> what Codex+ did with an answer (3.0.0), for the log of questions
 
 Every request needs  Authorization: Bearer <secret>  and an allowed Origin.
-One question at a time; a second gets 409 "busy". Nothing is logged. On disk there
-is only config.json in %LOCALAPPDATA%\\CodexBridge; the secret is in Windows
-Credential Manager (bridge_secret.py). Questions are counted, never kept.
+One question at a time; a second gets 409 "busy". Settings, backups and the log of
+questions (bridge_log.py, 3.0.0; it can be switched off) are in %LOCALAPPDATA%\\CodexBridge;
+the secret is in Windows Credential Manager (bridge_secret.py).
 
 2.0: a window (bridge_window.py), first-run checks (bridge_setup.py), silent
 updates (bridge_update.py), optional sounds, and an installer.
@@ -36,7 +37,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSION = "2.8.5"
+VERSION = "3.0.0"
 
 # The Codex+ site. Always allowed, whatever config.json says. OLD_SITES no longer exist and are
 # dropped from a saved list (2.4.0 allowed only the old address and refused the live site).
@@ -61,9 +62,11 @@ DEFAULTS = {
     "setup_done": False,   # the first-run guide shows until this is set
     "backups": True,       # copies of the campaign on this PC (bridge_backup.py)
     "backup_folder": "",   # empty: backups\ in the settings folder
+    "question_log": True,  # 3.0.0: what was asked and answered, for an export (bridge_log.py)
 }
 
 MAX_BODY = 256 * 1024
+MAX_NOTE = 64 * 1024
 MAX_ENTRIES = 40
 MAX_QUESTION = 1000
 MAX_ANSWER = 4000
@@ -503,7 +506,10 @@ class Bridge:
         self.listeners: list = []  # tray and window callbacks: fn(state)
         self.ollama_state = "off"  # cached by tick(), so the tray never waits on the network
         self.funnel = {"installed": False, "address": "", "on": False, "checked": False}
+        import bridge_log
+        self.log = bridge_log.QuestionLog(cfg, base_dir)
         self.asking = ""           # the asker's first name while busy
+        self.asking_from = ""      # and their campaign, for this PC's window only
         self.busy_since = 0.0
         self.last_question = 0.0   # monotonic; the updater waits for quiet
         self.slow = 0              # slow answers in a row (keep_up)
@@ -602,7 +608,9 @@ class Bridge:
             self.bad_auth.append(now)
         return ok
 
-    def ask(self, body: dict) -> dict:
+    def ask(self, body: dict, about: dict | None = None) -> dict:
+        """`about`, when given, is filled with how the answer came about, for the log."""
+        about = about if about is not None else {}
         req = clean_request(body)
         debug = req.pop("debug")
         user, left_out = fit(req, self.room())
@@ -613,17 +621,18 @@ class Bridge:
         self.keep_up()
         notes: list = []
         mended: list = []
+        # 2.6.0: for the app's log, for the device that asked; 3.0.0: and this PC's own.
+        about.update({"version": VERSION, "model": self.cfg["model"], "model_ms": ms,
+                      "prompt_chars": len(user), "rules_chars": len(self.rules),
+                      "prompt_tokens": self.ollama.prompt_tokens, "num_ctx": read_at_once,
+                      "speed": self.ollama.speed, "left_out": left_out, "loaded": self.ollama.running(),
+                      "raw": raw[:20000], "dropped": notes, "mended": mended})
         try:
             reply = clean_reply(raw, req["entries"], notes, mended)
         except ValueError as err:
             raise ModelReplyError(str(err), raw, ms) from err
         if debug:
-            # 2.6.0: for the app's log, only for the device that asked; nothing is kept here.
-            reply["debug"] = {"version": VERSION, "model": self.cfg["model"], "model_ms": ms,
-                              "prompt_chars": len(user), "rules_chars": len(self.rules),
-                              "prompt_tokens": self.ollama.prompt_tokens, "num_ctx": read_at_once,
-                              "speed": self.ollama.speed, "left_out": left_out, "loaded": self.ollama.running(),
-                              "raw": raw[:20000], "dropped": notes, "mended": mended}
+            reply["debug"] = dict(about)
         return reply
 
 
@@ -632,7 +641,7 @@ def make_handler(bridge: Bridge):
         server_version = "CodexBridge/" + VERSION
         sys_version = ""
 
-        def log_message(self, *args):  # no logs: questions and answers stay private
+        def log_message(self, *args):  # no request lines; bridge_log.py is the only log
             pass
 
         def origin_ok(self) -> str | None:
@@ -684,10 +693,11 @@ def make_handler(bridge: Bridge):
             self.send_json(200, {"ok": status == "ready" and not bridge.busy, "model": bridge.cfg["model"],
                                  "busy": bridge.busy, "asking": bridge.asking if bridge.busy else "",
                                  "usual": bridge.stats()["usual"], "ollama": status, "version": VERSION,
-                                 "room": bridge.room()})
+                                 "room": bridge.room(), "log": bridge.log.on()})
 
         def do_POST(self):
-            if self.path.split("?")[0] != "/ask":
+            route = self.path.split("?")[0]
+            if route not in ("/ask", "/note"):
                 return self.send_json(404, {"error": "not found"})
             if not self.gate():
                 return
@@ -695,23 +705,28 @@ def make_handler(bridge: Bridge):
                 length = int(self.headers.get("Content-Length", "0"))
             except ValueError:
                 length = -1
-            if length <= 0 or length > MAX_BODY:
+            if length <= 0 or length > (MAX_BODY if route == "/ask" else MAX_NOTE):
                 return self.send_json(413, {"error": "the request is empty or too large"})
             try:
                 body = json.loads(self.rfile.read(length).decode("utf-8"))
             except (ValueError, UnicodeDecodeError):
                 return self.send_json(400, {"error": "the request is not JSON"})
+            if route == "/note":
+                return self.send_json(200, {"ok": bridge.log.note(body)})
             if not bridge.lock.acquire(blocking=False):
                 bridge._roll()["waited"] += 1
                 return self.send_json(409, {"error": "busy", "asking": bridge.asking})
             asker = str(body.get("asker", "")).strip() if isinstance(body, dict) else ""
             bridge.asking = (asker.split() or [""])[0][:30]
+            bridge.asking_from = str((body.get("campaign") or {}).get("name") or "")[:80] if isinstance(body, dict) and isinstance(body.get("campaign"), dict) else ""
             bridge.busy = True
             bridge.try_again()
             bridge.busy_since = bridge.last_question = time.monotonic()
+            about: dict = {}
+            asked = bridge.log.begin(body)
             bridge.notify()
             try:
-                reply = bridge.ask(body)
+                reply = bridge.ask(body, about)
                 t = bridge._roll()
                 t["questions"] += 1
                 # Loading the model is only the first question's wait: "answers in about 26 seconds".
@@ -730,13 +745,19 @@ def make_handler(bridge: Bridge):
             except ValueError as err:
                 code, out = 502, {"error": str(err)}
             finally:
+                took = round((time.monotonic() - bridge.busy_since) * 1000)
                 bridge.busy = False
-                bridge.asking = ""
+                bridge.asking = bridge.asking_from = ""
                 bridge.lock.release()
                 bridge.notify()
             # 2.8.0: free first, then the answer; the other way round, a question asked at once was
             # told the bridge was busy.
-            self.send_json(code, out)
+            try:
+                self.send_json(code, out)
+            finally:   # written down after it goes out, and even when the phone has gone
+                good = code == 200
+                bridge.log.finish(asked, "answered" if good else "failed", took, out if good else None,
+                                  "" if good else str(out.get("error", "")), about)
 
     return Handler
 
@@ -983,7 +1004,7 @@ def self_test() -> int:
     if sparkle_picture("ready").size != (64, 64):
         return 4
     import tkinter  # noqa: F401
-    import bridge_backup, bridge_secret, bridge_setup, bridge_update, bridge_window  # noqa: F401,E401
+    import bridge_backup, bridge_log, bridge_secret, bridge_setup, bridge_update, bridge_window  # noqa: F401,E401
     if not bridge_backup.SUPABASE_KEY.startswith("sb_publishable_"):
         return 6  # only ever the site's public key
     if bridge_update.parse_version(VERSION) is None:

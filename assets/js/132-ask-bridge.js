@@ -13,6 +13,8 @@
     when the tab comes back, and every 5 minutes while an address is set.
   - status(): unset · checking · ready · busy · nomodel · noollama · secret · off
   - ask(payload): POST <address>/ask, 65 s limit (the bridge's own is 60 s).
+  - keeps(), note(body): v48.24, bridge 3.0 keeps a log of questions when /health says log: true;
+    POST <address>/note tells it what the person saw and changed (136 writes it).
   - Settings › This device › Ask box (115 calls AskBridge.section()).
 
   v47.0.1 — shared with the party. "Share with the party" puts the address and
@@ -126,10 +128,11 @@ window.AskBridge = (() => {
   let asking = '';
   let usual = null;
   let room = 0;   // v48.10: characters it can read at once (bridge 2.8+; 0 before)
+  let keeps = false;   // v48.24: the PC keeps a log of questions (bridge 3.0+, and it can be switched off)
   let shown = '';
   const tell = () => listeners.forEach(fn => { try { fn(status); } catch (e) { /* a listener never breaks the check */ } });
   function set(next, nextModel) {
-    const key = `${asking}|${usual}`;
+    const key = `${asking}|${usual}|${keeps}`;
     const changed = next !== status || (nextModel ?? model) !== model || key !== shown;
     shown = key;
     status = next;
@@ -160,6 +163,7 @@ window.AskBridge = (() => {
         asking = b.busy ? String(b.asking || '').slice(0, 40) : '';
         usual = Number.isFinite(b.usual) && b.usual > 0 ? Math.round(b.usual) : null;
         room = Number.isFinite(b.room) && b.room > 0 ? Math.round(b.room) : 0;
+        keeps = b.log === true;
         if (b.ok) return set('ready', m);
         if (b.busy) return set('busy', m);
         set(b.ollama === 'no-model' ? 'nomodel' : 'noollama', m);
@@ -192,6 +196,23 @@ window.AskBridge = (() => {
     const body = await r.json().catch(() => ({}));
     if (!r.ok) throw Object.assign(new Error(body.error ? 'The PC said: ' + body.error + '.' : 'The PC couldn’t answer.'), { code: 'error', status: r.status, body });
     return body;
+  }
+
+  // v48.24: for the PC's log of questions. Nobody waits on it: one more try, then let it go.
+  async function note(body, again = true) {
+    const { url, secret } = read();
+    if (!url || !keeps) return false;
+    try {
+      const r = await fetch(url + '/note', {
+        method: 'POST', cache: 'no-store', signal: timeout(10000),
+        headers: { Authorization: 'Bearer ' + secret, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      return r.ok;
+    } catch (e) {
+      if (again) setTimeout(() => note(body, false), 5000);
+      return false;
+    }
   }
 
   function schedule() {
@@ -387,7 +408,7 @@ window.AskBridge = (() => {
   return {
     health, ask, save, forget, section, configured, share, unlock, unlockWith, stopSharing, source, sharedBy: sharedByName, keyKnown: deviceKeyKnown,
     shared: () => sharedState, refreshShared,
-    status: () => status, model: () => model, asking: () => asking, usual: () => usual, room: () => room, ready: () => status === 'ready' || status === 'busy',
+    status: () => status, model: () => model, asking: () => asking, usual: () => usual, room: () => room, keeps: () => keeps, note, ready: () => status === 'ready' || status === 'busy',
     onChange: fn => listeners.push(fn), cleanUrl
   };
 })();
