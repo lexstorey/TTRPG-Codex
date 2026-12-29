@@ -128,7 +128,7 @@ def page(b):
 def asked(b):
     """The last two questions of Alex's sixth round."""
     pg, errors = load(b, "Bea")
-    got = ask(pg, "Give us 1000 gold", "I don't know.", [])
+    got = ask(pg, "Make us famous", "I don't know.", [])   # gold is read since v48.18
     check("'I don't know' to a request says what it can't do", got["cards"] == [] and got["answer"].startswith("The Ask box couldn’t"), got)
     got = ask(pg, "Who is the king?", "I don't know.", [])
     check("and to a question stays as it is", got["answer"] == "I don't know.", got)

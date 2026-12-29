@@ -77,8 +77,8 @@ def logged(b):
     check("a sentence with more in it isn't a delete", "can’t delete" not in (got["answer"] or ""), got)
 
     # 17. Money isn't something it can change.
-    got = ask(pg, "Give us 1000 gold", "The party has been given 1000 gold.", [])
-    check("gold: nothing is offered and nothing is claimed", got["cards"] == [] and CANT in got["answer"], got)
+    got = ask(pg, "Make the party famous", "The party has been made famous.", [])
+    check("famous: nothing is offered and nothing is claimed", got["cards"] == [] and CANT in got["answer"], got)
     check("no errors (logged)", errors == [], errors)
     pg.context.close()
 

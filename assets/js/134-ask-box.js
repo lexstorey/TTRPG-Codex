@@ -394,6 +394,7 @@ const AskBox = (() => {
     const p = pick(people);
     if (p) out.push({ text: `What do we know about ${p.name}?`, chip: { type: 'npc', id: String(p.id), name: p.name } });
     out.push({ text: 'Which quests are still open?' });
+    if (typeof AskTreasure !== 'undefined' && App.treasury) out.push({ text: 'We found 200 gold' });
     const l = pick(places);
     if (l) out.push({ text: `Who do we know in ${l.name}?`, chip: { type: 'location', id: String(l.id), name: l.name } });
     return out;
@@ -760,7 +761,7 @@ const AskBox = (() => {
     const told = tried || AskWords.ordered(q) ? AskWords.claims(text, q, names)
       : q.trim().split(/\s+/).length > 2 && AskWords.repeats(text, [q, ...names]);
     if (changes.length) {
-      const cards = changes.flatMap(x => [PendingChanges.labelOf(x.c), x.c.after, x.c.adds, x.c.tie && x.c.tie.say, x.c.target && CodexEntries.name(x.c.target.type, CodexEntries.get(x.c.target.type, x.c.target.id))].filter(Boolean));
+      const cards = changes.flatMap(x => x.c.mode === 'treasure' ? [x.c.after] : [PendingChanges.labelOf(x.c), x.c.after, x.c.adds, x.c.tie && x.c.tie.say, x.c.target && CodexEntries.name(x.c.target.type, CodexEntries.get(x.c.target.type, x.c.target.id))].filter(Boolean));
       return told || AskWords.repeats(text, [q, ...names, ...cards], true) ? '' : null;
     }
     const why = offered.map(p => aboutUs(p, { q, linked })).map(p => {
@@ -769,9 +770,18 @@ const AskBox = (() => {
       return PendingChanges.whyNot({ ...p, field: /^(relation|feels):/i.test(field) ? field : at, value: at === 'location' ? typedPlace(p.value, q) || p.value : p.value });
     }).find(Boolean);
     // v48.17: "I don't know" is no answer to "Give us 1000 gold".
-    return tie ? '' : why || (told || UNKNOWN.test(String(text || '')) ? CANT : null);
+    return tie ? '' : why || (told || UNKNOWN.test(String(text || '')) ? (typeof AskTreasure !== 'undefined' && AskTreasure.hint(q)) || CANT : null);
+  }
+  // v48.18: gold, stores and items, read by 142 rather than the model.
+  function treasureCard(x, i) {
+    const made = (x.state === 'done' && x.c.made) || [];
+    const foot = x.state === 'done' ? `<p class="ak-sent" role="status">${icon('check', 16)}Changed, like any edit, with Undo.</p>${made.length ? `<div class="ak-change-acts">${made.slice(0, 3).map(m => `<button type="button" class="ak-quiet ak-open" onclick="AskBox.openEntry(${arg(m.type)}, ${arg(m.id)})">Open ${esc(m.name)}</button>`).join('')}</div>` : ''}`
+      : x.state === 'gone' ? `<p class="ak-sent is-gone" role="status">That can’t be changed any more. Someone may have changed it already.</p>`
+      : `<div class="ak-change-acts"><button type="button" class="ak-send" onclick="AskBox.sendChange(${i})">Make the change</button><button type="button" class="ak-quiet" onclick="AskBox.leaveChange(${i})">Leave it</button></div>`;
+    return `<section class="ak-change" aria-label="Suggested change"><h3 class="ak-label">Suggested change</h3>${AskTreasure.card(x.c)}${foot}</section>`;
   }
   function changeCard(x, i) {
+    if (x.c.mode === 'treasure') return treasureCard(x, i);
     const adds = x.state === 'new' ? PendingChanges.adding(x.c) : '';
     const isNew = x.c.mode === 'create';
     const isTie = !!x.c.tie;
@@ -990,6 +1000,16 @@ const AskBox = (() => {
     const spans = spot(q, true);
     const linked = linkedRefs(spans);
     const marks = spans.map(sp => ({ start: sp.start, end: sp.end, ref: spanRef(sp), typed: sp.typed }));
+    // v48.18: "Give us 1000 gold" is read here, so there is nothing to ask the PC.
+    const purse = typeof AskTreasure !== 'undefined' ? AskTreasure.read(q, marks) : null;
+    const bought = purse ? purse.changes.map(c => ({ c, why: '', state: 'new' })) : [];
+    if (purse && purse.whole) {
+      const id = typeof AskLog !== 'undefined' ? AskLog.start({ typed: q, sentQuestion: '', linked, entries: [], payload: null }) : '';
+      if (id) AskLog.finish(id, { answer: '', proposals: [], debug: 'read in Codex+ (142); the PC was not asked' }, bought.map(x => ({ read: x.c.after, ops: x.c.ops })), bought, purse.why);
+      answer = { question: q, asked: marks, chips: linked, text: purse.why, own: true, marks: [], used: [], changes: bought, tie: null, logId: id };
+      draft = blank();
+      return paint();
+    }
     try { ctx = AskContext.gather(q, linked.map(c => ({ type: c.type, id: c.id }))); }
     catch (e) { error = 'Codex+ couldn’t gather the entries for that question.'; return paint(); }
     // v47.5: each entry says what may be asked of it; the reply's proposals are checked against it.
@@ -1018,7 +1038,7 @@ const AskBox = (() => {
       const put = withSaid(offered, facts, notes);
       const gone = asksDelete(q, marks);
       if (gone) put.forEach(p => notes.push({ proposal: p, kept: false, why: 'a delete was asked for, and nothing is deleted from here' }));
-      const changes = gone ? [] : suggested(put, sent, notes, { q, linked });
+      const changes = gone ? [] : [...bought, ...suggested(put, sent, notes, { q, linked })];
       const dropped = Array.isArray(res.debug?.dropped) ? res.debug.dropped.map(d => d && d.item) : [];
       const tie = gone || changes.length ? null : openTie({ q, linked }, facts, [...put, ...dropped].some(p => p && isTieField(p.field)));
       const said = words.tidy(String(res.answer || ''), ctx.entries);
@@ -1050,6 +1070,12 @@ const AskBox = (() => {
   async function sendChange(i) {
     const x = answer && answer.changes && answer.changes[i];
     if (!x || x.state !== 'new' || typeof PendingChanges === 'undefined') return;
+    if (x.c.mode === 'treasure') {
+      x.state = 'busy';
+      x.state = (await AskTreasure.apply(x.c, AskContext.scrub(answer.question))) ? 'done' : 'gone';
+      if (answer && answer.logId && typeof AskLog !== 'undefined') AskLog.action(answer.logId, i, { state: x.state });
+      return paint();
+    }
     const req = { request: AskContext.scrub(x.why || answer.question), changes: [{ adds: x.c.adds, type: x.c.type, id: x.c.id, field: x.c.field, value: x.c.after, target: x.c.target, fields: x.c.fields, tie: x.c.tie }] };
     // v48.0 (Alex, 2026-12-28: "Don't need to send to dm. Whole point of this app is that the players
     // and the DM can edit entries"): whoever asked makes the change, with Undo, like any edit.
@@ -1176,5 +1202,6 @@ const AskBox = (() => {
 
   return { named, answerHtml, fresh: () => { index = null; }, toggle, show, close, ask, stop, again, sendChange, leaveChange, openTie: openTheirTie, edit, blurQ, paste, pick, choose, leave, key, find, search, findKey, link, unlink, tryAsk, openEntry, recheck, unlock, shareIt,
     isOpen: () => open, view: () => sheet().dataset.view || '', _targets: targets,
+    _marks: q => { index = null; return spot(q, true).map(sp => ({ start: sp.start, end: sp.end, ref: spanRef(sp), typed: sp.typed })); },
     _spot: (text, done = true) => { index = null; return spot(text, done).map(sp => ({ typed: sp.typed, exact: sp.exact, entry: spanRef(sp).name, others: sp.cands.length - 1 })); } };
 })();

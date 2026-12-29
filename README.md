@@ -4,20 +4,20 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v48.17**
+**Current version: web-v48.18**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v48.18 — Gold and items in the Ask box.** "We found 200 gold and a wand of sleep", "Give Wren the brass compass" or "We sold the
+  brandy for 80 gold" is offered as that change, at once and without asking the PC. "How much gold do we have?" has an answer.
 - **v48.17 — The Codex as text.** Settings › Backups and sync downloads every entry as one small text file, or only the
   names, to read or give to Claude. Nothing marked secret is in either, whoever downloads it.
   A tab left open notices a newer Codex+, and the Ask box doesn't make up the next session.
 - **v48.16 — Only what was asked.** "Delete Pell" says the Ask box can't delete, instead of offering to mark him dead; a tie
   no longer changes how someone feels about the party; and "mother" isn't read as The Tide Mother.
-- **v48.15 — What was said.** A tie said in plain words is offered as that tie, a new entry holds only what was said, and
-  someone can be Afraid of someone. When the Ask box can't tell which tag is meant, it opens their tie (Codex Bridge 2.8.5).
 
 ## Deploying (the zip for Cloudflare)
 
