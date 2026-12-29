@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v48.23**.
+Current version: **web-v48.24**.
 
 > **The live site is https://codex-plus.pages.dev** (Cloudflare Pages, deployed from
 > `main`). The old `the-shackles-campaign.pages.dev` no longer exists; nothing should
@@ -805,14 +805,14 @@ place's Codex sheet; territory names drawn across the territory itself.
 ### The Ask box — phase 1 built (the bridge), app not started
 
 A local-AI assistant agreed with Alex on 2026-11-27: `design/structure/AI-ASSISTANT.md`.
-Secrets never reach the model (for anyone), no history, exact entries by chip, and the model never
+Secrets never reach the model (for anyone), no history (the PC keeps a log of questions for people to read, bridge 3.0.0), exact entries by chip, and the model never
 writes: whoever asked taps Make the change, and it is made at once as theirs, with Undo (v48.0;
 until then a DM-approved queue. Alex, 2026-12-28: "Don't need to send to dm. Whole point of this app
 is that the players and the DM can edit entries"). Its
 "Build map" is nine phases (0–1 on Alex's PC and in `bridge/`; 2–8 are v47.0–v47.6).
 Alex started it on 2026-12-26. **`bridge/`** is `codex_bridge.py` (stdlib HTTP on
 127.0.0.1:8765, Bearer secret, origin check, one at a time, Ollama structured outputs,
-no logs), `rules.txt`, `test_bridge.py` (fake Ollama) and a README; `bridge-exe.yml`
+no logs until 3.0.0), `rules.txt`, `test_bridge.py` (fake Ollama) and a README; `bridge-exe.yml`
 builds `CodexBridge.exe` on Windows into the `bridge` release, and `site-zip.yml`
 excludes `bridge/`. Connection: Tailscale Funnel (players install nothing). The app's
 files are 132–135 and CSS 76 (130/131 are taken); 132 is v47.0. The order from here is
@@ -2127,6 +2127,15 @@ rows the change took out, from `UndoHistory`'s snapshot; `TRACK` leaves ties out
 no base drops a row the cloud's log says is gone; a row of the cloud's goes only for a line without `part`, because **the cloud's gold wins that clash and a sale must not lose the item and the gold**.
 A new way of removing something needs nothing as long as it goes through `Actions.commit`. `UndoHistory.undo` keeps the log as it is now: it used to drop the line of the change before the one undone.
 `v4809` can be imported (its run is under `__main__`). `tools/v4823-check.py [offer|lost|log]`.
+**v48.24 and Bridge 3.0.0 — the PC keeps a log of questions, and a new window** (132, 134, 136; `bridge/bridge_log.py`, `bridge_window.py`; canvas
+https://claude.ai/artifact/FYgiBK4c6uV6bbHGb9by7c, source in `design/bridge/`, which doesn't show clearing). Alex reversed "no logs" for this on 2026-12-30: "after a sesh I can export the data from the bridge to
+you". `/ask` also carries `said`, `campaign`, `app` and `ref`, which `clean_request` never gives the model; then 136's `report()` posts `/note` (what the box showed, each card and what became of it, why proposals were
+dropped), only while `/health` says `log: true`. **Every word for the log goes through `AskBox.forLog`**: whoever runs the PC may be a player, so a secret the asker can see goes as "someone"; for anyone else it stays as typed. 134's `LOCK`
+tells people it is kept: **don't take that out while the log exists.** `bridge_log.py`: JSONL a day in `questions\` under the settings folder, 90 days, steps joined by id; `clear(ids)` never touches a question being answered; an export is Markdown and one
+"Packed" block (`python bridge/bridge_log.py file.md` unpacks it). **When Alex sends a `codex-questions-….md`, unpack it and read that.** The window: each part redraws only when its own words change (`refresh`'s
+`want`), a page is laid out below the fold and swapped in, and a warning takes the place of the words it is about, so nothing moves; other threads still only use its queue. **Trap:** a canvas's wrapped text settles over several passes, which is what `self.fits` is
+for. `bridge/test_window.py [folder]` draws it for real (`xvfb-run -a /usr/bin/python3.12` here; `-s "-screen 0 1700x1300x24 -dpi 144"` for 150%), on Windows in CI too, with its pictures as an artifact.
+`tools/v4824-check.py [told|kept|secrets|old|look]` runs the page against the bridge's own code.
 **Bridge 2.8.4:** an update starts the new copy by itself. A PyInstaller one-file exe leaves its unpacked folder in the environment
 (`_PYI_*`), and another copy of the same exe that inherits it uses that folder, which was deleted by then: "Failed to load Python
 DLL" after every update. `installer_env()` (`bridge_update.py`) and the installer's `InitializeSetup` both set
@@ -2158,7 +2167,7 @@ canvas runtime to render). `shell` (pass A: campaign bar, strips, bottom
 bar, Menu, desktop rail, 11), `settings` (B and C: gates, Settings, new
 campaigns, 17), `ship` (D, 9), `calendar` (E, with Crafting, 7), `holdings`
 (F, 6), `table` (G and H, with the DM Screen, 8), `shared` (J, pop-ups, 9)
-and `icons` (I, 7). `council` (v46.6, 6 boards; board 1 chosen) `maps-screen` (the Maps screen redesign, source only), `ties` (v48.0–v48.6, source only; Ask predates direct changes; canvas https://claude.ai/artifact/8DE5TPnCvPzhfwVuLh5ydX) and `ship-battle` (v46.22: the battle stages, Fleet and Loadout, source only; canvas https://claude.ai/artifact/DUZoUyCw6HEy6bF3UnKY1g) came after. The snapshots freeze moving parts (the next-game
+and `icons` (I, 7). `council` (v46.6, 6 boards; board 1 chosen) `maps-screen` (the Maps screen redesign, source only), `ties` (v48.0–v48.6, source only; Ask predates direct changes; canvas https://claude.ai/artifact/8DE5TPnCvPzhfwVuLh5ydX) and `ship-battle` (v46.22: the battle stages, Fleet and Loadout, source only; canvas https://claude.ai/artifact/DUZoUyCw6HEy6bF3UnKY1g) and `bridge` (Codex Bridge 3.0's window, source only) came after. The snapshots freeze moving parts (the next-game
 countdown). To change a design, change the canvas, then re-render.
 
 **`design/codex-entries/`** — 17 boards. The shared skeleton (`Main`), then one

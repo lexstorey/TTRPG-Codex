@@ -352,9 +352,11 @@ def main():
     FAKE["delay"] = 0.0
     time.sleep(4.2)  # let the fake finish its sleeping request
 
-    # 7. nothing written but config.json
+    # 7. what is on disk: the settings and the log of questions (3.0.0)
     files = sorted(p.name for p in Path(home).iterdir())
-    check("nothing is written to disk but config.json", files == ["config.json"], files)
+    check("only the settings and the log are on disk", files == ["config.json", "questions"], files)
+    check("the secret is never in the log", all(SECRET not in f.read_text() for f in Path(home, "questions").iterdir()))
+    log_checks(cb, bridge, bridge_port, home)
 
     # 8. Ollama stopped
     fake.shutdown()
@@ -367,6 +369,168 @@ def main():
     more_checks(cb, home)
     print(f"\n{len(FAILS)} failed" if FAILS else "\nAll passed")
     sys.exit(1 if FAILS else 0)
+
+
+# --------------------------------------------------- the log of questions ----
+def log_checks(cb, bridge, port, home):
+    import bridge_log as bl
+    from datetime import datetime, timedelta
+    log = bridge.log
+    log.clear()
+    folder = Path(home, "questions")
+    check("Clear empties the log and its folder", not log.list() and not list(folder.iterdir()))
+
+    shackles, trial = {"id": "the-eternal", "name": "The Shackles"}, {"id": "trial", "name": "Trial run"}
+    FAKE["reply"] = json.dumps({"answer": "mara vell is in port peril.", "used": [{"type": "npc", "id": "n1"}],
+                                "proposals": [{"type": "npc", "id": "zz", "field": "attitude", "value": "Hostile"}]})
+    seen = []
+
+    def watch(_state):
+        rows = log.list()
+        if bridge.busy and rows:
+            seen.append((bridge.asking, bridge.asking_from, rows[0]["said"], rows[0]["outcome"]))
+    bridge.listeners.append(watch)
+    ask = {"question": "Where is someone?", "said": "Where is Mara?", "asker": "Tamsin", "entries": ENTRIES,
+           "campaign": shackles, "ref": "ask-abc-1", "app": "web-v48.24"}
+    code, body, _ = call(port, "POST", "/ask", ask)
+    bridge.listeners.remove(watch)
+    check("the question, who asked and the campaign are there while it's being answered",
+          seen and seen[0] == ("Tamsin", "The Shackles", "Where is Mara?", "asking"), seen)
+    check("the model is never given the campaign or the words for this PC",
+          "Shackles" not in json.dumps(FAKE["last"]) and "Where is Mara?" not in json.dumps(FAKE["last"]))
+    check("the asker's phone is told nothing new", set(body) == {"answer", "used", "proposals"}, body)
+    time.sleep(0.2)
+    x = log.list()[0]
+    check("then it is answered, with the time it took", x["outcome"] == "answered" and x["ms"] >= 0 and x["answer"].startswith("mara"), x)
+    check("the entries it read stay on disk, not in memory", "request" not in x and x["sent"] == ["Mara Vell", "Port Peril", "The drowned bell"], x)
+
+    note = {"ref": "ask-abc-1", "shown": "Mara Vell is in Port Peril.", "outcome": "answered",
+            "cards": [{"text": "Mara Vell · Attitude: Friendly → Hostile", "state": "new"}], "notes": [{"kept": True}]}
+    code, body, _ = call(port, "POST", "/note", note)
+    note["cards"][0]["state"] = "done"
+    call(port, "POST", "/note", note)
+    x = log.list()[0]
+    check("Codex+ adds what it showed and what was made of it", body == {"ok": True} and bl.said_back(x) == "Mara Vell is in Port Peril."
+          and x["cards"] == [{"text": "Mara Vell · Attitude: Friendly → Hostile", "state": "done"}] and len(log.list()) == 1, x)
+    code, _, _ = call(port, "POST", "/note", note, secret="wrong")
+    check("a note needs the secret like anything else", code == 401, code)
+    code, _, _ = call(port, "POST", "/note", raw=b"x" * (64 * 1024 + 1))
+    check("and is refused over 64 KB", code == 413, code)
+
+    call(port, "POST", "/note", {"ref": "ask-gold-2", "said": "Give us 40 gold", "asker": "Wren", "campaign": trial,
+                                 "shown": "", "outcome": "answered", "cards": [{"text": "Ship’s gold: 10 → 50", "state": "done"}]})
+    call(port, "POST", "/note", {"ref": "ask-busy-3", "said": "Who leads the Watch?", "asker": "Wren", "campaign": trial,
+                                 "outcome": "busy", "error": "Someone else's question is being answered"})
+    code, body, _ = call(port, "POST", "/note", {"ref": "ask-none-4", "shown": "?"})
+    check("a note about nothing known, with no question in it, is ignored", body == {"ok": False} and len(log.list()) == 3)
+    call(port, "POST", "/ask", {"question": "an older Codex+", "entries": ENTRIES})
+    time.sleep(0.2)
+    check("campaigns are listed, the latest first, and an older Codex+ still shows",
+          log.campaigns() == [("", "Campaign not said"), ("trial", "Trial run"), ("the-eternal", "The Shackles")], log.campaigns())
+    check("one campaign can be shown alone", [x["said"] for x in log.list("trial")] == ["Who leads the Watch?", "Give us 40 gold"])
+
+    FAKE["reply"] = "not json"
+    call(port, "POST", "/ask", {**ask, "ref": "ask-bad-5", "said": "A bad one"})
+    time.sleep(0.2)
+    x = log.full(["ask-bad-5"])[0]
+    check("a failure keeps the model's own words, to find out why", x["outcome"] == "failed" and x["debug"]["raw"] == "not json" and x["error"], x)
+
+    fresh = bl.QuestionLog(bridge.cfg, cb.base_dir)
+    strip = lambda rows: [{k: v for k, v in x.items() if k not in bl.HEAVY} for x in rows]
+    check("a restart reads it all back the same", strip(fresh.list()) == strip(log.list()))
+    with next(iter(sorted(folder.iterdir()))).open("a") as f:
+        f.write('{"id": "ask-cut-6", "at": 17')
+    check("a line cut short by a power cut is stepped over", len(bl.QuestionLog(bridge.cfg, cb.base_dir).list()) == len(log.list()))
+    with next(iter(sorted(folder.iterdir()))).open("a") as f:
+        f.write("\n")
+
+    # the export
+    out = Path(tempfile.mkdtemp())
+    new = log.new("the-eternal")
+    path = log.export(new, out, "3.0.0", "qwen2.5:14b")
+    words = path.read_text(encoding="utf-8")
+    check("the export is named for its day", path.name == f"codex-questions-{time.strftime('%Y-%m-%d')}.md", path.name)
+    top = words.split("## Packed")[0]
+    check("it reads as what was typed, shown and made", "## 1. Where is Mara?" in top and "**Shown:** Mara Vell is in Port Peril." in top
+          and "- Made: Mara Vell · Attitude: Friendly → Hostile" in top and "The Shackles" in top, top)
+    check("only the campaign that was picked is in it", "Trial run" not in words and "Give us 40 gold" not in words)
+    check("what the model was given is packed, not in plain sight", "Where is someone?" not in words and "someone else" not in top)
+    data = bl.unpack(words)
+    q = data["questions"][0]
+    check("and unpacks to exactly what was sent and what was dropped", q["request"] == {"question": "Where is someone?", "entries": ENTRIES}
+          and q["debug"]["dropped"][0]["item"]["id"] == "zz" and q["debug"]["model"], q)
+    check("each entry is in it once", len(data["entries"]) == len(ENTRIES), len(data["entries"]))
+    check("what was exported isn't new any more, here or after a restart",
+          log.new("the-eternal") == [] and bl.QuestionLog(bridge.cfg, cb.base_dir).new("the-eternal") == [] and len(log.new()) == 3, log.new())
+    check("a second export the same day gets its own name", log.export(new, out).name.endswith("-2.md"))
+    check("one question alone can be copied", bl.unpack(log.export_text(["ask-gold-2"]))["questions"][0]["said"] == "Give us 40 gold")
+
+    # sittings
+    now = time.time()
+    with log.lock:
+        for n, back in enumerate((26 * 3600, 25 * 3600, 60 * 3600)):
+            log._step({"id": f"past-{n}-xx", "at": now - back, "campaign": shackles, "asker": "Wren", "said": f"past {n}", "outcome": "answered", "sent": []})
+    check("questions hours apart are separate sittings", [len(s) for s in log.sittings()] == [5, 2, 1], [len(s) for s in log.sittings()])
+    check("a day is named plainly", bl.day_name(now) == "Today" and bl.day_name(now - 86400) == "Yesterday")
+
+    # clearing a night, a campaign, everything
+    night = [x["id"] for x in log.sittings()[1]]
+    before = {x["id"] for x in log.list()}
+    check("one night is cleared and the rest stay, here and on the disk", len(night) == 2 and log.clear(night)
+          and {x["id"] for x in log.list()} == before - set(night)
+          and {x["id"] for x in bl.QuestionLog(bridge.cfg, cb.base_dir).list()} == before - set(night)
+          and not any(i in f.read_text() for i in night for f in folder.iterdir()))
+    check("what's left still exports with everything it had", bl.unpack(log.export_text(["ask-abc-1"]))["questions"][0]["request"]["entries"] == ENTRIES)
+    code, body, _ = call(port, "POST", "/note", {**note, "ref": night[0], "said": "past 0"})
+    check("a phone's late word doesn't bring a cleared question back", body == {"ok": False} and night[0] not in log.items, body)
+    log.clear([x["id"] for x in log.list("trial")])
+    check("one campaign can be cleared alone", not log.list("trial") and log.list("the-eternal"))
+    live = log.begin({**ask, "ref": "ask-live-9"})
+    log.clear()
+    check("a question being answered is never cleared from under its answer", [x["id"] for x in log.list()] == [live]
+          and log.full([live])[0]["request"]["entries"] == ENTRIES)
+    log.finish(live, "answered", 1200, {"answer": "yes"})
+    check("and is kept once it's answered", bl.QuestionLog(bridge.cfg, cb.base_dir).list()[0]["answer"] == "yes")
+    real, Path.unlink = Path.unlink, lambda *_a, **_k: (_ for _ in ()).throw(PermissionError("in use"))
+    try:
+        done = log.clear()
+    finally:
+        Path.unlink = real
+    check("a file that won't go is said, and still shown", done is False and "in use" in log.trouble and log.list(), log.trouble)
+
+    # keeping and forgetting
+    old = folder / f"{datetime.now() - timedelta(days=91):%Y-%m-%d}.jsonl"
+    kept = folder / f"{datetime.now() - timedelta(days=89):%Y-%m-%d}.jsonl"
+    mine = folder / "notes.txt"
+    for f in (old, kept, mine):
+        f.write_text("")
+    log.prune()
+    check("90 days are kept, and only the log's own files are ever deleted", not old.exists() and kept.exists() and mine.exists())
+    kept.unlink(); mine.unlink()
+
+    log.clear()
+    bridge.cfg["question_log"] = False
+    FAKE["reply"] = json.dumps({"answer": "ok", "used": [], "proposals": []})
+    seen.clear(); bridge.listeners.append(watch)
+    call(port, "POST", "/ask", {**ask, "ref": "ask-off-7"})
+    bridge.listeners.remove(watch)
+    time.sleep(0.2)
+    _, body, _ = call(port, "POST", "/note", {**note, "ref": "ask-off-7", "said": "x"})
+    check("switched off, a question shows while it's answered and nothing is kept", seen and not log.list() and not list(folder.iterdir()) and body == {"ok": False}, seen)
+    _, body, _ = call(port, "GET", "/health")
+    check("and Codex+ is told", body["log"] is False, body)
+    bridge.cfg["question_log"] = True
+    _, body, _ = call(port, "GET", "/health")
+    check("on, it is told that too", body["log"] is True, body)
+
+    blocked = Path(tempfile.mkdtemp(prefix="codex-full-"), "a-file")   # a folder can't be made inside a file, on any system
+    blocked.write_text("")
+    log.folder = lambda: blocked / "questions"
+    code, _, _ = call(port, "POST", "/ask", {**ask, "ref": "ask-full-8"})
+    time.sleep(0.1)
+    check("a disk that can't be written to never stops an answer", code == 200 and "couldn't be written" in log.trouble, (code, log.trouble))
+    del log.folder
+    log.clear()
 
 
 # ------------------------------------------------------------- 2.0 parts ----

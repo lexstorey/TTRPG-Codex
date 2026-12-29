@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Codex Bridge</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#845c0f}a:hover{color:#5f420a}
+button{font-family:inherit}
+button:focus-visible{outline:2px solid #c08a2e;outline-offset:2px}
+.nav:hover{background:#30231a}.row:hover{background:#faf4e3}.quiet:hover{background:#f4ecd8}
+@keyframes slide{from{left:-30%}to{left:100%}}
+::-webkit-scrollbar{width:10px}::-webkit-scrollbar-thumb{background:#d6c69b;border:2px solid #f8f2e2;border-radius:5px}
+.run{position:absolute;top:0;bottom:0;left:32%;width:30%;background:#b07d1c;border-radius:2px;animation:slide 1.5s linear infinite}
+@media (prefers-reduced-motion: reduce){.run{animation:none}}
+</style>
+</helmet>
+<div style="width: 960px; height: 720px; box-sizing: border-box; display: flex; background: #f8f2e2; font: 14px/20px 'Segoe UI', system-ui, sans-serif; color: #231a10; overflow: hidden; position: relative">
+
+<nav aria-label="Bridge" style="width: 236px; flex-shrink: 0; box-sizing: border-box; background: #1f1712; color: #efe4c9; display: flex; flex-direction: column; padding: 20px 12px 14px">
+<div style="display: flex; gap: 12px; padding: 0 8px 20px; align-items: flex-start">
+<span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 50%; margin-top: 8px; flex-shrink: 0; background: {{dot}}; box-shadow: 0 0 0 4px {{halo}}"></span>
+<div style="min-width: 0"><div style="font: 700 21px/28px Georgia, serif; color: {{word}}">{{status}}</div><div style="font-size: 13px; line-height: 18px; color: #c9b78f">{{statusSub}}</div></div>
+</div>
+<div style="font: 600 12px/16px 'Segoe UI', system-ui, sans-serif; color: #b8a67e; padding: 0 8px 6px">Questions</div>
+<sc-for list="{{camps}}" as="c" hint-placeholder-count="3">
+<button type="button" class="nav" onClick="{{c.go}}" aria-current="{{c.on}}" style="display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; border: 0; border-radius: 8px; padding: 0 10px 0 12px; margin-bottom: 2px; background: {{c.bg}}; color: {{c.fg}}; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer"><span style="flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{c.name}}</span><span style="font-weight: 400; font-size: 13px; color: #c9b78f">{{c.n}}</span></button>
+</sc-for>
+<div style="flex: 1"></div>
+<sc-for list="{{foot}}" as="c" hint-placeholder-count="2">
+<button type="button" class="nav" onClick="{{c.go}}" aria-current="{{c.on}}" style="display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; border: 0; border-radius: 8px; padding: 0 10px 0 12px; margin-bottom: 2px; background: {{c.bg}}; color: {{c.fg}}; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer"><span style="flex: 1">{{c.name}}</span><span style="font-weight: 600; font-size: 13px; color: {{c.noteFg}}">{{c.note}}</span></button>
+</sc-for>
+<div style="padding: 10px 0 0; margin-top: 8px; border-top: 1px solid #3a2c20"><div style="padding: 0 12px 8px; font-size: 12px; line-height: 16px; color: #b8a67e">{{version}}</div><button type="button" class="nav" style="width: 100%; min-height: 36px; border: 1px solid {{upEdge}}; border-radius: 8px; background: {{upBg}}; color: {{upFg}}; font-size: 13px; font-weight: 600; cursor: pointer">{{upWord}}</button></div>
+</nav>
+
+<main style="flex: 1; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column">
+<sc-if value="{{isLog}}" hint-placeholder-val="{{true}}">
+<header style="display: flex; align-items: center; gap: 16px; padding: 18px 24px 14px">
+<div style="flex: 1; min-width: 0"><h1 style="margin: 0; font: 700 22px/28px Georgia, serif">{{title}}</h1><div style="color: #5c4a30">{{titleSub}}</div></div>
+<sc-if value="{{hasAny}}" hint-placeholder-val="{{true}}"><button type="button" onClick="{{exportNew}}" disabled="{{noneNew}}" style="min-height: 40px; border: 1px solid {{exEdge}}; border-radius: 8px; padding: 0 18px; background: {{exBg}}; color: {{exFg}}; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap">{{exWord}}</button></sc-if>
+</header>
+
+<sc-if value="{{problem}}" hint-placeholder-val="{{false}}">
+<section aria-label="What to fix" style="margin: 0 24px 16px; background: #fffdf6; border: 1px solid #d9a99d; border-radius: 10px; padding: 14px 16px; display: flex; align-items: center; gap: 14px">
+<span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 50%; background: #f6e1db; color: #8a2f20; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l8 8M11 3l-8 8"></path></svg></span>
+<div style="flex: 1"><div style="font-weight: 600">Ollama isn’t running</div><div style="color: #5c4a30">The Ask box shows as asleep on everyone’s phone until it is.</div></div>
+<button type="button" style="min-height: 40px; border: 0; border-radius: 8px; padding: 0 18px; background: #845c0f; color: #fffaf0; font-size: 14px; font-weight: 600; cursor: pointer">Start Ollama</button>
+</section>
+</sc-if>
+
+<sc-if value="{{showNow}}" hint-placeholder-val="{{true}}">
+<section aria-label="Now" aria-live="polite" style="margin: 0 24px 18px; height: 94px; box-sizing: border-box; flex-shrink: 0; background: {{nowBg}}; border: 1px solid {{nowEdge}}; border-radius: 10px; padding: 10px 16px; position: relative; overflow: hidden">
+<sc-if value="{{busy}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; gap: 8px; align-items: baseline"><span style="font-weight: 600; color: #6b4a0c">Dee</span><span style="color: #5c4a30">from The Shackles</span><span style="flex: 1"></span><span style="font-weight: 600; color: #6b4a0c; font-variant-numeric: tabular-nums">4 s</span></div>
+<div style="font-size: 17px; line-height: 22px; margin-top: 3px">What do we still owe the ferrywoman, and has anyone paid her yet?</div>
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: #ecd9a8"><span class="run"></span></div>
+</sc-if>
+<sc-if value="{{idle}}" hint-placeholder-val="{{false}}">
+<div style="height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center"><div style="font-weight: 600">Nobody’s asking right now</div><div style="color: #5c4a30">A question shows here the moment it comes in.</div></div>
+</sc-if>
+</section>
+</sc-if>
+
+<div style="flex: 1; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; padding: 0 14px 24px 24px">
+<sc-if value="{{empty}}" hint-placeholder-val="{{false}}">
+<div style="border: 1px dashed #cdbb8c; border-radius: 10px; padding: 36px 40px; text-align: center"><div style="font-weight: 600">No questions yet</div><div style="color: #5c4a30; max-width: 400px; margin: 4px auto 0">Each one shows here the moment it comes in, and stays with its answer and anything they changed. When the session’s over, export the lot in one file for Claude.</div></div>
+</sc-if>
+<sc-for list="{{nights}}" as="g" hint-placeholder-count="2">
+<section style="margin-bottom: 20px">
+<div style="display: flex; align-items: center; gap: 8px; min-height: 36px; margin-bottom: 4px"><h2 style="margin: 0; font: 600 14px/20px 'Segoe UI', system-ui, sans-serif">{{g.day}}</h2><span style="flex: 1; color: #5c4a30">{{g.span}}</span><button type="button" class="quiet" onClick="{{g.export}}" style="min-height: 36px; border: 0; border-radius: 8px; padding: 0 10px; background: transparent; color: #6b4a0c; font-size: 13px; font-weight: 600; cursor: pointer">{{g.word}}</button></div>
+<div style="background: #fffdf6; border: 1px solid #ddd0ab; border-radius: 10px; overflow: hidden">
+<sc-for list="{{g.rows}}" as="r" hint-placeholder-count="4">
+<div style="border-top: {{r.rule}}">
+<button type="button" class="row" onClick="{{r.flip}}" aria-expanded="{{r.open}}" style="display: flex; width: 100%; box-sizing: border-box; gap: 12px; align-items: flex-start; border: 0; background: transparent; padding: 11px 16px; text-align: left; color: inherit; font-size: 14px; line-height: 20px; cursor: pointer">
+<span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; margin-top: 3px; display: flex; align-items: center; justify-content: center; font-weight: 600; background: {{r.disc}}; color: #2c2013">{{r.initial}}</span>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-size: 15px">{{r.q}}</span><span style="display: block; font-size: 13px; line-height: 18px; color: #5c4a30">{{r.meta}}</span></span>
+<span style="font-size: 13px; font-weight: 600; color: {{r.tagFg}}; white-space: nowrap; margin-top: 1px">{{r.tag}}</span>
+</button>
+<sc-if value="{{r.open}}" hint-placeholder-val="{{false}}">
+<div style="padding: 2px 16px 16px 60px; display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{r.parts}}" as="p" hint-placeholder-count="2">
+<div><div style="font-size: 12px; line-height: 16px; font-weight: 600; color: {{p.fg}}">{{p.label}}</div><div>{{p.text}}</div></div>
+</sc-for>
+<div><button type="button" class="quiet" style="min-height: 36px; border: 1px solid #b9a77f; border-radius: 8px; padding: 0 14px; background: #fffdf6; color: #231a10; font-size: 13px; font-weight: 600; cursor: pointer">Copy for Claude</button></div>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</section>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isLink}}" hint-placeholder-val="{{false}}">
+<header style="padding: 18px 24px 14px"><h1 style="margin: 0; font: 700 22px/28px Georgia, serif">Connection</h1></header>
+<div style="padding: 0 24px; display: flex; flex-direction: column; gap: 20px">
+<section style="background: #fffdf6; border: 1px solid #ddd0ab; border-radius: 10px; padding: 4px 16px">
+<sc-for list="{{checks}}" as="k" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: {{k.rule}}"><span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 50%; background: #e3efe3; color: #2f6b3e; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 7.500l3 3 6-7"></path></svg></span><div style="flex: 1"><div style="font-weight: 600">{{k.name}}</div><div style="font-size: 13px; line-height: 18px; color: #5c4a30">{{k.sub}}</div></div></div>
+</sc-for>
+</section>
+<section style="background: #fffdf6; border: 1px solid #ddd0ab; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+<div><div style="font-weight: 600">For Codex+</div><div style="color: #5c4a30">Paste both on one device, then Share with the party. Nobody else needs them.</div></div>
+<sc-for list="{{copies}}" as="k" hint-placeholder-count="2">
+<div style="display: flex; align-items: center; gap: 12px"><span style="width: 64px; font-size: 13px; font-weight: 600; color: #5c4a30">{{k.name}}</span><span style="flex: 1; min-height: 40px; box-sizing: border-box; background: #f4ecd8; border: 1px solid #ddd0ab; border-radius: 8px; padding: 9px 12px; font: 13px/20px Consolas, monospace">{{k.value}}</span><button type="button" class="quiet" style="min-height: 40px; border: 1px solid #b9a77f; border-radius: 8px; padding: 0 16px; background: #fffdf6; color: #231a10; font-size: 14px; font-weight: 600; cursor: pointer">Copy</button></div>
+</sc-for>
+</section>
+</div>
+</sc-if>
+
+<sc-if value="{{isSet}}" hint-placeholder-val="{{false}}">
+<header style="padding: 18px 24px 14px"><h1 style="margin: 0; font: 700 22px/28px Georgia, serif">Settings</h1></header>
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 0 24px 24px; display: flex; flex-direction: column; gap: 16px">
+<sc-for list="{{cards}}" as="c" hint-placeholder-count="3">
+<section style="background: #fffdf6; border: 1px solid #ddd0ab; border-radius: 10px; padding: 4px 16px; flex-shrink: 0">
+<sc-for list="{{c.rows}}" as="k" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 16px; padding: 10px 0; border-top: {{k.rule}}"><div style="flex: 1"><div style="font-weight: 600">{{k.name}}</div><div style="font-size: 13px; line-height: 18px; color: #5c4a30">{{k.sub}}</div></div>
+<button type="button" role="switch" aria-checked="{{k.on}}" aria-label="{{k.name}}" onClick="{{k.flip}}" style="width: 44px; height: 26px; border: 0; border-radius: 13px; padding: 0; background: {{k.track}}; position: relative; cursor: pointer; flex-shrink: 0"><span style="position: absolute; top: 4px; left: {{k.knob}}; width: 18px; height: 18px; border-radius: 50%; background: #fffdf6"></span></button></div>
+</sc-for>
+<sc-if value="{{c.note}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; align-items: center; gap: 8px; border-top: 1px solid #ece2c6; padding: 10px 0"><span style="flex: 1; color: #5c4a30">{{c.note}}</span>
+<sc-for list="{{c.acts}}" as="a" hint-placeholder-count="2"><button type="button" class="quiet" style="min-height: 36px; border: 1px solid {{a.edge}}; border-radius: 8px; padding: 0 12px; background: #fffdf6; color: {{a.fg}}; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap">{{a.word}}</button></sc-for></div>
+</sc-if>
+</section>
+</sc-for>
+</div>
+</sc-if>
+</main>
+
+<sc-if value="{{toast}}" hint-placeholder-val="{{false}}">
+<div role="status" style="position: absolute; left: 260px; right: 24px; bottom: 20px; background: #1f1712; color: #f4ecd8; border-radius: 10px; padding: 12px 12px 12px 16px; display: flex; align-items: center; gap: 12px; box-shadow: 0 8px 24px rgba(31,23,18,.28)"><div style="flex: 1; min-width: 0"><div style="font-weight: 600">Saved to Downloads</div><div style="font-size: 13px; line-height: 18px; color: #d8c79f">{{toast}}. Drop it into the chat with Claude.</div></div><button type="button" onClick="{{hideToast}}" style="min-height: 40px; border: 0; border-radius: 8px; padding: 0 16px; background: #e8c069; color: #231a10; font-size: 14px; font-weight: 600; cursor: pointer">Show the file</button></div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"now":{"editor":"enum","options":["busy","ready","problem","empty"],"default":"busy"},"start":{"editor":null,"default":""},"$preview":{"width":960,"height":720}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const s = p.start ?? '';
+    this.state = { page: ['link', 'set'].includes(s) ? s : 'log', camp: s === 'one' ? 'The Shackles' : 'All', open: s === 'read' ? 4 : -1,
+      done: s === 'exported', toast: s === 'exported' ? 'codex-questions-2026-12-30.md' : '', off: {} };
+  }
+  renderVals() {
+    const now = this.props.now ?? 'busy', st = this.state, set = v => this.setState(v), empty = now === 'empty';
+    const S = 'The Shackles', T = 'Ask box test', disc = { Dee: '#cfe0dc', Wren: '#ead3a4', Sorrel: '#e6c8bd', Juniper: '#d3dcc0', Kit: '#d9cfe2' };
+    const all = empty ? [] : [
+      { night: 0, who: 'Wren', c: S, at: '9:55 pm', q: 'Who leads the Harbour Watch?', tag: '4.8 s', see: 'Captain Ansel Roake leads the Harbour Watch.', read: 'Harbour Watch, Ansel Roake, Saltmere' },
+      { night: 0, who: 'Sorrel', c: S, at: '9:38 pm', q: 'Who killed the harbourmaster?', tag: 'Failed', bad: 'The model took too long. They were told to ask again.' },
+      { night: 0, who: 'Juniper', c: S, at: '9:22 pm', q: 'Give each player 50 gold', tag: '1 change made', made: 'Dee, Wren, Sorrel and Juniper: 50 gold each, from the ship’s gold' },
+      { night: 0, who: 'Wren', c: S, at: '9:14 pm', q: 'Make Mira furious with us', tag: '1 change made', made: 'Mira Vell · Attitude: Friendly → Hostile' },
+      { night: 0, who: 'Dee', c: S, at: '9:05 pm', q: 'Where did we last see Mira, and is she still running the ferry for the Harbour Watch?', tag: 'Change not made', see: 'Mira Vell was last seen in Saltmere. She runs the ferry there, and has since the flood.', left: 'Mira Vell · Location: not set → Saltmere', read: 'Mira Vell, Saltmere, Harbour Watch and 9 more' },
+      { night: 1, who: 'Kit', c: T, at: '8:28 pm', q: 'What have we got left to do in Saltmere?', tag: '5.1 s', see: 'Two quests are open there: The drowned bell and A debt at the ferry.', read: 'Saltmere, The drowned bell, A debt at the ferry' },
+      { night: 1, who: 'Kit', c: T, at: '8:12 pm', q: 'Add a new quest: find the missing lamp oil', tag: '1 change made', made: 'New quest: Find the missing lamp oil' }
+    ];
+    const rows = all.map((r, i) => ({ ...r, i })).filter(r => st.camp === 'All' || r.c === st.camp);
+    const nights = [0, 1].map(n => rows.filter(r => r.night === n)).filter(g => g.length).map(g => ({
+      day: g[0].night ? 'Yesterday' : 'Tonight', span: `${g[g.length - 1].at.replace(' pm', '')} to ${g[0].at}, ${g.length} question${g.length > 1 ? 's' : ''}`,
+      word: st.done ? 'Export again' : 'Export these', export: () => set({ toast: 'codex-questions-2026-12-30.md' }),
+      rows: g.map((r, k) => ({ q: r.q, initial: r.who[0], disc: disc[r.who], meta: [r.who, st.camp === 'All' ? r.c : '', r.at].filter(Boolean).join(' · '),
+        tag: r.tag, tagFg: r.bad ? '#8a2f20' : r.made ? '#2f6b3e' : '#5c4a30', rule: k ? '1px solid #ece2c6' : '0', open: st.open === r.i, flip: () => set({ open: st.open === r.i ? -1 : r.i }),
+        parts: [r.see && { label: `${r.who} saw`, text: r.see, fg: '#5c4a30' }, r.made && { label: 'Changed', text: r.made, fg: '#2f6b3e' }, r.left && { label: 'Offered, not made', text: r.left, fg: '#5c4a30' },
+          r.bad && { label: 'What went wrong', text: r.bad, fg: '#8a2f20' }, r.read && { label: 'It read', text: r.read, fg: '#5c4a30' }].filter(Boolean) })) }));
+    const nav = (name, on, go, x = {}) => ({ name, on, go, bg: on ? '#3d2d1e' : 'transparent', fg: on ? '#fffaf0' : '#e4d6b4', ...x });
+    const count = c => all.filter(r => c === 'All' || r.c === c).length;
+    const n = rows.length, busy = now === 'busy', bad = now === 'problem', off = st.off;
+    const sw = (name, sub, k) => ({ name, sub, on: !off[name], track: off[name] ? '#a8987a' : '#845c0f', knob: off[name] ? '4px' : '22px', rule: k ? '1px solid #ece2c6' : '0', flip: () => set({ off: { ...off, [name]: !off[name] } }) });
+    const act = (word, red) => ({ word, fg: red ? '#8a2f20' : '#231a10', edge: red ? '#c99a8f' : '#b9a77f' });
+    return {
+      status: busy ? 'Answering Dee' : bad ? 'Not answering' : 'Ready', statusSub: busy ? 'The Shackles' : bad ? 'Ollama isn’t running' : empty ? 'qwen2.5:14b' : 'About 5 s an answer',
+      dot: busy ? '#e0a43a' : bad ? '#d9705c' : '#5fb878', halo: busy ? '#4d3917' : bad ? '#4a241c' : '#26402c', word: busy ? '#f3cf86' : bad ? '#f2b3a5' : '#c6e8cf',
+      version: bad ? 'Version 3.0.0, 3.0.1 is ready' : 'Version 3.0.0, up to date', upWord: bad ? 'Install 3.0.1' : 'Check for updates', upBg: bad ? '#e8c069' : 'transparent', upFg: bad ? '#231a10' : '#e4d6b4', upEdge: bad ? '#e8c069' : '#5a4630',
+      camps: ['All', ...(empty ? [] : [S, T])].map(c => nav(c === 'All' ? 'All campaigns' : c, st.page === 'log' && st.camp === c, () => set({ page: 'log', camp: c, toast: '' }), { n: count(c) || '' })),
+      foot: [nav('Connection', st.page === 'link', () => set({ page: 'link', toast: '' }), { note: bad ? 'Fix' : 'Good', noteFg: bad ? '#f2b3a5' : '#a9d6b5' }), nav('Settings', st.page === 'set', () => set({ page: 'set', toast: '' }), { note: '', noteFg: '#c9b78f' })],
+      isLog: st.page === 'log', isLink: st.page === 'link', isSet: st.page === 'set',
+      title: st.camp === 'All' ? 'All campaigns' : st.camp, titleSub: empty ? 'Nothing asked yet' : `${n} question${n > 1 ? 's' : ''} in the last 90 days`,
+      hasAny: !empty, noneNew: st.done, exWord: st.done ? 'Nothing new to export' : `Export ${n} new`, exBg: st.done ? '#ece2c6' : '#845c0f', exEdge: st.done ? '#ddd0ab' : '#845c0f', exFg: st.done ? '#5c4a30' : '#fffaf0',
+      exportNew: () => set({ done: true, toast: 'codex-questions-2026-12-30.md' }), toast: st.toast, hideToast: () => set({ toast: '' }),
+      problem: bad, busy, idle: !busy && !bad, showNow: !bad && !empty, nowBg: busy ? '#f8e9c4' : '#f3ead3', nowEdge: busy ? '#c08a2e' : '#ddd0ab', empty, nights,
+      checks: [['Ollama is running', 'On this PC'], ['The model is downloaded', 'qwen2.5:14b'], ['Phones can reach this PC', 'Tailscale Funnel is on']].map(([name, sub], k) => ({ name, sub, rule: k ? '1px solid #ece2c6' : '0' })),
+      copies: [{ name: 'Address', value: 'https://your-pc.tail1234.ts.net' }, { name: 'Secret', value: '••••••••••••••••••••••' }],
+      cards: [
+        { rows: [sw('Keep a log of questions', 'On this PC only, for 90 days. The Ask box tells people when it’s on', 0)], note: '7 questions kept', acts: [act('Clear the log', true)] },
+        { rows: [sw('Back up the campaigns', 'Copies on this PC, to restore in Codex+', 0)], note: 'Last copy 12:05 am, 19 kept', acts: [act('Back up now'), act('Make a restore file'), act('Open folder')] },
+        { rows: [sw('Keep this PC awake', 'The screen still turns off', 0), sw('Start with Windows', 'In the tray, by the clock', 1), sw('Install updates by itself', 'Only while nobody’s asking', 2), sw('Play a sound', 'When it comes on or goes off', 3)], note: '', acts: [] }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

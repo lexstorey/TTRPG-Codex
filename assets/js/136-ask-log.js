@@ -12,7 +12,13 @@
    - Seen only in developer mode: a "Copy for Claude" button under an answer or an error,
      and Settings › This device › Ask box log (Copy the whole log · Clear).
    - It holds nothing the model didn't see, except the question as typed (before 133's
-     scrub) and the DM's own settings. */
+     scrub) and the DM's own settings.
+
+   v48.24: report() tells the PC the rest of a question it answered (what the box showed, the
+   changes offered and what became of each, what was dropped and why), and all of one Codex+
+   answered by itself, so a whole game night can be exported from the bridge in one file. Only
+   while the bridge says it keeps a log. Whoever runs that PC can read it and may be a player,
+   so every word goes through AskBox.forLog first. */
 const AskLog = (() => {
   'use strict';
   const KEY = 'codex-ask-log';
@@ -44,8 +50,8 @@ const AskLog = (() => {
     } catch (e) { return {}; }
   };
 
-  function start({ typed, sentQuestion, linked, entries, payload }) {
-    const id = 'ask-' + Date.now().toString(36) + '-' + (++n);
+  function start({ typed, said, first, sentQuestion, linked, entries, payload }) {
+    const id = 'ask-' + Date.now().toString(36) + '-' + (++n) + '-' + Math.random().toString(36).slice(2, 8);
     const body = JSON.stringify(payload || {});
     const item = {
       id, n, at: new Date().toISOString(),
@@ -54,7 +60,7 @@ const AskLog = (() => {
       day: state && state.campaign ? state.campaign.currentDay : '',
       asker: who(),
       bridge: { status: AskBridge.status(), model: AskBridge.model ? AskBridge.model() : '' },
-      typed, sentQuestion,
+      typed, said, first, sentQuestion,
       linked: (linked || []).map(c => ({ type: c.type, id: c.id, name: c.name })),
       sentCount: (entries || []).length, sentBytes: body.length,
       entries: entries || [],
@@ -91,6 +97,27 @@ const AskLog = (() => {
     const x = find(id); if (!x) return;
     x.actions.push({ at: new Date().toISOString(), card: i, what });
     save();
+  }
+
+  // v48.24: for the PC's log. Two reports close together go as one, with the later words.
+  const seen = new Map(), waiting = new Map();
+  const safe = v => typeof v === 'string' ? AskBox.forLog(v) : Array.isArray(v) ? v.map(safe)
+    : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, safe(x)])) : v;
+  function report(id, { shown, cards } = {}) {
+    const x = find(id);
+    if (!x || !AskBridge.keeps || !AskBridge.keeps()) return;
+    seen.set(id, { shown: shown ?? '', cards: cards || [] });
+    clearTimeout(waiting.get(id));
+    waiting.set(id, setTimeout(() => {
+      waiting.delete(id);
+      const code = x.error && x.error.code;
+      const body = { ref: id, said: x.said, asker: x.first, app: x.app, campaign: { id: Campaign.slug, name: Campaign.displayName() },
+        outcome: code === 'busy' ? 'busy' : x.outcome, error: x.error ? safe(String(x.error.message || '')) : '',
+        ...safe(seen.get(id)), notes: safe(x.proposals), actions: safe(x.actions) };
+      // The bridge takes 64 KB; the reasons go before what the person saw does.
+      if (JSON.stringify(body).length > 50000) body.notes = [];
+      AskBridge.note(body);
+    }, 300));
   }
 
   function text(list) {
@@ -148,5 +175,5 @@ const AskLog = (() => {
   }
 
   load();
-  return { start, finish, fail, action, copy, clear, button, visible, section, items: () => items.slice(), text };
+  return { start, finish, fail, action, report, copy, clear, button, visible, section, items: () => items.slice(), text };
 })();

@@ -17,13 +17,12 @@ Ollama            ── 127.0.0.1:11434  (qwen2.5:14b on the RTX 4070)
 ```
 
 The Ask box side never talks to Supabase: the AI sees only the entries a question sends,
-and keeps nothing. Separately, the bridge keeps **backups of the campaign** (below), read
-from Supabase with the site's public key. The two never meet. It keeps no logs. Its
-settings are `config.json` in `%LOCALAPPDATA%\CodexBridge`. The secret is kept in Windows
-Credential Manager (as "CodexBridge/Secret"), not in the file. Questions are counted for
-the window ("14 questions today") and never kept. Since 2.6.0, a request that says
+and remembers nothing between questions. Separately, the bridge keeps **backups of the campaign** (below), read
+from Supabase with the site's public key. The two never meet. Since 3.0.0 the bridge keeps a **log of questions** (below), on this
+PC only. Its settings are `config.json` in `%LOCALAPPDATA%\CodexBridge`. The secret is kept in Windows
+Credential Manager (as "CodexBridge/Secret"), not in the file. Since 2.6.0, a request that says
 `debug: true` gets the model's raw text and what was dropped back with its answer, for the
-app's log in developer mode; the bridge itself still keeps nothing.
+app's own log in developer mode.
 
 The plan this belongs to is `design/structure/AI-ASSISTANT.md`.
 
@@ -35,9 +34,9 @@ and can start with Windows. An installed copy **updates itself**: every 6 hours 
 for a newer `bridge-v…` release, checks the download against the release's
 `SHA256SUMS.txt`, and installs it silently once nobody has asked anything for two
 minutes. Switch that off in the window if you'd rather not.
-The foot of the window says what the last check found, with **Check for updates** to look now
-and **Install now** once a new version is downloaded. The new version starts by itself: with
-its window open if you pressed Install now, in the tray if it updated on its own.
+The foot of the side says what the last check found, with **Check for updates** to look now
+and **Install** once a new version is downloaded. The new version starts by itself: with
+its window open if you pressed Install, in the tray if it updated on its own.
 
 Only one copy runs at a time: opening it again shows the window of the copy already running.
 
@@ -112,6 +111,29 @@ back. Two choices:
 
 The first answer after the PC wakes takes 10–20 seconds while the model loads.
 
+## The log of questions
+
+Every question is shown in the window as it comes in: who is asking, from which campaign, and
+what. Afterwards it stays in the list, by night, with what they saw, which changes were offered
+and which were made. Click one to read it, or to copy just that one.
+
+- **Export N new** saves everything not exported yet as one file in Downloads,
+  `codex-questions-<date>.md`, to drop into a chat with Claude. The first part is written to be
+  read; the "Packed" block at the end holds everything the model was sent and said.
+  `python bridge/bridge_log.py <file.md>` unpacks it.
+- **Export these** does the same for one night, exported before or not.
+- **Clear** (a night), **Clear all** (a campaign, or everything) and **Clear the log** (Settings) ask
+  first, and say how many haven't been exported. Files already exported stay.
+- It is kept in `questions\` in the settings folder for 90 days, and goes nowhere by itself.
+  Switch it off in Settings (`question_log`).
+- **What isn't in it:** the bridge's secret; and any secret entry of the Codex. Codex+ takes those
+  out before sending, as it does for the model: a secret the asker can see is logged as "someone".
+  The Ask box tells people their questions are kept, for as long as they are.
+
+The words come from two places: `POST /ask` (with `said`, `campaign`, `app` and `ref` beside the
+question, none of which the model is given), then `POST /note` with the same `ref`, once Codex+
+has shown the answer and whenever a change is made. `/health` says `log: true` while it is on.
+
 ## Settings (`config.json`)
 
 | Key | Default | Meaning |
@@ -125,6 +147,7 @@ The first answer after the PC wakes takes 10–20 seconds while the model loads.
 | `auto_update` | `true` | Installs new versions by itself, only while nobody is asking |
 | `sounds` | `false` | A short tone when it comes on or goes off |
 | `setup_done` | `false` | The first-run guide shows until you press Done |
+| `question_log` | `true` | Keep the log of questions on this PC, for 90 days |
 | `backups` | `true` | Keep copies of the campaign on this PC |
 | `backup_folder` | empty | Where to keep them; empty is `backups\` in the settings folder |
 
@@ -143,6 +166,8 @@ python bridge/codex_bridge.py --no-tray     # run without the tray icon or windo
 python bridge/codex_bridge.py --show-secret
 python bridge/codex_bridge.py --self-test   # check every part is there
 python bridge/test_bridge.py                # checks against a fake Ollama and a fake GitHub
+python bridge/test_window.py [folder]       # draw the window for real, and check it
+python bridge/bridge_log.py <file.md>       # unpack an export
 python bridge/make_sounds.py                # remake sounds/*.wav
 python bridge/make_icon.py                  # remake sparkle.ico
 ```
@@ -151,6 +176,7 @@ python bridge/make_icon.py                  # remake sparkle.ico
 |---|---|
 | `codex_bridge.py` | the server, the tray, start-up |
 | `bridge_window.py` | the window (Tkinter, part of Python) |
+| `bridge_log.py` | the log of questions: keeping, clearing, exporting |
 | `bridge_setup.py` | Ollama and Tailscale checks and fixes |
 | `bridge_update.py` | silent updates |
 | `bridge_secret.py` | Windows Credential Manager |

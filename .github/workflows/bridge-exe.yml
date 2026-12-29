@@ -42,6 +42,20 @@ jobs:
       - name: Check the bridge
         run: python bridge/test_bridge.py
 
+      # 3.0.0: the window for real, on Windows, with made-up questions. Its pictures are kept to look at.
+      - name: Check the window
+        run: |
+          python -m pip install -r bridge/requirements.txt
+          python bridge/test_window.py window-pictures
+
+      - name: Keep the window's pictures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: window-pictures
+          path: window-pictures
+          if-no-files-found: ignore
+
       - name: Build CodexBridge.exe
         run: |
           python -m pip install --upgrade pip
@@ -50,7 +64,8 @@ jobs:
           pyinstaller --onefile --noconsole --name CodexBridge --icon sparkle.ico `
             --add-data "rules.txt:." --add-data "sounds:sounds" --add-data "sparkle.ico:." `
             --hidden-import pystray._win32 --hidden-import bridge_secret --hidden-import bridge_setup `
-            --hidden-import bridge_update --hidden-import bridge_window --hidden-import bridge_backup codex_bridge.py
+            --hidden-import bridge_update --hidden-import bridge_window --hidden-import bridge_backup `
+            --hidden-import bridge_log codex_bridge.py
           Get-Item dist/CodexBridge.exe | Select-Object Name, Length
 
       - name: Check everything is bundled
@@ -79,7 +94,7 @@ jobs:
           $p = Start-Process "$app\CodexBridge.exe" -ArgumentList '--self-test' -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "installed self-test failed: $($p.ExitCode)" }
           $w = Start-Process "$app\CodexBridge.exe" -ArgumentList '--window-test' -Wait -PassThru
-          if ($w.ExitCode -ne 0) { throw "window test failed: $($w.ExitCode) (6 not scaling-aware, 7 no picture, 8 Tk)" }
+          if ($w.ExitCode -ne 0) { throw "window test failed: $($w.ExitCode) (6 not scaling-aware, 7 no picture, 8 Tk, 9 no shapes)" }
           "Window test passed"
           $env:CODEX_BRIDGE_HOME = "$env:RUNNER_TEMP\bridge-home"
           $env:CODEX_BRIDGE_NO_CREDSTORE = "1"

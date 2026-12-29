@@ -15,7 +15,7 @@
    - What is sent is 133's AskContext.gather(): never a secret, for anyone. Named entries
      are chips holding their type and id, offered from 64's CodexMentions.targets() with
      secrets left out.
-   - Nothing is kept: closing clears the question and the answer. The one exception is a
+   - Nothing is kept here (the PC keeps a log of questions, v48.24; LOCK says so): closing clears the question and the answer. The one exception is a
      question still being answered, whose answer waits in memory until the box opens again;
      a reload loses it. Only the time of this device's last answer is stored.
    v47.3 (the "Names as you type" boards): the question box is a one-line editor
@@ -384,7 +384,7 @@ const AskBox = (() => {
       <div class="ak-head-text"><h2 class="ak-title">Ask the Codex</h2><span class="ak-status" data-state="${k}" role="status"><span class="ak-status-dot" aria-hidden="true"></span>${esc(words)}</span></div>
       <button type="button" class="ak-close" aria-label="Close" onclick="AskBox.close()">${icon('x', 18)}</button></div>`;
   }
-  const LOCK = () => `<div class="ak-lock">${icon('lock', 18)}<p>It only reads entries you can see. Secret entries never leave the app, and nothing is kept once you close this. A change it suggests is made only when you tap Make the change.</p></div>`;
+  const LOCK = () => `<div class="ak-lock">${icon('lock', 18)}<p>It only reads entries you can see. Secret entries never leave the app. ${AskBridge.keeps() ? 'What you ask and what it answers are kept on the PC for 90 days, so wrong answers can be put right.' : 'Nothing is kept once you close this.'} A change it suggests is made only when you tap Make the change.</p></div>`;
 
   function suggestions() {
     const people = CodexEntries.records('npc').filter(r => r.secret !== true && r.name && r.status !== 'Dead');
@@ -563,6 +563,9 @@ const AskBox = (() => {
     const mine = Utils.secretRecords().some(x => Utils.canViewSecret(x.record) && [x.name, x.record.character, ...(x.record.aliases || [])].some(n => names.has(String(n || '').trim().toLowerCase())));
     return mine ? AskContext.scrub(q) : String(q || '');
   }
+  // v48.24: words for the PC's log of questions, which whoever runs the PC can read, and they may be a
+  // player. A secret the asker can see goes as "someone"; anyone else's words stay as they are.
+  const forLog = s => App.isDM && App.isDM() ? AskContext.scrub(s) : spoken(s);
   // The statement, without what it asks for: "Oswin swore Brin to silence, tag it".
   const statement = q => String(q || '').trim()
     .replace(/^(?:please\s+)?(?:note|record|remember|add|log|say)\s+that\s+/i, '')
@@ -825,6 +828,22 @@ const AskBox = (() => {
       ${adds ? `<p class="ak-hint ak-adds">${esc(adds)} isn’t in the Codex yet. ${isNew ? 'Saving' : 'This'} adds it too.</p>` : ''}
       ${x.why ? `<p class="ak-why">${esc(x.why)}</p>` : ''}${foot}</section>`;
   }
+  // v48.24: what a card says, in one line, and what became of it: for the PC's log.
+  function cardLine(x) {
+    if (x.c.mode === 'treasure') return x.c.after;
+    const label = PendingChanges.labelOf(x.c);
+    if (x.c.mode === 'create') return `${label}: ${x.c.after}. ${Object.entries(x.c.fields || {}).filter(([k, v]) => v && k !== PendingChanges.NEW[x.c.type]?.name).map(([k, v]) => `${k}: ${v}`).join('; ')}`.trim();
+    const r = CodexEntries.get(x.c.type, x.c.id);
+    return `${r ? CodexEntries.name(x.c.type, r) : 'An entry that has gone'} · ${label}: ${x.c.mode === 'append' ? '+ ' : x.c.before ? `${x.c.before} → ` : ''}${x.c.after}${x.c.adds ? ` (adds ${x.c.adds})` : ''}`;
+  }
+  function report() {
+    if (!answer || !answer.logId || typeof AskLog === 'undefined') return;
+    const t = answer.tie;
+    AskLog.report(answer.logId, { shown: answer.text, cards: [
+      ...answer.changes.map(x => ({ text: cardLine(x), state: x.state })),
+      ...(t ? [{ text: `${Ties.shortName(t.a)} and ${Ties.shortName(t.b)} · Tie, left to them to fill in`, state: tieSaved(t) ? 'done' : t.opened ? 'opened' : 'new' }] : [])
+    ] });
+  }
   // v48.15: "Oswin swore Brin to silence, tag it". Which tag that is, is theirs to say.
   function tieCard(t) {
     const names = [t.a, t.b].map(r => Ties.shortName(r));
@@ -839,6 +858,8 @@ const AskBox = (() => {
     const t = answer && answer.tie;
     if (!t) return;
     if (typeof AskLog !== 'undefined' && answer.logId) AskLog.action(answer.logId, 0, { opened: 'their tie' });
+    t.opened = true;
+    report();
     Ties.edit(refKey(t.a), refKey(t.b), false, t.line);
   }
   function answered() {
@@ -1016,19 +1037,21 @@ const AskBox = (() => {
     const marks = spans.map(sp => ({ start: sp.start, end: sp.end, ref: spanRef(sp), typed: sp.typed }));
     // v48.18: "Give us 1000 gold" is read here, so there is nothing to ask the PC.
     const purse = typeof AskTreasure !== 'undefined' ? AskTreasure.read(q, marks) : null;
+    const asker = firstName(me()?.name || '');
+    const said = forLog(q);
     const bought = purse ? purse.changes.map(c => ({ c, why: '', state: 'new' })) : [];
     if (purse && purse.whole) {
-      const id = typeof AskLog !== 'undefined' ? AskLog.start({ typed: q, sentQuestion: '', linked, entries: [], payload: null }) : '';
+      const id = typeof AskLog !== 'undefined' ? AskLog.start({ typed: q, said, first: asker, sentQuestion: '', linked, entries: [], payload: null }) : '';
       if (id) AskLog.finish(id, { answer: '', proposals: [], debug: 'read in Codex+ (142); the PC was not asked' }, bought.map(x => ({ read: x.c.after, ops: x.c.ops })), bought, purse.why);
       answer = { question: q, asked: marks, chips: linked, text: purse.why, own: true, marks: [], used: [], changes: bought, tie: null, logId: id };
       draft = blank();
+      report();
       return paint();
     }
     try { ctx = AskContext.gather(q, linked.map(c => ({ type: c.type, id: c.id }))); }
     catch (e) { error = 'Codex+ couldn’t gather the entries for that question.'; return paint(); }
     // v47.5: each entry says what may be asked of it; the reply's proposals are checked against it.
     if (typeof PendingChanges !== 'undefined') changeableOnce(ctx.entries);
-    const asker = firstName(me()?.name || '');
     // v48.10: only what the model can read at once; more than that and Ollama cuts the front off.
     const room = (AskBridge.room && AskBridge.room()) || AskContext.OLD_ROOM;
     ctx.entries = AskContext.fit(ctx.entries, room - AskContext.size({ question: ctx.question, asker, entries: [] }));
@@ -1037,12 +1060,16 @@ const AskBox = (() => {
     mine = { token: t, question: q, chips: linked, marks, draft: { ...draft, chips: draft.chips.slice() }, count: ctx.entries.filter(e => e.type !== 'today' && e.type !== 'list').length, at: Date.now() };
     paint();
     // v47.7: debug asks bridge 2.6.0 for its notes (the raw reply, what it dropped); 136 logs it all.
-    const payload = { question: ctx.question, asker, entries: ctx.entries, debug: true };
-    const logId = typeof AskLog !== 'undefined' ? AskLog.start({ typed: q, sentQuestion: ctx.question, linked, entries: ctx.entries, payload }) : '';
+    // v48.24: bridge 3.0 shows who is asking from which campaign, and keeps `said`, not the words the
+    // model reads; `ref` is what the notes that follow go by. The model is given none of the four.
+    const payload = { question: ctx.question, asker, entries: ctx.entries, debug: true, said, app: typeof APP_VERSION !== 'undefined' ? APP_VERSION : '',
+      campaign: { id: Campaign.slug, name: Campaign.displayName() } };
+    const logId = typeof AskLog !== 'undefined' ? AskLog.start({ typed: q, said, first: asker, sentQuestion: ctx.question, linked, entries: ctx.entries, payload }) : '';
     mine.logId = logId;
+    if (logId) payload.ref = logId;
     try {
       const res = await AskBridge.ask(payload);
-      if (t !== token) { if (logId) AskLog.fail(logId, { code: 'stopped', message: 'Stopped before the answer came' }); return; }
+      if (t !== token) { if (logId) { AskLog.fail(logId, { code: 'stopped', message: 'Stopped before the answer came' }); AskLog.report(logId, {}); } return; }
       const notes = [];
       // v48.10: capitals, whatever the model wrote (140). The log keeps the reply as it came.
       const words = typeof AskWords !== 'undefined' ? AskWords : { tidy: v => v, proposal: v => v };
@@ -1063,9 +1090,10 @@ const AskBox = (() => {
       answer = { question: q, asked: marks, chips: mine.chips, text, own: own != null, marks: own == null || gone ? named(text, ctx.entries) : [], used: own == null && !UNKNOWN.test(said) && Array.isArray(res.used) ? res.used : [], changes, tie, logId };
       mine = null;
       draft = blank();
+      report();
       try { localStorage.setItem(LAST_KEY, String(Date.now())); } catch (e) { /* private mode */ }
     } catch (e) {
-      if (logId) AskLog.fail(logId, t !== token ? { code: 'stopped', message: 'Stopped before the answer came' } : e);
+      if (logId) { AskLog.fail(logId, t !== token ? { code: 'stopped', message: 'Stopped before the answer came' } : e); AskLog.report(logId, {}); }
       if (t !== token) return;
       lastLogId = logId;
       mine = null;
@@ -1089,6 +1117,7 @@ const AskBox = (() => {
       x.state = 'busy';
       x.state = (await AskTreasure.apply(x.c, AskContext.scrub(answer.question))) ? 'done' : 'gone';
       if (answer && answer.logId && typeof AskLog !== 'undefined') AskLog.action(answer.logId, i, { state: x.state, ...(x.c.fund ? { made: x.c.after } : {}) });
+      report();
       return paint();
     }
     const req = { request: AskContext.scrub(x.why || answer.question), changes: [{ adds: x.c.adds, type: x.c.type, id: x.c.id, field: x.c.field, value: x.c.after, target: x.c.target, fields: x.c.fields, tie: x.c.tie }] };
@@ -1098,11 +1127,12 @@ const AskBox = (() => {
     const p = await PendingChanges.direct(req);
     x.state = p ? (x.c.mode === 'create' ? 'opened' : 'done') : 'gone';
     if (typeof AskLog !== 'undefined' && answer.logId) AskLog.action(answer.logId, i, { state: x.state });
+    report();
     paint();
   }
   function leaveChange(i) {
     const x = answer && answer.changes && answer.changes[i];
-    if (x && x.state === 'new') { x.state = 'left'; if (typeof AskLog !== 'undefined' && answer.logId) AskLog.action(answer.logId, i, { state: 'left' }); paint(); }
+    if (x && x.state === 'new') { x.state = 'left'; if (typeof AskLog !== 'undefined' && answer.logId) AskLog.action(answer.logId, i, { state: 'left' }); report(); paint(); }
   }
   function focusQ() {
     setTimeout(() => {
@@ -1215,7 +1245,7 @@ const AskBox = (() => {
   window.addEventListener('resize', () => { if (open) document.body.classList.toggle('ask-open', true); });
   setTimeout(paintButtons, 0);
 
-  return { named, answerHtml, fresh: () => { index = null; }, toggle, show, close, ask, stop, again, sendChange, leaveChange, pickFund, openTie: openTheirTie, edit, blurQ, paste, pick, choose, leave, key, find, search, findKey, link, unlink, tryAsk, openEntry, recheck, unlock, shareIt,
+  return { named, answerHtml, forLog, fresh: () => { index = null; }, toggle, show, close, ask, stop, again, sendChange, leaveChange, pickFund, openTie: openTheirTie, edit, blurQ, paste, pick, choose, leave, key, find, search, findKey, link, unlink, tryAsk, openEntry, recheck, unlock, shareIt,
     isOpen: () => open, view: () => sheet().dataset.view || '', _targets: targets,
     _marks: q => { index = null; return spot(q, true).map(sp => ({ start: sp.start, end: sp.end, ref: spanRef(sp), typed: sp.typed })); },
     _spot: (text, done = true) => { index = null; return spot(text, done).map(sp => ({ typed: sp.typed, exact: sp.exact, entry: spanRef(sp).name, others: sp.cands.length - 1 })); } };
