@@ -220,6 +220,10 @@ body.ask-open { overflow: hidden; }
 #askSheet .ak-arrow { color: #845c0f; font-weight: 700; }
 #askSheet .ak-add { margin: 0; padding: 8px 12px; border-left: 3px solid #845c0f; border-radius: 0 10px 10px 0; background: #fbf7ec; font-size: 15px; line-height: 1.45; color: #231a10; white-space: pre-wrap; overflow-wrap: anywhere; }
 #askSheet .ak-change .ak-hint { margin: 0; font-size: 12px; color: #5c4a30; }
+/* v48.18: one change can be two things (sold: an item and the gold) */
+#askSheet .ak-treasure { display: flex; flex-direction: column; gap: 8px; }
+#askSheet .ak-treasure + .ak-treasure { padding-top: 10px; border-top: 1px solid #ddd0ab; }
+#askSheet .ak-by { font-size: 14px; color: #5c4a30; font-variant-numeric: tabular-nums; }
 #askSheet .ak-why { margin: 0; font-size: 14px; line-height: 1.45; font-style: italic; color: #3d2f1d; overflow-wrap: anywhere; }
 #askSheet .ak-change-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 #askSheet .ak-send { min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: #845c0f; color: #fff; font: inherit; font-size: 15px; font-weight: 700; white-space: nowrap; cursor: pointer; }

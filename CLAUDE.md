@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v48.17**.
+Current version: **web-v48.18**.
 
 > **The live site is https://codex-plus.pages.dev** (Cloudflare Pages, deployed from
 > `main`). The old `the-shackles-campaign.pages.dev` no longer exists; nothing should
@@ -2088,6 +2088,14 @@ Its own `SECTIONS` table names the fields it reads: **never list one that holds 
 "someone" in a public note would say there is a secret there. `AskContext.parts()` is who holds which part. Also: 05 calls `reg.update()` when somebody comes back to the tab (15 minutes at most) and 121's
 "A newer Codex+ is ready" waits for an open dialog; 133's `ahead()` puts Next session and Coming up on the today entry when the question asks; an UNKNOWN answer to a
 request is `CANT` (134). `tools/v4817-check.py [whole|secrets|page|asked|newer]`.
+**v48.18 — gold, stores and items** (`142-ask-treasure.js`, 134, 133, 14, 76; Alex: "why can't we add gold … I thought that's part of the codex").
+`AskTreasure.read(q, marks)` reads the sentence here, never the model: the shared gold (`App.treasury`), a player's gold and silver (`playerCoins`),
+plunder, supplies, lumber, and items (found, given, taken, sold, bought, used, lost). `whole` → 134 answers without the PC; otherwise its cards go before the
+model's. A change is `{mode: 'treasure', ops}` (`coin · new · move · drop`), one commit however many ops; `apply` checks again first, and an amount is added
+to what is there now. It must match a whole clause or say nothing: "Mira offered us 500 gold" isn't money we have (`UNSURE`), and something found is an item only if
+`kindOf` knows the word, unless it goes to a player or the loot by name. **An item match goes through `rows()`, which leaves out what this person can't see;** a new row never
+joins a secret one. `facts(q)` puts the sums or the loot on the today entry when a question is about them. Add to Codex has Gold (Ship on). **To add a way of saying it, add a line to the check's `SAID` or `NOT`.**
+`tools/v4818-check.py [said|made|secrets|asked|look]`.
 **Bridge 2.8.4:** an update starts the new copy by itself. A PyInstaller one-file exe leaves its unpacked folder in the environment
 (`_PYI_*`), and another copy of the same exe that inherits it uses that folder, which was deleted by then: "Failed to load Python
 DLL" after every update. `installer_env()` (`bridge_update.py`) and the installer's `InitializeSetup` both set

@@ -562,6 +562,8 @@
       item('NPC','Living or dead character','Forms.npc()','N'),
       item('Ship','Owned, allied, hostile, sunk or Squibbed vessel','Forms.ship()','S'),
       item('Item','Equipment held by a player or unheld stores','App.addInventoryItem()','I'),
+      // v48.18: the shared gold, from the same place as everything else in the Codex.
+      ...(App.treasury&&App.treasury().scope==='ship'&&Utils.getResource('shipGold')?[item('Gold','Add to or spend the ship\u2019s gold',"App.editCoin('shipGold')",'G')]:[]),
       item('Event','Calendar deadline, ritual, meeting or campaign milestone','Forms.timeEvent()','◷'),
       item('Place','Settlement, island, region or other location','Forms.location()','P'),
       item('Chart','World or Place chart','Forms.map()','M'),

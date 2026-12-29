@@ -206,7 +206,7 @@ const AskWords = (() => {
     const have = words(said.join(' '));
     return words(text).every(w => SAID.has(w) || have.some(h => alike(w, h)));
   }
-  const DONE = /^\W*(?:done|added|noted|updated|recorded|changed|moved|saved)\b|\b(?:now|no longer|(?:has|have|had|is|are|was|were) (?:been |now )?(?:changed|updated|moved|added|marked|set|recorded|noted|saved|removed|deleted|joined|become|tagged|tied)|changed from|suggested)\b/i;
+  const DONE = /^\W*(?:done|added|noted|updated|recorded|changed|moved|saved)\b|\b(?:now|no longer|(?:has|have|had|is|are|was|were) (?:been |now )?(?:changed|updated|moved|added|marked|set|recorded|noted|saved|removed|deleted|joined|become|tagged|tied)|(?:has|have) been (?:made|given|paid|turned)|changed from|suggested)\b/i;
   const claims = (text, q, names = []) => repeats(text, [q, ...names]) || (DONE.test(str(text)) && !refuses(text, str(q)));
 
   // v48.15: how much of `text` was said, 0 to 1: its telling words that are in `said` too. A new

@@ -1,3 +1,20 @@
+# v48.18 — gold and items in the Ask box
+
+The Ask box now takes money and items, and does the sums itself, so there is no wait and no PC needed for these:
+
+- **The shared gold:** "Give us 1000 gold", "We found 200 gold", "We spent 120 gold on repairs", "Set the ship's gold to 2000".
+- **One of you:** "Give Wren 50 gold from the ship", "Wren gave Sorrel 20 gold", "We each got 10 gold", "Split 600 gold between us".
+- **Stores:** "We got 3 plunder", "We used 40 lumber on the hull", "Set supplies to 100".
+- **Items:** "We found a wand of sleep", "Give Wren the brass compass", "Put the lantern in the loot", "We sold 2 casks of brandy for
+  80 gold", "Juniper drank a potion of water breathing". A new item can be opened from its card to fill in the rest.
+- **Questions:** "How much gold do we have?" and "What loot do we have?" go with the real numbers.
+
+It checks there is enough first, and says so when there isn't. Every change is one tap, with Undo. **Add to Codex** has Gold too.
+
+**To do:** refresh Codex+. The bridge is unchanged (2.8.5).
+
+**Gate:** `tools/v4818-check.py` (57 sentences it reads, 10 it can only explain, 34 it must leave alone).
+
 # v48.17 — the Codex as text
 
 Settings › Backups and sync has two new rows, for anyone:

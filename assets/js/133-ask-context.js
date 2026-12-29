@@ -557,7 +557,7 @@ const AskContext = (() => {
     const mine = saysMe(question) && asking();
     if (mine) take(byKey.get(`player:${mine.id}`), 'the person asking');
     const now = today();
-    if (now) Object.assign(now, whoIs(question), ahead(question, view));
+    if (now) Object.assign(now, whoIs(question), ahead(question, view), typeof AskTreasure !== 'undefined' ? AskTreasure.facts(question) : {});
     let entries = chosen.map(e => {
       const conns = written(e);
       return { ...e, ...(partsOf(e).length ? partFacts(e, e.why === 'linked' ? 60 : 12) : {}), ...(conns.length ? { connections: conns } : {}) };

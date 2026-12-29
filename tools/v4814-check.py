@@ -306,8 +306,8 @@ def log(b):
     check("log 10: a place nobody typed is never offered: it says why not", r["cards"] == [] and r["answer"] == PLACE and r["note"] == NOTHING and r["from"] == 0, r)
     r = ask(pg, "Delete Pell ", "Pell the Fence has been deleted.")
     check("what it can't do: Delete Pell", r["cards"] == [] and (r["answer"] or "").startswith("The Ask box can’t delete anything.") and r["note"] == NOTHING, r)
-    r = ask(pg, "Give us 1000 gold ", "The party now has 1000 gold.", dropped=[P("player", "bea", "gold", "1000")])
-    check("what it can't do: Give us 1000 gold", r["cards"] == [] and (r["answer"] or "").startswith("The Ask box couldn’t"), r)
+    r = ask(pg, "Make the party famous ", "The party is now famous.", dropped=[P("player", "bea", "fame", "famous")])
+    check("what it can't do: Make the party famous", r["cards"] == [] and (r["answer"] or "").startswith("The Ask box couldn’t"), r)
     # Questions keep their answers, whatever comes with them.
     r = ask(pg, "Who sails on the Patient Gull? ", "Brin Saltwind, Kit Saltwind and Juniper Fenn.", used=U("ship:ship-gull", "npc:npc-mira"))
     check("a question keeps its answer, and what it read", r["answer"] == "Brin Saltwind, Kit Saltwind and Juniper Fenn." and r["from"] == 2 and r["note"] == "Answers can be wrong. Tap an entry to check it. " + NOTHING, r)
