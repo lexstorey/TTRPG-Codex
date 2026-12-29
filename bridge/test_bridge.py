@@ -473,6 +473,31 @@ def log_checks(cb, bridge, port, home):
     check("questions hours apart are separate sittings", [len(s) for s in log.sittings()] == [5, 2, 1], [len(s) for s in log.sittings()])
     check("a day is named plainly", bl.day_name(now) == "Today" and bl.day_name(now - 86400) == "Yesterday")
 
+    # clearing a night, a campaign, everything
+    night = [x["id"] for x in log.sittings()[1]]
+    before = {x["id"] for x in log.list()}
+    check("one night is cleared and the rest stay, here and on the disk", len(night) == 2 and log.clear(night)
+          and {x["id"] for x in log.list()} == before - set(night)
+          and {x["id"] for x in bl.QuestionLog(bridge.cfg, cb.base_dir).list()} == before - set(night)
+          and not any(i in f.read_text() for i in night for f in folder.iterdir()))
+    check("what's left still exports with everything it had", bl.unpack(log.export_text(["ask-abc-1"]))["questions"][0]["request"]["entries"] == ENTRIES)
+    code, body, _ = call(port, "POST", "/note", {**note, "ref": night[0], "said": "past 0"})
+    check("a phone's late word doesn't bring a cleared question back", body == {"ok": False} and night[0] not in log.items, body)
+    log.clear([x["id"] for x in log.list("trial")])
+    check("one campaign can be cleared alone", not log.list("trial") and log.list("the-eternal"))
+    live = log.begin({**ask, "ref": "ask-live-9"})
+    log.clear()
+    check("a question being answered is never cleared from under its answer", [x["id"] for x in log.list()] == [live]
+          and log.full([live])[0]["request"]["entries"] == ENTRIES)
+    log.finish(live, "answered", 1200, {"answer": "yes"})
+    check("and is kept once it's answered", bl.QuestionLog(bridge.cfg, cb.base_dir).list()[0]["answer"] == "yes")
+    real, Path.unlink = Path.unlink, lambda *_a, **_k: (_ for _ in ()).throw(PermissionError("in use"))
+    try:
+        done = log.clear()
+    finally:
+        Path.unlink = real
+    check("a file that won't go is said, and still shown", done is False and "in use" in log.trouble and log.list(), log.trouble)
+
     # keeping and forgetting
     old = folder / f"{datetime.now() - timedelta(days=91):%Y-%m-%d}.jsonl"
     kept = folder / f"{datetime.now() - timedelta(days=89):%Y-%m-%d}.jsonl"

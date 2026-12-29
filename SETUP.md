@@ -1,3 +1,17 @@
+# v48.24 and Codex Bridge 3.0.0 — the questions, kept and exported
+
+- **A new bridge window.** A question shows as it comes in: who is asking, from which campaign, and what. Afterwards it stays in a list by night,
+  with what they saw and which changes they made. Click one to read it.
+- **Export.** After a session, press **Export N new**. One file lands in Downloads; drop it into the chat with Claude.
+- **Clear** a night, a campaign or everything. It asks first, and says how many haven't been exported. Exported files stay.
+- Kept on the PC only, for 90 days, and it can be switched off in Settings. The Ask box tells everyone when questions are kept.
+- **No secret entry is in it.** A secret the asker can see is logged as "someone".
+
+**To do:** the bridge updates itself, or press Check for updates, then Install. Refresh Codex+ on every device: a question from an older copy
+shows without its campaign, and without what was changed.
+
+**Gate:** `tools/v4824-check.py`, `bridge/test_bridge.py`, `bridge/test_window.py`.
+
 # v48.23 — what was given away stays gone
 
 - **No more doubled items.** Something sold, given to a player, returned to the ship or removed could be offered back as an entry "only this

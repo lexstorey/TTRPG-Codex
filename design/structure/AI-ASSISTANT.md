@@ -62,8 +62,10 @@ The Pending changes page stays only so a request from before can still be decide
    - links to secret entries inside public text, which go as "someone", never the name.
    The filter is the player view with no shared secrets, applied to everyone. The cost:
    no questions about secrets, no proposals for secret entries; those stay manual.
-2. **No history.** Each question stands alone. Nothing is stored on the PC, in Supabase
-   or in the browser; closing the box clears it. Follow-ups must name the entry again.
+2. **No history for the model.** Each question stands alone. Nothing is stored in Supabase
+   or in the browser; closing the box clears it. The PC keeps a log of questions for 90 days
+   (Alex, 2026-12-30; bridge 3.0.0), so wrong answers can be put right after a session. It
+   holds no secret entry, the Ask box says it is kept, and it can be cleared or switched off. Follow-ups must name the entry again.
 3. **The model never writes.** It proposes; the person taps; the app saves through
    `Actions.commit`, so it syncs, appears in What changed, and Undo works. The PC holds
    no Supabase keys and never talks to the database.
@@ -77,7 +79,7 @@ The Pending changes page stays only so a request from before can still be decide
   localhost only.
 - **The bridge**: a small Python program with a tray icon (green while ready). It checks
   a shared secret on every request, adds the hidden rules, asks the model for a reply in
-  a fixed JSON format, returns it, and keeps no logs.
+  a fixed JSON format, returns it, and keeps a log of questions on the PC (3.0.0).
 - **The connection**: Tailscale Funnel on the PC (a public HTTPS address; nothing on the
   phones; relies on the shared secret). See Decisions.
   A plain `http://` address on the home network won't do: the site is HTTPS and browsers
@@ -164,7 +166,7 @@ against the previous build like every release. Phases 0–1 happen on Alex's PC 
   Codex+ site's origin (CORS).
 - Holds the hidden rules (`bridge/rules.txt`) and the reply format; asks Ollama with JSON
   output switched on; checks the reply is the agreed shape before returning it.
-- No logs of questions or answers; nothing written to disk.
+- No logs of questions or answers; nothing written to disk. (Until 3.0.0: see rule 2.)
 - A tray icon: green ready, amber busy, grey stopped; Start with Windows.
 - `bridge/README.md`: the setup steps from phase 0 plus running the bridge.
 - **Done when:** a test script posts a question with three made-up entries and gets a

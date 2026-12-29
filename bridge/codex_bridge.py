@@ -30,8 +30,10 @@ import os
 import re
 import secrets
 import sys
+import tempfile
 import threading
 import time
+import types
 import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -868,6 +870,8 @@ def run_tray(bridge: Bridge, open_window=None, quit_all=None):
     def status_line(_item=None):
         stamp = time.strftime("%I:%M %p", bridge.last_answer_at).lstrip("0").lower() if bridge.last_answer_at else ""
         tail = f" · last answer {stamp}" if stamp else ""
+        if bridge.busy:
+            return " · ".join(filter(None, [f"Answering {bridge.asking or 'someone'}", bridge.asking_from]))
         return f"{STATE_WORDS[bridge.state()]} · {bridge.cfg['model']}{tail}"
 
     def copy_address(icon, _item):
@@ -1016,7 +1020,8 @@ def self_test() -> int:
 
 def window_test() -> int:
     """2.6.2, for CI on Windows: the window gets its picture (WM_SETICON) and the process says
-    it handles screen scaling. Exit codes: 0 fine, 6 not scaling-aware, 7 no picture, 8 Tk failed."""
+    it handles screen scaling. Exit codes: 0 fine, 6 not scaling-aware, 7 no picture, 8 Tk failed,
+    9 the pages were drawn without their shapes (Pillow missing)."""
     import bridge_window
     aware = bridge_window.dpi_aware()
     try:
@@ -1026,12 +1031,30 @@ def window_test() -> int:
         ok = bridge_window.native_icon(root, resource("sparkle.ico"))
         got = bridge_window.icon_set(root)
         root.destroy()
+        # 3.0.0: the real window, every page of it, with a made-up question and its warning.
+        with tempfile.TemporaryDirectory() as home:
+            b = Bridge(dict(DEFAULTS, secret="made-up", setup_done=True))
+            b.log.home = lambda: Path(home)
+            quiet = types.SimpleNamespace(state="idle", message="", found=None, progress=0.0, listeners=[])
+            w = bridge_window.Window(b, quiet, VERSION, lambda c: None, lambda v=None: True, lambda v: None, lambda: home)
+            w.make()
+            b.log.finish(b.log.begin({"question": "x", "said": "Who is it?", "asker": "Kit", "campaign": {"id": "t", "name": "Trial"}, "entries": []}),
+                         "answered", 4200, {"answer": "Nobody."})
+            for page in ("questions", "connection", "settings", "questions"):
+                w.go(page)
+                w.root.update()
+            w.ask_about("all")
+            w.root.update()
+            drawn = bool(w.shapes) and "clear-yes" in w.keys
+            w.root.destroy()
     except Exception as err:
         print(f"window test: Tk failed: {err}")
         return 8
-    print(f"window test: scaling-aware {aware}, picture loaded {ok}, picture on the window {got}")
+    print(f"window test: scaling-aware {aware}, picture loaded {ok}, picture on the window {got}, pages drawn {drawn}")
     if not aware:
         return 6
+    if not drawn:
+        return 9
     return 0 if ok and got else 7
 
 

@@ -8,7 +8,8 @@ so in the Ask box whenever /health says the log is on.
   added to. The steps of one question share an id and are put together when read.
 - What is kept is what the model was given, which never holds a secret entry, and `said`: the
   question as Codex+ allows it to be shown here ("someone" where the asker named a secret).
-- 90 days, then a day's file goes. Clear removes all of it. Never the bridge's secret.
+- 90 days, then a day's file goes. A night, a campaign or all of it can be cleared, off the disk
+  too. Never the bridge's secret.
 - Only the short part of each question stays in memory; the entries are read back for an export.
 
 An export is Markdown: what was typed, seen and changed, to read; then one packed block (gzip,
@@ -70,6 +71,8 @@ class QuestionLog:
         self.rev = 0
         self.listeners: list = []
         self.trouble = ""                  # why the last write failed
+        self.cleared: set[str] = set()     # so a phone's late word about one doesn't bring it back
+        self.pruned = ""                   # the day old files were last looked for
         self.load()
 
     # ---------------------------------------------------------------- disk ----
@@ -118,6 +121,7 @@ class QuestionLog:
                     path.unlink()
                 except OSError:
                     pass
+        self.pruned = time.strftime("%Y-%m-%d")
 
     def load(self) -> None:
         self.prune()
@@ -165,9 +169,13 @@ class QuestionLog:
 
     def begin(self, body: object) -> str:
         """A question arrives. Never raises: a body the bridge will refuse is written down too."""
+        if self.pruned != time.strftime("%Y-%m-%d"):   # a bridge left on for months still forgets
+            self.prune()
+            with self.lock:
+                self.items = {k: x for k, x in self.items.items() if x["at"] > time.time() - DAYS * 86400}
         b = body if isinstance(body, dict) else {}
         i = clean_id(b.get("ref"))
-        if not i or i in self.items:
+        if not i or i in self.items or i in self.cleared:
             i = "q-" + secrets.token_hex(8)
         entries = b.get("entries") if isinstance(b.get("entries"), list) else []
         names = [text(e.get("name"), 80) for e in entries
@@ -195,7 +203,7 @@ class QuestionLog:
         if not self.on() or not isinstance(body, dict):
             return False
         i = clean_id(body.get("ref"))
-        if not i:
+        if not i or i in self.cleared:
             return False
         outcome = body.get("outcome") if body.get("outcome") in OUTCOMES - {"asking"} else "answered"
         cards = [{"text": text(c.get("text"), 600), "state": text(c.get("state"), 20)}
@@ -243,16 +251,67 @@ class QuestionLog:
     def new(self, campaign: str | None = None) -> list[str]:
         return [x["id"] for x in self.list(campaign) if not x.get("exported") and x["outcome"] != "asking"]
 
-    def clear(self) -> None:
+    def clear(self, ids=None) -> bool:
+        """Take these off this PC, or everything that isn't being answered. False if a file wouldn't
+        let go: then nothing of it is forgotten, so the list still says what is on the disk."""
         with self.lock:
-            for path in self.files():
-                try:
-                    path.unlink()
-                except OSError:
-                    pass
-            self.items = {i: x for i, x in self.items.items() if x["outcome"] == "asking"}
+            asking = {i for i, x in self.items.items() if x["outcome"] == "asking"}
+            gone = (set(self.items) if ids is None else set(ids)) - asking
+            try:
+                for path in self.files():
+                    if ids is None and not asking:
+                        path.unlink()
+                    else:
+                        self._without(path, gone)
+            except OSError as err:
+                self.load_again(asking)
+                self.trouble = f"Couldn't clear it: {str(err)[:80]}"
+                self.tell()
+                return False
+            self.cleared |= gone
+            self.items = {i: x for i, x in self.items.items() if i not in gone}
+            self.trouble = ""
             self.rev += 1
         self.tell()
+        return True
+
+    @staticmethod
+    def _without(path: Path, gone: set) -> None:
+        """One day's file less these questions, written beside it and swapped in whole."""
+        keep, changed = [], False
+        for raw in path.read_text(encoding="utf-8", errors="replace").splitlines():
+            try:
+                line = json.loads(raw)
+            except ValueError:
+                changed = True     # cut short once; nothing reads it
+                continue
+            if isinstance(line, dict) and line.get("id") in gone:
+                changed = True
+                continue
+            if isinstance(line, dict) and isinstance(line.get("exported"), list) and gone & set(line["exported"]):
+                changed = True
+                line["exported"] = [i for i in line["exported"] if i not in gone]
+                if not line["exported"]:
+                    continue
+                raw = json.dumps(line, ensure_ascii=False)
+            keep.append(raw)
+        if not changed:
+            return
+        if not keep:
+            path.unlink()
+            return
+        beside = path.with_suffix(".tmp")
+        beside.write_text("\n".join(keep) + "\n", encoding="utf-8", newline="\n")
+        beside.replace(path)
+
+    def load_again(self, asking: set) -> None:
+        """Read the disk again after a clear stopped half way, keeping what is being answered."""
+        live = {i: self.items[i] for i in asking}
+        items: dict[str, dict] = {}
+        for line in self._lines():
+            self._merge(items, line, keep_heavy=False)
+        self.items = {**items, **live}
+        self.rev += 1
 
     # ------------------------------------------------------------ exporting ----
     def full(self, ids) -> list[dict]:

@@ -4,16 +4,16 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v48.23**
+**Current version: web-v48.24**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v48.24 — The PC keeps the questions.** With Codex Bridge 3.0, a session's questions export in one file. The Ask box says they are kept.
 - **v48.23 — What was given away stays gone.** An item sold, given or returned is no longer offered back as missing, or doubled.
 - **v48.22 — Whose gold it is.** "Give Wren 50 gold" has a switch to take it from the ship's gold, and shows what that leaves.
-- **v48.21 — Ship damage in any order.** "Damage the hull 20", "20 off the hull" and "Hull repaired 20" are all read.
 
 ## Deploying (the zip for Cloudflare)
 

@@ -15,7 +15,7 @@
    - What is sent is 133's AskContext.gather(): never a secret, for anyone. Named entries
      are chips holding their type and id, offered from 64's CodexMentions.targets() with
      secrets left out.
-   - Nothing is kept: closing clears the question and the answer. The one exception is a
+   - Nothing is kept here (the PC keeps a log of questions, v48.24; LOCK says so): closing clears the question and the answer. The one exception is a
      question still being answered, whose answer waits in memory until the box opens again;
      a reload loses it. Only the time of this device's last answer is stored.
    v47.3 (the "Names as you type" boards): the question box is a one-line editor
