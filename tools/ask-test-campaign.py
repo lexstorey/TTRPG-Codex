@@ -108,9 +108,9 @@ BUILD = r"""() => {
   ];
   state.loot = [{ id: 'loot-compass', name: 'Brass compass', type: 'Wondrous item', rarity: 'Uncommon', price: 120, qty: 1, note: 'Always points to the nearest drowned thing.', updatedAt: now }];
   state.loot.push({ id: 'loot-brandy', name: 'Cask of Red Tide brandy', type: 'Trade good', rarity: 'Common', price: 40, qty: 3, note: 'Taken from the smugglers\' boat on day 8.', updatedAt: now });
-  state.playerItems = [{ id: 'pitem-lantern', name: 'Lantern of warding', owner: 'bea', type: 'Wondrous item', rarity: 'Rare', price: 400, qty: 1, note: 'Found on the lighthouse stairs.', consumable: false, attunement: true, updatedAt: now },
-    { id: 'pitem-spyglass', name: 'Sorrel\'s spyglass', owner: 'cal', type: 'Gear', rarity: 'Common', price: 25, qty: 1, note: 'Scratched brass, a gift from Sorrel\'s mother.', consumable: false, attunement: false, updatedAt: now },
-    { id: 'pitem-potion', name: 'Potion of water breathing', owner: 'dee', type: 'Potion', rarity: 'Uncommon', price: 180, qty: 2, note: 'Bought from Nell for the bell dive.', consumable: true, attunement: false, updatedAt: now }];
+  state.playerItems = [{ id: 'pitem-lantern', name: 'Lantern of warding', owner: 'Bea', type: 'Wondrous item', rarity: 'Rare', price: 400, qty: 1, note: 'Found on the lighthouse stairs.', consumable: false, attunement: true, updatedAt: now },
+    { id: 'pitem-spyglass', name: 'Sorrel\'s spyglass', owner: 'Cal', type: 'Gear', rarity: 'Common', price: 25, qty: 1, note: 'Scratched brass, a gift from Sorrel\'s mother.', consumable: false, attunement: false, updatedAt: now },
+    { id: 'pitem-potion', name: 'Potion of water breathing', owner: 'Dee', type: 'Potion', rarity: 'Uncommon', price: 180, qty: 2, note: 'Bought from Nell for the bell dive.', consumable: true, attunement: false, updatedAt: now }];
   state.handouts = [{ id: 'ho-letter', name: 'A water-stained letter', notes: 'From Harlan Moss: "If the bell falls, ring it from below."', imageUrl: '', imagePath: '', imageUploadedFrom: '', ...open },
     { id: 'ho-drawing', name: 'Kit\'s drawing of the lighthouse', notes: 'A child\'s drawing: the lighthouse, a green glow under it, and a woman in grey.', imageUrl: '', imagePath: '', imageUploadedFrom: '', ...open }];
   state.timeEvents = [

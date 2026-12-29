@@ -102,6 +102,7 @@
 #modal .take-owner.is-on::after { content: '✓'; margin-left: auto; color: #845c0f; }
 
 /* v48.19: money waiting to go into D&D Beyond (143). Teal, unlike any item row. */
+.bd-head { margin-top: 0; }
 .bd-list { display: grid; gap: 8px; margin: 0 0 14px; }
 .bd-row {
   display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 12px;

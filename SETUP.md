@@ -1,3 +1,17 @@
+# v48.20 — damage to the ship, and a tidier Treasure
+
+- **Damage.** "Hull hurt 20", "The sails took 30 damage" or "The hull is at 200" gives a card first, then one tap and Undo. "The ship took 20
+  damage" comes off the hull, and the card says to name another part if that's what was hit.
+- **No more "it's done" when it isn't.** "Hull hurt 20" was answered "The ship's hull has been damaged", and nothing had changed. An answer
+  that only says your number back is now replaced with how to ask for it.
+- **"How is the hull?"** is sent the ship's real hit points.
+- **Treasure.** Who holds what lists players by name (the test campaign showed "cal" and "dee"). A long line ends in "…" instead of being cut
+  mid-word, on every Codex list. When several people have money for D&D Beyond, a heading says so once.
+
+**To do:** refresh Codex+. The bridge is unchanged (2.8.5).
+
+**Gate:** `tools/v4820-check.py`.
+
 # v48.19 — repairs, and a reminder for D&D Beyond
 
 - **Lumber repairs the ship.** "We used 40 lumber on the hull" takes 40 lumber and puts 40 on the hull, one for one as on Ship › Helm.

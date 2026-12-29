@@ -753,13 +753,13 @@ const AskBox = (() => {
   // v48.16: an answer that only says it doesn't know wasn't read from anywhere.
   const UNKNOWN = /^\W*(?:sorry,?\s+)?(?:i (?:don[’']t|do not) know|(?:the codex|it) (?:doesn[’']t|does not) say)[\s.!]*$/i;
   // `tie` (v48.15): their tie is offered to open, which says the rest.
-  function instead(text, q, linked, res, changes, tie) {
+  function instead(text, q, linked, res, changes, tie, sent = []) {
     if (typeof AskWords === 'undefined' || !AskWords.asksChange || !AskWords.asksChange(q)) return null;
     const offered = Array.isArray(res.proposals) ? res.proposals : [];
     const tried = offered.length || (Array.isArray(res.debug?.dropped) && res.debug.dropped.some(d => d && d.dropped === 'proposal'));
     const names = [...linked.map(l => l.name), ...(hiddenIn(q).length ? ['someone'] : [])];
     const told = tried || AskWords.ordered(q) ? AskWords.claims(text, q, names)
-      : q.trim().split(/\s+/).length > 2 && AskWords.repeats(text, [q, ...names]);
+      : q.trim().split(/\s+/).length > 2 && (AskWords.repeats(text, [q, ...names]) || AskWords.echoes(text, q, sent));
     if (changes.length) {
       const cards = changes.flatMap(x => x.c.mode === 'treasure' ? [x.c.after] : [PendingChanges.labelOf(x.c), x.c.after, x.c.adds, x.c.tie && x.c.tie.say, x.c.target && CodexEntries.name(x.c.target.type, CodexEntries.get(x.c.target.type, x.c.target.id))].filter(Boolean));
       return told || AskWords.repeats(text, [q, ...names, ...cards], true) ? '' : null;
@@ -1042,7 +1042,7 @@ const AskBox = (() => {
       const dropped = Array.isArray(res.debug?.dropped) ? res.debug.dropped.map(d => d && d.item) : [];
       const tie = gone || changes.length ? null : openTie({ q, linked }, facts, [...put, ...dropped].some(p => p && isTieField(p.field)));
       const said = words.tidy(String(res.answer || ''), ctx.entries);
-      const own = gone || instead(said, q, linked, { ...res, proposals: put }, changes, tie);
+      const own = gone || instead(said, q, linked, { ...res, proposals: put }, changes, tie, ctx.entries);
       if (tie) notes.push({ offered: 'their tie, to open', line: tie.line });
       if (logId) AskLog.finish(logId, res, notes, changes, own);
       const text = own == null ? said : own;
