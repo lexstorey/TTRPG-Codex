@@ -8,6 +8,7 @@
                                      entries write them; the model's ** and # marks go (v48.11)
    AskWords.proposal(p, entries)     the same for the words of a suggested change
    AskWords.asksChange(q)            something to change, rather than a question (v48.14)
+   AskWords.echoes(text, q, sent)    the answer only says back a number it was told (v48.20)
    AskWords.claims(text, q, names)   the answer only says the change over again, or that it is made
    AskWords.share(text, said)        how much of it was said, 0 to 1 (v48.15)
 
@@ -189,7 +190,7 @@ const AskWords = (() => {
   // The model is told never to say a change was made, and says it anyway: "Pell the Fence has moved
   // to Atlantis." with nothing changed and no card. 134 leaves such an answer out.
   const ASKING = /^\W*(?:who|whom|whose|which|what|when|where|why|how|whats|whos|do|does|did|is|are|was|were|am|has|have|had|can|could|will|would|should|shall|may|might|any|anyone|anything|tell|list|name|describe|show|explain|summari[sz]e|remind|find|compare|count)\b/i;
-  const ORDER = /^\W*(?:please\s+)?(?:(?:can|could|would|will)\s+you\s+(?:please\s+)?)?(?:make|set|change|add|move|mark|record|update|rename|put|remove|delete|note|write|create|turn|switch|take|give|log|clear|repair|fix|patch)\b/i;
+  const ORDER = /^\W*(?:please\s+)?(?:(?:can|could|would|will)\s+you\s+(?:please\s+)?)?(?:make|do(?=\s+\d)|set|change|add|move|mark|record|update|rename|put|remove|delete|note|write|create|turn|switch|take|give|log|clear|repair|fix|patch)\b/i;
   const ordered = q => ORDER.test(str(q));
   const asksChange = q => ordered(q) || !(/\?["”’)\s]*$/.test(str(q)) || ASKING.test(str(q)));
   const words = s => str(s).toLowerCase().match(/[\p{L}\p{N}]{4,}/gu) || [];
@@ -209,6 +210,13 @@ const AskWords = (() => {
   const DONE = /^\W*(?:done|added|noted|updated|recorded|changed|moved|saved)\b|\b(?:now|no longer|(?:has|have|had|is|are|was|were) (?:been |now )?(?:changed|updated|moved|added|marked|set|recorded|noted|saved|removed|deleted|joined|become|tagged|tied)|(?:has|have) been (?:made|given|paid|turned)|changed from|suggested)\b/i;
   const claims = (text, q, names = []) => repeats(text, [q, ...names]) || (DONE.test(str(text)) && !refuses(text, str(q)));
 
+  // v48.20: "Hull hurt 20" → "The ship's hull has been damaged, reducing its integrity by 20
+  // points." Told a number and saying it back, when nothing that was sent has it, is only an echo.
+  function echoes(text, q, sent = []) {
+    const nums = s => str(s).match(/\d[\d,]*/g)?.map(n => n.replace(/\D/g, '')) || [], known = nums(JSON.stringify(sent));
+    return !refuses(text, str(q)) && nums(q).some(n => nums(text).includes(n) && !known.includes(n));
+  }
+
   // v48.15: how much of `text` was said, 0 to 1: its telling words that are in `said` too. A new
   // entry came back with facts nobody gave ("known for her intricate glasswork").
   const LITTLE = new Set(('the and for with from was were are has have had who that this these those they them their his her its she him you your our '
@@ -220,5 +228,5 @@ const AskWords = (() => {
     return t.length ? t.filter(w => have.some(h => same(w, h))).length / t.length : 0;
   }
 
-  return { tidy, proposal, asksChange, ordered, repeats, claims, share, opens, _learn: learn };
+  return { tidy, proposal, asksChange, ordered, repeats, claims, echoes, share, opens, _learn: learn };
 })();

@@ -49,6 +49,8 @@
 .lrow .lrow-text { min-width: 0; }
 .lrow .lrow-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lrow .lrow-sub { display: flex; align-items: baseline; min-width: 0; white-space: nowrap; }
+/* v48.20: a flex box can't end its own bare text with "…", so a long line was cut mid-letter. */
+.lrow .lrow-sub:not(:has(.lrow-sub-text, .row-tag-inline)) { display: block; overflow: hidden; text-overflow: ellipsis; }
 .lrow .lrow-sub .lrow-sub-text { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .lrow .lrow-sub .row-tag-inline { flex: 0 0 auto; }
 

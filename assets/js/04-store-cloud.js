@@ -293,6 +293,13 @@ const Store = {
     }
     // The DM seat can never sit on a deactivated profile.
     target.roster.filter(r => r.role === 'dm').forEach(r => { r.active = true; });
+    // v48.20: whoever holds an item is stored by name. The made-up test campaign had
+    // roster ids, which Who holds what drew as people called "cal" and "dee".
+    target.playerItems.forEach(it => {
+      if (!it.owner || target.roster.some(r => r.name === it.owner)) return;
+      const holder = target.roster.find(r => String(r.id) === it.owner);
+      if (holder && holder.name) it.owner = holder.name;
+    });
 
     // v41.4: Captain's Favour ownership moves from a hardcoded name to a
     // roster id, so it survives a rename and clears itself if that profile is

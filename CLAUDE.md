@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v48.19**.
+Current version: **web-v48.20**.
 
 > **The live site is https://codex-plus.pages.dev** (Cloudflare Pages, deployed from
 > `main`). The old `the-shackles-campaign.pages.dev` no longer exists; nothing should
@@ -2106,6 +2106,11 @@ The today entry gains "All of it together" (the model added four numbers up wron
 10 silver or 100 copper = 1 gold; Alex's picture says 500 copper, which contradicts its own top row). Several coins in a sentence are one sum (`cashOf`, `mixOf`): the shared money takes whole gold and
 the card's note says what is left over; a player's takes gold and silver. A spend that isn't whole gold is refused, not rounded. A bare conversion ("How much is 30 platinum in gold?") is `convert()`,
 answered without the PC. `tools/v4819-check.py [mend|coins|beyond|sync|asked|look]`.
+**v48.20 — damage, and names in Who holds what** (142, 140, 134, 143, 04, 48). An `hp` op may be negative or a `set`: `struck()` ("Hull hurt 20", "The ship took 20" is the
+hull, with a note) and `stands()` ("The hull is at 200"); "We did 20 damage to the hull" is left alone (likely someone else's hull) unless it says "our". The model had answered that it was
+done with nothing changed: `AskWords.echoes(text, q, sent)` is a statement's own number said back when nothing sent has it, and 134's `instead()` leaves such an answer out. A question about the ship's
+parts gets their hit points on the today entry. `playerItems[].owner` is a player's **name**: `mergeDefaults` turns a roster id into one (the test campaign's fixture had ids). **Trap:** a flex box can't end its own
+bare text with "…"; 48 makes a `.lrow-sub` with no child spans a block. 143 heads two or more people's rows once. `tools/v4820-check.py [hurt|main]`.
 **Bridge 2.8.4:** an update starts the new copy by itself. A PyInstaller one-file exe leaves its unpacked folder in the environment
 (`_PYI_*`), and another copy of the same exe that inherits it uses that folder, which was deleted by then: "Failed to load Python
 DLL" after every update. `installer_env()` (`bridge_update.py`) and the installer's `InitializeSetup` both set

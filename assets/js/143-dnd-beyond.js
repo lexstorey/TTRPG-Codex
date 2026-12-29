@@ -7,7 +7,7 @@
    state.beyond: { id, to (roster id), unit gold | silver, n (minus: take it off), from, at, by }.
    142 writes one for each coin that goes to or from somebody, in the same commit as the coins, so
    one Undo takes both back. "Wren has 50 gold" writes none: that number came from the sheet.
-   One row a person however many there are, added up. Removing it leaves the coin count alone.
+   One row a person however many there are, added up; more than one person gets a heading (v48.20). Removing it leaves the coin count alone.
    Shown on Treasure (the person whose items are open, else your own; the DM sees everyone's) and,
    for your own, on Codex › All. */
 const Beyond = (() => {
@@ -47,18 +47,24 @@ const Beyond = (() => {
     if (list.length === 1) return cap(list[0].from || '');
     return cap(list.filter(x => x.from).slice(-2).map(x => `${num(Math.abs(Utils.n(x.n)))}${x.unit === 'silver' ? ' silver' : ''} ${x.from}`).join(', '));
   }
-  function row(r) {
+  function row(r, headed) {
     const list = forWhom(r.id);
-    const what = words(list);
+    const full = words(list), what = headed ? full.replace(/ (to|in) D&D Beyond$/, '') : full;
     if (!what) return '';
     const own = mine() && String(mine().id) === String(r.id), name = App.displayName(r.name);
     const title = own ? cap(what) : `${name}: ${what}`;
-    const from = whence(list), then = own || runs() ? 'Remove this once it’s in.' : '';
+    const from = whence(list), then = !headed && (own || runs()) ? 'Remove this once it’s in.' : '';
     return `<div class="bd-row" data-beyond-for="${esc(r.id)}"><span class="bd-disc" aria-hidden="true">${Components.icon('coins', { size: 20 })}</span>
       <span class="bd-text"><b>${esc(title)}</b>${from || then ? `<small>${esc([from && `${from}.`, then].filter(Boolean).join(' '))}</small>` : ''}</span>
-      ${own || runs() ? `<button type="button" class="bd-remove" data-ids="${esc(list.map(x => x.id).join(' '))}" aria-label="${esc(`Remove: ${title}`)}" onclick="Beyond.remove('${esc(r.id)}', this.dataset.ids)">Remove</button>` : ''}</div>`;
+      ${own || runs() ? `<button type="button" class="bd-remove" data-ids="${esc(list.map(x => x.id).join(' '))}" aria-label="${esc(`Remove: ${name}, ${full}`)}" onclick="Beyond.remove('${esc(r.id)}', this.dataset.ids)">Remove</button>` : ''}</div>`;
   }
-  const rows = list => { const h = list.map(row).join(''); return h ? `<div class="bd-list">${h}</div>` : ''; };
+  // Two or more people (the DM's view): a heading says it once, and each row is a name and an amount.
+  function rows(list) {
+    const waiting = list.filter(r => words(forWhom(r.id)));
+    if (!waiting.length) return '';
+    const headed = waiting.length > 1;
+    return `${headed ? '<div class="section-title bd-head"><h2>For D&amp;D Beyond</h2><span class="hint">remove each once it’s in</span></div>' : ''}<div class="bd-list">${waiting.map(r => row(r, headed)).join('')}</div>`;
+  }
 
   // Only what the row was showing: money that arrived since stays.
   async function remove(id, ids) {

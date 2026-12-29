@@ -14,7 +14,8 @@
 
    A change is { mode: 'treasure', ops }, and an op is one of
      { k: 'coin', purse, delta | set }          purse: { party } · { store: id } · { player, unit }
-     { k: 'hp', id, delta }                     a part of the ship repaired, one lumber a hit point (v48.19)
+     { k: 'hp', id, delta | set }               a part of the ship repaired, one lumber a hit point (v48.19),
+                                                damaged, or put at a number (v48.20)
      { k: 'new', item, qty, to }                to: a player's name, or '' for the ship's loot
      { k: 'move', type, id, qty, to }
      { k: 'drop', type, id, qty, how }          sold, used, given away, lost
@@ -252,6 +253,25 @@ const AskTreasure = (() => {
     else if (put < need && n == null) ops.note = `That’s all the lumber. ${p.name} needs ${num(need - put)} more.`;
     return [ops];
   }
+  // --- damage (v48.20): "Hull hurt 20", "The sails are at 60". No lumber comes into it.
+  // Alex typed "Hull hurt 20"; the model answered that it had been damaged, and nothing had changed.
+  const whole = word => /^(?:ship|boat|⟦s⟧|damage)$/i.test(str(word));
+  function struck(word, n) {
+    const p = whole(word) ? parts().find(x => x.id === 'hull') : partOf(word).part;
+    if (!p || !n) return null;
+    const has = Utils.n(p.hp);
+    if (has <= 0) return fail(`${p.name} is already at 0.`);
+    const ops = [{ k: 'hp', id: String(p.id), delta: -Math.min(n, has) }];
+    ops.note = n > has ? `${p.name} only had ${num(has)} left.` : whole(word) ? `Taken off the hull. If another part was hit, name it, like “The sails took ${num(n)} damage”.` : '';
+    return [ops];
+  }
+  function stands(word, n) {
+    const p = whole(word) ? null : partOf(word).part;
+    if (!p) return null;
+    if (n > Utils.n(p.maxHp)) return fail(`${p.name} has ${num(Utils.n(p.maxHp))} at most.`);
+    if (n === Utils.n(p.hp)) return fail(`${p.name} is already at ${num(n)}.`);
+    return [[{ k: 'hp', id: String(p.id), set: n }]];
+  }
   const names = who => (who.players || []).length;
   // +n or −n of a coin for a holder; one op a person.
   function coin(who, t, sign, soft) {
@@ -336,6 +356,7 @@ const AskTreasure = (() => {
   const re = s => new RegExp(`^${s}$`, 'iu');
   const S = `(?:(${WHO}) )`;
   const GIVE = '(?:give|gives|gave|hand|hands|handed|pay|pays|paid|send|sends|sent|lend|lends|lent|pass|passes|passed|award|awards|awarded|grant|grants|granted)(?: over| back)?';
+  const PTS = '(?: ?(?:hp|hit points?|hull points?|points?|damage|points? of damage))?', FROM = '(?:from|in|during|after|by|off) [^\\d]+';
   const R = {
     split: re(`(?:split|share|divide) (.+?) (?:evenly |equally )?(?:between|among|amongst) (${WHO}|⟦[\\d,]+⟧)(?: evenly| equally)?`),
     sell: re(`${S}?(?:sell|sells|sold)(?: off)? (.+?)(?: to (.+?))? for (?:a total of )?(.+)`),
@@ -354,6 +375,11 @@ const AskTreasure = (() => {
     gain: re(`${S}?(find|finds|found|get|gets|got|gain|gains|gained|receive|receives|received|earn|earns|earned|win|wins|won|loot|loots|looted|make|makes|made|take|takes|took|collect|collects|collected|pick up|picks up|picked up|steal|steals|stole|recover|recovers|recovered|claim|claims|claimed|keep|keeps|kept|grab|grabs|grabbed|pocketed|(?:were|was|been|is|are|got) (?:given|paid|awarded|handed|sent|gifted))(?: back)? (.+)`),
     mendWith: re(`${S}?(?:use|uses|used|spend|spends|spent|put) ${SOFT}${NUM} (?:units? of |points? of )?lumber (?:on|to|into|for|in|repairing|fixing|patching)(?: (?:repairing|fixing|patching|mending|repair|fix|patch|mend))?(?: up)? ${PART}`),
     mend: re(`${S}?(?:repair|repairs|repaired|fix|fixes|fixed|patch|patches|patched|mend|mends|mended|heal|heals|healed)(?: up)? ${PART}(?: (?:by|for|with|using) ${SOFT}${NUM}(?: (?:hp|hit points?|points?|lumber|points? of (?:damage|lumber)))?)?`),
+    struck: re(`${PART} (?:(?:has|have|was|were|is|are|got|gets|just|been|also) )*(?:hurt|hurts|damaged|hit|hits|struck|shot|take|takes|took|taken|lose|loses|lost|suffer|suffers|suffered|down|dropped|minus|-) ?(?:(?:a )?(?:hit|damage|down) )?(?:(?:by|for|of) )?${SOFT}${NUM}${PTS}(?: ${FROM})?`),
+    strike: re(`(?:(?:they|it|he|she|something|someone|⟦x\\d+⟧|please) )?(?:damage|damages|damaged|hit|hits|hurt|hurts|struck|shot) ${PART} (?:by|for|with) ${SOFT}${NUM}${PTS}(?: ${FROM})?`),
+    hurtTo: re(`(?:(?:we|the ship|our ship|they|it|he|she|⟦s⟧|⟦x\\d+⟧) )?(?:(?:has|have|just) )*(?:(?:take|takes|took|taken|suffer|suffers|suffered|deal|do|did|dealt|add) )?${SOFT}${NUM} ?(?:(?:points?|hp|hit points?) of )?(?:damage|hp|hit points?|points?|off)?(?: (?:was )?(?:done|dealt))? (?:to|on|off|from) ${PART}(?: ${FROM})?`),
+    hurtOf: re(`(?:(?:we|the ship|our ship|⟦s⟧) )?(?:take|takes|took|suffered|lost) ${SOFT}${NUM} (?:points? of )?(hull|helm|rudder|sails?|rigging|masts?|weapons)(?: (damage|hp|hit points?|points?))?(?: ${FROM})?`),
+    stands: re(`(?:(?:set|put) )?${PART}(?:'s)?(?: (?:hp|hit points?))? ?(?:(?:is|are|'s|was|now|down|back|up|only|sits?|dropped|drops|fell|went|has|have) )*(?:(?:at|on|to|got|has|have|is|are|now) )(?:(?:about|only|now) )*${NUM}(?: (?:hp|hit points?|points?))?(?: (?:left|now|remaining|out of \\d+|of \\d+))*`),
     lose: re(`${S}?(spend|spends|spent|lose|loses|lost|pay|pays|paid|donate|donates|donated|burn|burned|burnt|waste|wasted|gambled away|gave away|give away|used up|use|uses|used|drink|drinks|drank|eat|eats|ate|read|consume|consumes|consumed|quaffs?|quaffed|break|broke) (.+)`)
   };
   const TAKING = /^(?:take|takes|took|claim|claims|claimed|keep|keeps|kept|grab|grabs|grabbed|get|gets|pick|picks|picked)/i;
@@ -393,6 +419,13 @@ const AskTreasure = (() => {
     if (UNSURE.test(c)) return null;
     if (shipOn()) {
       if ((m = c.match(R.mendWith)) && !(m[1] && whoIs(m[1], ctx)?.out)) return repair(m[4], amount(m[2], m[3]), true);
+      // "We did 20 damage to the hull" is as likely somebody else's hull, so only an order says "do".
+      if ((m = c.match(R.struck)) || (m = c.match(R.strike))) return struck(m[1], amount(m[2], m[3]));
+      if ((m = c.match(R.hurtTo)) && (/\bdamage\b/i.test(c) || (!whole(m[3]) && /\boff\b|^take\b.* from\b/i.test(c)))
+        && (/\bour\b/i.test(c) || !/^(?:we|they|he|she|it|⟦x\d+⟧) (?:have |has |just )*(?:do|did|deal|dealt|add)\b/i.test(c))) return struck(m[3], amount(m[1], m[2]));
+      // "We lost 2 sails" is two sails gone, not two points.
+      if ((m = c.match(R.hurtOf)) && (m[4] || /^(?:hull|helm|rudder)$/i.test(m[3]))) return struck(m[3], amount(m[1], m[2]));
+      if ((m = c.match(R.stands))) return stands(m[1], amount(m[2], m[3]));
       if ((m = c.match(R.mend)) && !(m[1] && whoIs(m[1], ctx)?.out)) return repair(m[2], m[3] ? amount(m[3], m[4]) : null, false);
     }
     if ((m = c.match(R.has))) return setTo(whoIs(m[1], ctx), unitOf(m[4]), amount(m[2], m[3]));
@@ -541,7 +574,7 @@ const AskTreasure = (() => {
       const now = purseHas(op.purse), to = op.set != null ? op.set : now + op.delta;
       return { what: purseLabel(op.purse), old: recorded(op.purse) ? num(now) : 'not set', now: num(to), hint: op.set != null ? '' : `${op.delta > 0 ? '+' : '−'}${num(Math.abs(op.delta))}` };
     }
-    if (op.k === 'hp') { const p = partBy(op); return p ? { what: p.name, old: num(Utils.n(p.hp)), now: num(Utils.n(p.hp) + op.delta), hint: `${num(Utils.n(p.maxHp))} at most` } : null; }
+    if (op.k === 'hp') { const p = partBy(op); return p ? { what: p.name, old: num(Utils.n(p.hp)), now: num(op.set != null ? op.set : Utils.n(p.hp) + op.delta), hint: op.delta < 0 ? `−${num(-op.delta)}` : `${num(Utils.n(p.maxHp))} at most` } : null; }
     if (op.k === 'new') return { what: `New item: ${op.item.name}`, facts: [['Goes to', holderLabel(op.to)], ...(op.qty > 1 ? [['Quantity', num(op.qty)]] : []), ['Type', op.item.type], ['Magic tier', More.rarityMeta(op.item.rarity).label], ...(op.item.price ? [['Price', `${num(op.item.price)} gp${op.qty > 1 ? ' each' : ''}`]] : [])] };
     const r = get(op);
     if (!r) return null;
@@ -604,7 +637,7 @@ const AskTreasure = (() => {
   async function apply(c, request = '') {
     // Somebody may have spent it, or taken it, since the card was drawn.
     const ok = c.ops.every(op => op.k === 'new' ? !op.to || everyone().includes(op.to)
-      : op.k === 'hp' ? (p => !!p && hurt(p) >= op.delta)(partBy(op))
+      : op.k === 'hp' ? (p => !!p && (op.set != null ? op.set <= Utils.n(p.maxHp) : op.delta < 0 ? Utils.n(p.hp) >= -op.delta : hurt(p) >= op.delta))(partBy(op))
       : op.k === 'coin' ? op.set != null || op.delta > 0 || purseHas(op.purse) >= -op.delta
       : (r => r && r.secret !== true && qtyOf(r) >= op.qty)(get(op)));
     if (!ok) return false;
@@ -614,7 +647,7 @@ const AskTreasure = (() => {
     if (typeof Beyond !== 'undefined') Beyond.note(handed(c.ops));
     for (const op of c.ops) {
       if (op.k === 'coin') purseSet(op.purse, op.set != null ? op.set : purseHas(op.purse) + op.delta);
-      else if (op.k === 'hp') { const p = partBy(op); p.hp = Math.min(Utils.n(p.maxHp), Utils.n(p.hp) + op.delta); }
+      else if (op.k === 'hp') { const p = partBy(op); p.hp = op.set != null ? op.set : Math.max(0, Math.min(Utils.n(p.maxHp), Utils.n(p.hp) + op.delta)); }
       else if (op.k === 'new') c.made.push({ type: op.to ? 'playerItem' : 'loot', name: op.item.name, id: await place({ name: op.item.name, type: op.item.type, rarity: op.item.rarity, price: op.item.price, note: '' }, op.to, op.qty) });
       else {
         const r = get(op);
@@ -631,6 +664,8 @@ const AskTreasure = (() => {
   // --- questions about it (133) -----------------------------------------------------------
   const MONEY = /\b(?:gold|gp|silver|platinum|electrum|copper|coins?|money|rich|wealth|afford|purse|treasury|funds|broke)\b/i;
   const STORES = /\b(?:plunder|supplies|lumber|stores)\b/i;
+  // "Who sails on the Patient Gull?" isn't about the sails.
+  const SHIP = /\b(?:hull|helm|rudder|(?:the|our|ship's) (?:sails?|rigging|masts?|weapons)|hp|hit points?|repairs?|repaired|repairing|damage[ds]?)\b/i;
   const LOOT = /\b(?:loot|treasure|hold|unclaimed)\b/i;
   function facts(q) {
     const f = {};
@@ -648,6 +683,7 @@ const AskTreasure = (() => {
       f['1 plunder sells for'] = `${rate(1)}, after the crew’s cut`;
       if (have > 1) f[`All ${num(have)} plunder would sell for`] = rate(have);
     }
+    if (SHIP.test(q) && shipOn() && parts().length) f['Our ship’s hit points'] = parts().map(p => `${p.name} ${num(Utils.n(p.hp))} of ${num(Utils.n(p.maxHp))}`).join('; ');
     if (LOOT.test(q)) {
       const list = (state.loot || []).filter(r => r.secret !== true);
       f[holderLabel('')] = `${list.slice(0, 40).map(r => `${qtyOf(r) > 1 ? `${num(qtyOf(r))} × ` : ''}${AskContext.scrub(r.name)}`).join('; ') || 'nothing'}${list.length > 40 ? `; and ${list.length - 40} more` : ''}`;
@@ -655,6 +691,7 @@ const AskTreasure = (() => {
     return f;
   }
   function hint(q) {
+    if (SHIP.test(q) && shipOn() && parts().length) return 'The Ask box couldn’t turn that into a change. For the ship, say it like “The hull took 20 damage” or “We used 20 lumber on the hull”.';
     if (!MONEY.test(q) && !STORES.test(q) && !LOOT.test(q) && !kindOf(str(q))) return '';
     const p = App.displayName(everyone()[0] || '').split(' ')[0];
     return `The Ask box couldn’t turn that into a change. For money and items, say it like “We found 200 gold”${p ? `, “Give ${p} 50 gold” or “Give ${p} a potion of healing”` : ' or “We found a potion of healing”'}.`;
