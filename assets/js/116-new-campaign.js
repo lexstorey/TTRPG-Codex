@@ -198,7 +198,7 @@ const NewCampaign = (() => {
   }
 
   // --- the first open: a blank campaign ---------------------------------------------
-  const EMPTY_LISTS = ['timeEvents', 'quests', 'npcs', 'ships', 'pcs', 'fleet', 'handouts', 'orgs', 'gods', 'ties', 'tieTags', 'territories', 'territoryEvents', 'crafting', 'log', 'plotHooks',
+  const EMPTY_LISTS = ['timeEvents', 'quests', 'npcs', 'ships', 'pcs', 'fleet', 'handouts', 'orgs', 'gods', 'ties', 'tieTags', 'beyond', 'territories', 'territoryEvents', 'crafting', 'log', 'plotHooks',
     'loot', 'playerItems', 'sessions', 'gameDates', 'dayPasses', 'documents', 'customFestivals', 'hiddenFestivals', 'locations', 'maps', 'suggestions', 'bastionTurns', 'weaponInventory'];
   const EMPTY_MAPS = ['factionColours', 'diceBacklog', 'playerCoins', 'userPrefs', 'captainFavor'];
   function blank(setup) {

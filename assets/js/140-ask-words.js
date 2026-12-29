@@ -189,7 +189,7 @@ const AskWords = (() => {
   // The model is told never to say a change was made, and says it anyway: "Pell the Fence has moved
   // to Atlantis." with nothing changed and no card. 134 leaves such an answer out.
   const ASKING = /^\W*(?:who|whom|whose|which|what|when|where|why|how|whats|whos|do|does|did|is|are|was|were|am|has|have|had|can|could|will|would|should|shall|may|might|any|anyone|anything|tell|list|name|describe|show|explain|summari[sz]e|remind|find|compare|count)\b/i;
-  const ORDER = /^\W*(?:please\s+)?(?:(?:can|could|would|will)\s+you\s+(?:please\s+)?)?(?:make|set|change|add|move|mark|record|update|rename|put|remove|delete|note|write|create|turn|switch|take|give|log|clear)\b/i;
+  const ORDER = /^\W*(?:please\s+)?(?:(?:can|could|would|will)\s+you\s+(?:please\s+)?)?(?:make|set|change|add|move|mark|record|update|rename|put|remove|delete|note|write|create|turn|switch|take|give|log|clear|repair|fix|patch)\b/i;
   const ordered = q => ORDER.test(str(q));
   const asksChange = q => ordered(q) || !(/\?["”’)\s]*$/.test(str(q)) || ASKING.test(str(q)));
   const words = s => str(s).toLowerCase().match(/[\p{L}\p{N}]{4,}/gu) || [];

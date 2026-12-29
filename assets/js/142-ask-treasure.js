@@ -14,6 +14,7 @@
 
    A change is { mode: 'treasure', ops }, and an op is one of
      { k: 'coin', purse, delta | set }          purse: { party } · { store: id } · { player, unit }
+     { k: 'hp', id, delta }                     a part of the ship repaired, one lumber a hit point (v48.19)
      { k: 'new', item, qty, to }                to: a player's name, or '' for the ship's loot
      { k: 'move', type, id, qty, to }
      { k: 'drop', type, id, qty, how }          sold, used, given away, lost
@@ -45,12 +46,34 @@ const AskTreasure = (() => {
     }
     return String(total + part);
   });
-  const UNITS = 'gold(?: (?:pieces?|coins?))?|gps?|silver(?: (?:pieces?|coins?))?|sp|plunder|(?:points?|loads?|units?) of (?:plunder|supplies|lumber)|supplies|supply|lumber|platinum(?: (?:pieces?|coins?))?|pp|copper(?: (?:pieces?|coins?))?|cp';
-  const unitOf = u => { const s = str(u).toLowerCase(); return /^(gold|gp)/.test(s) ? 'gold' : /^(silver|sp)/.test(s) ? 'silver' : /plunder/.test(s) ? 'plunder' : /suppl/.test(s) ? 'supplies' : /lumber/.test(s) ? 'lumber' : /^(plat|pp)/.test(s) ? 'platinum' : /^(copper|cp)/.test(s) ? 'copper' : ''; };
+  const UNITS = 'gold(?: (?:pieces?|coins?))?|gps?|silver(?: (?:pieces?|coins?))?|sp|plunder|(?:points?|loads?|units?) of (?:plunder|supplies|lumber)|supplies|supply|lumber|platinum(?: (?:pieces?|coins?))?|pp|copper(?: (?:pieces?|coins?))?|coppers|cp|electrum(?: (?:pieces?|coins?))?|ep';
+  const unitOf = u => { const s = str(u).toLowerCase(); return /^(gold|gp)/.test(s) ? 'gold' : /^(silver|sp)/.test(s) ? 'silver' : /plunder/.test(s) ? 'plunder' : /suppl/.test(s) ? 'supplies' : /lumber/.test(s) ? 'lumber' : /^(plat|pp)/.test(s) ? 'platinum' : /^(copper|cp)/.test(s) ? 'copper' : /^(electrum|ep)/.test(s) ? 'electrum' : ''; };
   const NUM = '(\\d[\\d,]*(?:\\.\\d+)?)(k)?';
   const value = (n, k) => Math.round(Number(str(n).replace(/,/g, '')) * (k ? 1000 : 1));
   const SOFT = '(?:(?:about|around|roughly|another|an extra|a further|exactly|only|the|our|an?) )*';
   const COIN = new RegExp(`^${SOFT}${NUM} ?(?:more |extra |of )?(${UNITS})(?: (?:more|extra|each|apiece|left|now|back|total|in total|worth of loot))*$`, 'i');
+
+  // --- one coin in another (v48.19) -------------------------------------------------------
+  // 1 platinum is 10 gold; 2 electrum, 10 silver or 100 copper are 1 gold. The shared money is
+  // whole gold; a player's is gold and silver. Anything else is turned into those, and the card says so.
+  const COPPER = { platinum: 1000, gold: 100, electrum: 50, silver: 10, copper: 1 };
+  const isMoney = t => !!t && (t.coin === 'mix' || t.coin in COPPER);
+  // { gold, silver, copper } from [[unit, n], …]: gold and silver stay as they were said.
+  function mix(list) {
+    const has = u => list.reduce((t, [x, n]) => t + (x === u ? n : 0), 0), odd = has('electrum') * 50 + has('copper');
+    return { gold: has('gold') + has('platinum') * 10 + Math.floor(odd / 100), silver: has('silver') + Math.floor(odd % 100 / 10), copper: odd % 10 };
+  }
+  const listed = a => (a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}` : a[0] || '');
+  const spell = m => listed(['gold', 'silver', 'copper'].filter(u => m[u]).map(u => `${num(m[u])} ${u}`));
+  const inCopper = m => m.gold * 100 + m.silver * 10 + m.copper;
+  // A money thing from what was said: plain gold or silver stays that.
+  function cashOf(said, each) {
+    const m = mix(said), only = said.length === 1 && (said[0][0] === 'gold' || said[0][0] === 'silver');
+    return only ? { coin: said[0][0], n: said[0][1], each, said } : { coin: 'mix', n: m.gold, mix: m, each, said };
+  }
+  const times = (t, k) => (t.said ? cashOf(t.said.map(([u, n]) => [u, n * k]), t.each) : { ...t, n: t.n * k });
+  const mixOf = t => t.mix || mix(t.said || [[t.coin, t.n]]);
+  const saidAs = t => listed((t.said || [[t.coin, t.n]]).map(([u, n]) => `${num(n)} ${u}`));
 
   // --- purses ---------------------------------------------------------------------------
   const shipOn = () => !App.moduleOn || App.moduleOn('ship');
@@ -135,7 +158,7 @@ const AskTreasure = (() => {
   function thing(s, ctx) {
     let t = str(s).trim().replace(/[,\s]+$/, '');
     const m = t.match(COIN) || t.replace(TAIL, '').match(COIN);
-    if (m) return { coin: unitOf(m[3]), n: value(m[1], m[2]), each: / (?:each|apiece)\b/i.test(t) || ctx.each };
+    if (m) { const u = unitOf(m[3]), n = value(m[1], m[2]), each = / (?:each|apiece)\b/i.test(t) || ctx.each; return u in COPPER ? cashOf([[u, n]], each) : { coin: u, n, each }; }
     const each = / (?:each|apiece)$/i.test(t) || ctx.each;
     t = t.replace(/ (?:each|apiece)$/i, '');
     let price = 0;
@@ -161,7 +184,12 @@ const AskTreasure = (() => {
     const parts = str(s).split(/,? and |, | & | plus /i).filter(Boolean);
     if (parts.length < 2) return whole ? [whole] : null;
     const all = parts.map(p => thing(p, ctx));
-    return all.every(Boolean) ? all : null;
+    if (!all.every(Boolean)) return null;
+    // "12 platinum, 40 silver and 350 copper" is one sum of money.
+    const money = all.filter(isMoney);
+    if (money.length < 2) return all;
+    const sum = cashOf(money.flatMap(t => t.said), money.some(t => t.each));
+    return all.filter(t => !isMoney(t) || t === money[0]).map(t => (t === money[0] ? sum : t));
   }
   // The item meant, among those this person can see. { hit } · { why } · {} when there is none.
   // `ours`: one we must have already, so "brandy" is the cask of Red Tide brandy.
@@ -183,7 +211,7 @@ const AskTreasure = (() => {
   const fail = why => ({ why });
   // Where this much of this coin goes for this holder: a purse, or why not.
   function purse(who, unit) {
-    if (unit === 'platinum' || unit === 'copper') return fail('Codex+ keeps gold and silver. Say it in one of those.');
+    if (unit in COPPER && unit !== 'gold' && unit !== 'silver') return fail(`Codex+ keeps gold and silver. Say the whole amount in ${who.party ? 'gold' : 'those'}: 1 ${unit} is ${{ platinum: '10 gold', electrum: '5 silver', copper: 'a hundredth of a gold' }[unit]}.`);
     if (STORE.includes(unit)) {
       if (!who.party) return fail(`${cap(unit)} ${unit === 'supplies' ? 'are' : 'is'} kept with the ship, not by one person.`);
       if (!shipOn() || !Utils.getResource(unit)) return fail(`${cap(unit)} ${unit === 'supplies' ? 'are' : 'is'} kept on the ship, and Ship is turned off in this campaign.`);
@@ -193,21 +221,67 @@ const AskTreasure = (() => {
       : treasury() && (treasury().scope !== 'ship' || Utils.getResource('shipGold')) ? { party: true } : fail('This campaign has no shared gold to add to.');
     return { player: who.players[0], unit };
   }
+  // --- repairs (v48.19): one lumber mends one hit point, as on Ship › Helm --------------------
+  const PART = "(?:the |our |its )?(?:(?:ship|boat|⟦s⟧)(?:'s)? )?(hull|helm|wheel|rudder|sails?|sail|rigging|masts?|weapons|guns|ship|boat|⟦s⟧|repairs|damage)(?: (?:repairs?|damage|up))?";
+  const parts = () => (state.shipSystems || []).filter(p => p && Utils.n(p.maxHp) > 0);
+  const hurt = p => Math.max(0, Utils.n(p.maxHp) - Utils.n(p.hp));
+  // The part meant. "The ship" and "repairs" are whichever is damaged, when only one is.
+  function partOf(word) {
+    const w = str(word).toLowerCase(), id = /^hull/.test(w) ? 'hull' : /^(?:helm|wheel|rudder)/.test(w) ? 'helm' : /^(?:sail|rigging|mast)/.test(w) ? 'sails' : /^(?:weapons|guns)/.test(w) ? 'weapons' : '';
+    if (id) return { part: parts().find(p => p.id === id) || null };
+    const bad = parts().filter(hurt);
+    return bad.length > 1 ? fail(`Which part: ${bad.map(p => `${p.name} (${num(Utils.n(p.hp))} of ${num(Utils.n(p.maxHp))})`).join(' or ')}?`) : { part: bad[0] || null };
+  }
+  // `n` lumber on a part; null for as much as it needs. `used`: they said the lumber is spent.
+  function repair(word, n, used) {
+    const got = partOf(word), store = purse(party, 'lumber');
+    if (got.why || store.why) return got.why ? got : store;
+    const p = got.part, need = p ? hurt(p) : 0, has = purseHas(store);
+    if (!p || !need) {
+      if (!used) return p ? fail(`${p.name} is already at its full ${num(Utils.n(p.maxHp))}.`) : fail('Nothing on the ship needs repairing.');
+      const spent = coin(party, { coin: 'lumber', n }, -1);
+      if (spent.why) return spent;
+      const ops = spent.ops; ops.note = p ? `${p.name} is already at its full ${num(Utils.n(p.maxHp))}, so only the lumber changes.` : 'Nothing on the ship needs repairing, so only the lumber changes.';
+      return [ops];
+    }
+    if (has <= 0 || (n != null && has < Math.min(n, need))) return fail(has > 0 ? `There is only ${num(has)} lumber.` : 'There’s no lumber to repair with.');
+    const put = Math.min(n == null ? need : n, need, has);
+    if (!put) return null;
+    const ops = [{ k: 'hp', id: String(p.id), delta: put }, { k: 'coin', purse: store, delta: -put }];
+    if (n != null && n > put) ops.note = `${p.name} only needed ${num(put)}.`;
+    else if (put < need && n == null) ops.note = `That’s all the lumber. ${p.name} needs ${num(need - put)} more.`;
+    return [ops];
+  }
   const names = who => (who.players || []).length;
   // +n or −n of a coin for a holder; one op a person.
   function coin(who, t, sign, soft) {
     if (who.players && who.players.length > 1 && !t.each && !who.all) return fail(`Say how much each of them ${sign > 0 ? 'gets' : 'pays'}, like “50 gold each”.`);
     const each = who.players ? who.players.map(p => ({ players: [p] })) : [who];
     const ops = [];
-    for (const w of each) {
-      const p = purse(w, t.coin);
+    let list = [[t.coin, t.n]];
+    if (isMoney(t)) {
+      const m = mixOf(t);
+      if (who.party && t.coin !== 'gold') {
+        const cp = inCopper(m), left = mix([['copper', cp % 100]]), whole = Math.floor(cp / 100);
+        if (!whole) return fail(`${cap(saidAs(t))} is less than 1 gold, and the shared money is kept in whole gold.`);
+        if (cp % 100 && sign < 0) return fail(`The shared money is kept in whole gold, and ${saidAs(t)} is ${spell({ ...left, gold: whole })}. Say it in gold.`);
+        list = [['gold', whole]];
+        ops.note = `${cap(saidAs(t))} is ${num(whole)} gold${cp % 100 ? `. ${cap(spell(left))} left over, which isn’t counted` : ''}.`;
+      } else if (t.coin === 'mix') {
+        list = [['gold', m.gold], ['silver', m.silver]].filter(([, n]) => n);
+        if (!list.length) return fail(`${cap(saidAs(t))} is less than 1 silver, and Codex+ keeps gold and silver.`);
+        if (m.copper || t.said.some(([u]) => u !== 'gold' && u !== 'silver')) ops.note = `${cap(saidAs(t))} is ${spell({ ...m, copper: 0 })}${m.copper ? `. ${num(m.copper)} copper left over, which isn’t counted` : ''}.`;
+      }
+    }
+    for (const w of each) for (const [unit, n] of list) {
+      const p = purse(w, unit);
       if (p.why) return p;
       if (sign < 0) {
         const who1 = w.party ? '' : App.displayName(p.player);
         if (!recorded(p)) { if (soft) continue; return fail(`${who1}’s coins aren’t written down yet. Say what they have first, like “${who1} has 100 gold”.`); }
-        if (purseHas(p) < t.n) return fail(w.party ? (p.store ? `There ${t.coin === 'supplies' ? 'are' : 'is'} only ${num(purseHas(p))} ${t.coin}.` : `There’s only ${num(purseHas(p))} gold in the ${partyLabel().toLowerCase()}.`) : `${who1} only has ${num(purseHas(p))} ${t.coin} written down.`);
+        if (purseHas(p) < n) return fail(w.party ? (p.store ? `There ${unit === 'supplies' ? 'are' : 'is'} only ${num(purseHas(p))} ${unit}.` : `There’s only ${num(purseHas(p))} gold in the ${partyLabel().toLowerCase()}.`) : `${who1} only has ${num(purseHas(p))} ${unit} written down.`);
       }
-      if (t.n > 0) ops.push({ k: 'coin', purse: p, delta: sign * t.n });
+      if (n > 0) ops.push({ k: 'coin', purse: p, delta: sign * n });
     }
     return { ops };
   }
@@ -220,7 +294,14 @@ const AskTreasure = (() => {
   const short = (r, n) => fail(`There ${qtyOf(r) === 1 ? 'is' : 'are'} only ${num(qtyOf(r))} ${r.name}, not ${num(n)}.`);
   const move = (x, qty, to) => qty > qtyOf(x.r) ? short(x.r, qty) : holderOf(x) === to ? fail(`${x.r.name} is already ${to ? `with ${App.displayName(to)}` : 'in the loot'}.`) : { ops: [{ k: 'move', type: x.type, id: String(x.r.id), qty, to }] };
   const drop = (x, qty, how) => qty > qtyOf(x.r) ? short(x.r, qty) : { ops: [{ k: 'drop', type: x.type, id: String(x.r.id), qty, how }] };
-  const join = list => { const bad = list.find(r => !r || r.why); return bad === undefined ? { ops: list.flatMap(r => r.ops) } : bad || null; };
+  const join = list => {
+    const bad = list.find(r => !r || r.why);
+    if (bad !== undefined) return bad || null;
+    const ops = list.flatMap(r => r.ops), notes = [...new Set(list.map(r => r.ops.note).filter(Boolean))];
+    // From one purse to another both sides say it; the fuller one is the player's.
+    if (notes.length) ops.note = notes[notes.length - 1];
+    return { ops };
+  };
   // Every thing in the sentence, each its own change.
   const each = (list, fn) => { const got = list.map(fn); const bad = got.find(r => !r || r.why); return bad === undefined ? got.map(r => r.ops).filter(o => o.length) : bad || null; };
 
@@ -231,7 +312,7 @@ const AskTreasure = (() => {
     return each(list, t => {
       if (t.coin) {
         const plus = to.out ? { ops: [] } : coin(to, t, 1);
-        const all = names(to) > 1 ? { ...t, n: t.n * names(to) } : t;
+        const all = names(to) > 1 ? times(t, names(to)) : t;
         return join([from && !from.out ? coin(from, all, -1, !to.out) : { ops: [] }, plus]);
       }
       const targets = to.party ? [''] : to.players || [null];
@@ -271,11 +352,20 @@ const AskTreasure = (() => {
     has: re(`${S}(?:now )?(?:have|has|are at|is at|are down to|is down to|are up to|is up to|hold|holds) (?:now |only |exactly |got )*${NUM} ?(${UNITS})(?: left| now| total| in total| altogether| on (?:me|us|them|board))*`),
     cost: re(`(.+) costs? (us|me|⟦[\\d,]+⟧) (.+)`),
     gain: re(`${S}?(find|finds|found|get|gets|got|gain|gains|gained|receive|receives|received|earn|earns|earned|win|wins|won|loot|loots|looted|make|makes|made|take|takes|took|collect|collects|collected|pick up|picks up|picked up|steal|steals|stole|recover|recovers|recovered|claim|claims|claimed|keep|keeps|kept|grab|grabs|grabbed|pocketed|(?:were|was|been|is|are|got) (?:given|paid|awarded|handed|sent|gifted))(?: back)? (.+)`),
+    mendWith: re(`${S}?(?:use|uses|used|spend|spends|spent|put) ${SOFT}${NUM} (?:units? of |points? of )?lumber (?:on|to|into|for|in|repairing|fixing|patching)(?: (?:repairing|fixing|patching|mending|repair|fix|patch|mend))?(?: up)? ${PART}`),
+    mend: re(`${S}?(?:repair|repairs|repaired|fix|fixes|fixed|patch|patches|patched|mend|mends|mended|heal|heals|healed)(?: up)? ${PART}(?: (?:by|for|with|using) ${SOFT}${NUM}(?: (?:hp|hit points?|points?|lumber|points? of (?:damage|lumber)))?)?`),
     lose: re(`${S}?(spend|spends|spent|lose|loses|lost|pay|pays|paid|donate|donates|donated|burn|burned|burnt|waste|wasted|gambled away|gave away|give away|used up|use|uses|used|drink|drinks|drank|eat|eats|ate|read|consume|consumes|consumed|quaffs?|quaffed|break|broke) (.+)`)
   };
   const TAKING = /^(?:take|takes|took|claim|claims|claimed|keep|keeps|kept|grab|grabs|grabbed|get|gets|pick|picks|picked)/i;
   const PAST = /^(?:found|got|gained|received|earned|won|looted|made|collected|picked up|recovered|spent|lost|paid|used|stole|donated)/i;
 
+  // One person's part of it: whole gold, and silver when it was more than gold that was said.
+  const shareOf = (t, n) => {
+    if (t.coin !== 'mix') return t.said ? cashOf([[t.coin, Math.floor(t.n / n)]], true) : { ...t, n: Math.floor(t.n / n), each: true };
+    const m = mix([['copper', Math.floor(inCopper(mixOf(t)) / n)]]);
+    return cashOf([['gold', m.gold], ['silver', m.silver]].filter(([, x]) => x), true);
+  };
+  const cash = (s, ctx) => { const l = things(s, ctx); return l && l.length === 1 && isMoney(l[0]) ? l[0] : null; };
   // One clause: an array of op lists (a change each), { why }, or null when it isn't about this.
   function clause(raw, ctx, who0) {
     let c = raw.trim().replace(/^[\s,–-]+(?=\D)/, '').replace(/[\s.,!?]+$/, ''), m, r;
@@ -301,32 +391,36 @@ const AskTreasure = (() => {
       if (w && unit) return setTo(w, unit, amount(m[2], m[3]));
     }
     if (UNSURE.test(c)) return null;
+    if (shipOn()) {
+      if ((m = c.match(R.mendWith)) && !(m[1] && whoIs(m[1], ctx)?.out)) return repair(m[4], amount(m[2], m[3]), true);
+      if ((m = c.match(R.mend)) && !(m[1] && whoIs(m[1], ctx)?.out)) return repair(m[2], m[3] ? amount(m[3], m[4]) : null, false);
+    }
     if ((m = c.match(R.has))) return setTo(whoIs(m[1], ctx), unitOf(m[4]), amount(m[2], m[3]));
     if ((m = c.match(R.split))) {
       const from = m[1].match(/^(.+?) (?:from|out of) (.+)$/i), src = from && whereIs(from[2], ctx);
       const list = things(from ? from[1] : m[1], ctx), w = whoIs(/^us$/i.test(m[2]) ? 'all of us' : m[2], ctx);
       if (!list || !w || !w.players || !w.players.length || list.some(t => !t.coin)) return null;
       const n = w.players.length;
-      if (list.some(t => t.n < n)) return null;
-      const done = each(list, t => { const share = { ...t, n: Math.floor(t.n / n), each: true }; return join([src ? coin(src, { ...t, n: share.n * n }, -1) : { ops: [] }, coin(w, share, 1)]); });
-      if (Array.isArray(done)) list.forEach((t, i) => { if (t.n % n) done[i].note = `${num(t.n % n)} ${t.coin} left over.`; });
+      if (list.some(t => (isMoney(t) ? inCopper(mixOf(t)) < n * 10 : t.n < n) || (t.coin !== 'mix' && t.n < n))) return null;
+      const done = each(list, t => { const share = shareOf(t, n); return join([src ? coin(src, times(share, n), -1) : { ops: [] }, coin(w, share, 1)]); });
+      if (Array.isArray(done)) list.forEach((t, i) => { const left = t.coin === 'mix' ? spell(mix([['copper', inCopper(mixOf(t)) - inCopper(mixOf(shareOf(t, n))) * n]])) : t.n % n ? `${num(t.n % n)} ${t.coin}` : ''; if (t.coin === 'mix' || left) done[i].note = [t.coin === 'mix' ? `${cap(saidAs(t))} is ${spell(mixOf(t))}.` : '', left ? `${cap(left)} left over.` : ''].filter(Boolean).join(' '); });
       return done;
     }
     if ((m = c.match(R.sell))) {
-      const t = thing(m[2], ctx), price = thing(m[4], ctx), w = who(m[1], who0 || party);
-      if (!t || !t.item || !price || price.coin !== 'gold' || !w || w.out) return null;
+      const t = thing(m[2], ctx), price = cash(m[4], ctx), w = who(m[1], who0 || party);
+      if (!t || !t.item || !price || !w || w.out) return null;
       if (w.why) return w;
       const f = w.players ? find(t, w.players[0], true) : find(t, '', true), g = f.hit || f.why ? f : find(t, null, true);
       if (g.why) return g;
-      if (!g.hit) return fail(`There’s no ${t.item} written down to sell. Add it first, or say “We got ${num(price.n)} gold”.`);
+      if (!g.hit) return fail(`There’s no ${t.item} written down to sell. Add it first, or say “We got ${saidAs(price)}”.`);
       const holder = holderOf(g.hit);
       r = join([drop(g.hit, t.qty, 'Sold'), coin(w.players ? w : holder && !w.party ? { players: [holder] } : party, price, 1)]);
       return r && r.why ? r : r && [r.ops];
     }
     if (R.sellBare.test(c)) { const t = thing(c.match(R.sellBare)[2], ctx); return t && t.item && find(t, null, true).hit ? fail(`Say what it sold for, like “We sold the ${t.item} for 100 gold”.`) : null; }
     if ((m = c.match(R.buy))) {
-      const list = things(m[2], ctx), price = thing(m[4], ctx), w = who(m[1], who0 || party);
-      if (!list || !price || price.coin !== 'gold' || !w || w.out) return null;
+      const list = things(m[2], ctx), price = cash(m[4], ctx), w = who(m[1], who0 || party);
+      if (!list || !price || !w || w.out) return null;
       if (w.why) return w;
       const pay = coin(w, price, -1);
       const got = list.map(t => (t.coin ? coin(w, t, 1) : make(t, w.players ? w.players[0] : '', false, ctx) || { ops: [] }));
@@ -398,7 +492,17 @@ const AskTreasure = (() => {
     return null;
   }
 
+  // "How much is 30 platinum in gold?", "convert 350 copper to gold": answered here, exactly.
+  const CONVERT = /^(?:please )?(?:(?:what(?:['’]?s| is| are)|how much(?: gold| money)?(?: is| are|['’]s)|convert|change|turn|work out|exchange) )(.+?)(?: worth)?(?: (?:in|into|to|as))?(?: (?:gold|gp|gold pieces))?[?.!\s]*$/i;
+  function convert(q) {
+    const m = digits(str(q).trim().replace(/[’]/g, "'")).match(CONVERT), t = m && cash(m[1], { names: [], out: {}, typed: {}, named: new Set(), each: false });
+    if (!t || t.said.every(([u]) => u === 'gold')) return null;
+    const cp = inCopper(mixOf(t)), g = { gold: Math.floor(cp / 100), silver: Math.floor(cp % 100 / 10), copper: cp % 10 };
+    return `${cap(saidAs(t))} is ${spell(g)}.`;
+  }
   function read(q, marks = []) {
+    const same = convert(q);
+    if (same) return { changes: [], why: same, whole: true };
     if (typeof AskWords === 'undefined' || !AskWords.asksChange(q)) return null;
     const ctx = { names: [], out: {}, typed: {}, named: new Set(), each: false };
     const shipName = flat(state.ship && state.ship.name);
@@ -431,11 +535,13 @@ const AskTreasure = (() => {
   }
 
   // --- what it does, in words and as a card -----------------------------------------------
+  const partBy = op => parts().find(p => String(p.id) === op.id);
   function view(op) {
     if (op.k === 'coin') {
       const now = purseHas(op.purse), to = op.set != null ? op.set : now + op.delta;
       return { what: purseLabel(op.purse), old: recorded(op.purse) ? num(now) : 'not set', now: num(to), hint: op.set != null ? '' : `${op.delta > 0 ? '+' : '−'}${num(Math.abs(op.delta))}` };
     }
+    if (op.k === 'hp') { const p = partBy(op); return p ? { what: p.name, old: num(Utils.n(p.hp)), now: num(Utils.n(p.hp) + op.delta), hint: `${num(Utils.n(p.maxHp))} at most` } : null; }
     if (op.k === 'new') return { what: `New item: ${op.item.name}`, facts: [['Goes to', holderLabel(op.to)], ...(op.qty > 1 ? [['Quantity', num(op.qty)]] : []), ['Type', op.item.type], ['Magic tier', More.rarityMeta(op.item.rarity).label], ...(op.item.price ? [['Price', `${num(op.item.price)} gp${op.qty > 1 ? ' each' : ''}`]] : [])] };
     const r = get(op);
     if (!r) return null;
@@ -485,17 +591,30 @@ const AskTreasure = (() => {
     if (qtyOf(r) > op.qty) { r.qty = qtyOf(r) - op.qty; r.updatedAt = new Date().toISOString(); r.updatedBy = state.settings.playerName || ''; }
     else state[listOf(op.type)] = state[listOf(op.type)].filter(x => x !== r);
   }
+  // v48.19: the coins somebody has to put in, or take off, on their own sheet (143), and where from.
+  function handed(ops) {
+    const coins = ops.filter(op => op.k === 'coin' && op.delta);
+    return coins.filter(op => op.purse.player).map(op => {
+      const other = coins.find(x => Math.sign(x.delta) !== Math.sign(op.delta) && !x.purse.store), sold = ops.find(x => x.k === 'drop' && x.how === 'Sold'), got = ops.find(x => x.k === 'new');
+      const from = other ? `${op.delta > 0 ? 'from' : 'to'} ${other.purse.party ? (partyLabel() === 'Ship gold' ? 'the ship' : 'the party’s gold') : App.displayName(other.purse.player)}`
+        : sold && op.delta > 0 ? `for ${str(get(sold)?.name)}` : got && op.delta < 0 ? `for ${got.item.name}` : '';
+      return { player: op.purse.player, unit: op.purse.unit, n: op.delta, from };
+    });
+  }
   async function apply(c, request = '') {
     // Somebody may have spent it, or taken it, since the card was drawn.
     const ok = c.ops.every(op => op.k === 'new' ? !op.to || everyone().includes(op.to)
+      : op.k === 'hp' ? (p => !!p && hurt(p) >= op.delta)(partBy(op))
       : op.k === 'coin' ? op.set != null || op.delta > 0 || purseHas(op.purse) >= -op.delta
       : (r => r && r.secret !== true && qtyOf(r) >= op.qty)(get(op)));
     if (!ok) return false;
     c.html = ''; card(c);
     const label = say(c);
     c.made = [];
+    if (typeof Beyond !== 'undefined') Beyond.note(handed(c.ops));
     for (const op of c.ops) {
       if (op.k === 'coin') purseSet(op.purse, op.set != null ? op.set : purseHas(op.purse) + op.delta);
+      else if (op.k === 'hp') { const p = partBy(op); p.hp = Math.min(Utils.n(p.maxHp), Utils.n(p.hp) + op.delta); }
       else if (op.k === 'new') c.made.push({ type: op.to ? 'playerItem' : 'loot', name: op.item.name, id: await place({ name: op.item.name, type: op.item.type, rarity: op.item.rarity, price: op.item.price, note: '' }, op.to, op.qty) });
       else {
         const r = get(op);
@@ -510,17 +629,25 @@ const AskTreasure = (() => {
   }
 
   // --- questions about it (133) -----------------------------------------------------------
-  const MONEY = /\b(?:gold|gp|silver|coins?|money|rich|wealth|afford|purse|treasury|funds|broke)\b/i;
+  const MONEY = /\b(?:gold|gp|silver|platinum|electrum|copper|coins?|money|rich|wealth|afford|purse|treasury|funds|broke)\b/i;
   const STORES = /\b(?:plunder|supplies|lumber|stores)\b/i;
   const LOOT = /\b(?:loot|treasure|hold|unclaimed)\b/i;
   function facts(q) {
     const f = {};
+    if (/\b(?:platinum|electrum|silver|copper|convert|exchange|[pesc]p)\b/i.test(q)) f['Coins'] = '1 platinum is 10 gold; 2 electrum, 10 silver or 100 copper are 1 gold';
     if (MONEY.test(q) && treasury()) {
       f[partyLabel()] = `${num(treasury().get())} gold`;
       const list = everyone().filter(coinsOf).map(n => { const c = coinsOf(n); return `${App.displayName(n)} ${num(Utils.n(c.gold))} gold${Utils.n(c.silver) ? `, ${num(Utils.n(c.silver))} silver` : ''}`; });
       f['Players’ own coins'] = list.join('; ') || 'none written down';
+      // The model added 1,910, 40, 30 and 10 up to 1,950 (v48.19).
+      if (list.length) f['All of it together'] = `${num(everyone().reduce((t, n) => t + Utils.n(coinsOf(n)?.gold), Utils.n(treasury().get())))} gold`;
     }
-    if ((STORES.test(q) || (MONEY.test(q) && /\bplunder\b/i.test(q))) && shipOn()) STORE.forEach(id => { const r = Utils.getResource(id); if (r) f[cap(id)] = num(Utils.n(r.qty)); });
+    if ((STORES.test(q) || (MONEY.test(q) && /\bplunder\b/i.test(q))) && shipOn()) STORE.forEach(id => { const r = Utils.getResource(id); if (r) f[cap(id)] = Utils.n(r.qty) < 0 ? `none, and ${num(-Utils.n(r.qty))} owed` : num(Utils.n(r.qty)); });
+    if (/\bplunder\b/i.test(q) && /\b(?:worth|sells?|selling|sold|value|price|cost|gold|gp)\b/i.test(q) && shipOn() && Components.plunderRates) {
+      const rate = n => Components.plunderRates().map(s => `${num(n * (s.each - s.cut))} gold in a ${s.name.toLowerCase()}`).join(', '), have = Utils.n(Utils.getResource('plunder')?.qty);
+      f['1 plunder sells for'] = `${rate(1)}, after the crew’s cut`;
+      if (have > 1) f[`All ${num(have)} plunder would sell for`] = rate(have);
+    }
     if (LOOT.test(q)) {
       const list = (state.loot || []).filter(r => r.secret !== true);
       f[holderLabel('')] = `${list.slice(0, 40).map(r => `${qtyOf(r) > 1 ? `${num(qtyOf(r))} × ` : ''}${AskContext.scrub(r.name)}`).join('; ') || 'nothing'}${list.length > 40 ? `; and ${list.length - 40} more` : ''}`;

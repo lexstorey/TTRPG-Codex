@@ -69,7 +69,7 @@ SAID = [
     # stores
     ("We got 3 plunder", ["Plunder 6 → 9"]),
     ("Add 20 supplies", ["Supplies 143 → 163"]),
-    ("We used 40 lumber on the hull", ["Lumber 190 → 150"]),
+    ("We used 40 lumber on the hull", ["Hull 223 → 263; Lumber 190 → 150"]),
     ("Set supplies to 100", ["Supplies 143 → 100"]),
     # items
     ("We found a wand of sleep", ["Wand of sleep added to ship loot"]),
@@ -98,8 +98,8 @@ WHY = [
     ("Wren spent 9000 gold", "Wren Halloway only has 100 gold written down."),
     ("Juniper spent 5 gold", "Juniper Fenn’s coins aren’t written down yet. Say what they have first, like “Juniper Fenn has 100 gold”."),
     ("Give Wren and Sorrel 50 gold", "Say how much each of them gets, like “50 gold each”."),
-    ("We found 50 silver", "The shared money is kept in gold. Say it in gold, or say whose silver it is."),
-    ("We found 5 platinum", "Codex+ keeps gold and silver. Say it in one of those."),
+    ("Set the ship's silver to 50", "The shared money is kept in gold. Say it in gold, or say whose silver it is."),
+    ("Wren has 5 platinum", "Codex+ keeps gold and silver. Say the whole amount in those: 1 platinum is 10 gold."),
     ("Give Wren 3 plunder", "Plunder is kept with the ship, not by one person."),
     ("We sold 9 casks of Red Tide brandy for 80 gold", "There are only 3 Cask of Red Tide brandy, not 9."),
     ("We now have 500 gold", "Ship gold is already 500."),
