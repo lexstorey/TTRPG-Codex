@@ -2164,7 +2164,7 @@ A device that is out (`AGAIN`) keeps its changes (`markLocalAhead`), asks for th
 ends the PC's backup keys. Local-only mode checks "local only" (`ACCESS_HASH`). `newerOf` (04): between two copies with no base, the one with a time beats the one without.
 **Backups:** the bridge has a read-only key for each campaign, brought by any phone that is in (`/health`'s `backup_keys` → 132's `bringKey` → `POST /backup-key`).
 3.1.0 also checks every path and id it writes, stops at 2 GB free, caps connections, and never locks out the right secret. `tools/v4900-check.py [gate|seat|change|keep|campaign|ask]`; checks that need a cloud use `tools/lock_cloud.py`
-(`Cloud(url).seed(slug, name, password, dm, data)`), and `PartyLock.enter` before `App.startApp()`. `tools/sync-check.py` and `tools/sync/schema.sql` predate this.
+(`Cloud(url).seed(slug, name, password, dm, data)`), and `PartyLock.enter` before `App.startApp()`. `tools/sync-check.py` and `tools/sync/schema.sql` predate this. **Production is locked since 2026-12-30** (migrations `lock_part_one`, `lock_part_two`; what isn't a campaign moved to `backups.old_rows`). The sign-in needs Supabase's "Allow anonymous sign-ins" on: turn it off and no new device gets in.
 **Bridge 2.8.4:** an update starts the new copy by itself. A PyInstaller one-file exe leaves its unpacked folder in the environment
 (`_PYI_*`), and another copy of the same exe that inherits it uses that folder, which was deleted by then: "Failed to load Python
 DLL" after every update. `installer_env()` (`bridge_update.py`) and the installer's `InitializeSetup` both set
