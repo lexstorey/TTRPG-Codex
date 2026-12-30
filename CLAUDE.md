@@ -1,11 +1,12 @@
 # The Eternal — Shackles Web
 
-A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game. Seven
-people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
-players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
+A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game. Six
+people use it: Dave is the DM, and Alana, Alex (the owner), Charles, Guy and Nick
+play. Nobody else is at the table; older boards in `design/` show a player who
+left, so take names from here. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v48.26**.
+Current version: **web-v49.0**.
 
 > **The live site is https://codex-plus.pages.dev** (Cloudflare Pages, deployed from
 > `main`). The old `the-shackles-campaign.pages.dev` no longer exists; nothing should
@@ -93,6 +94,8 @@ Miss the third and it works online and 404s offline.
 does it.
 
 ### Data and sync
+
+A device types the party password once and the cloud lets it into that campaign (v49.0, §5: `PartyLock`).
 
 One Supabase row per campaign holding the whole state as JSON, with optimistic
 concurrency on `updated_at`. `Store.saveCloud` → conflict → `_mergeAndRetrySave`
@@ -2151,6 +2154,17 @@ festival "months" (Harptos) and leap ones it hasn't got. Guy asked for it. `tool
 `gameDates` night in between that nobody logged, plus one. It was one more than the highest number, which stayed wrong for good after the first night
 no one logged. `renumber` follows the date until a number is typed. A past game date must stay in `gameDates`, or its night isn't counted. The Shackles' ledger was put
 right against Alex's own list on 2026-12-30 (`backups.campaign_before_ledger_2026_12_30`). `tools/v4826-check.py`.
+**v49.0 and Bridge 3.1.0 — the party password is checked by the cloud** (`04b-party-lock.js`, 04, 05, 13, 26, 108, 115, 116, 132; `tools/sync/lock.sql`,
+`tools/lock_cloud.py`). `PartyLock` owns the one Supabase client: each device signs in anonymously (no name, no email) and `codex_join`
+puts it in a campaign; the table and picture rules answer only for campaigns it is in. **Anything that talks to the cloud uses `PartyLock.client()`**, never
+its own `createClient`, and **a new rule for a table or bucket asks `gate.is_member(…)`, never just `authenticated`** (every stranger who opens the site is that). Everything the app may ask is a
+`codex_*` function in `public` over a private `gate` schema; the tables in `gate` hold bcrypt only. There are no `__registry` or `__trash:` rows any more: the list, deleting,
+the 30 days and restoring are the functions', and `PartyLock.list()` fills `Campaign.registry()`. `PartyLock.seat()` says which seat this device has, and `App.checkDmPassword` asks the cloud about the DM's; with a cloud, never read a password from `state`.
+A device that is out (`AGAIN`) keeps its changes (`markLocalAhead`), asks for the password, then merges. A new party password puts every other device out and
+ends the PC's backup keys. Local-only mode checks "local only" (`ACCESS_HASH`). `newerOf` (04): between two copies with no base, the one with a time beats the one without.
+**Backups:** the bridge has a read-only key for each campaign, brought by any phone that is in (`/health`'s `backup_keys` → 132's `bringKey` → `POST /backup-key`).
+3.1.0 also checks every path and id it writes, stops at 2 GB free, caps connections, and never locks out the right secret. `tools/v4900-check.py [gate|seat|change|keep|campaign|ask]`; checks that need a cloud use `tools/lock_cloud.py`
+(`Cloud(url).seed(slug, name, password, dm, data)`), and `PartyLock.enter` before `App.startApp()`. `tools/sync-check.py` and `tools/sync/schema.sql` predate this.
 **Bridge 2.8.4:** an update starts the new copy by itself. A PyInstaller one-file exe leaves its unpacked folder in the environment
 (`_PYI_*`), and another copy of the same exe that inherits it uses that folder, which was deleted by then: "Failed to load Python
 DLL" after every update. `installer_env()` (`bridge_update.py`) and the installer's `InitializeSetup` both set

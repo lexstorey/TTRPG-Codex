@@ -3,7 +3,7 @@
   Global configuration, local-storage keys, and cloud defaults.
 */
 
-const APP_VERSION = 'web-v48.26';
+const APP_VERSION = 'web-v49.0';
 
 // Optional: paste your Supabase details here before hosting so friends do not need to configure it manually.
 // Use the anon/public key only. Never use a service-role/secret key in a browser file.
@@ -87,13 +87,11 @@ const PLAYER_COOKIE = 'shacklesPlayerV1';
 const PLAYER_TTL_HOURS = 168;
 // v41.3: the campaign state row id now comes from Campaign.rowId().
 
-// --- Shared access password (soft gate) ---
-// A single shared password keeps casual passers-by and bots from editing the
-// campaign. This is a deterrent, not real security: anyone who can read this
-// file could recover access, so don't store anything truly sensitive here.
-// The value below is the SHA-256 hash of the password, so the plaintext isn't
-// sitting in the source. A passing session is remembered for ACCESS_TTL_HOURS.
-const ACCESS_HASH = 'dbb569fbf60c3ebbf028419d32ed608b14b62b91764bb9114c2bfed4aad4a853';
+// --- The party password ---
+// On the live site the cloud checks it (04b-party-lock.js). With no cloud (localhost), the gate
+// checks a made-up one here: "local only". Its fingerprint (SHA-256) is below; a pass is
+// remembered for ACCESS_TTL_HOURS.
+const ACCESS_HASH = '1b7e7551cf863aeb662de3154a7b3059ea32699182b4f88b8c43743a840b0282';
 const ACCESS_COOKIE = 'shacklesAccessV1';
 const ACCESS_TTL_HOURS = 168;
 

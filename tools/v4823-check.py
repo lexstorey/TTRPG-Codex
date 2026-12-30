@@ -52,6 +52,7 @@ class Device:
         pg.wait_for_function("() => typeof TidyNotes !== 'undefined' && !!state", timeout=20000)
         pg.evaluate("() => { document.querySelectorAll('.player-gate, #accessGate').forEach(g => g.classList.remove('active')); document.body.style.overflow = ''; }")
         pg.evaluate(base.HELP)
+        pg.evaluate(base.JOIN)
         pg.evaluate(f"() => {{ if (state.roster.some(r => r.name === '{self.who}')) __as('{self.who}'); App.startApp(); }}")
         pg.wait_for_function("() => cloudReady", timeout=10000)
         pg.wait_for_timeout(500)
