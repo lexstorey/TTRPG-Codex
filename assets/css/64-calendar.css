@@ -16,9 +16,10 @@
 
 /* The month */
 .cl-month { padding: 10px 12px 12px; border-radius: 16px; border: 1px solid #ddd0ab; background: #efe4c3; color: #231a10; }
-.cl-month-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.cl-month-head { display: flex; align-items: center; justify-content: space-between; gap: 0; margin-bottom: 6px; }
 .cl-screen button.cl-arrow { width: 44px; min-height: 44px !important; padding: 0; border: 0; background: none; color: #845c0f; font-size: 22px; cursor: pointer; }
-.cl-screen button.cl-month-name { min-height: 44px !important; padding: 0 8px; border: 0; background: none; color: #231a10; font-size: 17px; font-weight: 700; cursor: pointer; }
+.cl-screen button.cl-month-name { display: flex; flex-wrap: wrap; align-items: baseline; align-content: center; justify-content: center; gap: 0 8px; min-height: 44px !important; padding: 0; line-height: 1.2; border: 0; background: none; color: #231a10; font-size: 17px; font-weight: 700; cursor: pointer; }
+.cl-month-at { font-size: 13px; font-weight: 400; color: #6b5836; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cl-grid { display: grid; grid-template-columns: repeat(var(--cols, 7), minmax(0, 1fr)); gap: 4px 6px; }
 .cl-wd { padding: 2px 0 4px; text-align: center; font-size: 12px; font-weight: 700; color: #5c4a30; }
 .cl-screen button.cl-day { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 40px !important; padding: 0; border: 1.5px solid transparent; border-radius: 10px; background: none; color: #231a10; cursor: pointer; }
@@ -126,16 +127,16 @@
 .cl-project-help { margin: 0; font-size: 13px; line-height: 1.45; color: #5c4a30; }
 
 /* Desktop (design/calendar/Desktop) */
-.cl-desk { display: grid; grid-template-columns: minmax(0, 1fr) 344px; align-items: start; gap: 16px; }
-.cl-desk .cl-month { padding: 14px; }
+.cl-desk { display: grid; grid-template-columns: minmax(0, 1fr) clamp(248px, 40vw - 264px, 344px); align-items: start; gap: 16px; }
+.cl-desk .cl-month { padding: 12px; }
 .cl-desk .cl-month-name { font-size: 19px; }
 .cl-nav-wide { color: #845c0f; font-weight: 600; }
 .cl-nav-wide button { min-height: 36px !important; padding: 0; border: 0; background: none; color: #845c0f; font-weight: 600; cursor: pointer; }
 .cl-desk .cl-grid { gap: 6px; }
 .cl-desk .cl-wd { text-align: left; padding-left: 4px; }
-.cl-desk button.cl-day { align-items: flex-start; justify-content: flex-start; min-height: 64px !important; padding: 6px 8px; border: 1px solid #ddd0ab; border-radius: 10px; background: #f6efdc; text-align: left; }
+.cl-desk button.cl-day { align-items: flex-start; justify-content: flex-start; min-height: 64px !important; padding: 6px; border: 1px solid #ddd0ab; border-radius: 10px; background: #f6efdc; text-align: left; }
 .cl-desk button.cl-day.has-marks { background: #e8dbb6; }
-.cl-desk .cl-label { font-size: 12px; line-height: 1.2; color: #3d2f1d; }
+.cl-desk .cl-label { max-width: 100%; hyphens: auto; overflow-wrap: anywhere; font-size: clamp(11px, .86vw, 12px); letter-spacing: -.01em; line-height: 1.2; color: #3d2f1d; }
 .cl-side { display: flex; flex-direction: column; gap: 8px; }
 .cl-screen button.cl-side-row { display: flex; flex-direction: column; gap: 2px; width: 100%; min-height: 0 !important; padding: 10px 14px; border-radius: 14px; border: 1px solid #ddd0ab; background: #efe4c3; color: #231a10; text-align: left; cursor: pointer; }
 .cl-side-row b { font-size: 15px; }

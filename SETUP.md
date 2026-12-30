@@ -1,3 +1,13 @@
+# v48.25 — which month it is
+
+- The Calendar's month heading says where the month falls in the year: **Lamashan 4712**, then a small **10/12**. It follows the campaign's own calendar, so
+  festival days that stand between months aren't counted.
+- On a desktop, a long festival name (Ascendance Day) no longer spills out of its square.
+
+**To do:** refresh Codex+ on every device. The bridge is unchanged (3.0.0).
+
+**Gate:** `tools/v4825-check.py`.
+
 # v48.24 and Codex Bridge 3.0.0 — the questions, kept and exported
 
 - **A new bridge window.** A question shows as it comes in: who is asking, from which campaign, and what. Afterwards it stays in a list by night,
