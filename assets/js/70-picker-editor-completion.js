@@ -5,7 +5,6 @@ const PickerCompletion={
   orgShips:{collection:'orgs',form:'orgShips',save:'saveOrgShips',noName:true,sections:{}},
   markerLinks:{collection:'maps',form:'markerLocationLinks',save:'saveMarkerLocationLinks',noName:true,parentRecord:true,key:a=>a[0]+':'+a[1],sections:{}},
   markerView:{collection:'maps',related:['locations'],form:'newMarkerLocationView',save:'saveNewMarkerLocationView',nameField:'markerNewViewName',optionalName:true,parentRecord:true,key:a=>a[0]+':'+a[1],sections:{}},
-  session:{collection:'sessions',form:'session',save:'saveSession',nameField:'sessNumber',sections:{sessNumber:'Session',sessOnes:'Roll statistics'}},
   document:{collection:'documents',form:'document',save:'saveDocument',nameField:'docTitle',sections:{docTitle:'Document',docUrl:'Link'}},
   festival:{collection:'customFestivals',form:'customFestival',save:'saveCustomFestival',nameField:'festName',sections:{festName:'Identity',festMonth:'Date',festDesc:'Description'}},
   resource:{collection:'resources',form:'resource',save:'saveResource',nameField:'resName',sections:{resName:'Resource',resQty:'Stock'}},
@@ -21,7 +20,7 @@ const PickerCompletion={
  const validate=CodexRollout.validate;CodexRollout.validate=function(kind,id,args){if(!validate.call(this,kind,id,args))return false;
  if(kind==='markerView'&&!document.getElementById('markerNewViewImage')?.files.length)return this.fail('markerNewViewImage','Choose a location-view image. The heading is optional.');
  if(kind==='document'){const value=document.getElementById('docUrl').value.trim();try{const url=new URL(value);if(!['http:','https:'].includes(url.protocol))throw Error();}catch(_){return this.fail('docUrl','Enter a complete http or https link.');}}
- for(const field of kind==='session'?['sessNumber','sessOnes','sessTwenties']:kind==='festival'?['festDay']:kind==='consumable'?['cQty']:kind==='weaponInventory'?['ownedWeaponQty']:[]){const n=Number(document.getElementById(field).value);if(!Number.isInteger(n)||n<0)return this.fail(field,'Enter a non-negative whole number.');}
+ for(const field of kind==='festival'?['festDay']:kind==='consumable'?['cQty']:kind==='weaponInventory'?['ownedWeaponQty']:[]){const n=Number(document.getElementById(field).value);if(!Number.isInteger(n)||n<0)return this.fail(field,'Enter a non-negative whole number.');}
  if(kind==='festival'){const month=Number(document.getElementById('festMonth').value),day=Number(document.getElementById('festDay').value);const max=Calendar.maxMonthDays?Calendar.maxMonthDays(month):(month===1?29:(Calendar.MONTHS[month]?.days||31));if(day<1||day>max)return this.fail('festDay','Choose a valid day for this month.');}
  return true;
  };

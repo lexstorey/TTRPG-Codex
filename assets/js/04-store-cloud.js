@@ -1108,7 +1108,11 @@ const Store = {
       // there is by definition local work in hand — the old conditional could
       // discard the very edit being saved, which is what "I press save and
       // nothing saves" looked like on a device whose base had gone missing.
+      const localSettings = Store.localSettingsSnapshot();
       state = Store.mergeStates(Store._syncBase, Store.cloudPayload(), incoming);
+      // v49.1: who is using this device isn't in either copy. Without it the save
+      // below said "Unknown", and the next one to arrive asked who they are.
+      state.settings = { ...state.settings, ...localSettings };
       Store._syncBase = Utils.clone(incoming);
       state.meta.cloudUpdatedAt = row.updated_at || '';
       syncState.remoteUpdateWaiting = false;

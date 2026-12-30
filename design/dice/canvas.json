@@ -1,0 +1,88 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-30T06:50:00Z"
+ },
+ "title": "Nat 20s and nat 1s",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "A · Tap to count",
+   "is_interactive": true
+  },
+  "Fix.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "A · Tap a name to type a count",
+   "is_interactive": true
+  },
+  "CountB.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "B · Plus and minus",
+   "is_interactive": true
+  },
+  "Ledger.dc.html": {
+   "x": 0,
+   "y": 1290,
+   "w": 390,
+   "h": 1081,
+   "title": "The ledger",
+   "is_interactive": true
+  },
+  "Person.dc.html": {
+   "x": 470,
+   "y": 1290,
+   "w": 390,
+   "h": 844,
+   "title": "One person",
+   "is_interactive": true
+  },
+  "Desktop.dc.html": {
+   "x": 940,
+   "y": 1290,
+   "w": 1280,
+   "h": 820,
+   "title": "On a desktop, counting in place",
+   "is_interactive": true,
+   "expand": "fill"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Fix.dc.html",
+  "CountB.dc.html",
+  "Ledger.dc.html",
+  "Person.dc.html",
+  "Desktop.dc.html"
+ ],
+ "notes": {
+  "t1": {
+   "x": 0,
+   "y": -300,
+   "text": "Counting at the table",
+   "kind": "title1",
+   "maxW": 1330
+  },
+  "t2": {
+   "x": 0,
+   "y": 1010,
+   "text": "The ledger",
+   "kind": "title1",
+   "maxW": 2220
+  }
+ },
+ "designSystems": []
+}

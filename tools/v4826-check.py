@@ -45,7 +45,8 @@ SEED = """async () => { document.querySelectorAll('.player-gate').forEach(g => g
   state.gameDates = ['2026-11-20', '2026-12-04', '2026-12-11', '2027-01-08', '2027-01-22'].map((d, i) => ({ id: 'g' + i, iso: d + 'T08:00:00.000Z' }));
   await Actions.commit('Test seed'); AppNav.openChannel('table', 'dice'); }"""
 
-FORM = "() => ({ n: document.getElementById('sessNumber')?.value, d: document.getElementById('sessDate')?.value })"
+# v49.1 retargeted: the number and date are the counting page's own sheet (144).
+FORM = "() => ({ n: document.getElementById('dcNumber')?.value, d: document.getElementById('dcDate')?.value })"
 
 
 def at(browser, when, width=390):
@@ -68,44 +69,51 @@ def main():
 
         # the evening of 8 January, through the real button
         ctx, pg, errors = at(b, "2027-01-08T11:30:00Z")
-        pg.get_by_role("button", name="Log a session").first.click()
-        pg.wait_for_timeout(400)
+        pg.click(".dc-offer")
+        pg.click(".dc-date")
+        pg.wait_for_timeout(300)
         f = pg.evaluate(FORM)
         check("1 the 8 January game is offered 7: 11 December was game 6", f == {"n": "7", "d": "2027-01-08"}, f)
         if OUT:
             pg.screenshot(path=os.path.join(OUT, "v4826-form.png"))
 
-        cut = pg.evaluate("""() => { const el = document.querySelector('.dice-step-input'), was = el.value, out = {};
+        pg.keyboard.press("Escape")
+        pg.click('#diceCount .dc-who')
+        cut = pg.evaluate("""() => { const el = document.querySelector('#dc-twenties'), was = el.value, out = {};
           for (const v of ['7', '12', '104']) { el.value = v; const s = getComputedStyle(el), c = document.createElement('canvas').getContext('2d');
             c.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
             out[v] = el.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) >= c.measureText(v).width && el.scrollWidth <= el.clientWidth; }
           el.value = was; return out; }""")
         check("7 one, two and three digits are seen whole", cut == {"7": True, "12": True, "104": True}, cut)
 
-        pg.fill("#sessDate", "2026-12-11")
+        pg.keyboard.press("Escape")
+        pg.click(".dc-date")
+        pg.fill("#dcDate", "2026-12-11")
         f = pg.evaluate(FORM)
         check("4 the number follows the date: 11 December is game 6", f == {"n": "6", "d": "2026-12-11"}, f)
-        pg.fill("#sessDate", "2027-01-22")
+        pg.fill("#dcDate", "2027-01-22")
         f = pg.evaluate(FORM)
         check("4 and forward again: 22 January is game 8", f == {"n": "8", "d": "2027-01-22"}, f)
-        pg.fill("#sessNumber", "40")
-        pg.fill("#sessDate", "2026-12-11")
+        pg.fill("#dcNumber", "40")
+        pg.fill("#dcDate", "2026-12-11")
         f = pg.evaluate(FORM)
         check("4 a number someone typed stays", f == {"n": "40", "d": "2026-12-11"}, f)
 
-        pg.fill("#sessNumber", "6")
-        pg.locator("#modal .button.primary").first.click()
+        pg.fill("#dcNumber", "6")
+        pg.click(".dc-sheet .dc-btn")
+        pg.locator("#diceCount .dc-tile").first.click()
+        pg.click(".dc-back")
         pg.wait_for_timeout(500)
         check("2 the missed night is saved as game 6", pg.evaluate("() => state.sessions.find(s => s.date === '2026-12-11')?.number") == 6)
         n = pg.evaluate("() => ['2027-01-08', '2027-01-22'].map(d => DiceRolls.nextNumber(d))")
         check("2 the games after it are still 7 and 8", n == [7, 8], n)
 
-        pg.evaluate("() => { Modal.close(); Forms.session('s4'); }")
-        pg.wait_for_timeout(300)
-        pg.fill("#sessDate", "2027-01-22")
+        pg.evaluate("() => DiceCount.openGame('s4')")
+        pg.click(".dc-date")
+        pg.fill("#dcDate", "2027-01-22")
         f = pg.evaluate(FORM)
         check("5 an existing game keeps its number when its date changes", f["n"] == "4", f)
-        pg.evaluate("() => Modal.close()")
+        pg.evaluate("() => DiceCount.close()")
 
         n = pg.evaluate("""() => { const keep = [state.sessions, state.gameDates], out = {};
           out.before = DiceRolls.nextNumber('2025-01-01');
@@ -121,7 +129,8 @@ def main():
 
         # half past midnight, still the same game
         ctx, pg, errors = at(b, "2027-01-08T13:30:00Z", 1280)
-        pg.evaluate("() => Forms.session()")
+        pg.click(".dc-tonight")
+        pg.click(".dc-date")
         pg.wait_for_timeout(300)
         f = pg.evaluate(FORM)
         check("3 logged after midnight, it is still the 8 January game, number 7", f == {"n": "7", "d": "2027-01-08"}, f)

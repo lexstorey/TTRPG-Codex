@@ -96,27 +96,27 @@ def main():
 
         # 4
         pg.evaluate("() => AppNav.openChannel('table', 'dice')"); pg.wait_for_timeout(400)
-        d = pg.evaluate("""() => ({ tiles: [...document.querySelectorAll('.tb-tile')].map(t => t.innerText.replace(/\\s+/g, ' ')), cols: document.querySelectorAll('.tb-col').length,
-          head: [...document.querySelectorAll('.tb-who-row.is-head > span')].map(e => e.textContent).filter(Boolean),
-          first: [...document.querySelectorAll('.tb-who-row')][1]?.innerText.replace(/\\s+/g, ' ').trim() })""")
-        check("4 the totals and Log a session", d["tiles"] == ["Natural 20s 42", "Natural 1s 28"] and pg.locator(".tb-log").count() == 1, json.dumps(d))
-        check("4 the last 8 sessions as bars", d["cols"] == 8, str(d["cols"]))
-        check("4 Who · 20s · 1s, 20s first", d["head"] == ["Who", "20s", "1s"] and d["first"].startswith(names[0]), json.dumps(d))
-        pg.click(f".tb-who-row[onclick*=\"'{ids[0]}'\"]"); pg.wait_for_timeout(400)
-        pp = pg.evaluate("""() => ({ head: [...document.querySelectorAll('#modal .tb-page-head > *')].map(e => e.textContent.trim()), big: [...document.querySelectorAll('#modal .tb-big b')].map(e => e.textContent),
-          before: !!document.querySelector('#modal .tb-before'), rows: [...document.querySelectorAll('#modal .tb-sess b.dice-person-name')].map(e => e.textContent) })""")
-        check("4 their page: ‹ Dice ledger and their name", pp["head"][:2] == ["‹ Dice ledger", names[0]], json.dumps(pp["head"]))
+        # v49.1 retargeted: the ledger, the person's page and the game are 144's (design/dice).
+        d = pg.evaluate("""() => ({ tiles: [...document.querySelectorAll('.dc-totals > div')].map(t => t.innerText.replace(/\\s+/g, ' ').trim()), cols: document.querySelectorAll('.dc-col').length,
+          first: document.querySelector('.dc-crew [data-row]')?.innerText.replace(/\\s+/g, ' ').trim() })""")
+        check("4 the totals and the button to count", [t.split(" ", 1)[1] if t.startswith("20 ") or t.startswith("1 ") else t for t in d["tiles"]] == ["42 natural 20s", "28 natural 1s"] and pg.locator(".dc-offer").count() == 1, json.dumps(d))
+        check("4 the last 8 games as bars", d["cols"] == 8, str(d["cols"]))
+        check("4 who rolled them, most 20s first", pg.evaluate("id => App.rosterEntries().find(r => String(r.id) === id).name", ids[0]) in d["first"], json.dumps(d))
+        pg.click(f".dc-crew [data-key='{ids[0]}']"); pg.wait_for_timeout(400)
+        pp = pg.evaluate("""() => ({ back: document.querySelector('#diceCount .dc-back').textContent.trim(), big: [...document.querySelectorAll('#diceCount .dc-sum b')].map(e => e.textContent),
+          before: !!document.querySelector('#diceCount [data-key=before]'), rows: [...document.querySelectorAll('#diceCount .dc-line-what b')].map(e => e.textContent) })""")
+        check("4 their page: ‹ Dice ledger", pp["back"] == "‹ Dice ledger", json.dumps(pp["back"]))
         check("4 their totals include before the ledger", pp["big"] == ["25", "16"] and pp["before"], json.dumps(pp))
-        check("4 sessions newest first", len(pp["rows"]) == 14 and pp["rows"][0].startswith("Session 24"), json.dumps(pp["rows"][:2]))
-        pg.locator("#modal .tb-sess").first.click(); pg.wait_for_timeout(400)
-        check("4 a session opens its form", pg.evaluate("() => (document.querySelector('#modalTitle')?.textContent || '').trim()") == "Edit Session")
-        pg.evaluate("() => Modal.close()"); pg.wait_for_timeout(300)
+        check("4 games newest first", len(pp["rows"]) == 15 and pp["rows"][0] == "Game 24", json.dumps(pp["rows"][:2]))
+        pg.locator("#diceCount .dc-line[data-key]").first.click(); pg.wait_for_timeout(400)
+        check("4 a game opens", pg.inner_text("#dcTitle") == "Game 24", pg.inner_text("#dcTitle"))
+        pg.evaluate("() => DiceCount.close()"); pg.wait_for_timeout(300)
 
         # 5
         pg.evaluate("() => AppNav.openChannel('table', 'coins')"); pg.wait_for_timeout(400)
         c = pg.evaluate("() => [...document.querySelectorAll('.tb-coin')].map(r => [r.querySelector('small').textContent, r.querySelector('small').classList.contains('is-stale'), r.querySelector('.is-gold').textContent, r.querySelector('.is-gold').getBoundingClientRect().height < 24])")
-        check("5 updated after the latest session", c[0][:2] == ["Updated after session 24", False], json.dumps(c[:2]))
-        check("5 red when not updated since an older one", c[1][1] and c[1][0].startswith("Not updated since session"), json.dumps(c[1]))
+        check("5 updated after the latest session", c[0][:2] == ["Updated after game 24", False], json.dumps(c[:2]))
+        check("5 red when not updated since an older one", c[1][1] and c[1][0].startswith("Not updated since game"), json.dumps(c[1]))
         check("5 the gold never wraps", all(x[3] for x in c), json.dumps(c))
         pg.evaluate("() => AppNav.openChannel('table', 'documents')"); pg.wait_for_timeout(400)
         docs = pg.evaluate("() => [...document.querySelectorAll('.tb-doc-open')].map(a => [a.querySelector('b').textContent, a.querySelector('small').textContent])")
@@ -146,9 +146,9 @@ def main():
         pg.set_viewport_size({"width": 1280, "height": 800}); pg.wait_for_timeout(400)
         pg.evaluate("() => AppNav.openChannel('table', 'dice')"); pg.wait_for_timeout(600)
         dk = pg.evaluate("""() => ({ on: document.querySelector('#deskNav .dk-channel.is-on')?.textContent.trim(), title: document.querySelector('#deskHead')?.innerText || '',
-          cols: document.querySelectorAll('.tb-col').length, next: document.querySelector('#deskNav .dk-next')?.innerText.replace(/\\s+/g, ' ') || '' })""")
-        check("7 the sidebar and header follow the channel", dk["on"] == "Dice ledger" and "Dice ledger" in dk["title"] and "Log a session" in dk["title"] and "14 sessions" in dk["title"], json.dumps(dk))
-        check("7 the chart shows 12 sessions", dk["cols"] == 12, str(dk["cols"]))
+          cols: document.querySelectorAll('.dc-col').length, boxes: document.querySelectorAll('.dc-ledger [data-tap]').length, next: document.querySelector('#deskNav .dk-next')?.innerText.replace(/\\s+/g, ' ') || '' })""")
+        check("7 the sidebar and header follow the channel", dk["on"] == "Dice ledger" and "Dice ledger" in dk["title"] and "42 natural 20s · 28 natural 1s" in dk["title"], json.dumps(dk))
+        check("7 the chart shows 8 games, and the table has the boxes", dk["cols"] == 8 and dk["boxes"] >= 6, json.dumps(dk))
         check("7 the next game at the foot of the sidebar", dk["next"].startswith("Next game") and "in 6 days" in dk["next"], dk["next"])
 
         check("8 no JS errors", not errors, "; ".join(errors[:3]))

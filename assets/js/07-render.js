@@ -627,29 +627,6 @@ const Render = {
     };
     const strip = players.map(charCard).join('') + (dmRec ? charCard(dmRec) : '');
 
-    // --- Dice ledger ---
-    const sessions = (state.sessions || []).slice().sort((a, b) => Utils.n(a.number) - Utils.n(b.number));
-    const maxRoll = Math.max(1, ...sessions.map(s => Math.max(Utils.n(s.ones), Utils.n(s.twenties))));
-    // v39.1: readable values — the count sits inside the bar (light text) when
-    // the bar is tall enough, and above it otherwise, so labels never overlap
-    // the neighbouring bar's numbers.
-    const CHART_H = 120;
-    const diceBar = (n, cls) => {
-      const val = Utils.n(n);
-      const px = Math.max(4, Math.round(val / maxRoll * CHART_H));
-      const inside = px >= 24;
-      return `<span class="dice-bar ${cls}${inside ? ' val-in' : ''}" style="height:${px}px"><i>${val}</i></span>`;
-    };
-    const bars = sessions.map(s => `<button type="button" class="dice-col" onclick="Forms.session('${s.id}')" aria-label="Session ${Utils.esc(s.number)}: ${Utils.n(s.ones)} ones, ${Utils.n(s.twenties)} twenties">
-        <span class="dice-bars">${diceBar(s.ones, 'dice-bar-1')}${diceBar(s.twenties, 'dice-bar-20')}</span>
-        <span class="dice-label">S${Utils.esc(s.number)}</span>
-      </button>`).join('');
-    const chart = sessions.length
-      ? `<div class="dice-legend"><span><i class="dice-dot dice-dot-1"></i>Nat 1s</span><span><i class="dice-dot dice-dot-20"></i>Nat 20s</span></div>
-         <div class="dice-chart" id="diceChart">${bars}</div>
-         <div class="mobile-note">Tap a session's bars to edit it. Scroll sideways for older sessions.</div>${DiceRolls.board()}`
-      : '<div class="empty empty-compact empty-centered">No sessions logged yet. Add the first one.</div>';
-
     // --- Coin counts ---
     const coinUpdatedLabel = iso => {
       if (!iso) return { text: 'Not updated', title: 'No saved update date is available for this coin count.' };
@@ -712,9 +689,6 @@ const Render = {
       <div class="char-strip">${strip || '<div class="empty empty-compact">No roster yet.</div>'}</div>
       <div class="mobile-note char-strip-note">Tap a character to set their name, portrait${isDM ? ', or role' : ' or role'}.</div>
 
-      <div class="section-title"><h2>Dice Ledger</h2><button class="button small primary" onclick="Forms.session()">Add Session</button></div>
-      <div class="card compact dice-card">${chart}</div>
-
       <div class="section-title"><h2>Session Coin Count</h2><span class="hint">gold · silver · inspiration</span></div>
       <div class="lrow-list">${coinRows}</div>
 
@@ -724,10 +698,6 @@ const Render = {
       <div class="section-title"><h2>Documents</h2><button class="button small secondary" onclick="Forms.document()">Add Link</button></div>
       <div class="lrow-list">${docs}</div>`;
     App.startAdminCountdown(next ? next.iso : '');
-    requestAnimationFrame(() => {
-      const c = document.getElementById('diceChart');
-      if (c) c.scrollLeft = c.scrollWidth; // newest sessions in view first
-    });
   },
   more() {
     const fo = html => String(html).replace(/<details /g, '<details open ');

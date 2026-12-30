@@ -6,7 +6,7 @@ play. Nobody else is at the table; older boards in `design/` show a player who
 left, so take names from here. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v49.0**.
+Current version: **web-v49.1**.
 
 > **The live site is https://codex-plus.pages.dev** (Cloudflare Pages, deployed from
 > `main`). The old `the-shackles-campaign.pages.dev` no longer exists; nothing should
@@ -325,20 +325,31 @@ filter handlers call them; nothing shows that screen. Coin sizes inside
 `#codexOverviewBody` need the `editor-pilot` layer (the type-scale trap).
 `tools/v4168` and `v4169` still drive the old screen and need retargeting.
 
-### Dice ledger — `100-dice-rolls.js`, `assets/css/55-dice.css` (v44.5)
+### Dice ledger — `144-dice-count.js`, `100-dice-rolls.js`, `assets/css/55-dice.css` (v44.5, redrawn v49.1)
 
-Admin's Dice Ledger counts nat 1s and nat 20s by who rolled them. A session
-keeps its totals (`ones`, `twenties` — the chart reads them) and adds
-`byPlayer` (roster id → `{ones, twenties}`); the totals beyond `byPlayer`
-are "Not split by player", which is every session logged before v44.5.
-`state.diceBacklog` (roster id → counts) holds what people had before, and
-adds to their totals. `Forms.session` (09), `Actions.saveSession` (10) and
-`Render.admin` (07) call `DiceRolls`; 70 still owns the form's drafts and
-validation, which is why `#sessOnes` / `#sessTwenties` stay (read-only,
-summed from the counters). Since v44.12 each person on the ledger is a button
-(`DiceRolls.openPerson(id)`): their sessions with a split count, newest
-first (`personSessions`), and their backlog; a row opens `Forms.session`,
-which edits or deletes it. `tools/v4412-check.py`.
+A game (`state.sessions`: `id, number, date, ones, twenties, byPlayer, taps, updatedAt`) keeps its totals
+and `byPlayer` (roster id → `{ones, twenties}`); the totals beyond `byPlayer` are "Nobody saw who", which
+is every game logged before v44.5. `state.diceBacklog` (roster id → counts) holds what people had before
+the ledger, and adds to their own totals only. 100 (`DiceRolls`) is the sums and draws nothing; 144
+(`DiceCount`) is the counting page, one person's page and the ledger 120 shows. Boards: `design/dice/`.
+
+- **The page** (`#diceCount`, z 200) isn't the Modal, because an open Modal holds other people's saves back.
+  Its numbers change in place (`fill`), so a second tap never lands on something just replaced. Back and
+  Escape go sheet → page → out (`back1`, first in `App.backSteps`). From 900px it is a card, and the ledger's
+  own table has the boxes; the toast is the bar there.
+- **A count is never written as a number.** Each tap is a line in the game's `taps` (`{id, at, w, k, n}`) and
+  moves the counts (`DiceRolls.put`). Two copies merge by adding the taps the other hasn't got
+  (`mergeCounts`, on every `Store.mergeStates`), so two phones add up and nothing counts twice. **Anything
+  new that changes a game's counts must go through `put`.** Taps are dropped after 30 days.
+- **Saving** isn't `Actions.commit`: a night's taps would fill Undo and What changed. `state` changes at once
+  and is sent 8 s after the last tap, with any other save, or when the page closes or the phone locks; until
+  then taps are in `waiting`, and `Store.applyCloudRow` lifts them off another device's copy and puts them
+  back. `keepBase` keeps the app's Undo from taking counts with something else. One log line an evening.
+- **Which game** (`offer`): tonight's until 6am; or the last planned one if nobody counted it and it was
+  within the week. Nothing is saved until the first tap. New ids are `game-<date>`, so two phones that start
+  the same evening started the same game; `empty` hides one whose taps were all taken back. The number is
+  `nextNumber(date)` (v48.26).
+- `tools/v4910-check.py [count|game|sync|keep|ledger|look]`; `v4405`, `v4412`, `v4604`, `v4826` retargeted.
 
 ### Who is at a place (v44.24)
 
@@ -1356,10 +1367,7 @@ table Main/NextGame/Dice/Person/Coins/DM/Dossier/Desktop; step 15).
   `state.officers`) and the DM's row; each opens `Forms.rosterMember`.
 - **Next game**: the countdown card keeps 07's `cdDays/cdHours/cdMins/cdSecs`, so
   `App.startAdminCountdown` ticks it; the dates after it; Set the dates (DM).
-- **Dice ledger**: the two totals and Log a session, the last 8 sessions as bars (12 on a
-  desktop; each opens `Forms.session`), Who · 20s · 1s from `DiceRolls.tally()`, 20s first.
-  `DiceRolls.openPerson` is 120's Person page (Modal, `.tb-page`): totals, Before the
-  ledger (the backlog, Edit), sessions newest first.
+- **Dice ledger**: 144's since v49.1 (§4).
 - **Coins**: "Updated after session N", red ("Not updated since session N") when an older
   session than the latest (`TableScreens.updatedAfter`: the latest session dated on or
   before `updatedAt`). **Documents**: kind (desc, PDF, Google Docs, or the host), a pencil
@@ -1370,8 +1378,7 @@ table Main/NextGame/Dice/Person/Coins/DM/Dossier/Desktop; step 15).
   secrets with who shares them (`App.openSecretRecord`), plot hooks, Open their full
   profile. DM-only secrets and All plot hooks stay folded below. No search (the board
   has none).
-- **Desktop**: `headExtra('table')` per channel (Dice ledger: totals · sessions and Log a
-  session), `headExtra('dm')`; 113 draws the next game (`.dk-next`) at the foot of the
+- **Desktop**: `headExtra('table')` per channel (Dice ledger: the totals), `headExtra('dm')`; 113 draws the next game (`.dk-next`) at the foot of the
   sidebar for every group.
 
 `tools/v4604-check.py`; `v4405`, `v4412` and `v4508` retargeted.
@@ -2164,7 +2171,13 @@ A device that is out (`AGAIN`) keeps its changes (`markLocalAhead`), asks for th
 ends the PC's backup keys. Local-only mode checks "local only" (`ACCESS_HASH`). `newerOf` (04): between two copies with no base, the one with a time beats the one without.
 **Backups:** the bridge has a read-only key for each campaign, brought by any phone that is in (`/health`'s `backup_keys` → 132's `bringKey` → `POST /backup-key`).
 3.1.0 also checks every path and id it writes, stops at 2 GB free, caps connections, and never locks out the right secret. `tools/v4900-check.py [gate|seat|change|keep|campaign|ask]`; checks that need a cloud use `tools/lock_cloud.py`
-(`Cloud(url).seed(slug, name, password, dm, data)`), and `PartyLock.enter` before `App.startApp()`. `tools/sync-check.py` and `tools/sync/schema.sql` predate this.
+(`Cloud(url).seed(slug, name, password, dm, data)`), and `PartyLock.enter` before `App.startApp()`. `tools/sync-check.py` and `tools/sync/schema.sql` predate this. **Production is locked since 2026-12-30** (migrations `lock_part_one`, `lock_part_two`; what isn't a campaign moved to `backups.old_rows`). The sign-in needs Supabase's "Allow anonymous sign-ins" on: turn it off and no new device gets in.
+**v49.1 — counting nat 20s and nat 1s** (`144-dice-count.js`, 100, 120, 55, 04; boards in `design/dice/`, Alex picked A). See §4, Dice ledger. The old
+form is gone (`Forms.session`, `Actions.saveSession`, 100's grid and steppers, 07's dead ledger, 70's session entry). People are listed by their own names, as Alex and Dave are at
+the table, not their characters'. **Also fixed in 04:** when two devices saved at the same moment, the one that gave way
+(`_mergeAndRetrySave`) lost its own settings: who is using it, so its next saves said "Unknown" and the next one to arrive opened "Who are you". It may be the
+cause of Alex's "editing an NPC kicked me back to the front page" (v46.32). Any code that replaces `state` with a merge must put `Store.localSettingsSnapshot()` back. **Size:** the
+Shackles' row is 2.75 million characters, 2.29 of them old border shapes in `territoryEvents`; every save sends all of it, which is why taps wait 8 s. `tools/v4910-check.py`.
 **Bridge 2.8.4:** an update starts the new copy by itself. A PyInstaller one-file exe leaves its unpacked folder in the environment
 (`_PYI_*`), and another copy of the same exe that inherits it uses that folder, which was deleted by then: "Failed to load Python
 DLL" after every update. `installer_env()` (`bridge_update.py`) and the installer's `InitializeSetup` both set
@@ -2196,7 +2209,7 @@ canvas runtime to render). `shell` (pass A: campaign bar, strips, bottom
 bar, Menu, desktop rail, 11), `settings` (B and C: gates, Settings, new
 campaigns, 17), `ship` (D, 9), `calendar` (E, with Crafting, 7), `holdings`
 (F, 6), `table` (G and H, with the DM Screen, 8), `shared` (J, pop-ups, 9)
-and `icons` (I, 7). `council` (v46.6, 6 boards; board 1 chosen) `maps-screen` (the Maps screen redesign, source only), `ties` (v48.0–v48.6, source only; Ask predates direct changes; canvas https://claude.ai/artifact/8DE5TPnCvPzhfwVuLh5ydX) and `ship-battle` (v46.22: the battle stages, Fleet and Loadout, source only; canvas https://claude.ai/artifact/DUZoUyCw6HEy6bF3UnKY1g) and `bridge` (Codex Bridge 3.0's window, source only) came after. The snapshots freeze moving parts (the next-game
+and `icons` (I, 7). `council` (v46.6, 6 boards; board 1 chosen) `maps-screen` (the Maps screen redesign, source only), `ties` (v48.0–v48.6, source only; Ask predates direct changes; canvas https://claude.ai/artifact/8DE5TPnCvPzhfwVuLh5ydX) and `ship-battle` (v46.22: the battle stages, Fleet and Loadout, source only; canvas https://claude.ai/artifact/DUZoUyCw6HEy6bF3UnKY1g) `bridge` (Codex Bridge 3.0's window, source only) and `dice` (v49.1, source only; `Main`, `Fix`, `Ledger`, `Person` and `Desktop` are A, the one built; canvas https://claude.ai/artifact/Ex4fbz7bhDSf3XLzyc9ACT) came after. The snapshots freeze moving parts (the next-game
 countdown). To change a design, change the canvas, then re-render.
 
 **`design/codex-entries/`** — 17 boards. The shared skeleton (`Main`), then one

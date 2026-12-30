@@ -1,3 +1,19 @@
+# v49.1 — counting nat 20s and nat 1s
+
+- **A new counting page.** Table › Dice, then **Count tonight's rolls**. Everyone has a green box for 20s and a red one for 1s. Tap a box to add one.
+  The bar at the bottom says what you tapped, with Undo. Tap a name to type a number instead. Any size of number fits.
+- **It saves as you go**, and two people can count on two phones at once: both sets of taps are added up. With no signal, the counts stay on the phone
+  and go up later.
+- **The right game by itself.** After midnight it's still last night's game. If nobody counted the last game, it offers that one for a week. Tap the date
+  to change the number or date, or to delete the game.
+- **A clearer ledger.** The last eight games, with 20s above the line and 1s below, and who has rolled the most. Tap a person for their games.
+- **On a desktop** the boxes are in the ledger's own table.
+- **A fault fixed:** when two people saved at the same moment, one device forgot who was using it and asked "Who are you?" again.
+
+**To do:** refresh Codex+ on every device. The bridge is unchanged (3.1.0).
+
+**Gate:** `tools/v4910-check.py`.
+
 # v49.0 and Codex Bridge 3.1.0 — the party password, checked by the cloud
 
 - **Typed once.** Each phone or computer types the party password one time and stays signed in, instead of once a week. Settings › You › Keep me signed in still
