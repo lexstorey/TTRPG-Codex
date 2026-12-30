@@ -138,6 +138,15 @@ load opened that frozen copy and the cloud copy replaced it. Since then:
   them out. A new id-array collection is compared automatically; catalogue
   and history lists are in its `SKIP`. `tools/v4411-check.py`.
 
+**The database's own copies** (2026-12-30, migration `keep_campaign_copies`). A trigger on
+`shackles_campaign_state` keeps the version a save replaces in `backups.campaign_history`: every 15
+minutes at most (and always when the new one is much smaller), all of the last 48 hours, one a day for
+30 days, one a week for 26 weeks. A copy that can't be kept never stops the save. The app can't see
+them. To put one back: `update public.shackles_campaign_state s set data = h.data, updated_at = now()
+from backups.campaign_history h where h.n = <n> and s.id = h.campaign_id;` (with Alex's yes; the
+version it replaces is kept first). Pictures are not in it. The `shackles-images` bucket takes picture
+types only, up to 25 MB; SVG is left out on purpose.
+
 Images live in Supabase Storage as hosted URLs, surfaced through `ImageCache`.
 The JSON export (`10-actions-images.js`) deliberately *inlines* images as
 base64, so a 90 MB backup file does not mean a bloated state — the state is
