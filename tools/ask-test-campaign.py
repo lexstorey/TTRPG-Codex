@@ -34,7 +34,7 @@ OUT = os.path.join(os.path.dirname(__file__), "fixtures", "ask-test-campaign.jso
 
 BUILD = r"""() => {
   const now = new Date().toISOString();
-  const lists = ['timeEvents','quests','npcs','ships','pcs','fleet','handouts','orgs','gods','territories','territoryEvents','crafting','log','plotHooks',
+  const lists = ['timeEvents','quests','npcs','ships','pcs','fleet','handouts','orgs','gods','territories','crafting','log','plotHooks',
     'loot','playerItems','sessions','gameDates','dayPasses','documents','customFestivals','hiddenFestivals','locations','maps','suggestions','bastionTurns','weaponInventory','pendingChanges','ties','tieTags'];
   lists.forEach(k => { state[k] = []; });
   ['factionColours','diceBacklog','playerCoins','userPrefs','captainFavor'].forEach(k => { state[k] = {}; });

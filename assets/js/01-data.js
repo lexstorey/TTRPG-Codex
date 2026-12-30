@@ -317,14 +317,13 @@ const DefaultState = {
   // never disturbs it.
   orgs: [],
   gods: [],
-  // v44.0: territories on charts (borders as image-fraction MultiPolygons),
-  // their change history (capped at 500) and faction colours by owner ref.
+  // v44.0: territories on charts (borders as image-fraction MultiPolygons)
+  // and faction colours by owner ref. (Their history went in v49.2.)
   territories: [],
   // v48.0: one row per pair of people, and the table's own tags (137-ties.js).
   ties: [],
   tieTags: [],
   beyond: [],          // v48.19: money to type into D&D Beyond (143)
-  territoryEvents: [],
   factionColours: {},
   diceBacklog: {},       // v44.5: roster id → { ones, twenties } from before sessions were split by player
   // v41.80: crafting projects — a timer, not a rules engine. Days worked are

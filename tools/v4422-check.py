@@ -36,7 +36,7 @@ SEED = """async () => { document.querySelectorAll('.player-gate').forEach(g => g
   state.maps = [
     { id: 'm1', name: 'Isles of the Shackles', chartType: 'world', imageUrl: img, pins: [{ id: 'p1', label: 'Quent', x: .5, y: .5, kind: 'port' }], party: { x: .5, y: .5 } },
     { id: 'm2', name: 'Port Peril', chartType: 'place', imageUrl: img, pins: [{ id: 'q1', label: 'Harbour', x: .5, y: .5, kind: 'port' }] }];
-  state.territories = []; state.territoryEvents = []; state.factionColours = {};
+  state.territories = []; state.factionColours = {};
   await Actions.commit('Test seed'); App.go('maps'); }"""
 
 EDGE = "() => { const e = document.getElementById('mpPartyEdge'); return !!e && !e.hidden && [...e.children].some(c => c.style.display === 'block'); }"

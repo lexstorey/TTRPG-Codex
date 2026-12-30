@@ -36,7 +36,7 @@ SEED = """async () => { document.querySelectorAll('.player-gate').forEach(g => g
   document.body.style.overflow = ''; App.selectPlayer(App.dmRosterEntry().name);
   Store.saveCloud = async () => true; devMode = false;
   state.maps = [{ id: 'world-1', name: 'Isles of the Shackles', chartType: 'world', imageUrl: 'assets/img/shackles-map-seed.webp', pins: [] }];
-  state.territories = []; state.territoryEvents = []; state.factionColours = {};
+  state.territories = []; state.factionColours = {};
   Utils.invalidateDerivedCaches?.(); await Actions.commit('Test seed'); App.go('maps'); }"""
 COUNT = "() => { const r = l => Array.isArray(l[0]) ? l.flatMap(r) : [l]; return r(MapPreview.draftLayer.getLatLngs()).reduce((n, x) => n + x.length, 0); }"
 # Saved rings may repeat their first corner at the end (GeoJSON); count corners, not points.

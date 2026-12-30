@@ -141,10 +141,6 @@ body:has(#mpShell) #mapEditor { display: none !important; }
 .mpc-person { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; color: #231a10; font-weight: 600; }
 .mpc-notes { margin: 0 0 8px; }
 .mpc-muted { color: #5c4a30; }
-.mpc-history { display: flex; flex-direction: column; }
-.mpc-history-row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid #e3d7b8; font-size: 14px; }
-.mpc-history-row > span:last-child { flex: 0 0 auto; }
-.mpc-history .mpc-link { align-self: flex-start; }
 .mpc .rs-edited { margin: 12px 0 0; font-size: 12px; color: #5c4a30; }
 .mpc-note, .mpc-empty { margin: 8px 0; font-size: 13px; color: #5c4a30; }
 .mpc-empty { font-size: 14px; }
@@ -368,9 +364,6 @@ body:has(#mpShell) #toast { top: calc(64px + env(safe-area-inset-top)); bottom: 
 @keyframes mpc-party-pulse { from { transform: scale(.8); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .mpc-party-ring { animation: none; opacity: .6; } }
 .mpc-moving-party .leaflet-container { cursor: crosshair; }
-.mpc-history-clear { margin-top: 14px; flex-wrap: wrap; }
-.mpc-history-clear .mpc-note { flex: 1 1 100%; margin: 0 0 6px; }
-.mpc-danger-fill { background: #b3261e !important; border-color: #b3261e !important; color: #fff4dc !important; }
 
 /* v44.15: the party marker lets taps through unless the party is being moved. */
 .mpc-party-icon, .mpc-party-icon * { pointer-events: none !important; }

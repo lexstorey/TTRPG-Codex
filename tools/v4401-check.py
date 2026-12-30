@@ -11,7 +11,7 @@ tools/v4401-check.py — v44.1 (one chart viewer, from design/map/).
     marker sheet (Codex place, territory it sits in, the other chart it is on)
     and its Open runs the marker's own menu in a modal above the chart
   · tapping a marker on the chart shows a callout naming its territory
-  · Territories: a territory sheet with rulers, Since, places inside, history
+  · Territories: a territory sheet with rulers, places inside
     and "Last edited Day N by X"; Delete asks once, then deletes
   · Factions: tapping an owner picks out their lands; Show all owners resets
   · Layers: toggles and quick views change what the chart draws
@@ -62,10 +62,8 @@ SEED = """async (who) => { document.querySelectorAll('.player-gate').forEach(g =
   const sq = (x0, y0, x1, y1) => [[[[x0, y0], [x1, y0], [x1, y1], [x0, y1]]]];
   state.territories = [
    { id: 't1', chartId: 'm1', levelId: 'm1', name: 'Pirate waters', status: 'Independent', ruler: 'npc:n1', controller: 'org:o1', notes: 'The Hurricane King keeps these waters.', secret: false, geometry: sq(.32, .32, .52, .52) },
-   { id: 't2', chartId: 'm1', levelId: 'm1', name: 'Contested waters', status: 'Contested', ruler: 'npc:n2', controller: 'org:o2', notes: '', secret: false, geometry: sq(.55, .45, .75, .65) },
+   { id: 't2', chartId: 'm1', levelId: 'm1', name: 'Contested waters', status: 'Contested', ruler: 'npc:n2', controller: 'org:o2', notes: '', secret: false, geometry: sq(.55, .45, .75, .65), updatedDay: 142, updatedBy: 'Dr Gideon' },
    { id: 't3', chartId: 'm1', levelId: 'm1', name: 'Southern reach', status: 'Occupied', ruler: '', controller: 'org:o2', notes: '', secret: false, geometry: sq(.15, .6, .35, .8) }];
-  state.territoryEvents = [{ id: 'e1', at: '', day: 142, type: 'captured', territoryId: 't2', chartId: 'm1', levelId: 'm1', name: 'Contested waters',
-     previousOwner: 'The Hurricane Crown', nextOwner: 'Free Captains', by: 'Dr Gideon' }];
   state.factionColours = {};
   Utils.invalidateDerivedCaches?.(); await Actions.commit('Test seed'); App.go('codex'); }"""
 
@@ -160,7 +158,7 @@ def main():
         terr = pg.evaluate("""() => ({ facts: [...document.querySelectorAll('#mpPanel .rs-fact')].map(f => f.textContent.replace(/\\s+/g, ' ').trim()),
           inside: [...document.querySelectorAll('#mpPanel [data-pin]')].map(b => b.dataset.pin), edited: document.querySelector('#mpPanel .rs-edited')?.textContent,
           actions: [...document.querySelectorAll('#mpPanel .mpc-actions button')].map(b => b.textContent.trim()) })""")
-        check("territory sheet: rulers and Since", any("Ruled by" in f and "Tessa Fairwind" in f for f in terr["facts"]) and any("Since" in f and "Day 142" in f for f in terr["facts"]), json.dumps(terr["facts"]))
+        check("territory sheet: rulers, and no Since (v49.2)", any("Ruled by" in f and "Tessa Fairwind" in f for f in terr["facts"]) and not any("Since" in f for f in terr["facts"]), json.dumps(terr["facts"]))
         check("territory sheet lists places inside", terr["inside"] == ["p2"], json.dumps(terr["inside"]))
         check("territory sheet: last edited by", terr["edited"] == "Last edited Day 142 by Dr Gideon", str(terr["edited"]))
         check("territory actions: Claim land… · Edit · Delete", terr["actions"] == ["Claim land…", "Edit", "Delete"], json.dumps(terr["actions"]))
@@ -206,8 +204,8 @@ def main():
         pg.locator("#mpMore").click()
         pg.wait_for_timeout(200)
         items = pg.evaluate("() => [...document.querySelectorAll('#mpMenu button')].map(b => b.textContent.replace(/\\s+/g, ' ').trim())")
-        check("⋯ menu offers edit, history, fit, full screen, export, import and settings",
-              all(any(x in i for i in items) for x in ["Edit markers and borders", "Territory history", "Fit the chart", "Full screen", "Export borders", "Import borders", "Chart settings"]), json.dumps(items))
+        check("⋯ menu offers edit, fit, full screen, export, import and settings",
+              all(any(x in i for i in items) for x in ["Edit markers and borders", "Fit the chart", "Full screen", "Export borders", "Import borders", "Chart settings"]), json.dumps(items))
         pg.locator("#mpMenu button", has_text="Edit markers and borders").click()
         pg.wait_for_timeout(300)
         bar = pg.evaluate("() => ({ title: document.querySelector('#mpBar .mpc-edittitle')?.textContent, seg: [...document.querySelectorAll('#mpBar .mpc-seg button')].map(b => b.textContent + ':' + b.getAttribute('aria-pressed')), tabs: document.getElementById('mpTabs').hidden })")

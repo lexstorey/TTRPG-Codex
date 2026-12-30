@@ -39,7 +39,7 @@ SEED = """async () => { document.querySelectorAll('.player-gate').forEach(g => g
     { id: 'i2', label: 'Bag Island', x: .302, y: .502, kind: 'region' },
     { id: 'i3', label: 'Hell Island', x: .702, y: .502, kind: 'region' },
     { id: 'i4', label: 'Lonely Isle', x: .50, y: .20, kind: 'region' } ] }];
-  state.territories = []; state.territoryEvents = []; state.factionColours = {};
+  state.territories = []; state.factionColours = {};
   await Actions.commit('Test seed'); App.go('maps'); }"""
 
 

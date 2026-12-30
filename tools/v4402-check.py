@@ -41,7 +41,7 @@ SEED = """async () => { document.querySelectorAll('.player-gate').forEach(g => g
   state.territories = [
    { id: 't1', chartId: 'm1', levelId: 'm1', name: 'Pirate waters', status: 'Independent', ruler: 'npc:n1', controller: '', notes: '', secret: false, geometry: sq(.30, .25, .60, .55) },
    { id: 't3', chartId: 'm1', levelId: 'm1', name: 'Southern reach', status: 'Occupied', ruler: '', controller: '', notes: '', secret: false, geometry: sq(.10, .62, .25, .78) }];
-  state.territoryEvents = []; state.factionColours = {};
+  state.factionColours = {};
   Utils.invalidateDerivedCaches?.(); await Actions.commit('Test seed'); App.go('codex'); }"""
 
 AT = """([x, y]) => { const m = MapPreview.map, pt = m.latLngToContainerPoint(MapPreview.toLeaflet(x, y, MapPreview.w, MapPreview.h)),

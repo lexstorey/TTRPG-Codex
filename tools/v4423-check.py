@@ -39,7 +39,7 @@ SEED = """async () => { document.querySelectorAll('.player-gate').forEach(g => g
   state.territories = [
     { id: 't1', chartId: 'm1', levelId: 'x', name: 'Kepre Dua', status: 'Independent', colour: '#7ad151', geometry: sq(.3, .3, .2), vertices: sq(.3, .3, .2)[0][0] },
     { id: 't2', chartId: 'm1', levelId: 'x', name: 'Bag Island', status: 'Independent', colour: '#b5655b', geometry: sq(.55, .3, .2), vertices: sq(.55, .3, .2)[0][0] }];
-  state.territoryEvents = []; state.factionColours = {};
+  state.factionColours = {};
   await Actions.commit('Test seed'); App.go('maps'); }"""
 
 PATH = """id => { const l = MapPreview.layers.get(id), e = l?.getElement(); if (!e) return null; const cs = getComputedStyle(e);

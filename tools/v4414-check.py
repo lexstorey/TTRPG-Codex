@@ -9,8 +9,7 @@ tools/v4414-check.py — v44.14 (Alex's chart list, 2026-10-24).
      chart puts it down (saved on the chart, one change), dragging moves it,
      it looks nothing like a marker, ⋯ can go to or remove it, and Back or
      Escape stops moving it
-  3  the DM (and dev) can clear a chart's territory history, after a
-     confirm; other charts' history and the borders stay; players can't
+  (3 was clearing the territory history, which went in v49.2)
 
 Synthetic records only. Run:  python3 -m http.server 8899   (app root)
                               python3 tools/v4414-check.py
@@ -41,10 +40,6 @@ SEED = """async (who) => { document.querySelectorAll('.player-gate').forEach(g =
    { id: 'm3', name: 'Fort Hazard', chartType: 'bastion', bastionId: 'b1', imageUrl: img, pins: [{ id: 'f1', label: 'Gate', x: .5, y: .5, kind: 'defence' }] }];
   const sq = (x, y, s) => [[[[x, y], [x + s, y], [x + s, y + s], [x, y + s], [x, y]]]];
   state.territories = [{ id: 't1', chartId: 'm1', levelId: 'main', name: 'Free Coast', status: 'Independent', geometry: sq(.1, .1, .2), vertices: sq(.1, .1, .2)[0][0] }];
-  state.territoryEvents = [
-    { id: 'e1', chartId: 'm1', levelId: 'main', type: 'created', name: 'Free Coast', day: 3, next: { secret: false } },
-    { id: 'e2', chartId: 'm1', levelId: 'main', type: 'boundary', name: 'Free Coast', day: 4, next: { secret: false } },
-    { id: 'e3', chartId: 'm2', levelId: 'main', type: 'created', name: 'Docks', day: 5, next: { secret: false } }];
   state.factionColours = {};
   Utils.invalidateDerivedCaches?.(); await Actions.commit('Test seed'); App.go('maps'); }"""
 
@@ -88,7 +83,7 @@ def main():
 
         # 1 — territories switch (borders take the chart's own level id, which opening sets)
         open_chart(pg, "m1")
-        pg.evaluate("async () => { const lv = MapPreview.levelId; state.territories.forEach(t => t.levelId = lv); state.territoryEvents.forEach(e => e.levelId = e.chartId === 'm1' ? lv : e.levelId); await Actions.commit('Test levels'); MapPreview.read(); MapPreview.refresh(); }")
+        pg.evaluate("async () => { const lv = MapPreview.levelId; state.territories.forEach(t => t.levelId = lv); await Actions.commit('Test levels'); MapPreview.read(); MapPreview.refresh(); }")
         pg.wait_for_timeout(600)
         ids = bar(pg)
         check("1 a chart with territories has the switch, left of ⋯", "mpBordersToggle" in ids and ids.index("mpBordersToggle") == ids.index("mpMore") - 1, str(ids))
@@ -199,27 +194,10 @@ def main():
         pg.wait_for_timeout(500)
         check("2 Remove takes it off", pg.evaluate("() => state.maps.find(m => m.id === 'm1').party") is None and pg.locator(".mpc-party").count() == 0)
 
-        # 3 — clear history
-        pg.evaluate("() => { MapPreview.showHistory(); MapPreview.setSheet('half'); }")
-        pg.wait_for_timeout(300)
-        check("3 the DM sees Clear this chart's history", pg.locator("#mpClearHistory").count() == 1)
-        pg.click("#mpClearHistory")
-        pg.wait_for_timeout(200)
-        check("3 it asks first", "The borders themselves stay" in pg.inner_text("#mpPanel") and pg.evaluate("() => state.territoryEvents.length") == 3)
-        pg.click("#mpClearYes")
-        pg.wait_for_timeout(500)
-        ev = pg.evaluate("() => state.territoryEvents.map(e => e.id)")
-        check("3 this chart's history is cleared, another chart's kept", ev == ["e3"], str(ev))
-        check("3 the borders stay", pg.evaluate("() => state.territories.length") == 1)
-        check("3 the history now says it is empty", "No border changes on this chart yet." in pg.inner_text("#mpPanel") and pg.locator("#mpClearHistory").count() == 0)
-
         boot(pg, "player")
         open_chart(pg, "m1")
-        pg.evaluate("async () => { const lv = MapPreview.levelId; state.territories.forEach(t => t.levelId = lv); state.territoryEvents.forEach(e => e.levelId = e.chartId === 'm1' ? lv : e.levelId); await Actions.commit('Test levels'); MapPreview.read(); MapPreview.refresh(); }")
+        pg.evaluate("async () => { const lv = MapPreview.levelId; state.territories.forEach(t => t.levelId = lv); await Actions.commit('Test levels'); MapPreview.read(); MapPreview.refresh(); }")
         pg.wait_for_timeout(600)
-        pg.evaluate("() => MapPreview.showHistory()")
-        pg.wait_for_timeout(300)
-        check("3 a player can't clear it", pg.locator("#mpClearHistory").count() == 0 and pg.evaluate("() => state.territoryEvents.length") == 3)
         pg.click("#mpParty")
         pg.wait_for_timeout(200)
         tap_chart(pg, .2, .2)

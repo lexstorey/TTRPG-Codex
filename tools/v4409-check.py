@@ -36,7 +36,7 @@ SEED = """async (who) => { document.querySelectorAll('.player-gate').forEach(g =
   document.body.style.overflow = ''; App.selectPlayer(who === 'player' ? App.nonDmRoster()[0].name : App.dmRosterEntry().name);
   Store.saveCloud = async () => true; devMode = false;
   state.maps = [{ id: 'world-1', name: 'Isles of the Shackles', chartType: 'world', imageUrl: 'assets/img/shackles-map-seed.webp', pins: [] }];
-  state.territories = []; state.territoryEvents = []; state.factionColours = {};
+  state.territories = []; state.factionColours = {};
   Utils.invalidateDerivedCaches?.(); await Actions.commit('Test seed'); App.go('maps'); }"""
 
 
