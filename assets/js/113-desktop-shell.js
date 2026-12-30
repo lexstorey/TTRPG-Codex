@@ -80,6 +80,13 @@ const DesktopShell = (() => {
     const nav = document.getElementById('deskNav');
     const head = document.getElementById('deskHead');
     if (!nav || !head || typeof AppNav === 'undefined') return;
+    // v49.6: a phone never shows the sidebar, so it isn't built there on every tap. Turning a
+    // tablet past 900px draws it (the media query below).
+    if (!wide()) {
+      document.body.classList.remove('desk-shell');
+      if (typeof GroupStrip !== 'undefined') GroupStrip.measure();
+      return;
+    }
     const here = AppNav.here().group === 'menu' ? { group: 'codex', channel: 'all' } : AppNav.here();
     const name = Campaign.displayName();
     const initial = name.replace(/^the\s+/i, '').charAt(0).toUpperCase() || '?';

@@ -6,7 +6,7 @@ play. Nobody else is at the table; older boards in `design/` show a player who
 left, so take names from here. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v49.5**.
+Current version: **web-v49.6**.
 
 > **The live site is https://codex-plus.pages.dev** (Cloudflare Pages, deployed from
 > `main`). The old `the-shackles-campaign.pages.dev` no longer exists; nothing should
@@ -116,7 +116,7 @@ them save. A test project is used only when a harness injects
 `window.__SHACKLES_TEST_CLOUD__ = { url, key }` before load, and one that is
 really production is refused. Do not weaken this.
 
-**Undo and the offline copy (v44.11).** Gods, handouts and crafting vanished
+**Undo and the offline copy (v44.11; how Undo is kept changed in v49.6, §5).** Gods, handouts and crafting vanished
 a second after every refresh on Alex's phone: localStorage was full (Undo
 kept ten whole campaigns there), a refused save left the old copy, every
 load opened that frozen copy and the cloud copy replaced it. Since then:
@@ -2197,6 +2197,18 @@ sent on, is kept, **under `'./'`**: Pages answers `/index.html` with a redirect 
 (there before Access, too). `'index.html'` is out of `SHELL_ASSETS`; don't put it back. The manifest's link is `crossorigin="use-credentials"`, or it is asked for without the sign-in. The steps for the dashboard are in SETUP.md v49.5.
 **Once Access is on,** `curl` of the live site gets the login page: tell whether a release is live by the commit's "Cloudflare Pages" check. A shared link's `#…` is lost if that person has to sign in first; the link works on the second tap.
 Nothing else asks the site for anything: the bridge talks to Supabase. `tools/v4950-check.py` stands up a login wall here (`SITE=<folder>` runs it on another copy).
+**v49.6 — quicker on a phone** (03b, 03c, 04, 13, 14, 80, 101, 105, 113, 116, 139, sw.js; Alex: "ways of making the app faster on peoples phones"). Measured on a made-up campaign of the real one's size with the processor slowed four times:
+opening 2.4–3.8 s → 0.7–1.4 s, a save 2.7–4.3 s → about 0.2 s, a Codex category 2.3–4 s → 0.1–0.3 s, a person's sheet 2.2 s → 0.4 s. What it was, and what keeps it so:
+- **Work done again for each entry.** `Utils.codexOverviewRecords()` was made about eight times a drawing (14's `whileDrawing` keeps it for one), every date counted days from year zero (105's `daysBefore`), every name was looked up in every list (13's `withoutHidden`, 03c's `get`). **Something called for each row
+  must not go through a whole list, or fold the same text again:** make a Set or a Map once a drawing.
+- **Undo** keeps each copy once, under `<undo key>:<n>` in sessionStorage; the main key has only the order. It wrote twenty whole campaigns on every save. A list from before v49.6 is still read.
+- **Opening asks before it fetches** (`Store.openedUpToDate`, `pullCloud({ ifNew: true })`). `shacklesCloudCopy` beside the saved copy says that it is the cloud's own, for this version; `saveLocal` takes it away, and only a copy just compared with the cloud's puts it back (`noteSame(true)`). If the cloud's
+  stamp is the same, nothing is fetched, merged or drawn again. **Something new that must happen when the app opens goes on `settleUpToDate` as well as `applyCloudRow`.**
+- **Pictures.** `ImageCache._urls` makes an address the first time one is asked for (read it with `get` or `has`, never by walking its values). `ImageCache.small(kind, rec)` is a light copy the device makes itself in idle time (400px; charts 900px) for anything over 150 KB; the original is never touched.
+  **A face, a tile or a card uses `small`, or `CodexEntries.image(type, rec, 'row')`; anything a person opens to look at uses `resolve`.**
+- **sw.js** gives the network 1.5 s for the page (`PAGE_WAIT`), then opens the copy on the device; a late answer isn't kept, as its files may not be there. A phone doesn't build the sidebar (113).
+- `tools/v4960-check.py [open|page|pics|undo|work]` counts work, not time, so a busy machine can't fail it.
+
 **Bridge 2.8.4:** an update starts the new copy by itself. A PyInstaller one-file exe leaves its unpacked folder in the environment
 (`_PYI_*`), and another copy of the same exe that inherits it uses that folder, which was deleted by then: "Failed to load Python
 DLL" after every update. `installer_env()` (`bridge_update.py`) and the installer's `InitializeSetup` both set

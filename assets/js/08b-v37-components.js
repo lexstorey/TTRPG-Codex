@@ -242,8 +242,8 @@ var holdingsPane = 'all';       // all | ships | islands
     if (overlayMode === UI_EASTER_EGG_FLUMPH && kind === 'npcs') return `<span class="avatar"><img src="${esc(App.flumphPortraitSrc(rec.id || rec.name || 'npc'))}" alt="" loading="lazy" decoding="async"></span>`;
     if (overlayMode === UI_EASTER_EGG_DADDY && kind === 'npcs') return `<span class="avatar"><img src="assets/img/daddy-scribnash.jpg?v=web-v35" alt="" loading="lazy" decoding="async"></span>`;
     const src = kind === 'locations'
-      ? Components.locationImageSrc(rec)   // v39.21: falls back to a same-name chart
-      : ImageCache.resolve(kind, rec);
+      ? Components.locationImageSrc(rec, true)   // v39.21: falls back to a same-name chart
+      : ImageCache.small(kind, rec);
     return src
       ? `<span class="avatar"><img src="${esc(src)}" alt="" loading="lazy" decoding="async"></span>`
       : '';
@@ -256,12 +256,13 @@ var holdingsPane = 'all';       // all | ships | islands
     if (!key) return null;
     return (state.maps || []).find(m => Utils.locationKey(m.name) === key && !!ImageCache.resolve('maps', m)) || null;
   };
-  Components.locationImageSrc = function(loc) {
-    const own = loc.id ? ImageCache.resolve('locations', loc) : '';
+  Components.locationImageSrc = function(loc, small = false) {
+    const draw = small ? 'small' : 'resolve';
+    const own = loc.id ? ImageCache[draw]('locations', loc) : '';
     if (own) return own;
     if (loc?.imageUrl) return loc.imageUrl || '';
     const chart = Components.locationLinkedChart(loc);
-    return chart ? (ImageCache.resolve('maps', chart) || '') : '';
+    return chart ? (ImageCache[draw]('maps', chart) || '') : '';
   };
   // A row's portrait is its own button (straight to the lightbox); the rest
   // of the row opens the detail sheet. Letter avatars and the flumph/daddy
@@ -576,7 +577,7 @@ var holdingsPane = 'all';       // all | ships | islands
   // record so the pin can sync without requiring the DM to fill in details.
   Components.locationGhostRow = function(name, useCount) {
     return CodexRows.render({ title:name, subtitle:useCount ? 'Used by '+useCount+' records' : 'Tap to view', className:'place-row loc-ghost-row',
-      image:Components.locationImageSrc({name}), data:{'place-name':name}, action:'App.openLocationByName(this.dataset.placeName)',
+      image:Components.locationImageSrc({name}, true), data:{'place-name':name}, action:'App.openLocationByName(this.dataset.placeName)',
       pinHtml:Components.locationPinControl({id:'',name,pinned:false}) });
   };
   Components.locationCard = function(loc) {
@@ -604,7 +605,7 @@ var holdingsPane = 'all';       // all | ships | islands
     // v39.21: header avatar (own photo → same-name chart → initial). Also
     // load-bearing: .npc-detail-summary is a 54px+1fr grid, so without an
     // avatar element the title collapsed into the 54px column and wrapped.
-    const avatarSrc = Components.locationImageSrc(loc);
+    const avatarSrc = Components.locationImageSrc(loc, true);
     const headAvatar = avatarSrc
       ? `<span class="npc-detail-avatar"><img src="${esc(avatarSrc)}" alt="" loading="lazy" decoding="async"></span>`
       : '';

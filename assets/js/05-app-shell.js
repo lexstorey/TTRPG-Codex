@@ -49,7 +49,7 @@ const App = {
     });
     window.addEventListener('online', () => {
       App.updateSyncPill(cloudReady ? 'cloud' : '', cloudReady ? 'Cloud' : 'Local');
-      if (cloudReady && state.settings.autoPull) Store.pullCloud({ silent: true });
+      if (cloudReady && state.settings.autoPull) Store.pullCloud({ silent: true, ifNew: true });
     });
     if (navigator.onLine === false) App.updateSyncPill('waiting', 'Offline');
   },
@@ -76,7 +76,7 @@ const App = {
     App.bindKeyboardShortcuts();
     App.ensurePlayerSelected();
     if (Store._loadWarning) App.toast(Store._loadWarning);
-    if (cloudReady && state.settings.autoPull) Store.pullCloud({silent:true});
+    if (cloudReady && state.settings.autoPull) Store.pullCloud({ silent: true, ifNew: true });
   },
 
   // --- v39.24 local quality-of-life memory -------------------------------
@@ -272,7 +272,7 @@ const App = {
   },
   rosterPrimarySrc(r) {
     const photo = App.rosterPrimaryPhoto(r);
-    return photo ? ImageCache.resolve('roster', photo) : '';
+    return photo ? ImageCache.small('roster', photo) : '';   // v49.6: a face; the reader opens the photo itself
   },
   syncRosterLegacyPhoto(r) {
     if (!r) return;

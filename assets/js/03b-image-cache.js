@@ -24,10 +24,22 @@
     rec.imageUrl (a network fetch) if nothing's cached yet.
 */
 
+// v49.6: a kept picture gets its address the first time something asks for it. Making one for
+// every picture took a phone longer than reading them all, and a screen draws a dozen.
+class PictureUrls extends Map {
+  get(key) {
+    const kept = super.get(key);
+    if (!(kept instanceof Blob)) return kept;
+    const url = URL.createObjectURL(kept);
+    this.set(key, url);
+    return url;
+  }
+}
+
 const ImageCache = {
   _db: null,
   _opening: null,
-  _urls: new Map(),    // cacheKey -> object URL (synchronous lookup for render)
+  _urls: new PictureUrls(),    // cacheKey -> object URL (synchronous lookup for render)
   _hashes: new Map(),  // cacheKey -> content hash of what's currently cached
   DB_NAME: 'shackles-image-cache-v1',
   STORE: 'blobs',
@@ -80,6 +92,7 @@ const ImageCache = {
     if (old) URL.revokeObjectURL(old);
     this._urls.set(key, URL.createObjectURL(blob));
     this._hashes.set(key, hash);
+    this._weigh(key, blob);
   },
 
   async getBlob(key) {
@@ -108,6 +121,66 @@ const ImageCache = {
     const old = this._urls.get(key);
     if (old) { URL.revokeObjectURL(old); this._urls.delete(key); }
     this._hashes.delete(key);
+    this._big.delete(key);
+    if (this._urls.has(this.smallKey(key))) await this.delete(this.smallKey(key));
+  },
+
+  // --- small copies (v49.6) ------------------------------------------------
+  // A portrait or a chart can be 2–4 MB and still be shown as a 40px face or a card. The phone
+  // has to open the whole of it for that, once for every one on the screen. So the device makes
+  // itself a small copy, when it has nothing else to do, and draws that wherever the picture is
+  // small. The original is never touched, and is what opens when a picture is tapped.
+  BIG: 150000,                             // bytes; anything lighter is drawn as it is
+  SMALL_EDGE: { maps: 900, mapLevels: 900 },   // longest side in px; 400 for everything else
+  _big: new Set(),
+  _toShrink: new Map(),
+  smallKey(key) { return `small|${key}`; },
+  _weigh(key, blob) { if (!key.startsWith('small|')) this._big[blob.size > this.BIG ? 'add' : 'delete'](key); },
+  small(kind, rec) {
+    let from = kind, id = rec?.id;
+    if (kind === 'maps' && rec && typeof Utils !== 'undefined' && Utils.mapPrimaryLevel) {
+      const level = Utils.mapPrimaryLevel(rec);
+      if (level && String(level.id) !== String(rec.id) && (level.imageUrl || this._urls.has(this.cacheKey('mapLevels', level.id)))) { from = 'mapLevels'; id = level.id; }
+    }
+    const key = this.cacheKey(from, id);
+    if (!this._big.has(key)) return this.resolve(kind, rec);
+    const copy = this.smallKey(key);
+    if (this._urls.has(copy) && this._hashes.get(copy) === this._hashes.get(key)) return this._urls.get(copy);
+    this._toShrink.set(key, this.SMALL_EDGE[from] || 400);
+    this._shrinkSoon();
+    return this.resolve(kind, rec);
+  },
+  _shrinkSoon() {
+    if (this._shrinking) return;
+    this._shrinking = true;
+    const idle = window.requestIdleCallback || (go => setTimeout(go, 200));
+    const next = () => {
+      const [key, edge] = this._toShrink.entries().next().value || [];
+      if (!key) { this._shrinking = false; return; }
+      this._toShrink.delete(key);
+      this._shrink(key, edge).catch(e => console.warn(`No small copy of ${key}:`, e)).then(() => setTimeout(() => idle(next), 250));
+    };
+    setTimeout(() => idle(next), 3000);    // the screen first
+  },
+  async _shrink(key, edge) {
+    const hash = this._hashes.get(key), blob = await this.getBlob(key);
+    if (!blob || !window.createImageBitmap) return;
+    const full = await createImageBitmap(blob), k = Math.min(1, edge / Math.max(full.width, full.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(full.width * k));
+    canvas.height = Math.max(1, Math.round(full.height * k));
+    const pen = canvas.getContext('2d');
+    pen.imageSmoothingQuality = 'high';
+    pen.drawImage(full, 0, 0, canvas.width, canvas.height);
+    full.close?.();
+    const copy = await new Promise(done => canvas.toBlob(done, 'image/webp', 0.86));
+    canvas.width = canvas.height = 0;
+    if (this._hashes.get(key) !== hash) return;       // the picture changed meanwhile
+    if (copy && copy.size < blob.size * (k < 1 ? 1 : 0.6)) return this.set(this.smallKey(key), copy, hash);
+    // Already about as small as it goes: drawn as it is, and remembered so it isn't tried again next visit.
+    this._big.delete(key);
+    const db = await this.open();
+    db.transaction(this.STORE, 'readwrite').objectStore(this.STORE).put({ hash, asItIs: true }, this.smallKey(key));
   },
 
   // Synchronous. This is what render code actually calls: use the local
@@ -145,20 +218,20 @@ const ImageCache = {
       const entries = await new Promise((resolve, reject) => {
         const tx = db.transaction(this.STORE, 'readonly');
         const store = tx.objectStore(this.STORE);
-        const out = [];
-        const req = store.openCursor();
-        req.onsuccess = () => {
-          const cursor = req.result;
-          if (cursor) { out.push([cursor.key, cursor.value]); cursor.continue(); }
-          else resolve(out);
-        };
-        req.onerror = () => reject(req.error);
+        // v49.6: asked for in two goes, not one picture at a time; the first screen waits for this.
+        const keys = store.getAllKeys(), recs = store.getAll();
+        tx.oncomplete = () => resolve(keys.result.map((k, i) => [k, recs.result[i]]));
+        tx.onerror = () => reject(tx.error);
       });
+      const asItIs = [];
       entries.forEach(([key, rec]) => {
+        if (rec?.asItIs) asItIs.push([String(key).slice(6), rec.hash]);
         if (!rec?.blob) return;
-        this._urls.set(key, URL.createObjectURL(rec.blob));
+        this._urls.set(key, rec.blob);
         this._hashes.set(key, rec.hash);
+        this._weigh(String(key), rec.blob);
       });
+      asItIs.forEach(([key, hash]) => { if (this._hashes.get(key) === hash) this._big.delete(key); });
       return entries.length;
     } catch (e) { console.warn('ImageCache.loadAll failed (IndexedDB unavailable?):', e); return 0; }
   }

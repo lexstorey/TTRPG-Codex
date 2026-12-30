@@ -8,7 +8,7 @@ const Components = {
   mapCard(m, hero = false) {
     const pinCount = (m.pins || []).length;
     const locked = m.locked ? '<span class="map-card-lock" title="Locked">🔒</span>' : '';
-    const src = ImageCache.resolve('maps', m);
+    const src = ImageCache.small('maps', m);
     const thumb = src
       ? `<div class="map-card-thumb" style="background-image:url(&quot;${Utils.esc(Utils.safeImageUrl(src))}&quot;)"></div>`
       : '';
@@ -735,7 +735,7 @@ const More = {
     const maps = state.maps || [];
     const cards = maps.map(m => {
       const pinCount = (m.pins || []).length;
-      const mapSrc = ImageCache.resolve('maps', m);
+      const mapSrc = ImageCache.small('maps', m);
       const thumb = mapSrc
         ? `<div class="map-card-thumb" style="background-image:url(&quot;${Utils.esc(Utils.safeImageUrl(mapSrc))}&quot;)"></div>`
         : '';

@@ -20,16 +20,21 @@ const CodexEntries = {
     const rows=type==='player'?App.rosterEntries():(state[meta.collection]||[]);
     return rows.filter(r=>r && (type!=='player'||r.role!=='dm'));
   },
-  get(type,id){return this.records(type).find(r=>String(r.id)===String(id))||null;},
+  get(type,id){
+    const meta=this.types[type],want=String(id);if(!meta)return null;
+    return (type==='player'?App.rosterEntries():(state[meta.collection]||[])).find(r=>r&&String(r.id)===want&&(type!=='player'||r.role!=='dm'))||null;
+  },
   visible(type,record){return !!record && (typeof Utils.canViewSecret!=='function'||Utils.canViewSecret(record));},
   name(type,record){return String(this.types[type]?.name?.(record)||record?.name||'').trim();},
   text(type,record){if(!record)return '';return this.types[type]?.text?.(record) ?? record.notes ?? '';},
   image(type,record,context='reader'){
     if(!this.visible(type,record))return '';
-    if(type==='player')return App.primaryRosterImageSrc?.(record)||App.rosterPrimarySrc?.(record)||'';
-    if(type==='location')return Components.locationImageSrc?.(record)||ImageCache.resolve('locations',record)||'';
+    // v49.6: 'reader' is the picture itself, to look at; anything else is a face or a thumbnail.
+    const whole=context==='reader';
+    if(type==='player'){const photo=App.rosterPrimaryPhoto?.(record);return photo?ImageCache[whole?'resolve':'small']('roster',photo):'';}
+    if(type==='location')return Components.locationImageSrc?.(record,!whole)||ImageCache.resolve('locations',record)||'';
     if(type==='ship'&&context==='connection')return ImageCache.resolveAlt('shipFlags',record,'flagImageUrl')||ImageCache.resolve('ships',record)||'';
-    const kind=this.types[type]?.media;return kind?ImageCache.resolve(kind,record)||'':'';
+    const kind=this.types[type]?.media;return kind?ImageCache[whole?'resolve':'small'](kind,record)||'':'';
   },
   open(type,id){
     const meta=this.types[type],record=this.get(type,id);

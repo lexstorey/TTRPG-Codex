@@ -293,6 +293,7 @@ const NewCampaign = (() => {
     </section>`;
   }
   function emptyCodex() {
+    if ((state.npcs || []).some(n => n && n.id && n.name && n.secret !== true)) return '';   // v49.6: most of the time, one look is enough
     let rows = [];
     try { rows = Utils.codexOverviewRecords(); } catch (e) { return ''; }
     if (rows.length) return '';

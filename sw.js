@@ -8,7 +8,8 @@
     shows "Offline"), so a cached shell is all that's needed at a wifi-less
     table.
   - Navigations are network-first (so a deploy is picked up immediately when
-    online) with the cached index.html as the offline fallback.
+    online) with the cached index.html as the fallback, offline or after
+    PAGE_WAIT on a slow connection.
   - Versioned static assets (?v=web-vXX.Y) are cache-first: their URL changes
     on every release, so a cache hit is always the right bytes.
   - Same-origin images/audio are cached lazily as they're fetched (map images,
@@ -19,9 +20,10 @@
   ?v= stamps in index.html. The version bump is what evicts the old cache.
 */
 
-const VERSION = 'web-v49.5';
+const VERSION = 'web-v49.6';
 const SHELL_CACHE = `shackles-shell-${VERSION}`;
 const MEDIA_CACHE = `shackles-media-${VERSION}`;
+const PAGE_WAIT = 1500;   // ms the network has to answer before the copy on the device opens
 
 const SHELL_ASSETS = [
   `assets/vendor/itemsjs/itemsjs.js?v=${VERSION}`,
@@ -319,24 +321,34 @@ self.addEventListener('fetch', (event) => {
   // page in front of the site (Cloudflare Access) answers with a redirect once a sign-in runs out.
   if (req.mode === 'navigate') {
     const page = url.pathname === '/' || url.pathname === '/index.html';
-    event.respondWith(
-      fetch(req)
-        .then(res => {
-          if (page && res.ok && !res.redirected) {
-            const copy = res.clone();
-            caches.open(SHELL_CACHE).then(c => c.put('./', copy));
-          }
-          return res;
-        })
-        .catch(() => caches.match('./'))
-    );
+    event.respondWith((async () => {
+      let late = false;
+      const net = fetch(req).then(res => {
+        if (page && !late && res.ok && !res.redirected) {
+          const copy = res.clone();
+          caches.open(SHELL_CACHE).then(c => c.put('./', copy));
+        }
+        return res;
+      });
+      const kept = await caches.match('./');
+      if (!page || !kept) return net.catch(() => kept);
+      // v49.6: with one bar of signal this waited on a blank screen for as long as the network
+      // did. After PAGE_WAIT the copy on the device opens instead. An answer that comes later is
+      // let go, not kept: it may be a newer page, and its files aren't here yet. The new
+      // version's own service worker brings both together.
+      const first = await Promise.race([net.catch(() => null), new Promise(go => setTimeout(go, PAGE_WAIT))]);
+      if (first) return first;
+      late = true;
+      return kept;
+    })());
     return;
   }
 
   // Everything else same-origin: cache-first (versioned URLs make this safe),
   // and lazily add media/asset fetches to the runtime cache for offline use.
+  // This version's own box first: asking for any box looks through every one, 250 times over.
   event.respondWith(
-    caches.match(req).then(hit => {
+    caches.open(SHELL_CACHE).then(box => box.match(req)).then(hit => hit || caches.match(req)).then(hit => {
       if (hit) return hit;
       return fetch(req).then(res => {
         if (res && res.ok) {

@@ -91,10 +91,19 @@
     return (state.npcs || []).filter(npc => visible(npc) && Utils.locationKey(npc.location) === key).map(npc => npc.name || '').filter(Boolean);
   };
 
+  // v49.6: one drawing asks for this list about eight times, and nothing changes while it draws,
+  // so it is made once for each drawing. Outside one it is always made afresh.
+  let drawing = 0, drawn = null;
+  const whileDrawing = fn => {
+    if (!drawing) drawn = null;
+    drawing += 1;
+    try { return fn(); } finally { drawing -= 1; if (!drawing) drawn = null; }
+  };
   Utils.codexOverviewRecords = function() {
     const accessKey = `${App.isDM() ? 'dm' : (App.currentRosterEntry()?.id || 'guest')}`;
     // Permissions and linked-record visibility can change without a profile switch.
     // Rebuild this small projection so counts and search never reuse stale access.
+    if (drawing && drawn && drawn.key === accessKey) return drawn.rows.slice();
     const rows = [];
     const add = (type, record, name, meta, notes='', aliases=[]) => {
       if (!record || !visible(record)) return;
@@ -144,6 +153,7 @@
     App.rosterEntries().filter(r => r && r.role !== 'dm' && (App.rosterIsActive(r) || !(state.pcs||[]).some(pc=>pc.fromRosterId===r.id))).forEach(r => add('player', r, String(r.character || '').trim() || r.name, `Played by ${r.name}`, '', [r.name, ...(r.aliases || [])]));
     Utils._codexOverviewCache = rows;
     Utils._codexOverviewCacheKey = accessKey;
+    if (drawing) drawn = { key: accessKey, rows: rows.slice() };
     return rows;
   };
 
@@ -218,9 +228,9 @@
   stampMutation('deleteMapPin', find('maps'));
 
   const sourceText = row => CodexEntries.text(row.type,row.record);
-  const hasWholeMention = (text, mention) => {
-    const hay = Utils.codexMentionKey(text);
-    const needle = Utils.codexMentionKey(mention);
+  // Both already through Utils.codexMentionKey: a note is looked through for every name in the
+  // Codex, and folding the two afresh each time was most of the wait to open a sheet (v49.6).
+  const hasWholeMention = (hay, needle) => {
     if (!hay || !needle) return false;
     const isWord = ch => !!ch && /[\p{L}\p{N}]/u.test(ch);
     let at = hay.indexOf(needle);
@@ -238,13 +248,12 @@
     const index = new Map();
     const records = Utils.codexOverviewRecords();
     const sources = records.filter(row => sourceText(row));
-    const targets = Utils.codexReferenceTargets();
+    const targets = Utils.codexReferenceTargets().map(target => ({ key:`${target.type}:${target.id}`, needles:target.mentions.map(Utils.codexMentionKey) }));
     sources.forEach(source => {
-      const text = sourceText(source);
-      targets.forEach(target => {
-        if (`${source.type}:${source.id}` === `${target.type}:${target.id}`) return;
-        if (!target.mentions.some(mention => hasWholeMention(text, mention))) return;
-        const key = `${target.type}:${target.id}`;
+      const text = Utils.codexMentionKey(sourceText(source)), own = `${source.type}:${source.id}`;
+      targets.forEach(({ key, needles }) => {
+        if (own === key) return;
+        if (!needles.some(needle => hasWholeMention(text, needle))) return;
         if (!index.has(key)) index.set(key, []);
         const bucket = index.get(key);
         if (!bucket.some(row => row.type === source.type && row.id === source.id)) bucket.push(source);
@@ -497,7 +506,7 @@
     if (!body) return Render.codex();
     const scrollTop = window.scrollY;
     captureCodexTypeRail();
-    body.innerHTML = Components.codexOverviewBody();
+    body.innerHTML = whileDrawing(() => Components.codexOverviewBody());
     mountCodexTypeRail();
     Board.bind();
     CodexFacets.syncButton();
@@ -657,7 +666,7 @@
   const faces = (people, max = 5) => {
     const shown = people.slice(0, max), rest = people.length - shown.length;
     return shown.map(r => {
-      const src = ImageCache.resolve('npcs', r) || (r.role ? (App.rosterPrimarySrc?.(r) || '') : '');
+      const src = ImageCache.small('npcs', r) || (r.role ? (App.rosterPrimarySrc?.(r) || '') : '');
       return `<span class="ctc-face">${src ? `<img src="${Utils.esc(Utils.safeImageUrl(src))}" alt="" loading="lazy" decoding="async">` : `<span aria-hidden="true">${Utils.esc(personName(r).trim().charAt(0))}</span>`}</span>`;
     }).join('') + (rest > 0 ? `<span class="ctc-face ctc-face-more">+${rest}</span>` : '');
   };
@@ -754,7 +763,8 @@
     return codexOverviewGo(screen, opts);
   };
 
-  Render.codex = function() {
+  Render.codex = () => whileDrawing(drawCodex);
+  function drawCodex() {
     const screen = document.getElementById('screen-codex');
     if (!screen) return;
     const records = Utils.codexOverviewRecords();
@@ -782,7 +792,7 @@
     Board.bind();
     restoreCodexTypeRail();
     saveUi();
-  };
+  }
 
   App.openMyPrivateThreads = function() {
     const current = App.currentRosterEntry();

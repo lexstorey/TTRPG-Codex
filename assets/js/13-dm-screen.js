@@ -632,21 +632,19 @@
 
   // Visibility-aware relationship/reference helpers prevent hidden records from
   // leaking through blue note links, family lists, romance cards, or Place sheets.
+  // v49.6: what this person can't see is listed once, then each name is checked against it.
+  // It used to search every list for every name, every time a link was drawn.
+  const withoutHidden = targets => {
+    const hidden = new Set();
+    Object.keys(CodexEntries.types).forEach(type => CodexEntries.records(type).forEach(r => { if (!Utils.canViewSecret(r)) hidden.add(`${type}:${r.id}`); }));
+    return targets.filter(target => !hidden.has(`${target.type}:${target.id}`));
+  };
   const originalCodexTargets = Utils.codexReferenceTargets.bind(Utils);
-  Utils.codexReferenceTargets = () => originalCodexTargets().filter(target => {
-    const record = Utils.secretRecordFor(target.type, target.id);
-    return !record || Utils.canViewSecret(record);
-  });
+  Utils.codexReferenceTargets = () => withoutHidden(originalCodexTargets());
   const originalFamilyTargets = Utils.familyTargets.bind(Utils);
-  Utils.familyTargets = () => originalFamilyTargets().filter(target => {
-    const record = Utils.secretRecordFor(target.type, target.id);
-    return !record || Utils.canViewSecret(record);
-  });
+  Utils.familyTargets = () => withoutHidden(originalFamilyTargets());
   const originalRomanceTargets = Utils.romanceTargets.bind(Utils);
-  Utils.romanceTargets = () => originalRomanceTargets().filter(target => {
-    const record = Utils.secretRecordFor(target.type, target.id);
-    return !record || Utils.canViewSecret(record);
-  });
+  Utils.romanceTargets = () => withoutHidden(originalRomanceTargets());
   const originalRomances = Utils.romanticNpcsForRoster.bind(Utils);
   Utils.romanticNpcsForRoster = r => originalRomances(r).filter(Utils.canViewSecret);
   const originalLocationLinks = Utils.locationLinks.bind(Utils);

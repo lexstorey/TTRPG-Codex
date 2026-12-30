@@ -168,7 +168,7 @@
   const facePile = (people, max = 3) => {
     const shown = people.slice(0, max), rest = people.length - shown.length;
     return shown.map(r => {
-      const src = ImageCache.resolve('npcs', r) || (r.role ? (App.rosterPrimarySrc?.(r) || '') : '');
+      const src = ImageCache.small('npcs', r) || (r.role ? (App.rosterPrimarySrc?.(r) || '') : '');
       return `<span class="ctc-face">${src ? `<img src="${esc(Utils.safeImageUrl(src))}" alt="" loading="lazy" decoding="async">` : `<span aria-hidden="true">${esc(personName(r).trim().charAt(0))}</span>`}</span>`;
     }).join('') + (rest > 0 ? `<span class="ctc-face ctc-face-more">+${rest}</span>` : '');
   };

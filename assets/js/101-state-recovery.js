@@ -153,6 +153,9 @@
   offerOnce();
   return applied;
  };
+ // v49.6: the visit opened on the cloud's own copy. Nothing to compare, but what was kept for later is still offered.
+ const oldSettle=Store.settleUpToDate;
+ Store.settleUpToDate=function(){const out=oldSettle.call(this);offerOnce();return out;};
  const offerOnce=()=>{
   // Once a visit; "Not now" keeps them for the next one.
   // Another dialog open (a profile prompt, an editor): wait for it to close.

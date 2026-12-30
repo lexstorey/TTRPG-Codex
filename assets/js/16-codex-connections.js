@@ -421,14 +421,14 @@
     const record = item?.record;
     if (!record) return '';
     if(CodexEntries.types[item.type])return CodexEntries.image(item.type,record,'connection');
-    if (item.type === 'placeName') return Components.locationImageSrc?.(record) || '';
+    if (item.type === 'placeName') return Components.locationImageSrc?.(record, true) || '';
     if (item.type === 'locationView') return ImageCache.resolve('placeGallery', record) || '';
     if (item.type === 'holding') {
       const linked = Components.holdingReference?.(record)?.record;
       if (!linked) return '';
       return String(record.kind || '').toLowerCase() === 'ship'
         ? (ImageCache.resolveAlt('shipFlags', linked, 'flagImageUrl') || ImageCache.resolve('ships', linked) || '')
-        : (Components.locationImageSrc?.(linked) || '');
+        : (Components.locationImageSrc?.(linked, true) || '');
     }
     return '';
   };
