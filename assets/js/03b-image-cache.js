@@ -93,6 +93,8 @@ const ImageCache = {
     this._urls.set(key, URL.createObjectURL(blob));
     this._hashes.set(key, hash);
     this._weigh(key, blob);
+    const copy = this.smallKey(key);   // the old picture's small copy goes with it
+    if (this._urls.has(copy) && (!hash || this._hashes.get(copy) !== hash)) await this.delete(copy);
   },
 
   async getBlob(key) {
