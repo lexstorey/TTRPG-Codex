@@ -19,7 +19,7 @@
   ?v= stamps in index.html. The version bump is what evicts the old cache.
 */
 
-const VERSION = 'web-v49.4';
+const VERSION = 'web-v49.5';
 const SHELL_CACHE = `shackles-shell-${VERSION}`;
 const MEDIA_CACHE = `shackles-media-${VERSION}`;
 
@@ -185,7 +185,6 @@ const SHELL_ASSETS = [
   `assets/css/31-codex-editor.css?v=${VERSION}`,
   `assets/js/52-codex-editor.js?v=${VERSION}`,
   './',
-  'index.html',
   `assets/css/styles.css?v=${VERSION}`,
   `assets/css/00-tokens.css?v=${VERSION}`,
   `assets/css/02-shell.css?v=${VERSION}`,
@@ -314,15 +313,22 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return; // Supabase/CDN: hands off
 
   // Navigations: try the network (fresh deploys win), fall back to cache.
+  // v49.5: the copy is kept under './'. Pages answers /index.html by sending the browser on to /,
+  // and a browser refuses a kept answer that was sent on, so an update left nothing to open with
+  // no signal until the next visit. And only the app's own page, come back whole, is kept: a login
+  // page in front of the site (Cloudflare Access) answers with a redirect once a sign-in runs out.
   if (req.mode === 'navigate') {
+    const page = url.pathname === '/' || url.pathname === '/index.html';
     event.respondWith(
       fetch(req)
         .then(res => {
-          const copy = res.clone();
-          caches.open(SHELL_CACHE).then(c => c.put('index.html', copy));
+          if (page && res.ok && !res.redirected) {
+            const copy = res.clone();
+            caches.open(SHELL_CACHE).then(c => c.put('./', copy));
+          }
           return res;
         })
-        .catch(() => caches.match('index.html'))
+        .catch(() => caches.match('./'))
     );
     return;
   }

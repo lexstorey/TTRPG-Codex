@@ -6,7 +6,7 @@ play. Nobody else is at the table; older boards in `design/` show a player who
 left, so take names from here. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v49.4**.
+Current version: **web-v49.5**.
 
 > **The live site is https://codex-plus.pages.dev** (Cloudflare Pages, deployed from
 > `main`). The old `the-shackles-campaign.pages.dev` no longer exists; nothing should
@@ -2191,6 +2191,12 @@ end says nobody else is coming. `#campaignGate` is the shelf (`BookLogin.cover`;
 (`CodexSplash.aside()`): a check of the opening needs a device that is in, `tools/signed_in.py`. **Traps:** the app draws itself while the book opens, so only `transform` and `opacity` may move, in few pieces (18; Alex: "fewer things to move is
 better for laggy phones"). A turning page's paper is a box inside each strip (`.bk-sheet`): painted on the strip itself, a sharp screen draws only the first 512px of it, which a picture at one pixel density hides. Removing a class that isn't there wakes the observer for
 ever (`off`). 42's `!important` heights reach the gates' buttons. The leather's grain is a tile made once from the drawing's own noise. `tools/v4940-check.py [words|ways|shelf|look|smooth]`; `v4600`, `v4624`–`v4629` and `v4900` retargeted.
+**v49.5 — ready for Cloudflare Access** (sw.js, index.html). Access puts its own login page in front of the site: with no sign-in every request is a redirect to
+`<team>.cloudflareaccess.com`. The service worker kept whatever a page visit returned as the offline copy, that redirect included, so with no signal the login page was all there was. Now only `/`, whole and not
+sent on, is kept, **under `'./'`**: Pages answers `/index.html` with a redirect to `/`, a kept answer that was redirected can't be used for a page, and so an update left nothing to open offline until the next visit
+(there before Access, too). `'index.html'` is out of `SHELL_ASSETS`; don't put it back. The manifest's link is `crossorigin="use-credentials"`, or it is asked for without the sign-in. The steps for the dashboard are in SETUP.md v49.5.
+**Once Access is on,** `curl` of the live site gets the login page: tell whether a release is live by the commit's "Cloudflare Pages" check. A shared link's `#…` is lost if that person has to sign in first; the link works on the second tap.
+Nothing else asks the site for anything: the bridge talks to Supabase. `tools/v4950-check.py` stands up a login wall here (`SITE=<folder>` runs it on another copy).
 **Bridge 2.8.4:** an update starts the new copy by itself. A PyInstaller one-file exe leaves its unpacked folder in the environment
 (`_PYI_*`), and another copy of the same exe that inherits it uses that folder, which was deleted by then: "Failed to load Python
 DLL" after every update. `installer_env()` (`bridge_update.py`) and the installer's `InitializeSetup` both set

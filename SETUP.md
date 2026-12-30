@@ -1,3 +1,41 @@
+# v49.5 — ready for Cloudflare's login
+
+- **Codex+ can sit behind Cloudflare Access,** Cloudflare's own login page in front of the site. Its page is never mistaken for the app, so Codex+ still opens with no signal.
+- **Codex+ opens with no signal straight after an update.** Until now it needed one more visit online first.
+
+**To do:** refresh Codex+ on every device. The bridge is unchanged (3.1.0). To turn Cloudflare's login on, follow the steps below, once v49.5 is live.
+
+**Gate:** `tools/v4950-check.py`.
+
+## Turning on Cloudflare's login
+
+Everyone types their email once, gets a six-figure code, and is remembered for a month on that device. The party password still comes after it.
+All of it is at https://dash.cloudflare.com. Nothing changes for anybody until step 6.
+
+1. **Zero Trust** in the side menu. Pick a team name (it shows in the login page's address) and the **Free** plan. It asks for a card and charges nothing.
+2. **Zero Trust › Integrations › Identity providers › Add new identity provider › One-time PIN.** A new team starts with Cloudflare accounts only, so this one has to be added.
+3. **Zero Trust › Access controls › Access settings.** Set the global session duration to **1 month**.
+4. **Zero Trust › Reusable components › Custom pages › Access login page › Manage.** Save these:
+   - Name: `Codex+`
+   - Logo: `https://raw.githubusercontent.com/lexstorey/TTRPG-Codex/main/android-chrome-512x512.png`
+   - Header: `Codex+`
+   - Footer: `Use the email you gave the table. The code lasts ten minutes.`
+   - Background colour: `#1f1712`
+5. **Zero Trust › Access controls › Policies › Add a policy.** Name `The table`, action **Allow**, session duration **1 month**, and one rule: Include › **Emails** › everybody's.
+6. **Workers & Pages › the Codex+ project › Settings › Enable access policy,** then **Manage** beside it. That opens the login Cloudflare made for the preview addresses. Select **Configure** and:
+   - call it `Codex+`;
+   - delete the `*` from **Subdomain**, so that it covers the real address;
+   - under policies, add `The table` and take out the one that was there;
+   - under login methods, leave only **One-time PIN**;
+   - set the session duration to **1 month**, and save.
+7. Back to the project's **Settings** and **Enable access policy** again: that is the preview addresses. Give it `The table` and One-time PIN as well.
+8. Open the site in a private window. It should ask for an email.
+
+**To turn it off:** Zero Trust › Access controls › Applications, and delete the two. The site opens as before.
+
+**Good to know:** the code comes from `noreply@notify.cloudflare.com`, and may land in junk. The page says a code was sent whether or not the email is on the list.
+On an iPhone, the home-screen app and Safari are asked separately.
+
 # v49.4 — the login is a book
 
 - **The campaign is a book with a clasp.** Type the party password under it and it opens: two pages turn, and the names are on the page. Tap yours. The DM's row turns one more
