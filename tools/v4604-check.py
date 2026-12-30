@@ -3,8 +3,8 @@
 tools/v4604-check.py — v46.4 Table and the DM Screen (design/table Main,
 NextGame, Dice, Person, Coins, DM, Dossier, Desktop; IMPLEMENTATION step 15).
 
-  1  Table has five channels in its strip (Party · Next game · Dice ·
-     Coins · Documents) and the strip follows the one that is open
+  1  Table has six channels in its strip (Party · Next game · Logs (v49.7) ·
+     Dice · Coins · Docs) and the strip follows the one that is open
   2  Party: a card per player and the DM's row, each opening the profile
   3  Next game: the countdown card ticking, the dates after it, Set the dates
   4  Dice ledger: the totals, the last 8 sessions as bars, Who · 20s · 1s
@@ -74,7 +74,7 @@ def main():
         # 1
         pg.evaluate("() => AppNav.openChannel('table', 'party')"); pg.wait_for_timeout(500)
         tabs = pg.evaluate("() => [...document.querySelectorAll('#groupStrip .gs-tab')].map(t => t.textContent)")
-        check("1 five channels in the strip", tabs == ["Party", "Next game", "Dice", "Coins", "Documents"], json.dumps(tabs))
+        check("1 six channels in the strip", tabs == ["Party", "Next game", "Logs", "Dice", "Coins", "Docs"], json.dumps(tabs))
         pg.click("#groupStrip .gs-tab:has-text('Coins')"); pg.wait_for_timeout(500)
         lit = pg.evaluate("() => [document.querySelector('#groupStrip .gs-tab.is-on')?.textContent, TableScreens.view(), AppNav.here().channel]")
         check("1 tapping a tab opens it and lights it", lit == ["Coins", "coins", "coins"], json.dumps(lit))

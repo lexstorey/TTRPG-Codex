@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Roll-off</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #f4ead4; color: #231a10; font-family: Inter, system-ui, sans-serif; overflow: hidden">
+  <header style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 60px; padding: 0 16px; box-sizing: border-box; border-bottom: 1px solid #ddd0ab; flex-shrink: 0">
+    <a href="Main.dc.html" style="display: flex; align-items: center; min-height: 44px; color: #845c0f; font-size: 15px; font-weight: 600; text-decoration: none">‹ Logs</a><h1 style="margin: 0; font-size: 18px; font-weight: 700">Roll-off</h1><span></span>
+  </header>
+  <p style="margin: 0; padding: 16px 16px 12px; font-size: 15px; line-height: 1.45; color: #5c4a30">Roll a d20 each and type what you got. Highest writes first.</p>
+  <div style="flex: 1 1 auto; padding: 0 16px">
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
+      <div style="display: flex; align-items: center; gap: 12px; height: 82px; border-top: 1px solid #ddd0ab">
+        <span aria-hidden="true" style="{{r.face}}">{{r.initial}}</span>
+        <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 600">{{r.name}}</span><span style="{{r.lineStyle}}">{{r.line}}</span></span>
+        <span style="position: relative; display: block; width: 56px; height: 62px; flex-shrink: 0"><svg width="56" height="62" viewBox="0 0 56 62" aria-hidden="true" style="position: absolute; inset: 0"><path d="M28 2 53 16v30L28 60 3 46V16z" style="{{r.hexA}}"></path></svg><input aria-label="{{r.labelA}}" inputmode="numeric" maxlength="2" value="{{r.a}}" onChange="{{r.typeA}}" style="position: absolute; inset: 0; box-sizing: border-box; width: 56px; height: 62px; padding: 0; border: 0; background: none; color: #231a10; font-family: inherit; font-size: 22px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums"></span>
+        <sc-if value="{{r.tied}}" hint-placeholder-val="{{ false }}"><span style="position: relative; display: block; width: 56px; height: 62px; flex-shrink: 0"><svg width="56" height="62" viewBox="0 0 56 62" aria-hidden="true" style="position: absolute; inset: 0"><path d="M28 2 53 16v30L28 60 3 46V16z" style="{{r.hexB}}"></path></svg><input aria-label="{{r.labelB}}" inputmode="numeric" maxlength="2" value="{{r.b}}" onChange="{{r.typeB}}" style="position: absolute; inset: 0; box-sizing: border-box; width: 56px; height: 62px; padding: 0; border: 0; background: none; color: #231a10; font-family: inherit; font-size: 22px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums"></span></sc-if>
+      </div>
+    </sc-for>
+  </div>
+  <div style="padding: 12px 16px 20px; flex-shrink: 0"><button type="button" onClick="{{set}}" disabled="{{notReady}}" style="{{setStyle}}">{{setLabel}}</button></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { set: false, list: [{ id: 'alana', name: 'Alana', c: '#8fb0a0', a: '17', b: '' }, { id: 'alex', name: 'Alex', c: '#c9a77a', a: '9', b: '' }, { id: 'charles', name: 'Charles', c: '#a9b48a', a: '14', b: '' }, { id: 'guy', name: 'Guy', c: '#c79a8a', a: '3', b: '' }, { id: 'nick', name: 'Nick', c: '#bfa3b8', a: '14', b: '' }] };
+  type(id, k, v) { const n = parseInt(String(v).replace(/\D/g, ''), 10); const t = n > 0 ? String(Math.min(20, n)) : ''; this.setState(s => ({ set: false, list: s.list.map(p => p.id === id ? { ...p, [k]: t, ...(k === 'a' ? { b: '' } : {}) } : p) })); }
+  renderVals() {
+    const l = this.state.list, num = v => parseInt(v, 10) || 0, nth = i => ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'][i - 1];
+    const ahead = p => l.filter(q => num(q.a) > num(p.a) || (q.a === p.a && num(q.b) > num(p.b))).length;
+    const info = l.map(p => { const same = l.filter(q => q !== p && p.a && q.a === p.a), still = same.filter(q => !p.b || q.b === p.b); return { p, same, still }; });
+    const ready = info.filter(x => x.p.a).length > 1 && info.every(x => !x.still.length), first = info.slice().sort((x, y) => ahead(x.p) - ahead(y.p))[0].p;
+    const hex = (v, bad) => 'fill: ' + (bad ? '#f6ddd0' : v ? '#fbf5e6' : '#efe3c4') + '; stroke: ' + (bad ? '#a8392b' : v ? '#c18a2a' : '#b9a77f') + '; stroke-width: 2; stroke-linejoin: round';
+    return { ready, notReady: !ready, setLabel: this.state.set ? first.name + ' writes next' : 'Set the order', set: () => this.setState({ set: true }),
+      setStyle: 'width: 100%; min-height: 54px; border: 0; border-radius: 16px; font-family: inherit; font-size: 17px; font-weight: 700; ' + (ready ? 'background: #c18a2a; color: #1f1712; cursor: pointer' : 'background: #e0d2ac; color: #6a5636'),
+      rows: info.map(({ p, same, still }) => ({ ...p, initial: p.name[0], tied: same.length > 0, labelA: p.name + '’s roll', labelB: p.name + '’s second roll',
+        face: 'display: grid; place-items: center; flex-shrink: 0; width: 42px; height: 42px; border-radius: 999px; background: ' + p.c + '; font-size: 18px; font-weight: 700',
+        line: still.length ? 'Tied, roll again' : p.a && l.every(q => q.a) ? nth(ahead(p) + 1) : p.a ? '' : ready ? 'Not rolled, keeps their place' : 'Not rolled yet', lineStyle: 'font-size: 14px; line-height: 1.3; ' + (still.length ? 'font-weight: 600; color: #a8392b' : 'color: #5c4a30'),
+        hexA: hex(p.a, still.length && !same.length), hexB: hex(p.b, still.length > 0), typeA: e => this.type(p.id, 'a', e.target.value), typeB: e => this.type(p.id, 'b', e.target.value) })) };
+  }
+}
+</script>
+</body>
+</html>

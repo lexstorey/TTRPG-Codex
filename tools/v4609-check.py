@@ -65,7 +65,7 @@ def main():
 
         run("ship", ["Loadout", "Battle", "Stores", "Helm", "Loadout", "Fleet", "Favour", "Battle"], "1 Ship: the lit tab is the page showing")
         run("calendar", ["Events", "Calendar", "Crafting", "Events", "Calendar"], "2 Calendar: the lit tab is the page showing")
-        run("table", ["Next game", "Dice", "Coins", "Documents", "Party"], "3 Table: the lit tab is the page showing")
+        run("table", ["Next game", "Logs", "Dice", "Coins", "Docs", "Party"], "3 Table: the lit tab is the page showing")
 
         check("4 no JS errors", not errors, "; ".join(errors[:3]))
         b.close()

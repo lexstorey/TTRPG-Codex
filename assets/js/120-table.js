@@ -1,8 +1,8 @@
 /* v46.4 — Table and the DM Screen from the boards (design/table: Main,
    NextGame, Dice, Person, Coins, DM, Dossier, Desktop; IMPLEMENTATION step 15).
 
-   Table is five channels on the one admin screen (104): Party, Next game, Dice
-   ledger, Coins, Documents. `view` says which is drawn (`App.tableView` /
+   Table is six channels on the one admin screen (104): Party, Next game, Logs
+   (v49.7), Dice ledger, Coins, Documents. `view` says which is drawn (`App.tableView` /
    `App.setTableView`); 111's here() reads it and openChannel sets it, as 118
    does for Calendar and Events.
 
@@ -10,6 +10,7 @@
      row; each opens Forms.rosterMember.
    - Next game: the countdown card (07's cd ids, so App.startAdminCountdown
      still ticks it), the dates after it, Set the dates (DM).
+   - Logs: 146's (LogTurns.html).
    - Dice ledger: 144's (DiceCount.ledger), redrawn in v49.1.
    - Coins: each person's count and which game it was last updated after;
      red when an older game than the latest.
@@ -25,7 +26,7 @@ const TableScreens = (() => {
   const n = v => Math.max(0, Utils.int(v) || 0);
   const icon = (name, size = 18) => Components.icon(name, { size });
   const plural = (k, word) => `${k} ${word}${k === 1 ? '' : 's'}`;
-  const VIEWS = ['party', 'nextgame', 'dice', 'coins', 'documents'];
+  const VIEWS = ['party', 'nextgame', 'logs', 'dice', 'coins', 'documents'];
   let view = 'party';
   const wide = () => !!(typeof DesktopShell !== 'undefined' && DesktopShell.wide && DesktopShell.wide());
 
@@ -138,7 +139,7 @@ const TableScreens = (() => {
       // Kept where it is: its numbers change under the finger that taps them.
       if (!el.querySelector('.tb-screen[data-view="dice"]')) el.innerHTML = '<div class="tb-screen" data-view="dice"></div>';
       DiceCount.ledger(el.firstElementChild);
-    } else el.innerHTML = `<div class="tb-screen" data-view="${view}">${{ party, nextgame: nextGame, coins, documents }[view]()}</div>`;
+    } else el.innerHTML = `<div class="tb-screen" data-view="${view}">${{ party, nextgame: nextGame, logs: () => LogTurns.html(), coins, documents }[view]()}</div>`;
     App.startAdminCountdown(view === 'nextgame' && upcoming()[0] ? upcoming()[0].iso : '');
     // A channel switch redraws only this screen; the strip's tabs and the
     // desktop header and sidebar follow it.
@@ -218,6 +219,7 @@ const TableScreens = (() => {
       }
       if (view === 'nextgame') { const nx = upcoming()[0]; return { title: 'Next game', sub: esc(nx ? `${longDate(nx.iso)} · ${time(nx.iso)}` : 'Not set yet'), aside: App.isDM() ? '<button type="button" class="tb-head-btn" onclick="Forms.gameDates()">Set the dates</button>' : '' }; }
       if (view === 'documents') return { title: 'Documents', sub: '', aside: '<button type="button" class="tb-head-btn" onclick="Forms.document()">Add a link</button>' };
+      if (view === 'logs') return { title: 'Logs', sub: esc(LogTurns.headline()), aside: '' };
       if (view === 'coins') return { title: 'Coins', sub: 'gold · silver · inspiration', aside: '' };
       return { title: 'Party', sub: esc(plural(App.activeRoster().filter(r => r.role !== 'dm').length, 'player')), aside: '' };
     });

@@ -1,0 +1,49 @@
+/* 82-log-turns.css — v49.7 Table › Logs (146; design/logs, board C): planks on two ropes, with the logs
+   written chalked up on each. A row holds its plank and the rope above it, all one height, because 44's
+   Reorder slides the others by the height of the one held. Only transform moves. */
+.lt-hang { position: relative; margin: -4px 0 4px; }
+.lt-list { margin: 0; padding: 0; list-style: none; }
+.lt-hang::before, .lt-hang::after { content: ""; position: absolute; top: 0; bottom: -9px; width: 10px; border-radius: 4px; background: repeating-linear-gradient(145deg, #a98a55 0 5px, #6f5530 5px 7px); }
+.lt-hang::before { left: 46px; }
+.lt-hang::after { right: 46px; }
+.lt-row { position: relative; z-index: 1; box-sizing: border-box; height: 76px; padding-top: 12px; }
+.lt-plank { display: flex; align-items: center; gap: 12px; box-sizing: border-box; height: 64px; padding: 0 6px 0 12px; border-radius: 7px; color: #fbf1d8;
+  background: repeating-linear-gradient(178deg, rgba(20, 11, 4, .16) 0 1px, transparent 1px 7px, rgba(20, 11, 4, .1) 7px 8px, transparent 8px 17px), #644527;
+  box-shadow: inset 0 1.5px 0 rgba(255, 232, 190, .28), inset 0 -2px 0 rgba(20, 11, 4, .45), 0 4px 8px rgba(10, 5, 1, .4); }
+.lt-plank.is-next { background-color: #7a5330; box-shadow: inset 0 1.5px 0 rgba(255, 232, 190, .28), inset 0 -2px 0 rgba(20, 11, 4, .45), 0 0 0 2px #c18a2a, 0 4px 8px rgba(10, 5, 1, .4); }
+.lt-plank.is-done { background-color: #4f3721; }
+.lt-row.is-dragging { z-index: 3; transition: none; }
+.lt-row.is-dragging .lt-plank { box-shadow: inset 0 1.5px 0 rgba(255, 232, 190, .28), 0 0 0 2px #e8c069, 0 12px 24px rgba(10, 5, 1, .55); }
+#screen-admin.is-reordering .lt-list, #screen-admin.is-reordering .lt-list * { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+.lt-sign { position: relative; z-index: 1; display: flex; align-items: center; gap: 14px; box-sizing: border-box; height: 64px; margin-top: 12px; padding: 0 16px; border: 2px solid #c18a2a; border-radius: 7px; background: #f4ead4; color: #231a10; box-shadow: 0 4px 8px rgba(10, 5, 1, .4); }
+.lt-sign .cx-icon { flex-shrink: 0; color: #845c0f; }
+.lt-sign > span { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.lt-sign b { font-size: 18px; font-weight: 700; line-height: 1.25; }
+.lt-sign small { font-size: 13px; line-height: 1.35; color: #5c4a30; }
+.tb-screen button.lt-pick { position: relative; flex-shrink: 0; min-height: 36px !important; padding: 0 12px; border: 1.5px solid #e8c069; border-radius: 999px; background: rgba(20, 11, 4, .35); box-shadow: none; color: #f3d48a; font-size: 13px; font-weight: 600; cursor: pointer; }
+.tb-screen button.lt-pick::after { content: ""; position: absolute; inset: -6px -5px; }   /* a finger */
+.lt-pick + .reorder-grip { margin-left: -6px; }
+.lt-plank .tb-face { font-weight: 700; box-shadow: 0 0 0 2px rgba(20, 11, 4, .4); }
+.lt-who { flex: 1 1 auto; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; min-width: 0; color: inherit; }
+.tb-screen button.lt-who { align-self: stretch; padding: 0; border: 0; background: none; box-shadow: none; color: inherit; text-align: left; cursor: pointer; }
+.lt-who svg { max-width: 100%; fill: none; stroke: #efe4c3; stroke-width: 2.2; stroke-linecap: round; }
+.lt-name { display: flex; align-items: center; gap: 8px; max-width: 100%; min-width: 0; }
+.lt-name b { overflow: hidden; font-size: 17px; font-weight: 600; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+.lt-tag { flex-shrink: 0; padding: 1px 9px; border-radius: 6px; background: rgba(20, 11, 4, .4); color: #f1e4c4; font-size: 13px; font-weight: 600; line-height: 1.4; }
+.lt-plank.is-next .lt-tag { background: #e8c069; color: #231a10; }
+.lt-count { flex-shrink: 0; margin-left: -2px; color: #f1e4c4; font-size: 17px; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.tb-screen button.lt-who:focus-visible, .tb-screen button.lt-pick:focus-visible, .lt-row .reorder-grip:focus-visible { outline: 2px solid #e8c069; outline-offset: 2px; }
+.lt-row .reorder-grip { flex-shrink: 0; width: 40px; min-width: 40px; height: 44px; margin: 0; border: 0; background: none; color: #e9d5a8; font-size: 20px; }
+.lt-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.lt-acts .tb-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: 1 1 auto; min-height: 48px !important; }
+
+/* A count set by hand */
+.lt-step { display: grid; grid-template-columns: 56px minmax(0, 1fr) 56px; gap: 10px; }
+#modal .lt-step button { min-height: 56px; padding: 0; border: 1px solid #b9a77f; border-radius: 14px; background: #fbf7ec; box-shadow: none; color: #231a10; font: inherit; font-size: 24px; font-weight: 600; cursor: pointer; }
+#modal .lt-step input { width: 100%; min-height: 56px; padding: 0; border: 1px solid #b9a77f; border-radius: 14px; background: #fbf7ec; color: #231a10; font: inherit; font-size: 24px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
+
+@media (min-width: 900px) {
+  .tb-screen[data-view="logs"] { max-width: 720px; }
+  .tb-screen[data-view="logs"] .tb-sec { display: none; }   /* the page header says it */
+  .lt-acts .tb-btn { flex: 0 0 auto; }
+}

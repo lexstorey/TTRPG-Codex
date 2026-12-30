@@ -24,6 +24,8 @@
           mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
 }
 .gs-tabs::-webkit-scrollbar { display: none; }
+/* Table's six (v49.7) all fit from 360px, so the fade only hid the last one. */
+body[data-strip="table"] .gs-tabs { -webkit-mask-image: none; mask-image: none; }
 .gs-tab {
   flex: 0 0 auto; min-height: 40px; padding: 0 0 9px; border: 0; border-bottom: 3px solid transparent; background: none;
   color: #bfae8c; font: inherit; font-size: 15px; font-weight: 500; cursor: pointer;

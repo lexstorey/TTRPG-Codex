@@ -6,7 +6,7 @@ play. Nobody else is at the table; older boards in `design/` show a player who
 left, so take names from here. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v49.6**.
+Current version: **web-v49.7**.
 
 > **The live site is https://codex-plus.pages.dev** (Cloudflare Pages, deployed from
 > `main`). The old `the-shackles-campaign.pages.dev` no longer exists; nothing should
@@ -2209,6 +2209,13 @@ opening 2.4–3.8 s → 0.7–1.4 s, a save 2.7–4.3 s → about 0.2 s, a Codex
 - **sw.js** gives the network 1.5 s for the page (`PAGE_WAIT`), then opens the copy on the device; a late answer isn't kept, as its files may not be there. A phone doesn't build the sidebar (113).
 - `tools/v4960-check.py [open|page|pics|undo|work]` counts work, not time, so a busy machine can't fail it.
 
+**v49.7 — whose turn it is to write the log** (`146-log-turns.js`, `assets/css/82-log-turns.css`, 120, 104, 111–113, 01, 04, 116; boards in `design/logs/`, Alex picked C).
+Table › Logs, to Dave's list: the players in a stack, each with their count after the name; the top one's log marked done (one more, and down to the bottom), anybody dragged (44's `Reorder`, or the arrow keys on a grip), a count set by hand.
+Anybody at the table can do all of it (Alex: "the DM gets lazy sometimes"). `LogTurns`. `state.logTurns` is `{orderIds, doneIds, nextId, counts}`, one small record that never grows; `stack()` is the only reader (somebody new goes to the bottom, somebody who leaves keeps their count).
+**The roll-off is before each log, between whoever is left this round** (`left`). `writer()` is whoever was picked (`nextId`), else the last one left, who has no say in it, else nobody: then the page hangs a sign, "Time for a roll-off", and `pick()` is the tap on who writes, volunteers too.
+**The app never rolls and never asks what anybody rolled** (Alex, twice). A row (`.lt-row`) holds its plank and the rope above it, all one height, because `Reorder` slides the others by the height of the one held.
+Table has six tabs now, so 112 shortens Documents to "Docs". `tools/v4970-check.py [stack|drag|round|people|two|look]`; `v4604`, `v4609` retargeted.
+
 **Bridge 2.8.4:** an update starts the new copy by itself. A PyInstaller one-file exe leaves its unpacked folder in the environment
 (`_PYI_*`), and another copy of the same exe that inherits it uses that folder, which was deleted by then: "Failed to load Python
 DLL" after every update. `installer_env()` (`bridge_update.py`) and the installer's `InitializeSetup` both set
@@ -2240,7 +2247,7 @@ canvas runtime to render). `shell` (pass A: campaign bar, strips, bottom
 bar, Menu, desktop rail, 11), `settings` (B and C: gates, Settings, new
 campaigns, 17), `ship` (D, 9), `calendar` (E, with Crafting, 7), `holdings`
 (F, 6), `table` (G and H, with the DM Screen, 8), `shared` (J, pop-ups, 9)
-and `icons` (I, 7). `council` (v46.6, 6 boards; board 1 chosen) `maps-screen` (the Maps screen redesign, source only), `ties` (v48.0–v48.6, source only; Ask predates direct changes; canvas https://claude.ai/artifact/8DE5TPnCvPzhfwVuLh5ydX) and `ship-battle` (v46.22: the battle stages, Fleet and Loadout, source only; canvas https://claude.ai/artifact/DUZoUyCw6HEy6bF3UnKY1g) `bridge` (Codex Bridge 3.0's window, source only) and `dice` (v49.1, source only; `Main`, `Fix`, `Ledger`, `Person` and `Desktop` are A, the one built; canvas https://claude.ai/artifact/Ex4fbz7bhDSf3XLzyc9ACT) and `login` (v49.4, source only; `B-Book`, `BookWrong`, `B-BookOpen`, `BookDM`, `BookShelf`, `BookDesk`, `BookDeskOpen` and the `Frame-` boards are B, the one built; canvas https://claude.ai/artifact/GweWUaQtj52dNGboumhuRK) came after. The snapshots freeze moving parts (the next-game
+and `icons` (I, 7). `council` (v46.6, 6 boards; board 1 chosen) `maps-screen` (the Maps screen redesign, source only), `ties` (v48.0–v48.6, source only; Ask predates direct changes; canvas https://claude.ai/artifact/8DE5TPnCvPzhfwVuLh5ydX) and `ship-battle` (v46.22: the battle stages, Fleet and Loadout, source only; canvas https://claude.ai/artifact/DUZoUyCw6HEy6bF3UnKY1g) `bridge` (Codex Bridge 3.0's window, source only) and `dice` (v49.1, source only; `Main`, `Fix`, `Ledger`, `Person` and `Desktop` are A, the one built; canvas https://claude.ai/artifact/Ex4fbz7bhDSf3XLzyc9ACT) and `login` (v49.4, source only; `B-Book`, `BookWrong`, `B-BookOpen`, `BookDM`, `BookShelf`, `BookDesk`, `BookDeskOpen` and the `Frame-` boards are B, the one built; canvas https://claude.ai/artifact/GweWUaQtj52dNGboumhuRK) and `logs` (v49.7, source only; `OptionC` is the one built, `RollOff` was dropped; canvas https://claude.ai/artifact/BdPyqTmCr14Gnpo2Xbqb1Z) came after. The snapshots freeze moving parts (the next-game
 countdown). To change a design, change the canvas, then re-render.
 
 **`design/codex-entries/`** — 17 boards. The shared skeleton (`Main`), then one

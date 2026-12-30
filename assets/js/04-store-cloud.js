@@ -91,7 +91,7 @@ const Store = {
     delete merged.territoryEvents;
     // v39: object-shaped keys — keep whatever the save holds, but never let a
     // missing/corrupt value replace the object (cloud sync relies on these).
-    for (const key of ['playerCoins','userPrefs','actionsRef','fleetSheet','factionColours','diceBacklog']) {
+    for (const key of ['playerCoins','userPrefs','actionsRef','fleetSheet','factionColours','diceBacklog','logTurns']) {
       const v = saved?.[key];
       merged[key] = (v && typeof v === 'object' && !Array.isArray(v)) ? v : Utils.clone(DefaultState[key]);
     }

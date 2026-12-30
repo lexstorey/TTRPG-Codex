@@ -24,8 +24,8 @@
 const GroupStrip = (() => {
   const esc = s => Utils.esc(s);
   const ON_AT = 120, OFF_AT = 40;
-  // v46.4: Table's five tabs fit a 360px phone only with "Dice".
-  const SHORT = { favour: 'Favour', dice: 'Dice' };
+  // Table's six tabs (v49.7) fit a phone only with "Dice" and "Docs".
+  const SHORT = { favour: 'Favour', dice: 'Dice', documents: 'Docs' };
   let condensed = false;
 
   function tabs(groupId, current) {
