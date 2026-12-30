@@ -167,7 +167,7 @@ def round_(b):
     check("round: and does", pg.evaluate("now()") == ["p1 p3 p4 p2", "p2", "3 2 1 3"] and not pg.query_selector(".lt-roller"), pg.evaluate("now()"))
     for _ in range(3):
         pg.click("#ltDone")
-    check("round: everybody done, the main button is the roll-off", len(pg.evaluate("now()")[1].split()) == 4 and pg.inner_text("#ltRoll").strip() == "Roll off for the next round" and "is-primary" in pg.get_attribute("#ltRoll", "class") and "is-primary" not in pg.get_attribute("#ltDone", "class") and "Round finished" in pg.inner_text(".tb-sec"), pg.evaluate("seen()"))
+    check("round: everybody done, the main button is the roll-off", len(pg.evaluate("now()")[1].split()) == 4 and pg.inner_text("#ltRoll").strip() == "Roll off for the next round" and "is-primary" in pg.get_attribute("#ltRoll", "class") and "is-primary" not in pg.get_attribute("#ltDone", "class") and "Time to roll off" in pg.inner_text(".tb-sec"), pg.evaluate("seen()"))
     check("round: said once, not on every plank", not any("Done" in r or "Up next" in r for r in pg.evaluate("seen()")) and "time to roll off" in pg.evaluate("told.at(-1)"), pg.evaluate("seen()"))
     logs = pg.evaluate("state.logTurns.counts")
     check("round: one more each", logs == {"p1": 4, "p2": 3, "p3": 3, "p4": 2}, logs)

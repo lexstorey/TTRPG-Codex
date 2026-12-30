@@ -160,7 +160,7 @@ const LogTurns = (() => {
 
   // --- the page ------------------------------------------------------------------
   // Beside the heading on a phone; in the page header on a desktop.
-  const headline = (list = stack()) => !list.length ? '' : isOver(list) ? 'Round finished' : `${list.filter(x => !x.done).length} to go this round`;
+  const headline = (list = stack()) => !list.length ? '' : isOver(list) ? 'Time to roll off' : `${list.filter(x => !x.done).length} to go this round`;
   // Chalk on wood: four strokes and a bar across, a little uneven like a hand's. Past sixty the number says it alone.
   function tally(n) {
     if (!n || n > 60) return '';
