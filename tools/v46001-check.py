@@ -93,14 +93,14 @@ def main():
         # 4
         pg.evaluate("() => Forms.changePartyPassword()"); pg.wait_for_timeout(300)
         check("4 the password sheet", pg.locator("#cbSheet #stPw1").count() == 1 and pg.locator("#cbSheet #stPw2").count() == 1)
-        pg.fill("#stPw1", "kraken1"); pg.fill("#stPw2", "kraken2")
+        pg.fill("#stPw1", "kraken-one"); pg.fill("#stPw2", "kraken-two")
         off = pg.evaluate("() => document.getElementById('stPwSave').disabled")
-        pg.fill("#stPw2", "kraken1")
+        pg.fill("#stPw2", "kraken-one")
         on = pg.evaluate("() => !document.getElementById('stPwSave').disabled")
         check("4 Save only when they match", off and on, f"{off} {on}")
         old = pg.evaluate("() => Campaign.accessHash()")
         pg.click("#stPwSave"); pg.wait_for_timeout(800)
-        reg = pg.evaluate("async () => { const e = Campaign.entry(Campaign.slug) || {}; return { hash: e.accessHash, prev: e.previousAccessHash, want: await App.sha256('kraken1') }; }")
+        reg = pg.evaluate("async () => { const e = Campaign.entry(Campaign.slug) || {}; return { hash: e.accessHash, prev: e.previousAccessHash, want: await App.sha256('kraken-one') }; }")
         check("4 the registry gets the new hash and keeps the old", reg["hash"] == reg["want"] and reg["prev"] == old, json.dumps(reg)[:200])
         let_in = pg.evaluate("async () => { App.setCookie(Campaign.localKey(ACCESS_COOKIE), Campaign.entry(Campaign.slug).previousAccessHash, 1); return await App.checkAccess(); }")
         check("4 a device with the old password is still let in", let_in is True)
@@ -122,10 +122,10 @@ def main():
         check("6 Next waits for a name", pg.evaluate("() => document.getElementById('ncNext').disabled") is True)
         pg.fill("#ncName", "Rise of the Runelords")
         check("6 the preview follows the name", pg.inner_text("#newCampaignFlow .nc-preview .gate-camp-name") == "Rise of the Runelords" and pg.evaluate("() => !document.getElementById('ncNext').disabled"))
-        pg.click("#ncNext"); pg.fill("#ncPw", "abc")
+        pg.click("#ncNext"); pg.fill("#ncPw", "sandpoi")
         short = pg.evaluate("() => document.getElementById('ncNext').disabled")
         pg.fill("#ncPw", "sandpoint")
-        check("6 the password needs 4 characters", short and pg.evaluate("() => !document.getElementById('ncNext').disabled"))
+        check("6 the password needs 8 characters", short and pg.evaluate("() => !document.getElementById('ncNext').disabled"))
         pg.click("#ncNext")
         sw = lambda k: pg.get_attribute(f"#newCampaignFlow .st-switch[aria-label='{k}']", "aria-checked")
         if sw("Ship") == "true": pg.click("#newCampaignFlow .st-switch[aria-label='Ship']")
@@ -167,8 +167,8 @@ def main():
 
         # 9
         pg.evaluate("""() => { devMode = true; const now = Date.now();
-          CampaignVault.listDeleted = async () => [{ slug: 'ptolus', entry: { name: 'Ptolus' }, deletedAt: new Date(now - 2 * 864e5).toISOString(), deletedBy: 'Dave' },
-            { slug: 'test', entry: { name: 'Test campaign' }, deletedAt: new Date(now - 26 * 864e5).toISOString(), deletedBy: 'Alex' }];
+          CampaignVault.listDeleted = async () => [{ slug: 'ptolus', name: 'Ptolus', deletedAt: new Date(now - 2 * 864e5).toISOString(), deletedBy: 'Dave' },
+            { slug: 'test', name: 'Test campaign', deletedAt: new Date(now - 26 * 864e5).toISOString(), deletedBy: 'Alex' }];
           CampaignVault.daysLeft = t => t.slug === 'ptolus' ? 28 : 4; Forms.deletedCampaigns(); }""")
         pg.wait_for_timeout(400)
         cards = pg.evaluate("() => [...document.querySelectorAll('#modal .vault-card')].map(c => ({ name: c.querySelector('.vault-card-name').textContent, sub: c.querySelector('.vault-card-sub').textContent, left: c.querySelector('.vault-left-text').textContent, low: c.classList.contains('is-low'), btn: c.querySelector('button').textContent }))")

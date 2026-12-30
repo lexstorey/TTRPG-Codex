@@ -39,7 +39,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSION = "3.0.0"
+VERSION = "3.1.0"
 
 # The Codex+ site. Always allowed, whatever config.json says. OLD_SITES no longer exist and are
 # dropped from a saved list (2.4.0 allowed only the old address and refused the live site).
@@ -505,6 +505,7 @@ class Bridge:
         self.lock = threading.Lock()
         self.busy = False
         self.bad_auth: list[float] = []
+        self.backups = None  # bridge_backup.Backups, once main() has made it
         self.listeners: list = []  # tray and window callbacks: fn(state)
         self.ollama_state = "off"  # cached by tick(), so the tray never waits on the network
         self.funnel = {"installed": False, "address": "", "on": False, "checked": False}
@@ -601,13 +602,12 @@ class Bridge:
     def authorised(self, header: str | None) -> bool:
         now = time.monotonic()
         self.bad_auth = [t for t in self.bad_auth if now - t < 60]
-        if len(self.bad_auth) >= 20:  # someone is guessing: slow everyone down for a minute
-            time.sleep(1)
-            return False
         token = (header or "")[7:] if (header or "").startswith("Bearer ") else ""
-        ok = hmac.compare_digest(token.encode(), self.cfg["secret"].encode())
+        ok = hmac.compare_digest(token.encode("utf-8", "replace"), self.cfg["secret"].encode())
         if not ok:
             self.bad_auth.append(now)
+            if len(self.bad_auth) > 20:  # someone is guessing: slow them down, and nobody else (3.1.0)
+                time.sleep(1)
         return ok
 
     def ask(self, body: dict, about: dict | None = None) -> dict:
@@ -642,6 +642,7 @@ def make_handler(bridge: Bridge):
     class Handler(BaseHTTPRequestHandler):
         server_version = "CodexBridge/" + VERSION
         sys_version = ""
+        timeout = 30  # seconds a caller may go quiet halfway through a request (3.1.0)
 
         def log_message(self, *args):  # no request lines; bridge_log.py is the only log
             pass
@@ -695,11 +696,12 @@ def make_handler(bridge: Bridge):
             self.send_json(200, {"ok": status == "ready" and not bridge.busy, "model": bridge.cfg["model"],
                                  "busy": bridge.busy, "asking": bridge.asking if bridge.busy else "",
                                  "usual": bridge.stats()["usual"], "ollama": status, "version": VERSION,
-                                 "room": bridge.room(), "log": bridge.log.on()})
+                                 "room": bridge.room(), "log": bridge.log.on(),
+                                 "backup_keys": bridge.backups.has_keys() if bridge.backups else None})
 
         def do_POST(self):
             route = self.path.split("?")[0]
-            if route not in ("/ask", "/note"):
+            if route not in ("/ask", "/note", "/backup-key"):
                 return self.send_json(404, {"error": "not found"})
             if not self.gate():
                 return
@@ -719,6 +721,9 @@ def make_handler(bridge: Bridge):
                 return self.send_json(400, {"error": "the request is not JSON"})
             if route == "/note":
                 return self.send_json(200, {"ok": bridge.log.note(body)})
+            if route == "/backup-key":
+                b = body if isinstance(body, dict) else {}
+                return self.send_json(200, {"ok": bool(bridge.backups and bridge.backups.take_key(b.get("campaign"), b.get("key")))})
             if not bridge.lock.acquire(blocking=False):
                 bridge._roll()["waited"] += 1
                 return self.send_json(409, {"error": "busy", "asking": bridge.asking})
@@ -729,9 +734,10 @@ def make_handler(bridge: Bridge):
             bridge.try_again()
             bridge.busy_since = bridge.last_question = time.monotonic()
             about: dict = {}
-            asked = bridge.log.begin(body)
-            bridge.notify()
+            asked = ""
             try:
+                asked = bridge.log.begin(body)
+                bridge.notify()
                 reply = bridge.ask(body, about)
                 t = bridge._roll()
                 t["questions"] += 1
@@ -762,8 +768,9 @@ def make_handler(bridge: Bridge):
                 self.send_json(code, out)
             finally:   # written down after it goes out, and even when the phone has gone
                 good = code == 200
-                bridge.log.finish(asked, "answered" if good else "failed", took, out if good else None,
-                                  "" if good else str(out.get("error", "")), about)
+                if asked:
+                    bridge.log.finish(asked, "answered" if good else "failed", took, out if good else None,
+                                      "" if good else str(out.get("error", "")), about)
 
     return Handler
 
@@ -771,6 +778,27 @@ def make_handler(bridge: Bridge):
 class _Server(ThreadingHTTPServer):
     # On Windows SO_REUSEADDR lets a second copy bind the same port beside the first.
     allow_reuse_address = sys.platform != "win32"
+    # 3.1.0: a table is seven people; more connections than this at once is somebody holding them open.
+    MOST_AT_ONCE = 40
+
+    def __init__(self, *args, **kw):
+        self._room = threading.BoundedSemaphore(self.MOST_AT_ONCE)
+        super().__init__(*args, **kw)
+
+    def process_request(self, request, client_address):
+        if not self._room.acquire(blocking=False):
+            return self.shutdown_request(request)
+        try:
+            super().process_request(request, client_address)
+        except BaseException:
+            self._room.release()
+            raise
+
+    def process_request_thread(self, request, client_address):
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self._room.release()
 
 
 def serve(bridge: Bridge) -> ThreadingHTTPServer:
@@ -1091,11 +1119,11 @@ def main(argv: list[str] | None = None) -> None:
     if not args.no_tray and not one_copy():
         return  # the copy already running has been asked to show its window
     bridge = Bridge(cfg)
+    import bridge_backup
+    bridge.backups = backups = bridge_backup.Backups(cfg, base_dir)
     serve(bridge)
     bridge.watch(funnel=not args.no_tray)
     keep_awake(bool(cfg.get("keep_awake")))
-    import bridge_backup
-    backups = bridge_backup.Backups(cfg, base_dir)
     backups.run()
     if args.no_tray:
         if sys.stdout:  # a windowed exe has no console

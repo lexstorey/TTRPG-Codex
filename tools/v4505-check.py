@@ -10,14 +10,13 @@ nothing here touches a real project.
   2  three steps: the exact name (Next stays off until it matches, case and
      all), the alphabet, then "Are you sure you want to delete all campaign
      files for [name]?"; Cancel at any step changes nothing
-  3  Delete: the backup row holds the whole campaign; the campaign's row
-     becomes the deleted marker; it leaves the campaign list; this device's
-     own copies of it are removed
-  4  if the backup can't be read back, nothing else happens
+  3  Delete: the cloud is asked for it, by name, once; it leaves the campaign
+     list; this device's own copies of it are removed (what the cloud keeps for
+     30 days is tools/sync/lock.sql's, and v4900 `campaign` drives it whole)
+  4  if the cloud says no, nothing else happens
   5  a device that still has the campaign open sees the marker, says so,
      and never saves again
-  6  dev mode lists the deleted campaign with its days left and restores it
-     exactly; outside dev mode the list and Restore are refused
+  6  dev mode lists the deleted campaign with its days left and restores it; outside dev mode the list and Restore are refused
   7  a backup older than 30 days is removed with its pictures when the list
      is opened
   8  Import as a new campaign: the campaign is registered, the file waits on
@@ -44,18 +43,16 @@ def check(name, ok, detail=""):
         failures.append(name)
 
 
-FAKE = """() => { const rows = new Map(), files = new Map(); let registry = Campaign.registry().concat([{ slug: 'ptolus', name: 'Ptolus', accessHash: '', createdAt: '' }]);
+FAKE = """() => { const files = new Map(), gone = new Map(); let registry = Campaign.registry().concat([{ slug: 'ptolus', name: 'Ptolus', accessHash: '', createdAt: '' }]);
   Campaign.cacheRegistry(registry);
-  const clone = v => JSON.parse(JSON.stringify(v));
-  window.__v = { rows, files, reg: () => registry, deleteAllowed: false, breakTrash: false };
+  window.__v = { files, gone, asked: [], reg: () => Campaign.registry(), refuse: '' };
   CampaignVault.backend = { available: () => true,
-    async getRow(id) { if (__v.breakTrash && id.startsWith('__trash:')) return null; return rows.has(id) ? { id, data: clone(rows.get(id)) } : null; },
-    async putRow(id, data) { rows.set(id, clone(data)); },
-    async listRows(p) { return [...rows].filter(([k]) => k.startsWith(p)).map(([id, data]) => ({ id, data: clone(data) })); },
-    async deleteRow(id) { if (!__v.deleteAllowed) throw new Error('no delete policy'); rows.delete(id); },
-    async removeFolder(f) { let n = 0; for (const k of [...files.keys()]) if (k.startsWith(f + '/')) { files.delete(k); n++; } return n; },
-    async getRegistry() { return clone(registry); }, async saveRegistry(r) { registry = clone(r); Campaign.cacheRegistry(r); } };
-  rows.set('ptolus', { campaign: { name: 'Ptolus' }, npcs: [{ id: 'n1', name: 'Mother Darkness' }], quests: [{ id: 'q1', title: 'Below the city' }] });
+    async remove(slug, by) { __v.asked.push(['remove', slug, by]); if (__v.refuse) throw new Error(__v.refuse); gone.set(slug, { slug, name: registry.find(r => r.slug === slug).name, deletedAt: new Date().toISOString(), deletedBy: by }); registry = registry.filter(r => r.slug !== slug); },
+    async deleted() { return [...gone.values()].map(x => ({ ...x })); },
+    async restore(slug) { const t = gone.get(slug); gone.delete(slug); registry.push({ slug, name: t.name, accessHash: '', createdAt: '' }); return { ok: true, name: t.name }; },
+    async purge(slug) { __v.asked.push(['purge', slug]); if (__v.refuse) throw new Error(__v.refuse); gone.delete(slug); },
+    async refresh() { Campaign.cacheRegistry(registry); },
+    async removeFolder(f) { let n = 0; for (const k of [...files.keys()]) if (k.startsWith(f + '/')) { files.delete(k); n++; __v.asked.push(['picture', k]); } return n; } };
   files.set('ptolus/npcs/n1.webp', 1); files.set('ptolus/maps/m1.webp', 1); files.set('the-eternal/npcs/x.webp', 1);
   Campaign.__forgot = 0; Campaign.forget = () => { Campaign.__forgot++; }; }"""
 
@@ -89,7 +86,7 @@ def main():
         pg.evaluate("() => { App.selectPlayer(App.dmRosterEntry().name); Modal.close(); }")
 
         # 2
-        before_rows = pg.evaluate("() => JSON.stringify([...__v.rows])"); before_reg = pg.evaluate("() => JSON.stringify(__v.reg())")
+        before_reg = pg.evaluate("() => JSON.stringify(__v.reg())")
         pg.evaluate("() => Forms.deleteCampaign()"); pg.wait_for_timeout(200)
         check("2 step 1 asks for the name, Next off", "type the campaign's name" in pg.inner_text("#modal").lower() and nxt(pg) is True)
         pg.fill("#vaultName", "ptolus"); check("2 the wrong case keeps Next off", nxt(pg) is True)
@@ -102,23 +99,22 @@ def main():
         t3 = pg.inner_text("#modal")
         check("2 step 3: are you sure … for Ptolus?", "Are you sure you want to delete all campaign files for Ptolus?" in t3, t3[:200])
         pg.click("#modal button.secondary"); pg.wait_for_timeout(200)
-        check("2 Cancel changes nothing", pg.evaluate("() => JSON.stringify([...__v.rows])") == before_rows and pg.evaluate("() => JSON.stringify(__v.reg())") == before_reg)
+        check("2 Cancel changes nothing", pg.evaluate("() => __v.asked.length") == 0 and pg.evaluate("() => JSON.stringify(__v.reg())") == before_reg)
 
-        # 4 — backup can't be confirmed
-        pg.evaluate("() => { __v.breakTrash = true; }")
+        # 4 — the cloud says no
+        pg.evaluate("() => { __v.refuse = 'Only a device that has typed the DM password can delete it.'; localStorage.setItem('shacklesWebStateV15::ptolus', '{}'); }")
         err = pg.evaluate("async () => { try { await CampaignVault.deleteCampaign('ptolus'); return 'no error'; } catch (e) { return e.message; } }")
-        pg.evaluate("() => { __v.breakTrash = false; __v.rows.delete('__trash:ptolus'); }")
-        check("4 an unconfirmed backup stops the delete", "couldn" in err and pg.evaluate("() => !__v.rows.get('ptolus').__deleted") and pg.evaluate("() => JSON.stringify(__v.reg())") == before_reg, err)
+        check("4 a refusal stops the delete, and says why", "typed the DM password" in err and pg.evaluate("() => JSON.stringify(__v.reg())") == before_reg and pg.evaluate("() => localStorage.getItem('shacklesWebStateV15::ptolus')") == "{}", err)
+        pg.evaluate("() => { __v.refuse = ''; __v.asked.length = 0; }")
 
         # 3 — the real delete through the UI
         pg.evaluate("() => { localStorage.setItem('shacklesWebStateV15::ptolus', '{}'); localStorage.setItem('shacklesSomethingV1::ptolus', '1'); localStorage.setItem('keepMe', '1'); }")
         pg.evaluate("() => Forms.deleteCampaign()"); pg.fill("#vaultName", "Ptolus"); pg.click("#vaultNext"); pg.wait_for_timeout(150)
         pg.fill("#vaultAlphabet", "abcdefghijklmnopqrstuvwxyz"); pg.click("#vaultNext"); pg.wait_for_timeout(150)
         pg.click("#vaultNext"); pg.wait_for_timeout(1600)
-        r = pg.evaluate("""() => ({ trash: __v.rows.get('__trash:ptolus'), live: __v.rows.get('ptolus'), reg: __v.reg().map(x => x.slug),
+        r = pg.evaluate("""() => ({ asked: __v.asked, reg: __v.reg().map(x => x.slug),
           local: [localStorage.getItem('shacklesWebStateV15::ptolus'), localStorage.getItem('shacklesSomethingV1::ptolus'), localStorage.getItem('keepMe')], forgot: Campaign.__forgot })""")
-        check("3 the backup holds the whole campaign", r["trash"]["state"] == {"campaign": {"name": "Ptolus"}, "npcs": [{"id": "n1", "name": "Mother Darkness"}], "quests": [{"id": "q1", "title": "Below the city"}]} and r["trash"]["entry"]["name"] == "Ptolus", json.dumps(r["trash"])[:200])
-        check("3 the campaign row becomes the deleted marker", r["live"].get("__deleted") is True and "npcs" not in r["live"], json.dumps(r["live"]))
+        check("3 the cloud is asked once, for that campaign, with who did it", len(r["asked"]) == 1 and r["asked"][0][:2] == ["remove", "ptolus"] and bool(r["asked"][0][2]), json.dumps(r["asked"]))
         check("3 it leaves the campaign list", "ptolus" not in r["reg"], json.dumps(r["reg"]))
         check("3 this device's copies are removed (and nothing else)", r["local"] == [None, None, "1"], json.dumps(r["local"]))
         check("3 the app goes back to choosing a campaign", r["forgot"] == 1)
@@ -140,22 +136,17 @@ def main():
         lst = pg.inner_text("#modal")
         check("6 the list shows Ptolus with 30 days left", "Ptolus" in lst and "30 days left" in lst, lst[:200])
         pg.click("#modal .vault-row button"); pg.wait_for_timeout(500)
-        r = pg.evaluate("() => ({ live: __v.rows.get('ptolus'), reg: __v.reg().map(x => x.slug), trash: __v.rows.get('__trash:ptolus') })")
-        check("6 restored exactly", r["live"] == {"campaign": {"name": "Ptolus"}, "npcs": [{"id": "n1", "name": "Mother Darkness"}], "quests": [{"id": "q1", "title": "Below the city"}]} and "ptolus" in r["reg"], json.dumps(r)[:200])
-        check("6 the backup is spent (no second copy kept)", r["trash"].get("restored") is True and "state" not in r["trash"])
+        check("6 restored: on the list again, off the deleted one", pg.evaluate("() => __v.reg().some(x => x.slug === 'ptolus') && __v.gone.size === 0"))
 
         # 7 — expiry
-        pg.evaluate("""() => { const old = new Date(Date.now() - 31 * 86400000).toISOString();
-          __v.rows.set('__trash:old-game', { kind: 'trash', slug: 'old-game', entry: { slug: 'old-game', name: 'Old game' }, deletedAt: old, state: { npcs: [] } });
-          __v.files.set('old-game/npcs/a.webp', 1); __v.files.set('old-game/maps/b.webp', 1); }""")
+        pg.evaluate("""() => { __v.asked.length = 0; __v.gone.set('old-game', { slug: 'old-game', name: 'Old game', deletedAt: new Date(Date.now() - 31 * 86400000).toISOString(), deletedBy: 'x' });
+          __v.gone.set('new-game', { slug: 'new-game', name: 'New game', deletedAt: new Date(Date.now() - 29 * 86400000).toISOString(), deletedBy: 'x' });
+          __v.files.set('old-game/npcs/a.webp', 1); __v.files.set('old-game/maps/b.webp', 1); __v.files.set('new-game/npcs/c.webp', 1); }""")
         names = pg.evaluate("async () => (await CampaignVault.listDeleted()).map(t => t.slug)")
-        r = pg.evaluate("() => ({ files: [...__v.files.keys()].filter(k => k.startsWith('old-game/')), row: __v.rows.get('__trash:old-game'), other: __v.files.has('the-eternal/npcs/x.webp') })")
-        check("7 an expired backup isn't listed", "old-game" not in names, json.dumps(names))
-        check("7 its pictures are removed, other campaigns' are not", r["files"] == [] and r["other"] is True, json.dumps(r))
-        check("7 its row is emptied when the table can't delete", r["row"] == {"kind": "trash", "slug": "old-game", "purged": True, "purgedAt": r["row"].get("purgedAt")}, json.dumps(r["row"]))
-        pg.evaluate("() => { __v.deleteAllowed = true; __v.rows.set('__trash:older', { kind: 'trash', slug: 'older', deletedAt: new Date(Date.now() - 40 * 86400000).toISOString(), state: {} }); }")
-        pg.evaluate("async () => CampaignVault.listDeleted()")
-        check("7 and deleted when it can", pg.evaluate("() => !__v.rows.has('__trash:older')"))
+        r = pg.evaluate("() => ({ files: [...__v.files.keys()], asked: __v.asked.map(x => x[0] + ' ' + x[1]) })")
+        check("7 an expired backup isn't listed, one with a day left is", names == ["new-game"], json.dumps(names))
+        check("7 its pictures are removed, other campaigns' are not", not any(f.startswith("old-game/") for f in r["files"]) and "the-eternal/npcs/x.webp" in r["files"] and "new-game/npcs/c.webp" in r["files"], json.dumps(r))
+        check("7 pictures first, then the copy, and only its own", r["asked"][-1] == "purge old-game" and sorted(r["asked"][:-1]) == ["picture old-game/maps/b.webp", "picture old-game/npcs/a.webp"], json.dumps(r["asked"]))
         pg.evaluate("() => { devMode = false; Campaign.slug = 'the-eternal'; }")
 
         # 8 — import as a new campaign
@@ -165,7 +156,7 @@ def main():
         pg.evaluate("() => Forms.importCampaign()"); pg.wait_for_timeout(200)
         pg.set_input_files("#importCampaignFile", f.name)
         pg.fill("#newCampaignName", "Rise of the Runelords"); pg.fill("#newCampaignSlug", "runelords")
-        pg.fill("#newCampaignPw", "secret1"); pg.fill("#newCampaignPw2", "secret1")
+        pg.fill("#newCampaignPw", "secret-one"); pg.fill("#newCampaignPw2", "secret-one")
         pg.click("#modal button.primary"); pg.wait_for_timeout(1200)
         r = pg.evaluate("async () => ({ reg: Campaign.registry().map(x => x.slug), pending: !!(await CampaignVault.pending.get('runelords')) })")
         check("8 the new campaign is registered and its file waits here", "runelords" in r["reg"] and r["pending"], json.dumps(r))
@@ -175,7 +166,7 @@ def main():
         pg.evaluate(f"() => localStorage.setItem('{sel_key}', 'runelords')")
         pg.reload(wait_until="load"); pg.wait_for_timeout(1500)
         if pg.locator("#accessPassword").is_visible():
-            pg.fill("#accessPassword", "secret1"); pg.press("#accessPassword", "Enter")
+            pg.fill("#accessPassword", "secret-one"); pg.press("#accessPassword", "Enter")
         pg.wait_for_function("() => (state.npcs || []).some(n => n.name === 'Imported Imp')", timeout=15000)
         r = pg.evaluate("async () => ({ slug: Campaign.slug, npcs: state.npcs.map(n => n.name), quests: state.quests.map(q => q.title), pending: !!(await CampaignVault.pending.get('runelords')) })")
         check("8 opening it fills it from the file", r["slug"] == "runelords" and r["npcs"] == ["Imported Imp"] and r["quests"] == ["Imported quest"], json.dumps(r))

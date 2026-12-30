@@ -151,11 +151,12 @@ const SettingsPages = (() => {
     const haptics = typeof Haptics !== 'undefined' && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
     return section('This device', [
       haptics ? toggle('Vibrate on taps', 'Small buzz on saves and markers', Haptics.enabled(), 'Haptics.toggle(); Render.more()') : info('Vibrate on taps', 'This device can’t vibrate.'),
-      toggle('Keep me signed in', 'For a week on this device', keepSignedIn(), 'SettingsPages.setKeepSignedIn(!(this.getAttribute(\'aria-checked\') === \'true\'))')
+      toggle('Keep me signed in', PartyLock.on() ? 'Off, this device asks again when the tab closes' : 'For a week on this device', keepSignedIn(), 'SettingsPages.setKeepSignedIn(!(this.getAttribute(\'aria-checked\') === \'true\'))')
     ].join(''));
   }
   function setKeepSignedIn(on) {
     try { localStorage.setItem(KEEP_KEY, on ? '1' : '0'); } catch (e) { /* optional */ }
+    if (PartyLock.on()) PartyLock.setKeep(on);
     // Off: the remembered sign-in lasts only until this tab closes.
     const access = Campaign.localKey(ACCESS_COOKIE), player = Campaign.localKey(PLAYER_COOKIE);
     [access, player].forEach(k => {
@@ -177,6 +178,7 @@ const SettingsPages = (() => {
   async function signOut() {
     const ok = await App.confirmSheet({ title: `Sign out of ${Campaign.displayName()}?`, body: 'This device forgets the party password and who you are. Nothing in the campaign changes.', note: 'You’ll need the party password to come back.', confirmLabel: 'Sign out' });
     if (!ok) return;
+    await PartyLock.leave(Campaign.slug);
     App.setCookie(Campaign.localKey(ACCESS_COOKIE), '', -1);
     App.setCookie(Campaign.localKey(PLAYER_COOKIE), '', -1);
     state.settings.playerName = '';
@@ -343,31 +345,46 @@ const SettingsPages = (() => {
     if (!isDM()) return App.toast('Only the DM (or dev mode) can change the party password.');
     CampaignBar.openSheet('password', `<span class="cb-grabber" aria-hidden="true"></span>
       <h2 class="cb-sync-title">Party password</h2>
-      <p class="cb-sync-body">Everyone at the table uses this to open ${esc(Campaign.displayName())}. Devices already in stay in until their remembered sign-in runs out, then ask for the new one.</p>
+      <p class="cb-sync-body">Everyone at the table uses this to open ${esc(Campaign.displayName())}. ${PartyLock.on() ? 'Every other device asks for the new one straight away.' : 'Devices already in stay in until their remembered sign-in runs out, then ask for the new one.'}</p>
+      ${PartyLock.on() ? '<div class="st-field"><label for="stPw0">The password now</label><input id="stPw0" type="password" autocomplete="current-password" oninput="SettingsPages.checkPassword()"></div>' : ''}
       <div class="st-field"><label for="stPw1">New password</label><input id="stPw1" type="password" autocomplete="new-password" oninput="SettingsPages.checkPassword()"></div>
       <div class="st-field"><label for="stPw2">Type it again</label><input id="stPw2" type="password" autocomplete="new-password" oninput="SettingsPages.checkPassword()"></div>
       <label class="st-check"><input type="checkbox" id="stPwShow" onchange="SettingsPages.showPassword(this.checked)"> Show what I’m typing</label>
       <div class="st-match" id="stPwMatch" aria-live="polite"></div>
+      <p class="st-pw-error" id="stPwError" role="alert" hidden></p>
       <button type="button" class="cb-btn cb-primary" id="stPwSave" disabled onclick="SettingsPages.savePassword()">Save the new password</button>
       <div class="st-pwfoot"><span>The DM seat has its own password.</span><button type="button" class="cb-link" onclick="CampaignBar.close(); Forms.dmPassword()">Change it</button></div>`, 'Party password');
   }
   function checkPassword() {
     const a = document.getElementById('stPw1')?.value || '', b = document.getElementById('stPw2')?.value || '';
-    const ok = a.length >= 4 && a === b;
+    const now = document.getElementById('stPw0');
+    const ok = a.length >= PartyLock.MIN && a === b && (!now || !!now.value);
     const m = document.getElementById('stPwMatch');
     if (m) {
       m.className = `st-match${ok ? ' is-ok' : ''}`;
-      m.innerHTML = !a ? '' : a.length < 4 ? 'At least 4 characters.' : !b ? '' : a === b ? `${icon('check', 16)}They match` : 'They don’t match yet.';
+      m.innerHTML = !a ? '' : a.length < PartyLock.MIN ? `At least ${PartyLock.MIN} characters. Three random words is a good one.` : !b ? '' : a === b ? `${icon('check', 16)}They match` : 'They don’t match yet.';
     }
     const s = document.getElementById('stPwSave');
     if (s) s.disabled = !ok;
     return ok;
   }
-  function showPassword(on) { ['stPw1', 'stPw2'].forEach(id => { const el = document.getElementById(id); if (el) el.type = on ? 'text' : 'password'; }); }
+  function showPassword(on) { ['stPw0', 'stPw1', 'stPw2'].forEach(id => { const el = document.getElementById(id); if (el) el.type = on ? 'text' : 'password'; }); }
   async function savePassword() {
     if (!checkPassword()) return;
     const pw = document.getElementById('stPw1').value;
     const btn = document.getElementById('stPwSave'); if (btn) btn.disabled = true;
+    if (PartyLock.on()) {
+      const r = await PartyLock.setPartyPassword(Campaign.slug, document.getElementById('stPw0').value, pw);
+      if (!r.ok) {
+        const e = document.getElementById('stPwError');
+        if (e) { e.textContent = r.why === 'wrong' ? 'That’s not the password in use now.' : PartyLock.why(r); e.hidden = false; }
+        if (btn) btn.disabled = false;
+        return false;
+      }
+      CampaignBar.close();
+      App.toast('The party password is changed. Tell the table the new one.');
+      return true;
+    }
     try {
       if (App.fetchCampaignRegistry) await App.fetchCampaignRegistry();
       const hash = await App.sha256(pw);
@@ -378,6 +395,7 @@ const SettingsPages = (() => {
       App.setCookie(Campaign.localKey(ACCESS_COOKIE), hash, ACCESS_TTL_HOURS);
       CampaignBar.close();
       App.toast('The party password is changed. Tell the table the new one.');
+      return true;
     } catch (e) {
       if (btn) btn.disabled = false;
       App.toast('The password couldn’t be saved. Check the connection and try again.');

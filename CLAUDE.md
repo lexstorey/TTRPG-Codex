@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v48.25**.
+Current version: **web-v49.0**.
 
 > **The live site is https://codex-plus.pages.dev** (Cloudflare Pages, deployed from
 > `main`). The old `the-shackles-campaign.pages.dev` no longer exists; nothing should
@@ -93,6 +93,8 @@ Miss the third and it works online and 404s offline.
 does it.
 
 ### Data and sync
+
+A device types the party password once and the cloud lets it into that campaign (v49.0, §5: `PartyLock`).
 
 One Supabase row per campaign holding the whole state as JSON, with optimistic
 concurrency on `updated_at`. `Store.saveCloud` → conflict → `_mergeAndRetrySave`
@@ -2147,6 +2149,17 @@ for. `bridge/test_window.py [folder]` draws it for real (`xvfb-run -a /usr/bin/p
 `tools/v4824-check.py [told|kept|secrets|old|look]` runs the page against the bridge's own code.
 **v48.25 — which month it is** (118, 64). The Calendar's month heading ends with a quiet "10/12" (`.cl-month-at`): `place(mi, y)` counts the months a year has, leaving out
 festival "months" (Harptos) and leap ones it hasn't got. Guy asked for it. `tools/v4825-check.py`; `v4602` retargeted.
+**v49.0 and Bridge 3.1.0 — the party password is checked by the cloud** (`04b-party-lock.js`, 04, 05, 13, 26, 108, 115, 116, 132; `tools/sync/lock.sql`,
+`tools/lock_cloud.py`). `PartyLock` owns the one Supabase client: each device signs in anonymously (no name, no email) and `codex_join`
+puts it in a campaign; the table and picture rules answer only for campaigns it is in. **Anything that talks to the cloud uses `PartyLock.client()`**, never
+its own `createClient`, and **a new rule for a table or bucket asks `gate.is_member(…)`, never just `authenticated`** (every stranger who opens the site is that). Everything the app may ask is a
+`codex_*` function in `public` over a private `gate` schema; the tables in `gate` hold bcrypt only. There are no `__registry` or `__trash:` rows any more: the list, deleting,
+the 30 days and restoring are the functions', and `PartyLock.list()` fills `Campaign.registry()`. `PartyLock.seat()` says which seat this device has, and `App.checkDmPassword` asks the cloud about the DM's; with a cloud, never read a password from `state`.
+A device that is out (`AGAIN`) keeps its changes (`markLocalAhead`), asks for the password, then merges. A new party password puts every other device out and
+ends the PC's backup keys. Local-only mode checks "local only" (`ACCESS_HASH`). `newerOf` (04): between two copies with no base, the one with a time beats the one without.
+**Backups:** the bridge has a read-only key for each campaign, brought by any phone that is in (`/health`'s `backup_keys` → 132's `bringKey` → `POST /backup-key`).
+3.1.0 also checks every path and id it writes, stops at 2 GB free, caps connections, and never locks out the right secret. `tools/v4900-check.py [gate|seat|change|keep|campaign|ask]`; checks that need a cloud use `tools/lock_cloud.py`
+(`Cloud(url).seed(slug, name, password, dm, data)`), and `PartyLock.enter` before `App.startApp()`. `tools/sync-check.py` and `tools/sync/schema.sql` predate this.
 **Bridge 2.8.4:** an update starts the new copy by itself. A PyInstaller one-file exe leaves its unpacked folder in the environment
 (`_PYI_*`), and another copy of the same exe that inherits it uses that folder, which was deleted by then: "Failed to load Python
 DLL" after every update. `installer_env()` (`bridge_update.py`) and the installer's `InitializeSetup` both set
