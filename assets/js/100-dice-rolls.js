@@ -147,6 +147,27 @@ const DiceRolls = (() => {
     return { byPlayer, ...totals };
   }
 
+  // ---- which game it was (v48.26) ------------------------------------------
+  // The number to offer for a game on `date`: the last logged game before it,
+  // plus a game for every date planned in between that nobody logged. One more
+  // than the highest number (what this used to be) went wrong for good after
+  // the first night no one logged.
+  const day = iso => { const t = new Date(iso); return Number.isNaN(t.getTime()) ? '' : [t.getFullYear(), String(t.getMonth() + 1).padStart(2, '0'), String(t.getDate()).padStart(2, '0')].join('-'); };
+  function nextNumber(date) {
+    const all = state.sessions || [];
+    const last = all.filter(s => date && s.date && s.date < date && n(s.number))
+      .sort((a, b) => b.date.localeCompare(a.date) || n(b.number) - n(a.number))[0];
+    if (!last) return Math.max(0, ...all.map(s => n(s.number))) + 1;
+    const missed = new Set((state.gameDates || []).map(d => day(d.iso)).filter(d => d > last.date && d < date));
+    return n(last.number) + missed.size + 1;
+  }
+  // A new game's number follows its date until someone types their own.
+  function renumber(date) {
+    const input = document.getElementById('sessNumber');
+    if (!input || input.dataset.offered !== input.value) return;
+    input.value = input.dataset.offered = String(nextNumber(date));
+  }
+
   // ---- earlier totals ------------------------------------------------------
   function openBacklog() {
     const back = state.diceBacklog || {};
@@ -163,5 +184,5 @@ const DiceRolls = (() => {
     await Actions.commit('Saved earlier dice totals', { people: Object.keys(read.byPlayer).length });
   }
 
-  return { people, tally, board, sessionGrid, step, sum, readSession, openBacklog, saveBacklog, personSessions, openPerson };
+  return { people, tally, board, sessionGrid, step, sum, readSession, nextNumber, renumber, openBacklog, saveBacklog, personSessions, openPerson };
 })();

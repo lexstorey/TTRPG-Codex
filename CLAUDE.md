@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v48.25**.
+Current version: **web-v48.26**.
 
 > **The live site is https://codex-plus.pages.dev** (Cloudflare Pages, deployed from
 > `main`). The old `the-shackles-campaign.pages.dev` no longer exists; nothing should
@@ -2147,6 +2147,10 @@ for. `bridge/test_window.py [folder]` draws it for real (`xvfb-run -a /usr/bin/p
 `tools/v4824-check.py [told|kept|secrets|old|look]` runs the page against the bridge's own code.
 **v48.25 — which month it is** (118, 64). The Calendar's month heading ends with a quiet "10/12" (`.cl-month-at`): `place(mi, y)` counts the months a year has, leaving out
 festival "months" (Harptos) and leap ones it hasn't got. Guy asked for it. `tools/v4825-check.py`; `v4602` retargeted.
+**v48.26 — the right game number** (100, 09). `DiceRolls.nextNumber(date)` is what a new game is offered: the last logged game before that date, plus one for every
+`gameDates` night in between that nobody logged, plus one. It was one more than the highest number, which stayed wrong for good after the first night
+no one logged. `renumber` follows the date until a number is typed. A past game date must stay in `gameDates`, or its night isn't counted. The Shackles' ledger was put
+right against Alex's own list on 2026-12-30 (`backups.campaign_before_ledger_2026_12_30`). `tools/v4826-check.py`.
 **Bridge 2.8.4:** an update starts the new copy by itself. A PyInstaller one-file exe leaves its unpacked folder in the environment
 (`_PYI_*`), and another copy of the same exe that inherits it uses that folder, which was deleted by then: "Failed to load Python
 DLL" after every update. `installer_env()` (`bridge_update.py`) and the installer's `InitializeSetup` both set

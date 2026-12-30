@@ -1,3 +1,13 @@
+# v48.26 — the right game number
+
+- **Logging a game offers the right number.** It used to be one more than the highest, so one night that nobody logged put every later game out by
+  one. Now it goes by the date: the game before it, plus any planned game in between that was never logged.
+- Change the date and the number follows. Type your own number and it stays.
+
+**To do:** refresh Codex+ on every device. The bridge is unchanged (3.0.0).
+
+**Gate:** `tools/v4826-check.py`.
+
 # v48.25 — which month it is
 
 - The Calendar's month heading says where the month falls in the year: **Lamashan 4712**, then a small **10/12**. It follows the campaign's own calendar, so
