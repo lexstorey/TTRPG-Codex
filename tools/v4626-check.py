@@ -20,6 +20,7 @@ import os
 import sys
 
 from playwright.sync_api import sync_playwright
+from signed_in import sign_in  # v49.4: a device that has to log in never sees the opening
 
 BASE = os.environ.get("BASE_URL", "http://localhost:8899/index.html")
 failures = []
@@ -58,6 +59,7 @@ def main():
         # 1, 2
         for rate in (1, 6):
             ctx = b.new_context(viewport={"width": 390, "height": 844})
+            sign_in(ctx, BASE)
             ctx.add_init_script(HUMAN + TIMES)
             pg = ctx.new_page()
             pg.on("pageerror", lambda e: errors.append(str(e)))
@@ -69,9 +71,9 @@ def main():
             check(f"1 CPU ×{rate}: it leaves only after the first screen is drawn", bool(t.get("drawn")) and t["gone"] >= t["drawn"], json.dumps({k: round(v) for k, v in t.items()}))
             shown = t["gone"] - t["seen"]
             if rate == 1:
-                check("2 full speed: up for about 1.3 s, not longer", 1000 <= shown <= 1700, f"{round(shown)} ms")
+                check("2 full speed: up for under 2 s (the whole app draws under it, not a gate, since v49.4)", 1000 <= shown <= 2000, f"{round(shown)} ms")
             else:
-                check("2 slowed: never past ~3.3 s", shown <= 3500, f"{round(shown)} ms")
+                check("2 slowed: never past its 4 s cap", shown <= 4200, f"{round(shown)} ms")
             ctx.close()
 
         # 3, 4, 5
@@ -81,6 +83,7 @@ def main():
                                    (300, {"osc": 6, "noise": 1, "closed": 0}, "4 sound allowed 0.3 s in: it plays (already scheduled)"),
                                    (900, {"osc": 6, "noise": 1, "closed": 1}, "5 sound still held at 0.6 s: closed, silent, never late")):
             ctx = b.new_context(viewport={"width": 390, "height": 844})
+            sign_in(ctx, BASE)
             ctx.add_init_script(f"window.__delay = {delay};" + HUMAN + LATE)
             pg = ctx.new_page()
             pg.on("pageerror", lambda e: errors.append(str(e)))

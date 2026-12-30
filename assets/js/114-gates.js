@@ -1,21 +1,16 @@
-/* web-v46.0: the way in (design/settings/Main, Password, Who, DMLock;
-   design/structure step 8).
+/* web-v46.0: the way in (design/settings/Main, Password, Who, DMLock; design/structure step 8).
+   Since v49.4 it is a book (design/login): 145 draws the book itself and opens it, 81 says where
+   everything sits, and this file writes what is on the pages.
 
-   The four gates keep their markup, ids and flows (26's picker, 05's access
-   and player gates, 13's DM lock); this file adds what the boards show and
-   60-gates.css draws them as full-screen pages:
-     Choose a campaign  the Codex+ icon; each campaign with its badge and
-                        "Last opened …" (stamped on this device whenever a
-                        campaign opens, under shackles-last-opened), and the
-                        DM's name for the one this device has loaded
-     Party password     the campaign's badge and name, a Password label, a
-                        show-password eye, the field marked when it's wrong
-     Who's playing?     a tile per player with their portrait or initial,
-                        and the DM as its own "Take the DM seat" card; 13's
-                        inline DM form is hidden, since the card leads to
-                        the DM password page (13's lock gate)
-     DM password        the lock in a brass disc and whose seat it is
-   The version sits at the foot of the campaign list, as on the board. */
+   The four gates keep their ids and flows (26's picker, 05's access and player gates, 13's DM lock):
+     Which book?        a book per campaign, when this device last opened it (stamped whenever a
+                        campaign opens, under shackles-last-opened), and one to start
+     Party password     under the shut book: a show-password eye, the field marked when it's wrong
+     Who’s playing?     on the page: a row per player with their portrait or initial, their own name
+                        and their character's, and the DM last (13's inline form stays hidden; the
+                        row leads to 13's lock gate)
+     The DM’s password  one page on
+   The version sits at the foot of the campaign list. */
 (() => {
   const esc = s => Utils.esc(s);
   const PALETTE = ['#8fb3a0', '#c79a8a', '#a9a3c9', '#d4b483', '#9fb7cf', '#c9a3b5', '#d7a985', '#9db58a'];
@@ -25,25 +20,24 @@
   const readLast = () => { try { return JSON.parse(localStorage.getItem(LAST) || '{}') || {}; } catch (e) { return {}; } };
   const when = iso => {
     const t = Date.parse(iso || '');
-    if (!Number.isFinite(t)) return 'Not opened on this device yet';
+    if (!Number.isFinite(t)) return 'Not opened here yet';
     const d = new Date(t), now = new Date();
     const days = Math.floor((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
-    if (days <= 0) return 'Last opened today';
-    if (days === 1) return 'Last opened yesterday';
-    if (days < 7) return `Last opened ${d.toLocaleDateString(undefined, { weekday: 'long' })}`;
-    return `Last opened in ${d.toLocaleDateString(undefined, { month: 'long' })}`;
+    if (days <= 0) return 'Today';
+    if (days === 1) return 'Yesterday';
+    if (days < 7) return d.toLocaleDateString(undefined, { weekday: 'long' });
+    if (days < 14) return 'Last week';
+    return d.toLocaleDateString(undefined, { month: 'long', ...(d.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }) });
   };
 
-  // --- Choose a campaign ------------------------------------------------------
+  // --- Which book? ------------------------------------------------------
   function decoratePicker() {
     const gate = document.getElementById('campaignGate');
     const grid = document.getElementById('campaignChoiceGrid');
     if (!gate || !grid) return;
     const panel = gate.querySelector('.player-panel');
-    if (panel && !panel.querySelector('.gate-logo')) panel.insertAdjacentHTML('afterbegin', '<img class="gate-logo" src="favicon.svg" alt="" width="72" height="72">');
     const last = readLast();
     const loaded = Campaign.isSelected() ? Campaign.slug : '';
-    const dm = loaded && typeof App.dmRosterEntry === 'function' ? App.dmRosterEntry() : null;
     const rows = Campaign.registry();
     grid.querySelectorAll('.campaign-choice').forEach((btn, i) => {
       if (btn.dataset.gateDone === '1') return;
@@ -51,14 +45,17 @@
       if (!r) return;
       btn.dataset.gateDone = '1';
       const name = r.name || r.slug;
-      const sub = [when(last[r.slug]), r.slug === loaded && dm ? `DM: ${esc(App.displayName ? App.displayName(dm.name) || dm.name : dm.name)}` : ''].filter(Boolean).join(' · ');
-      btn.innerHTML = `<span class="gate-badge" style="background:${r.slug === loaded ? '#c18a2a' : tint(r.slug)}" aria-hidden="true">${esc(initialOf(name))}</span>
-        <span class="gate-camp-text"><span class="gate-camp-name">${esc(name)}</span><span class="gate-camp-sub">${sub}</span></span>
-        <span class="chev" aria-hidden="true">&rsaquo;</span>`;
+      btn.innerHTML = `${BookLogin.cover(r.slug, name)}<span class="gate-camp-sub">${esc(when(last[r.slug]))}</span>`;
     });
-    // Anyone can start a campaign (D15; design/settings/Main).
-    if (!gate.querySelector('.gate-new-campaign') && typeof NewCampaign !== 'undefined') grid.insertAdjacentHTML('afterend', `<button type="button" class="gate-new-campaign" onclick="NewCampaign.open()">${typeof Components !== 'undefined' && Components.icon ? Components.icon('plus', { size: 18 }) : '+'} Start a new campaign</button>`);
-    if (panel && !panel.querySelector('.gate-version')) panel.insertAdjacentHTML('beforeend', `<p class="gate-version">${esc(typeof APP_VERSION !== 'undefined' ? APP_VERSION : '')}</p>`);
+    // Anyone can start a campaign (D15): the last place on the shelf. 26 redraws the list, so it is
+    // put back each time.
+    if (!grid.querySelector('.gate-new-campaign') && typeof NewCampaign !== 'undefined') grid.insertAdjacentHTML('beforeend', `<button type="button" class="gate-new-campaign" onclick="NewCampaign.open()"><span class="gate-new-book">${Components.icon('plus', { size: 34 })}<span>Start a new campaign</span></span></button>`);
+    let back = document.getElementById('campaignGateBack');
+    if (panel && !back) {
+      panel.insertAdjacentHTML('beforeend', `<button type="button" class="button secondary dm-lock-cancel" id="campaignGateBack" onclick="App.closeCampaignPicker()"></button><p class="gate-version">Codex+ ${esc(typeof APP_VERSION !== 'undefined' ? APP_VERSION : '')}</p>`);
+      back = document.getElementById('campaignGateBack');
+    }
+    if (back) { back.hidden = !loaded; back.textContent = loaded ? `Back to ${Campaign.displayName()}` : ''; }
   }
   const openPicker = App.openCampaignPicker;
   App.openCampaignPicker = function(...args) {
@@ -87,23 +84,15 @@
     const form = document.getElementById('accessForm');
     if (!panel || !form) return;
     const name = Campaign.displayName();
-    let head = panel.querySelector('.gate-head');
-    if (!head) {
-      panel.insertAdjacentHTML('afterbegin', '<div class="gate-head"><span class="gate-badge gate-badge-lg" aria-hidden="true"></span></div>');
-      head = panel.querySelector('.gate-head');
-    }
-    head.querySelector('.gate-badge').textContent = initialOf(name);
     const eyebrow = document.getElementById('accessGateTitle');
     if (eyebrow) eyebrow.textContent = name;
     const input = document.getElementById('accessPassword');
     if (input && !form.querySelector('.gate-field')) {
-      input.insertAdjacentHTML('beforebegin', '<label class="gate-label" for="accessPassword">Password</label>');
       const wrap = document.createElement('div');
       wrap.className = 'gate-field';
       input.parentNode.insertBefore(wrap, input);
       wrap.appendChild(input);
-      wrap.insertAdjacentHTML('beforeend', `<button type="button" class="gate-eye" aria-label="Show the password" aria-pressed="false" onclick="App.toggleGatePassword(this)">${Components.icon('eye', 20)}</button>`);
-      input.setAttribute('placeholder', '');
+      wrap.insertAdjacentHTML('beforeend', `<button type="button" class="gate-eye" aria-label="Show the password" aria-pressed="false" onclick="App.toggleGatePassword(this)">${Components.icon('eye', { size: 22 })}</button>`);
     }
   }
   App.toggleGatePassword = function(btn) {
@@ -143,51 +132,50 @@
     const byName = new Map(roster.map(r => [r.name, r]));
     const names = App.crewProfiles();
     const players = names.filter(n => !dm || n !== dm.name);
-    grid.innerHTML = players.map(n => `<button type="button" class="player-choice gate-player" onclick="App.selectPlayer(decodeURIComponent(${Utils.jsArg(n)}))">${face(byName.get(n), n)}<span class="gate-player-name">${esc(App.displayName ? App.displayName(n) || n : n)}</span></button>`).join('')
+    // At the table people go by their own names; who they play is the line under it.
+    const row = (n, face, under) => `${face}<span class="gate-row-text"><span class="gate-player-name">${esc(n)}</span>${under ? `<span class="gate-player-as">${esc(under)}</span>` : ''}</span><span class="gate-welcome">Welcome</span>`;
+    const plays = n => { const as = App.displayName(n); return as !== n ? as : ''; };
+    const html = players.map(n => `<button type="button" class="player-choice gate-player" onclick="App.selectPlayer(decodeURIComponent(${Utils.jsArg(n)}))">${row(n, face(byName.get(n), n), plays(n))}</button>`).join('')
       || '<div class="empty empty-centered">No party profiles yet. The DM adds them in Settings › Campaign setup.</div>';
+    // Asked again while they are already up (the campaign arrives, then the app starts): left as they are.
+    if (grid.dataset.names !== html) { grid.innerHTML = html; grid.dataset.names = html; }
+    grid.querySelector('.is-picked')?.classList.remove('is-picked');
     let card = document.getElementById('gateDmCard');
     if (dm && names.includes(dm.name)) {
       if (!card) {
-        grid.insertAdjacentHTML('afterend', '<button type="button" class="gate-dm-card" id="gateDmCard"></button>');
+        grid.insertAdjacentHTML('afterend', '<button type="button" class="gate-player gate-dm" id="gateDmCard"></button>');
         card = document.getElementById('gateDmCard');
       }
       card.setAttribute('onclick', `App.selectPlayer(decodeURIComponent(${Utils.jsArg(dm.name)}))`);
-      card.innerHTML = `<span class="gate-dm-lock" aria-hidden="true">${Components.icon('lock', 18)}</span><span class="gate-camp-text"><span class="gate-camp-name">${esc(App.displayName ? App.displayName(dm.name) || dm.name : dm.name)} · DM</span><span class="gate-camp-sub">Take the DM seat</span></span><span class="chev" aria-hidden="true">&rsaquo;</span>`;
+      card.classList.remove('is-picked');
+      card.innerHTML = row(dm.name, `<span class="gate-face gate-dm-lock" aria-hidden="true">${Components.icon('lock', { size: 18 })}</span>`, App.dmHasPassword(dm) ? 'DM, with their own password' : 'DM');
       card.hidden = false;
     } else if (card) card.hidden = true;
     const dmForm = document.getElementById('playerGateDmForm');
     if (dmForm) dmForm.hidden = true;
-    const help = document.querySelector('#playerGate .player-help');
-    if (help) help.textContent = 'Remembered for a week. Change it any time in Settings › You.';
   }
   const openPlayers = App.openPlayerGate;
   App.openPlayerGate = function(...args) {
     const out = openPlayers.apply(this, args);
     decoratePlayers();
-    setTimeout(() => document.querySelector('#playerChoiceGrid button, #gateDmCard')?.focus(), 0);
+    // The heading, so nobody's name looks chosen before they choose.
+    if (!document.activeElement?.closest?.('#playerGate')) setTimeout(() => document.getElementById('playerGateTitle')?.focus({ preventScroll: true }), 0);
     return out;
   };
 
   // --- DM password ----------------------------------------------------------------------
   function decorateDmLock() {
     const gate = document.getElementById('dmLockGate');
-    const crest = gate?.querySelector('.gate-crest');
-    if (!crest) return;
-    if (!crest.querySelector('.gate-lock')) {
-      const svg = crest.querySelector('svg');
-      if (svg) svg.remove();
-      crest.insertAdjacentHTML('afterbegin', `<span class="gate-lock" aria-hidden="true">${Components.icon('lock', 28)}</span><span class="gate-seat"></span>`);
-      const input = document.getElementById('dmLockPassword');
-      if (input && !gate.querySelector('label[for="dmLockPassword"]')) { input.insertAdjacentHTML('beforebegin', '<label class="gate-label" for="dmLockPassword">DM password</label>'); input.setAttribute('placeholder', ''); }
-      gate.querySelector('.player-help svg')?.remove();
-    }
+    if (!gate) return;
     // v46.10: before the cloud copy arrives state is null, and this ran at boot.
     const dm = typeof App.dmRosterEntry === 'function' && typeof state !== 'undefined' && state ? App.dmRosterEntry() : null;
-    crest.querySelector('.gate-seat').textContent = dm ? `${App.displayName ? App.displayName(dm.name) || dm.name : dm.name} · DM` : 'DM';
+    gate.querySelector('.gate-seat').textContent = dm ? dm.name : 'DM';
+    // From inside the app it goes back to whoever was playing, not to the names.
+    gate.querySelector('.dm-lock-cancel').textContent = App._dmLockReturn && App._dmLockReturn !== dm?.name ? 'Go back' : 'Back to the names';
   }
   if (typeof App.openDmLock === 'function') {
     const openLock = App.openDmLock;
-    App.openDmLock = function(...args) { decorateDmLock(); return openLock.apply(this, args); };
+    App.openDmLock = function(...args) { const out = openLock.apply(this, args); decorateDmLock(); return out; };
   }
 
   const boot = () => { decorateAccess(); decorateDmLock(); errorWatch('accessError', 'accessPassword'); errorWatch('dmLockError', 'dmLockPassword'); };

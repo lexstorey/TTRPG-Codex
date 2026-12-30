@@ -19,6 +19,7 @@ import os
 import sys
 
 from playwright.sync_api import sync_playwright
+from signed_in import sign_in  # v49.4: a device that has to log in never sees the opening
 
 BASE = os.environ.get("BASE_URL", "http://localhost:8899/index.html")
 failures = []
@@ -42,6 +43,7 @@ def main():
 
         # 1–4: a person's browser
         ctx = b.new_context(viewport={"width": 390, "height": 844})
+        sign_in(ctx, BASE)
         ctx.add_init_script(HUMAN)
         pg = ctx.new_page()
         pg.on("pageerror", lambda e: errors.append(str(e)))
@@ -75,6 +77,7 @@ def main():
 
         # 6: reduced motion
         ctx = b.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
+        sign_in(ctx, BASE)
         ctx.add_init_script(HUMAN)
         pg = ctx.new_page()
         pg.on("pageerror", lambda e: errors.append(str(e)))
@@ -82,12 +85,13 @@ def main():
         r = pg.evaluate("""() => { const el = document.getElementById('codexSplash'); return el && { reduced: el.classList.contains('is-reduced'),
           book: document.getAnimations().some(a => /cxs-(open|pop|w)/.test(a.animationName)) }; }""")
         check("6 reduced motion: a fade, no book animation", bool(r) and r["reduced"] and not r["book"], str(r))
-        pg.wait_for_timeout(1100)
-        check("6 and gone by ~1.1 s", pg.evaluate("() => !document.getElementById('codexSplash')"))
+        pg.wait_for_timeout(1700)
+        check("6 and gone by ~1.7 s", pg.evaluate("() => !document.getElementById('codexSplash')"))
         ctx.close()
 
         # 7: test browsers
         ctx = b.new_context(viewport={"width": 390, "height": 844})
+        sign_in(ctx, BASE)
         pg = ctx.new_page()
         pg.on("pageerror", lambda e: errors.append(str(e)))
         pg.goto(BASE, wait_until="domcontentloaded")

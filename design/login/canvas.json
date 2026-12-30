@@ -1,0 +1,277 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-30T09:55:00Z"
+ },
+ "title": "Codex+ login",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "B-Book.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "1 · Closed (press play)",
+   "is_interactive": true
+  },
+  "BookWrong.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "2 · Wrong password",
+   "is_interactive": true
+  },
+  "B-BookOpen.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "3 · Open",
+   "is_interactive": true
+  },
+  "BookDM.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "4 · Dave’s page",
+   "is_interactive": true
+  },
+  "BookShelf.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "5 · Which book?"
+  },
+  "Frame-0000.dc.html": {
+   "x": 0,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "Start"
+  },
+  "Frame-0300.dc.html": {
+   "x": 470,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "0.30 s"
+  },
+  "Frame-0560.dc.html": {
+   "x": 940,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "0.56 s"
+  },
+  "Frame-0740.dc.html": {
+   "x": 1410,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "0.74 s"
+  },
+  "Frame-0900.dc.html": {
+   "x": 1880,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "0.90 s"
+  },
+  "Frame-1050.dc.html": {
+   "x": 2350,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "1.05 s"
+  },
+  "Frame-1250.dc.html": {
+   "x": 2820,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "1.25 s"
+  },
+  "Frame-1900.dc.html": {
+   "x": 3290,
+   "y": 1264,
+   "w": 390,
+   "h": 844,
+   "title": "1.90 s"
+  },
+  "BookDesk.dc.html": {
+   "x": 0,
+   "y": 2528,
+   "w": 1280,
+   "h": 820,
+   "title": "Desktop · Closed (press play)",
+   "is_interactive": true
+  },
+  "BookDeskOpen.dc.html": {
+   "x": 1360,
+   "y": 2528,
+   "w": 1280,
+   "h": 820,
+   "title": "Desktop · Open",
+   "is_interactive": true
+  },
+  "Main.dc.html": {
+   "x": 0,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "A · Letter, closed",
+   "is_interactive": true
+  },
+  "Opened.dc.html": {
+   "x": 470,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "A · Letter, open",
+   "is_interactive": true
+  },
+  "Wrong.dc.html": {
+   "x": 940,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "A · Wrong password",
+   "is_interactive": true
+  },
+  "Campaigns.dc.html": {
+   "x": 1410,
+   "y": 3792,
+   "w": 390,
+   "h": 844,
+   "title": "A · Which table?"
+  },
+  "Desktop.dc.html": {
+   "x": 1880,
+   "y": 3792,
+   "w": 1280,
+   "h": 820,
+   "title": "A · On a desktop",
+   "is_interactive": true
+  },
+  "C-Chart.dc.html": {
+   "x": 0,
+   "y": 4756,
+   "w": 390,
+   "h": 844,
+   "title": "C · Chart, closed",
+   "is_interactive": true
+  },
+  "C-ChartOpen.dc.html": {
+   "x": 470,
+   "y": 4756,
+   "w": 390,
+   "h": 844,
+   "title": "C · Chart, open",
+   "is_interactive": true
+  },
+  "D-Tidy.dc.html": {
+   "x": 940,
+   "y": 4756,
+   "w": 390,
+   "h": 844,
+   "title": "D · Tidied, closed",
+   "is_interactive": true
+  },
+  "D-TidyOpen.dc.html": {
+   "x": 1410,
+   "y": 4756,
+   "w": 390,
+   "h": 844,
+   "title": "D · Tidied, open",
+   "is_interactive": true
+  },
+  "CloudflareEmail.dc.html": {
+   "x": 1880,
+   "y": 4756,
+   "w": 390,
+   "h": 844,
+   "title": "Cloudflare · Email"
+  },
+  "CloudflareCode.dc.html": {
+   "x": 2350,
+   "y": 4756,
+   "w": 390,
+   "h": 844,
+   "title": "Cloudflare · Code"
+  }
+ },
+ "order": [
+  "B-Book.dc.html",
+  "BookWrong.dc.html",
+  "B-BookOpen.dc.html",
+  "BookDM.dc.html",
+  "BookShelf.dc.html",
+  "Frame-0000.dc.html",
+  "Frame-0300.dc.html",
+  "Frame-0560.dc.html",
+  "Frame-0740.dc.html",
+  "Frame-0900.dc.html",
+  "Frame-1050.dc.html",
+  "Frame-1250.dc.html",
+  "Frame-1900.dc.html",
+  "BookDesk.dc.html",
+  "BookDeskOpen.dc.html",
+  "Main.dc.html",
+  "Opened.dc.html",
+  "Wrong.dc.html",
+  "Campaigns.dc.html",
+  "Desktop.dc.html",
+  "C-Chart.dc.html",
+  "C-ChartOpen.dc.html",
+  "D-Tidy.dc.html",
+  "D-TidyOpen.dc.html",
+  "CloudflareEmail.dc.html",
+  "CloudflareCode.dc.html"
+ ],
+ "notes": {
+  "t1": {
+   "x": 0,
+   "y": -300,
+   "text": "The book",
+   "kind": "title1",
+   "maxW": 1400
+  },
+  "t2": {
+   "x": 0,
+   "y": 964,
+   "text": "How it opens, frame by frame",
+   "kind": "title1",
+   "maxW": 1400
+  },
+  "t3": {
+   "x": 0,
+   "y": 2228,
+   "text": "On a desktop",
+   "kind": "title1",
+   "maxW": 1400
+  },
+  "t4": {
+   "x": 0,
+   "y": 3492,
+   "text": "Other ideas, kept for now",
+   "kind": "title1",
+   "maxW": 1400
+  },
+  "s1": {
+   "x": -620,
+   "y": 0,
+   "w": 520,
+   "size": "l",
+   "text": "Press play on board 1. Type any word and press Open the book. Type wrong to see the clasp hold. Once it’s open, tap Dave to turn one more page.",
+   "fill": "orange"
+  }
+ },
+ "designSystems": []
+}

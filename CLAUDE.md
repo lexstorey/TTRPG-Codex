@@ -6,7 +6,7 @@ play. Nobody else is at the table; older boards in `design/` show a player who
 left, so take names from here. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v49.3**.
+Current version: **web-v49.4**.
 
 > **The live site is https://codex-plus.pages.dev** (Cloudflare Pages, deployed from
 > `main`). The old `the-shackles-campaign.pages.dev` no longer exists; nothing should
@@ -2184,6 +2184,13 @@ a number that isn't one becomes 0, and a script for an address is dropped. An or
 `decodeURIComponent(${Utils.jsArg(x)})`, never `'${encodeURIComponent(x)}'` or `'${Utils.esc(x)}'`** (an apostrophe ends the string). It knows ids, numbers and addresses by the field's name (`…Id`, `…Ids`, `…Ref`, `…Url`, `hp`, `day` …),
 so name a new field the same way. **`_headers` has a Content-Security-Policy: a new outside service, picture host or bridge address that isn't on Tailscale needs a word there, or the live site blocks it while localhost
 works.** Workflow actions are pinned to a commit; don't go back to a tag. `tools/v4930-check.py [words|values|clean|headers|files]` spoils every field and opens every screen: **a new sheet goes in its `SHEETS`**; `headers` serves the site with its own `_headers`.
+**v49.4 — the login is a book** (`145-book-login.js`, `assets/css/81-book-login.css`, 60, 114, 05, 128, index.html; boards in `design/login/`, Alex picked B).
+`BookLogin`. The drawing (`#bookLogin`, z 279) is there only while `accessGate`, `playerGate` or `dmLockGate` is up; **the gates keep their ids, forms and flows** and lie on top of it, placed by the variables
+`place()` works out (`--fx`, `--px` …). A MutationObserver on the gates' class decides everything (`sync`), so opening or closing a gate the old way still works; `PartyLock.enter` starts the opening, and `App.startApp`'s
+end says nobody else is coming. `#campaignGate` is the shelf (`BookLogin.cover`; `leather(slug)` is a campaign's colour). **The opening (`#codexSplash`) never plays in front of a login**
+(`CodexSplash.aside()`): a check of the opening needs a device that is in, `tools/signed_in.py`. **Traps:** the app draws itself while the book opens, so only `transform` and `opacity` may move, in few pieces (18; Alex: "fewer things to move is
+better for laggy phones"). A turning page's paper is a box inside each strip (`.bk-sheet`): painted on the strip itself, a sharp screen draws only the first 512px of it, which a picture at one pixel density hides. Removing a class that isn't there wakes the observer for
+ever (`off`). 42's `!important` heights reach the gates' buttons. The leather's grain is a tile made once from the drawing's own noise. `tools/v4940-check.py [words|ways|shelf|look|smooth]`; `v4600`, `v4624`–`v4629` and `v4900` retargeted.
 **Bridge 2.8.4:** an update starts the new copy by itself. A PyInstaller one-file exe leaves its unpacked folder in the environment
 (`_PYI_*`), and another copy of the same exe that inherits it uses that folder, which was deleted by then: "Failed to load Python
 DLL" after every update. `installer_env()` (`bridge_update.py`) and the installer's `InitializeSetup` both set
@@ -2215,7 +2222,7 @@ canvas runtime to render). `shell` (pass A: campaign bar, strips, bottom
 bar, Menu, desktop rail, 11), `settings` (B and C: gates, Settings, new
 campaigns, 17), `ship` (D, 9), `calendar` (E, with Crafting, 7), `holdings`
 (F, 6), `table` (G and H, with the DM Screen, 8), `shared` (J, pop-ups, 9)
-and `icons` (I, 7). `council` (v46.6, 6 boards; board 1 chosen) `maps-screen` (the Maps screen redesign, source only), `ties` (v48.0–v48.6, source only; Ask predates direct changes; canvas https://claude.ai/artifact/8DE5TPnCvPzhfwVuLh5ydX) and `ship-battle` (v46.22: the battle stages, Fleet and Loadout, source only; canvas https://claude.ai/artifact/DUZoUyCw6HEy6bF3UnKY1g) `bridge` (Codex Bridge 3.0's window, source only) and `dice` (v49.1, source only; `Main`, `Fix`, `Ledger`, `Person` and `Desktop` are A, the one built; canvas https://claude.ai/artifact/Ex4fbz7bhDSf3XLzyc9ACT) came after. The snapshots freeze moving parts (the next-game
+and `icons` (I, 7). `council` (v46.6, 6 boards; board 1 chosen) `maps-screen` (the Maps screen redesign, source only), `ties` (v48.0–v48.6, source only; Ask predates direct changes; canvas https://claude.ai/artifact/8DE5TPnCvPzhfwVuLh5ydX) and `ship-battle` (v46.22: the battle stages, Fleet and Loadout, source only; canvas https://claude.ai/artifact/DUZoUyCw6HEy6bF3UnKY1g) `bridge` (Codex Bridge 3.0's window, source only) and `dice` (v49.1, source only; `Main`, `Fix`, `Ledger`, `Person` and `Desktop` are A, the one built; canvas https://claude.ai/artifact/Ex4fbz7bhDSf3XLzyc9ACT) and `login` (v49.4, source only; `B-Book`, `BookWrong`, `B-BookOpen`, `BookDM`, `BookShelf`, `BookDesk`, `BookDeskOpen` and the `Frame-` boards are B, the one built; canvas https://claude.ai/artifact/GweWUaQtj52dNGboumhuRK) came after. The snapshots freeze moving parts (the next-game
 countdown). To change a design, change the canvas, then re-render.
 
 **`design/codex-entries/`** — 17 boards. The shared skeleton (`Main`), then one

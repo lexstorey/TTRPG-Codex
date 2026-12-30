@@ -20,6 +20,7 @@ import os
 import sys
 
 from playwright.sync_api import sync_playwright
+from signed_in import sign_in  # v49.4: a device that has to log in never sees the opening
 
 BASE = os.environ.get("BASE_URL", "http://localhost:8899/index.html")
 failures = []
@@ -50,6 +51,7 @@ def main():
         for sound, want, label in (("on", {"osc": 6, "noise": 1, "closed": 0}, "1 a busy refresh still makes the page turn and the chime"),
                                    ("off", {"osc": 0, "noise": 0, "closed": 0}, "2 sound off: nothing is made")):
             ctx = b.new_context(viewport={"width": 390, "height": 844})
+            sign_in(ctx, BASE)
             ctx.add_init_script(f"try {{ localStorage.setItem('codex-splash-sound', '{sound}'); }} catch (e) {{}}" + INIT)
             pg = ctx.new_page()
             pg.on("pageerror", lambda e: errors.append(str(e)))

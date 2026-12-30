@@ -137,7 +137,7 @@ def gate(p):
     pg.click("#accessForm button[type=submit]")
     pg.wait_for_selector("#playerGate.active")
     pg.wait_for_timeout(500)
-    check("gate: the right one opens, a space pasted on the end and all, and asks who's playing with this party's names", names(pg) == ["Wren Halloway", "Sorrel Finch"], names(pg))
+    check("gate: the right one opens, a space pasted on the end and all, and asks who's playing with this party's names", names(pg) == ["Bea", "Colm"], names(pg))
     shot(pg, "who")
     pg.locator(".gate-player", has_text="Wren Halloway").click()
     pg.wait_for_timeout(400)

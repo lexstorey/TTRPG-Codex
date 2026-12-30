@@ -619,7 +619,7 @@ const App = {
   openAccessGate(note) {
     const gate = document.getElementById('accessGate');
     const help = gate.querySelector('.gate-help');
-    if (help) help.textContent = typeof note === 'string' && note ? note : 'Shared by everyone at this table.';
+    if (help) { help.textContent = typeof note === 'string' ? note : ''; help.hidden = !help.textContent; }
     // v41.6: say which campaign is being unlocked, so a mis-tap on the picker
     // is obvious rather than looking like a wrong password.
     const title = document.getElementById('accessGateTitle');
@@ -656,13 +656,13 @@ const App = {
       if (btn) btn.textContent = 'Opening…';
       Cloud.init();
       await Promise.race([Store.pullCloud({ silent: true }), new Promise(go => setTimeout(go, 8000))]);
-      document.getElementById('playerGate')?.classList.remove('active');
     }
     // v40.26: the DM password here (instead of the party's) lets this device in AND takes the
     // DM's seat, unlocked: one password, one step.
     const dm = r.as === 'dm' ? App.dmRosterEntry?.() : null;
     const dmShortcut = !!(dm && App.isCrewName(dm.name));
     if (dmShortcut) {
+      document.getElementById('playerGate')?.classList.remove('active');   // the pull asked who's playing
       App.markDmUnlocked?.(dm);
       state.settings.playerName = dm.name;
       App.setCookie(Campaign.localKey(PLAYER_COOKIE), dm.name, PLAYER_TTL_HOURS);
@@ -702,18 +702,11 @@ const App = {
   },
   openPlayerGate() {
     const gate = document.getElementById('playerGate');
-    const grid = document.getElementById('playerChoiceGrid');
-    // v39.2: sign-in shows plain real names only (character names overflow
-    // the buttons and don't help identify whose thumb is on the screen).
     const eyebrow = document.getElementById('playerGateCampaign');
     if (eyebrow) eyebrow.textContent = Campaign.displayName();
-    const crew = App.crewProfiles();
-    grid.innerHTML = crew.length
-      ? crew.map(name => `<button type="button" class="player-choice" onclick="App.selectPlayer(decodeURIComponent(${Utils.jsArg(name)}))">${Utils.esc(name)}</button>`).join('')
-      : '<div class="empty empty-centered">No party profiles yet. The DM adds them in Settings → Campaign app settings.</div>';
+    // The names themselves are 114's.
     gate.classList.add('active');
     document.body.style.overflow = 'hidden';
-    setTimeout(() => grid.querySelector('button')?.focus(), 0);
   },
   selectPlayer(name) {
     if (!App.isCrewName(name)) return;

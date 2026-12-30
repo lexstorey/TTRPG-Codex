@@ -4,16 +4,16 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of six. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v49.3**
+**Current version: web-v49.4**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v49.4 — The login is a book.** The right password opens it, and the names are on the page. Each campaign has its own cover on a shelf.
 - **v49.3 — Safer inside.** Nothing written into a campaign can run on someone else's phone, and the site can only talk to its own services.
 - **v49.2 — No border history.** The charts no longer keep a list of old border changes, so every save and load is much smaller.
-- **v49.1 — Counting nat 20s and nat 1s.** A new page with a big box for each person: tap to add one. Two phones can count at once.
 
 ## Deploying (the zip for Cloudflare)
 

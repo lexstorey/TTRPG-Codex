@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What we have, tidied, opened</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#e8c069}a:hover{color:#f1d08a}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; background: #1f1712; color: #f1e4c4; font-family: Inter, system-ui, sans-serif; overflow: hidden">
+  <header style="{{head}}">
+    <span aria-hidden="true" style="{{tile}}">S</span>
+    <h1 style="{{name}}">The Shackles</h1>
+  </header>
+  <form onSubmit="{{open}}" style="{{form}}">
+    <label for="pw" style="font-size: 15px; font-weight: 600; color: #f1e4c4">Party password</label>
+    <span style="position: relative; display: block">
+      <input id="pw" type="{{kind}}" value="{{pw}}" onChange="{{type}}" autocomplete="off" aria-invalid="{{bad}}" aria-describedby="pwErr" style="{{field}}">
+      <button type="button" onClick="{{peek}}" aria-label="Show the password" style="position: absolute; top: 5px; right: 5px; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; background: none; color: #bfae8c; cursor: pointer"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="M2.1 12.3a1 1 0 0 1 0-.7 10.8 10.8 0 0 1 19.8 0 1 1 0 0 1 0 .7 10.8 10.8 0 0 1-19.8 0M12 9a3 3 0 1 0 .01 0"></path></svg></button>
+    </span>
+    <p id="pwErr" role="status" style="{{err}}">{{says}}</p>
+    <button type="submit" style="min-height: 56px; border: 0; border-radius: 14px; background: #c18a2a; color: #1f1712; font-family: inherit; font-size: 17px; font-weight: 700; cursor: pointer">Come in</button>
+  </form>
+  <section aria-label="Who's playing?" style="{{list}}"><h2 style="margin: 0; font-size: 24px; line-height: 1.2; font-weight: 700; color: #f1e4c4">Who’s playing?</h2>
+      <p style="margin: 6px 0 14px; font-size: 15px; color: #bfae8c">This device will remember you.</p>
+      <sc-for list="{{people}}" as="p" hint-placeholder-count="5"><button type="button" onClick="{{p.pick}}" style="{{p.row}}"><span aria-hidden="true" style="{{p.face}}">{{p.initial}}</span><span style="flex: 1 1 auto; min-width: 0"><span style="display: block; font-size: 17px; font-weight: 600; color: #f1e4c4">{{p.name}}</span><span style="display: block; margin-top: 1px; font-size: 14px; color: #bfae8c">{{p.as}}</span></span><sc-if value="{{p.on}}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; font-weight: 600; color: #9cc79c">Welcome</span></sc-if></button></sc-for>
+      <button type="button" onClick="{{dm.pick}}" style="{{dm.row}}"><span aria-hidden="true" style="display: grid; place-items: center; flex-shrink: 0; width: 42px; height: 42px; border-radius: 999px; background: #845c0f; color: #f1e4c4"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM7 11V7a5 5 0 0 1 10 0v4"></path></svg></span><span style="flex: 1 1 auto; min-width: 0"><span style="display: block; font-size: 17px; font-weight: 600; color: #f1e4c4">Dave</span><span style="display: block; margin-top: 1px; font-size: 14px; color: #bfae8c">DM, with a password of their own</span></span></button></section>
+  <footer style="position: absolute; left: 0; right: 0; bottom: 26px; text-align: center"><a href="Campaigns.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 600; text-decoration: none">A different campaign</a></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"opened": {"editor": "boolean", "default": true}, "wrong": {"editor": "boolean", "default": false}, "$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  state = { open: null, pw: '', bad: false, shown: false, who: '' };
+  renderVals() {
+    const s = this.state, open = s.open === null ? !!(this.props.opened ?? true) : s.open, bad = s.bad || (s.open === null && !!(this.props.wrong ?? false));
+    const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const t = v => still ? 'transition: none; ' : 'transition: ' + v + '; ', ease = 'cubic-bezier(.3, .7, .2, 1)';
+    const fade = on => 'opacity: ' + (on ? 1 : 0) + '; visibility: ' + (on ? 'visible' : 'hidden') + '; ' + t('opacity .25s, visibility 0s ' + (on ? '0s' : '.25s'));
+    const names = [['Alana', 'Wren', '#8fb0a0'], ['Alex', 'Kit', '#c9a77a'], ['Charles', 'Bram', '#a9b48a'], ['Guy', 'Odo', '#c79a8a'], ['Nick', 'Sable', '#bfa3b8']];
+    const row = 'display: flex; align-items: center; gap: 12px; width: 100%; min-height: 62px; padding: 0; border: 0; border-top: 1px solid #3d2e20; background: none; font-family: inherit; text-align: left; cursor: pointer';
+    return {
+      head: 'position: absolute; left: 0; right: 0; top: 0; display: flex; flex-direction: column; align-items: center; gap: 16px; transform: translateY(' + (open ? 56 : 196) + 'px); ' + t('transform .5s ' + ease),
+      tile: 'display: grid; place-items: center; width: 72px; height: 72px; border-radius: 18px; background: #c18a2a; color: #1f1712; font-size: 32px; font-weight: 700',
+      name: 'margin: 0; font-size: 30px; line-height: 1.15; font-weight: 700; color: #f1e4c4',
+      form: 'position: absolute; left: 24px; top: 354px; width: 342px; display: flex; flex-direction: column; gap: 10px; ' + fade(!open),
+      list: 'position: absolute; left: 24px; top: 222px; width: 342px; opacity: ' + (open ? 1 : 0) + '; visibility: ' + (open ? 'visible' : 'hidden') + '; transform: translateY(' + (open ? 0 : 18) + 'px); ' + t('opacity .3s ' + (open ? '.25s' : '0s') + ', transform .5s ' + ease + (open ? ' .2s' : '')),
+      kind: s.shown ? 'text' : 'password', pw: s.pw, bad: bad ? 'true' : 'false',
+      says: bad ? 'That’s not the right password.' : 'You only type it once on this device.',
+      err: 'margin: 0; min-height: 21px; font-size: 14px; line-height: 1.5; color: ' + (bad ? '#f0a48c' : '#bfae8c'),
+      field: 'box-sizing: border-box; width: 100%; height: 56px; padding: 0 54px 0 16px; border-radius: 14px; background: #2a1e15; color: #f1e4c4; font-family: inherit; font-size: 18px; border: 1.5px solid ' + (bad ? '#e27b5a' : '#6e5b40'),
+      type: e => this.setState({ pw: e.target.value, bad: false, open: false }), peek: () => this.setState({ shown: !s.shown }),
+      open: e => { if (e && e.preventDefault) e.preventDefault(); const no = !s.pw.trim() || /wrong/i.test(s.pw); this.setState({ bad: no, open: !no }); },
+      people: names.map(([name, as, c]) => ({ name, as, initial: name[0], on: s.who === name, row, pick: () => this.setState({ who: name }),
+        face: 'display: grid; place-items: center; flex-shrink: 0; width: 42px; height: 42px; border-radius: 999px; font-size: 17px; font-weight: 600; color: #231a10; background: ' + c + (s.who === name ? '; box-shadow: 0 0 0 3px #1f1712, 0 0 0 5px #9cc79c' : '') })),
+      dm: { row, pick: () => this.setState({ open: false, pw: '', who: '' }) }
+    };
+  }
+}
+</script>
+</body>
+</html>
