@@ -232,7 +232,12 @@ const CodexFacets = (() => {
     }
     App.refreshCodexOverviewBody();
   }
-  function countTypes(records){const view=run(records,'','counts');return Object.fromEntries(view.buckets.category.buckets.map(b=>[b.key,b.doc_count]));}
+  // v49.6: counted, not put through the filter engine, which built an index of everything to do it.
+  function countTypes(records){
+    const refs=new Set(records.map(key)),out={};
+    Utils.codexOverviewRecords().forEach(row=>{if(refs.has(key(row))&&Utils.canViewSecret(row.record))out[row.type]=(out[row.type]||0)+1;});
+    return out;
+  }
   return {toggle(){const t=App.codexCurrentType?.()||'all';if(sheet)Modal.close();else openSheet(t);},pick,pickSort(v){if(sheet)sheet.sort=v;},applySheet,clearSheet(){if(!sheet)return;sheet.draft=Object.fromEntries(Object.keys(sheet.draft).map(f=>[f,'']));sheet.sort='';renderSheet('.cf-show');},sorted:applySort,isSheetOpen:()=>!!sheet,resetForVisit(type){prefs(type).values={};},value(type,field){return prefs(type).values[field]||'';},syncButton,run,controls,panel,set,countTypes,clear,setOpen(type,value){prefs(type).open=value;},active(type){return Object.values(prefs(type).values).some(Boolean);},reset(type){prefs(type).values={};App.resetCodexPrimary(type);App.refreshCodexOverviewBody();}};
 })();
 App.setCodexFacet=CodexFacets.set;

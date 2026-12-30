@@ -1,3 +1,17 @@
+# v49.6 — quicker on a phone
+
+- **Opening is about three times faster.** If nothing has changed since last time, Codex+ no longer fetches the whole campaign and draws everything twice.
+- **Saving is close to instant.** It used to get slower as an evening went on.
+- **Codex lists, people's sheets, search and the calendar** come up several times faster.
+- **With one bar of signal** the app opens from the copy on the phone after a moment, not a blank page.
+- **Faces and chart cards are lighter.** The phone makes itself small copies of big pictures and uses those in lists. Tap a picture and it's the original, as sharp as before.
+
+Nothing looks different and no records change.
+
+**To do:** refresh Codex+ on every device. The first opening after this update takes as long as it used to, while it fetches the new version; it's quick after that. The bridge is unchanged (3.1.0).
+
+**Gate:** `tools/v4960-check.py`.
+
 # v49.5 — ready for Cloudflare's login
 
 - **Codex+ can sit behind Cloudflare Access,** Cloudflare's own login page in front of the site. Its page is never mistaken for the app, so Codex+ still opens with no signal.

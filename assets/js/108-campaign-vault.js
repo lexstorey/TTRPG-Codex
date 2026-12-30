@@ -80,7 +80,7 @@
   forgetLocal(slug){
    const suffix=`::${slug}`;
    try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.endsWith(suffix))localStorage.removeItem(k);}}catch(e){}
-   try{sessionStorage&&Object.keys(sessionStorage).forEach(k=>{if(k.endsWith(suffix))sessionStorage.removeItem(k);});}catch(e){}
+   try{sessionStorage&&Object.keys(sessionStorage).forEach(k=>{if(k.endsWith(suffix)||k.startsWith(`${UNDO_KEY}${suffix}:`))sessionStorage.removeItem(k);});}catch(e){}
    try{const req=indexedDB.open(Store.MIRROR_DB,1);req.onsuccess=()=>{try{const db=req.result;const tx=db.transaction(Store.MIRROR_STORE,'readwrite');tx.objectStore(Store.MIRROR_STORE).delete(`${STORAGE_KEY}${suffix}`);}catch(e){}};}catch(e){}
   },
 

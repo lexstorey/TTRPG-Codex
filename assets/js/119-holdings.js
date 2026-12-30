@@ -51,7 +51,7 @@ const HoldingsScreens = (() => {
     let src = '';
     try {
       const chart = core().chartForBastion ? core().chartForBastion(b) : (state.maps || []).find(m => String(m.id) === String(b.bastionChartId));
-      if (chart) src = ImageCache.resolve('maps', chart) || '';
+      if (chart) src = ImageCache.small('maps', chart) || '';
       if (!src) {
         const loc = (state.locations || []).find(l => Utils.locationKey(l.name) === Utils.locationKey(b.location));
         if (loc) src = ImageCache.resolve('locations', loc) || '';

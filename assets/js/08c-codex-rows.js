@@ -45,7 +45,7 @@ const CodexRows = (() => {
     if (record._inventoryKind === 'loot') type = 'loot';
     const view = {
       title: CodexEntries.name(type, record) || (type === 'quest' ? 'Untitled quest' : 'Unnamed entry'),
-      subtitle: context.meta || '', image: CodexEntries.image(type, record), record,
+      subtitle: context.meta || '', image: CodexEntries.image(type, record, 'row'), record,
       pinType: Actions._pinStores?.[type] ? type : '', secret: record.secret === true,
       action: 'App.openCodexReference(this.dataset.refType,this.dataset.refId)',
       data: { 'ref-type': type, 'ref-id': record.id }, className: 'codex-overview-row'

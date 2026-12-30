@@ -93,16 +93,33 @@
  Calendar.isLeapYear=y=>preset().leap(y);
  Calendar.monthDays=(i,y)=>{const m=preset().months[i];return m?m.days+preset().leapDay(i,y):0;};
  Calendar.daysInYear=y=>{const p=preset();if(p.simple)return 365;let t=0;for(let i=0;i<p.months.length;i++)t+=Calendar.monthDays(i,y);return t;};
+ // v49.6: the days before each year, counted once for each calendar and kept. Every date used to
+ // count them again from year zero, which was most of a phone's wait when the app opened.
+ // `inWeek`: only the days that belong to the week. A mistyped year in the millions isn't kept.
+ const KEPT_YEARS=20000,yearStarts=new WeakMap();
+ const daysBefore=(year,inWeek=false)=>{
+  const p=preset();let t=yearStarts.get(p);if(!t)yearStarts.set(p,t={all:[0],week:[0]});
+  const list=inWeek?t.week:t.all,want=Math.max(0,Math.ceil(year)||0);
+  const inOne=y=>{let n=0;for(let i=0;i<p.months.length;i++)if(!inWeek||p.months[i].inWeek)n+=p.months[i].days+p.leapDay(i,y);return n;};
+  for(let y=list.length-1;y<Math.min(want,KEPT_YEARS);y++)list.push(list[y]+inOne(y));
+  if(want<list.length)return list[want];
+  let n=list[list.length-1];for(let y=list.length-1;y<want;y++)n+=inOne(y);
+  return n;
+ };
  Calendar.arToAbsolute=function(day,monthIndex,year){
   if(preset().simple)return Utils.int(day);
-  let total=0;for(let y=0;y<year;y++)total+=Calendar.daysInYear(y);
+  let total=daysBefore(year);
   for(let i=0;i<monthIndex;i++)total+=Calendar.monthDays(i,year);
   return total+day;
  };
  Calendar.absoluteToAR=function(absolute){
   const p=preset();
   if(p.simple)return {day:absolute,monthIndex:0,monthName:'',year:0,festival:false};
-  let remaining=absolute,year=0;
+  // A guess from the length of a year, then on (or back) to the right one.
+  let year=Math.max(0,Math.min(KEPT_YEARS,Math.floor(absolute/(Calendar.daysInYear(0)+1)))||0);
+  while(year<KEPT_YEARS&&daysBefore(year+1)<absolute)year++;
+  while(year>0&&daysBefore(year)>=absolute)year--;
+  let remaining=absolute-daysBefore(year);
   while(remaining>Calendar.daysInYear(year)){remaining-=Calendar.daysInYear(year);year++;}
   let monthIndex=0;
   while(remaining>Calendar.monthDays(monthIndex,year)){remaining-=Calendar.monthDays(monthIndex,year);monthIndex++;}
@@ -130,8 +147,7 @@
   return ((abs-Calendar.weekdayAnchor())%7+7)%7;
  };
  // Days that belong to the week, from year 0 up to and including this day.
- const inWeekDays=(day,monthIndex,year)=>{const p=preset();let t=0;
-  for(let y=0;y<year;y++)for(let i=0;i<p.months.length;i++)if(p.months[i].inWeek)t+=Calendar.monthDays(i,y);
+ const inWeekDays=(day,monthIndex,year)=>{const p=preset();let t=daysBefore(year,true);
   for(let i=0;i<monthIndex;i++)if(p.months[i].inWeek)t+=Calendar.monthDays(i,year);
   return t+day;};
  Calendar.weekday=function(campaignDay){

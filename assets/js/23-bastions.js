@@ -820,7 +820,7 @@
     const visiblePins = (map.pins || []).filter(pin => !Utils.canViewMapPin || Utils.canViewMapPin(map,pin));
     const pinCount = visiblePins.length;
     const locked = map.locked ? '<span class="map-card-lock" title="Locked">🔒</span>' : '';
-    const src = ImageCache.resolve('maps',map);
+    const src = ImageCache.small('maps',map);
     const thumb = src
       ? `<div class="map-card-thumb" style="background-image:url(&quot;${esc(Utils.safeImageUrl(src))}&quot;)"></div>`
       : '';

@@ -81,17 +81,19 @@ const TidyNotes = (() => {
         if (words.length && words.join('').length > 2) { things.add(words.join(' ')); most = Math.max(most, words.length); }
       }));
     } catch (e) { /* only makes it more careful */ }
-    cache = { people, things, most: Math.min(most, 7), ties: new Map(Ties.rows().filter(t => t.secret !== true).map(t => [t.id, t])), own: tableWords() };
+    const firsts = new Set([...people.keys(), ...things].map(k => k.split(' ', 1)[0]));
+    cache = { people, things, firsts, most: Math.min(most, 7), ties: new Map(Ties.rows().filter(t => t.secret !== true).map(t => [t.id, t])), own: tableWords() };
     cacheKey = k;
     return cache;
   }
   // Who and what one sentence names: [{ at, end, own, ref }] and whether it names a place or a thing.
   function spot(text, self, fixed = []) {
-    const { people, things, most, own } = names();
+    const { people, things, firsts, most, own } = names();
     const list = tokens(text), found = [...fixed];
     const selfKey = self ? keyOf(self) : '';
     let other = fixed.some(f => !PEOPLE.includes(f.ref.type));
     for (let i = 0; i < list.length; i++) {
+      if (!firsts.has(list[i].w) && !(list[i].w.endsWith('s') && firsts.has(list[i].w.slice(0, -1)))) continue;   // no name starts here
       if (fixed.some(f => list[i].at < f.end && list[i].end > f.at)) continue;
       let hit = null;
       for (let n = Math.min(most, list.length - i); n > 0 && !hit; n--) {

@@ -44,7 +44,7 @@ const CouncilPage = (() => {
   const TINTS = ['#c99a8b', '#8fb3a0', '#a99bc9', '#9fcbbf', '#d4b07a', '#9fb5cc'];
   const tint = key => { let h = 0; for (const c of String(key || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return TINTS[h % TINTS.length]; };
   function face(n, size = 40) {
-    const src = ImageCache.resolve('npcs', n);
+    const src = ImageCache.small('npcs', n);
     const st = `width:${size}px;height:${size}px;font-size:${Math.round(size * 0.4)}px`;
     return src
       ? `<span class="cn-face" aria-hidden="true" style="${st};background-image:url(&quot;${esc(Utils.safeImageUrl(src))}&quot;)"></span>`

@@ -420,7 +420,7 @@
  };
  P.peopleCount=function(){return new Set(this.peopleGroups().flatMap(g=>g.people.map(n=>String(n.id)))).size;};
  P.personFace=function(n,cls='mpc-face'){
-  const src=Utils.safeImageUrl(ImageCache.resolve('npcs',n)||'');
+  const src=Utils.safeImageUrl(ImageCache.small('npcs',n)||'');
   return `<span class="${cls}${n.status==='Dead'?' is-dead':''}" aria-hidden="true">${src?`<img src="${esc(src)}" alt="" loading="lazy" decoding="async">`:esc((n.name||'?').trim().charAt(0).toUpperCase())}</span>`;
  };
  P.personRow=function(n){
@@ -906,7 +906,7 @@
  const chartCard=(card,m)=>{
   const pins=(m.pins||[]).filter(p=>!Utils.canViewMapPin||Utils.canViewMapPin(m,p)).length;
   const terr=(state.territories||[]).filter(t=>String(t.chartId)===String(m.id)&&(!t.secret||App.isDM())).length;
-  const levels=Utils.mapLevelList(m).length,src=ImageCache.resolve?.('maps',m)||'';
+  const levels=Utils.mapLevelList(m).length,src=ImageCache.small('maps',m)||'';
   const pin=card.querySelector(':scope > .codex-row-pin, :scope > .map-card-pin'),locked=m.locked?'<span class="map-card-lock" title="Locked" aria-label="Locked">🔒</span>':'';
   const kind=m.chartType==='world'?'World chart':m.chartType==='bastion'?'Bastion plan':'Place chart';
   // v44.6: the pin is the Codex's brass pin, not the 📌 emoji.

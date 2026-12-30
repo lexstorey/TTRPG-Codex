@@ -627,6 +627,7 @@ const Store = {
     let mirrored = true;
     const key = Campaign.localKey(STORAGE_KEY);
     const json = JSON.stringify(localState);
+    Store.noteSame(false);
     try {
       try { localStorage.setItem(key, json); }
       catch (full) {
@@ -802,6 +803,34 @@ const Store = {
     const ka = Object.keys(a), kb = Object.keys(b);
     if (ka.length !== kb.length) return false;
     return ka.every(k => Object.prototype.hasOwnProperty.call(b, k) && Store.deepEqual(a[k], b[k]));
+  },
+
+  // v49.6: a word beside the saved copy that it is the cloud's own, so opening the app can ask
+  // whether anything has changed instead of fetching the lot, merging it and drawing twice.
+  // Every local save takes the word away; only a copy just compared with the cloud's puts it
+  // back. So a change that never got away (the phone locked mid-save) still opens the long way.
+  SAME_KEY: 'shacklesCloudCopy',
+  noteSame(same) {
+    const key = Campaign.localKey(Store.SAME_KEY), stamp = state.meta?.cloudUpdatedAt;
+    try {
+      if (same && stamp && !state.meta.localAhead && !Store.hasLocalChanges()) localStorage.setItem(key, `${APP_VERSION} ${stamp}`);
+      else localStorage.removeItem(key);
+    } catch (e) { /* no storage: it opens the long way */ }
+  },
+  async openedUpToDate() {
+    const stamp = state.meta?.cloudUpdatedAt;
+    let word = '';
+    try { word = localStorage.getItem(Campaign.localKey(Store.SAME_KEY)) || ''; } catch (e) {}
+    if (!stamp || !Store._loadedFromLocal || state.meta.localAhead || word !== `${APP_VERSION} ${stamp}`) return false;
+    return (await Store.fetchCloudStamp()) === stamp;
+  },
+  // Nothing new: what applyCloudRow would have done, less the merge and the drawing.
+  settleUpToDate() {
+    Store._bootLocal = null;
+    state.settings.lastCloudSync = new Date().toLocaleString();
+    App.updateSyncPill('cloud', 'Cloud');
+    if (typeof Cloud !== 'undefined' && Cloud.hydrateImages) Cloud.hydrateImages();
+    return true;
   },
 
   // Anything shared changed on this device since it last matched the cloud?
@@ -1082,7 +1111,7 @@ const Store = {
     // to a pre-sync state and clobber another player's change.
     if (typeof UndoHistory !== 'undefined') UndoHistory.baseline = UndoHistory.snapshot();
 
-    Store.saveLocal();
+    if (Store.saveLocal() && !mergedLocal) Store.noteSame(true);
     Render.all();
     App.ensurePlayerSelected();
     App.updateSyncPill('cloud', 'Cloud');
@@ -1142,7 +1171,7 @@ const Store = {
       state.meta.cloudUpdatedAt = saved.updated_at || nextUpdatedAt;
       state.settings.lastCloudSync = new Date().toLocaleString();
       Store.markSynced(payload);
-      Store.saveLocal();
+      if (Store.saveLocal()) Store.noteSame(true);
       Render.all();
       App.updateSyncPill('cloud', 'Cloud');
       App.toast('Someone else saved at the same time. Both sets of changes were kept.');
@@ -1265,7 +1294,7 @@ const Store = {
       syncState.queuedRemote = null;
       syncState.queuedAt = '';
 
-      Store.saveLocal();
+      if (Store.saveLocal()) Store.noteSame(true);
       App.updateSyncPill('cloud', 'Cloud');
       // The cloud row now points at the new roster portrait, so it is safe to
       // remove the superseded object. Failed removals remain queued and retry
@@ -1287,9 +1316,11 @@ const Store = {
     }
   },
 
-  async pullCloud({ silent=false, allowDefer=false } = {}) {
+  // ifNew: the app is opening, or back online. If nothing has changed there is nothing to fetch.
+  async pullCloud({ silent=false, allowDefer=false, ifNew=false } = {}) {
     if (!cloudReady) return false;
     try {
+      if (ifNew && await Store.openedUpToDate()) return Store.settleUpToDate();
       const row = await Store.fetchCloudRow();
       if (row?.data && Object.keys(row.data).length > 0) {
         if (allowDefer && Store.shouldDeferRemoteApply() && Store.isNewRemote(row)) {
@@ -1401,11 +1432,15 @@ const UndoHistory = {
   init() {
     const key = Campaign.localKey(UNDO_KEY);
     try {
-      const raw = sessionStorage.getItem(key);
-      this.stack = raw ? JSON.parse(raw) : [];
+      const raw = JSON.parse(sessionStorage.getItem(key) || '[]');
+      this.stack = Array.isArray(raw) ? raw : this.unpack(key, raw);   // a plain list is a tab's from before v49.6
     } catch (e) { this.stack = []; }
     if (!Array.isArray(this.stack)) this.stack = [];
     this.stack = this.stack.filter(e => e && e.snapshot && e.after);
+    try {   // copies nothing points to any more
+      const used = new Set(this._kept.values());
+      Object.keys(sessionStorage).forEach(k => { if (k.startsWith(`${key}:`) && /^\d+$/.test(k.slice(key.length + 1)) && !used.has(k.slice(key.length + 1))) sessionStorage.removeItem(k); });
+    } catch (e) { /* no tab storage */ }
     // The old localStorage stack: keep it in IndexedDB rather than delete
     // what may be the last copy of something, then free the space.
     try {
@@ -1423,11 +1458,44 @@ const UndoHistory = {
     this.baseline = this.snapshot();
   },
 
+  // v49.6: every copy is kept once, under its own key, and a save writes only the new one. One
+  // change's "after" is the next one's "before", and the whole list used to be written out again
+  // on every save, both copies of each, then again with one fewer until it fitted: by the tenth
+  // change of a night a phone spent longer on that than on the save.
+  _kept: new Map(),   // copy -> the name it is kept under
+  _fits: Infinity,    // how many changes the tab had room for last time
+  _names: 0,
+  unpack(key, raw) {
+    const copies = new Map();
+    const copy = name => {
+      if (!copies.has(name)) {
+        const text = sessionStorage.getItem(`${key}:${name}`);
+        copies.set(name, text ? JSON.parse(text) : null);
+        if (text) this._kept.set(copies.get(name), name);
+      }
+      return copies.get(name);
+    };
+    this._names = Number(raw?.names) || 0;
+    return (raw?.entries || []).map(e => ({ label: e.label, at: e.at, player: e.player, snapshot: copy(e.before), after: copy(e.after) }));
+  },
   persist() {
     // Oldest entries go first until the stack fits; in memory it stays whole.
-    for (let n = this.stack.length; n >= 0; n--) {
-      try { sessionStorage.setItem(Campaign.localKey(UNDO_KEY), JSON.stringify(this.stack.slice(0, n))); return; }
-      catch (e) { /* too big: try with one fewer */ }
+    const key = Campaign.localKey(UNDO_KEY), written = new Map();
+    for (let n = Math.min(this.stack.length, this._fits + 1); n >= 0; n--) {
+      const entries = this.stack.slice(0, n), need = new Set(entries.flatMap(e => [e.after, e.snapshot]));
+      try {
+        this._kept.forEach((name, copy) => { if (!need.has(copy)) { sessionStorage.removeItem(`${key}:${name}`); this._kept.delete(copy); } });
+        need.forEach(copy => {
+          if (this._kept.has(copy)) return;
+          if (!written.has(copy)) written.set(copy, JSON.stringify(copy));
+          const name = String(this._names += 1);
+          sessionStorage.setItem(`${key}:${name}`, written.get(copy));
+          this._kept.set(copy, name);
+        });
+        sessionStorage.setItem(key, JSON.stringify({ names: this._names, entries: entries.map(e => ({ label: e.label, at: e.at, player: e.player, before: this._kept.get(e.snapshot), after: this._kept.get(e.after) })) }));
+        this._fits = n < this.stack.length ? n : Infinity;
+        return;
+      } catch (e) { /* too big: try with one fewer */ }
     }
   },
 
@@ -1886,6 +1954,9 @@ const Cloud = {
       targets.push({ kind: 'fittings', id: h.id, url: h.imageUrl, hash: h.imageUploadedFrom });
     });
     if (!targets.length) return;
+    // v49.6: charts are the heaviest, and only a chart needs them, so a new device fetches faces first.
+    const chart = t => t.kind === 'maps' || t.kind === 'mapLevels';
+    targets.sort((a, b) => chart(a) - chart(b));
 
     let rendered = false;
     await Cloud.runLimited(targets.map(t => async () => {
