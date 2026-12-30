@@ -2,7 +2,7 @@
    The territory viewer (94–97) becomes the chart viewer for every chart. This
    file replaces only its shell and its panels: one bar (back · chart and level ·
    ⋯), the chart, and one sheet with Markers · Territories · Factions · Layers
-   (a side panel on a desktop). Drawing, cutting, claims, history and labels are
+   (a side panel on a desktop). Drawing, cutting, claims and labels are
    the engine's, unchanged.
 
    The old viewer (10b) is no longer shown. Everything that opens a chart still
@@ -205,7 +205,6 @@
    items.push([this.isPlan()?'Edit markers':'Edit markers and borders',()=>this.setEditing(true,this.isPlan()?'markers':this.editTarget)]);
    if(gallery)items.push([`Location views <small>${gallery.photos.length}</small>`,()=>MapEditor.openLocationViews()]);
    if(conn?.categories?.length)items.push(['Connections',()=>App.openCodexConnections('map',this.chart.id)]);
-   if(!this.isPlan())items.push(['Territory history',()=>{this.view={kind:'engine'};this.showHistory();this.setSheet('half');}]);
    const party=this.partyHere();
    if(party)items.push(['Go to the party',()=>this.focusParty()]);
    if(party)items.push(['Remove the party marker',()=>this.saveParty(null)]);
@@ -641,11 +640,6 @@
  };
 
  // ---------------------------------------------------------------- a territory
- P.sinceText=function(t){
-  const ev=(this.events||[]).filter(e=>e.territoryId===t.id&&['captured','ownership','created'].includes(e.type)).at(-1);
-  if(!ev)return '';
-  return `Day ${ev.day??'?'}${ev.type==='captured'?' · captured':ev.type==='ownership'?' · changed hands':''}`;
- };
  // v44.23 (Alex): a tapped territory is picked out on the chart itself — a bolder
  // outline, a light fill and a soft pulse in its own colour — instead of the browser's
  // focus rectangle and a tooltip box. It clears when the sheet leaves the territory.
@@ -676,22 +670,19 @@
   this.selectedId=id;this.view={kind:'territory',id};this.hideCallout();this.renderTabs();
   const refOk=v=>this.refs().some(r=>r.value===v);
   const person=v=>v?(refOk(v)?`<button type="button" class="mpc-person" data-reference="${esc(v)}">${this.avatar(v,'s')}<span>${esc(this.referenceLabel(v))}</span> ›</button>`:esc(this.referenceLabel(v))):'<span class="mpc-muted">Unassigned</span>';
-  const events=this.visibleEvents().filter(e=>e.territoryId===id).slice().reverse();
   const inside=this.visiblePins().filter(p=>this.territoryAt(Number(p.x),Number(p.y))?.id===id);
-  const last=events[0];
+  const edited=Components.recordEdited(t);
   panel.innerHTML=`<button type="button" class="mpc-backlink" id="mpSheetBack">‹ ${fromList||this.tab==='territories'?'Territories':'Chart'}</button>
    <header class="rs-identity mpc-identity"><span class="mpc-tile mpc-swatch" style="background:${esc(this.colour(t))}"></span><div class="rs-identity-body"><h2 class="mpc-h2">${esc(t.name)}</h2><div class="rs-chips"><span class="rs-chip rs-chip-lead">Territory</span><span class="rs-chip${TONE[t.status]?` rs-chip-${TONE[t.status]}`:''}">${esc(t.status)}</span>${t.secret?'<span class="rs-secret">DM only</span>':''}</div></div></header>
-   <dl class="rs-facts mpc-facts"><div class="rs-fact"><dt>Ruled by</dt><dd>${person(t.ruler)}</dd></div><div class="rs-fact"><dt>${t.status==='Occupied'?'Occupied by':'Held by'}</dt><dd>${person(t.controller)}</dd></div>${this.sinceText(t)?`<div class="rs-fact"><dt>Since</dt><dd>${esc(this.sinceText(t))}</dd></div>`:''}</dl>
+   <dl class="rs-facts mpc-facts"><div class="rs-fact"><dt>Ruled by</dt><dd>${person(t.ruler)}</dd></div><div class="rs-fact"><dt>${t.status==='Occupied'?'Occupied by':'Held by'}</dt><dd>${person(t.controller)}</dd></div></dl>
    ${t.notes?`<h3 class="mpc-h">Description</h3><p class="mpc-notes">${Utils.nl?Utils.nl(t.notes):esc(t.notes)}</p>`:''}
    ${inside.length?`<h3 class="mpc-h">Places inside</h3><div class="mpc-list mpc-list-tight">${inside.slice(0,4).map(p=>`<button type="button" class="mpc-row" data-pin="${esc(p.id)}">${this.pinTile(p)}<span class="mpc-row-text"><span class="mpc-row-name">${esc(p.label||'Unnamed marker')}</span><span class="mpc-row-sub">${esc(this.markerSub(p))}</span></span><span class="mpc-chev" aria-hidden="true">${icon.chev}</span></button>`).join('')}</div>`:''}
-   ${events.length?`<h3 class="mpc-h">History</h3><div class="mpc-history">${events.slice(0,2).map(e=>this.historyRow(e)).join('')}${events.length>2?`<button type="button" class="mpc-link" id="mpSeeHistory">See all ${events.length} changes ›</button>`:''}</div>`:''}
    <div class="mpc-actions"><button type="button" class="mpc-primary" id="mpClaim">Claim land…</button><button type="button" class="mpc-quiet" id="mpEdit">Edit</button><button type="button" class="mpc-quiet mpc-danger" id="mpDelete">Delete</button></div>
-   ${last?`<p class="rs-edited">Last edited Day ${esc(last.day??'?')}${last.by?` by ${esc(last.by)}`:''}</p>`:''}`;
+   ${edited?`<p class="rs-edited">${esc(edited)}</p>`:''}`;
   panel.scrollTop=0;if(this.sheet==='peek')this.setSheet('half');
   document.getElementById('mpSheetBack').onclick=()=>{this.selectedId=null;this.view={kind:'tab'};this.renderTabs();this.renderPanel();};
   panel.querySelectorAll('[data-reference]').forEach(b=>b.onclick=()=>this.openReference(b.dataset.reference));
   panel.querySelectorAll('[data-pin]').forEach(b=>b.onclick=()=>{this.focusPin(b.dataset.pin);this.markerSheet(b.dataset.pin);});
-  document.getElementById('mpSeeHistory')?.addEventListener('click',()=>this.territoryHistory(t));
   document.getElementById('mpClaim').onclick=()=>{this.setEditing(true,'borders');this.view={kind:'engine'};this.draw(t);};
   document.getElementById('mpEdit').onclick=()=>{this.setEditing(true,'borders');this.view={kind:'engine'};this.edit(t);};
   document.getElementById('mpDelete').onclick=()=>{
@@ -702,45 +693,6 @@
   const layer=this.layers?.get(id);
   if(fromList&&layer&&this.map)this.map.fitBounds(layer.getBounds(),{padding:[32,32],maxZoom:Math.max(this.map.getZoom(),this.map.getBoundsZoom(L.latLngBounds([[0,0],[this.h,this.w]]))+1)});
  };
- P.territoryHistory=function(t){
-  const panel=document.getElementById('mpPanel');if(!panel)return;this.view={kind:'engine'};
-  const events=this.visibleEvents().filter(e=>e.territoryId===t.id).slice().reverse();
-  panel.innerHTML=`<button type="button" class="mpc-backlink" id="mpSheetBack">‹ ${esc(t.name)}</button><h2 class="mpc-h2">History</h2><div class="mpc-history">${events.map(e=>this.historyRow(e)).join('')}</div>`;
-  document.getElementById('mpSheetBack').onclick=()=>this.inspect(t.id);
- };
- P.showHistory=function(){
-  const panel=document.getElementById('mpPanel');if(!panel)return;this.view={kind:'engine'};this.selectedId=null;
-  const events=this.visibleEvents().slice().reverse();
-  const canClear=App.isDM()&&events.length;
-  panel.innerHTML=`<button type="button" class="mpc-backlink" id="mpSheetBack">‹ Chart</button><h2 class="mpc-h2">Territory history</h2><div class="mpc-history">${events.map(e=>this.historyRow(e)).join('')||'<p class="mpc-empty">No border changes on this chart yet.</p>'}</div>
-   ${canClear?`<div class="mpc-actions mpc-history-clear" id="mpHistoryClear"><button type="button" class="mpc-quiet mpc-danger" id="mpClearHistory">Clear this chart's history</button></div>`:''}`;
-  document.getElementById('mpSheetBack').onclick=()=>{this.view={kind:'tab'};this.renderTabs();this.renderPanel();};
-  // v44.14: the DM (or dev) can clear it. Borders stay; only the list of changes goes.
-  document.getElementById('mpClearHistory')?.addEventListener('click',()=>{
-   const box=document.getElementById('mpHistoryClear');
-   box.innerHTML=`<p class="mpc-note">Clear all ${events.length} ${events.length===1?'entry':'entries'} for this chart${this.levels().length>1?' level':''}? The borders themselves stay as they are.</p><button type="button" class="mpc-primary mpc-danger-fill" id="mpClearYes">Clear history</button><button type="button" class="mpc-quiet" id="mpClearNo">Keep it</button>`;
-   document.getElementById('mpClearNo').onclick=()=>this.showHistory();
-   document.getElementById('mpClearYes').onclick=()=>this.clearHistory();
-  });
- };
- P.clearHistory=async function(){
-  if(!App.isDM())return;
-  const id=this.chart.id,lv=String(this.levelId);
-  const before=(state.territoryEvents||[]).length;
-  state.territoryEvents=(state.territoryEvents||[]).filter(e=>!(e.chartId===id&&String(e.levelId)===lv));
-  const n=before-state.territoryEvents.length;this.read();
-  await Actions.commit('Borders: cleared territory history',{chart:this.chart?.name||'',entries:n});
-  App.toast(`Cleared ${n} history ${n===1?'entry':'entries'}.`);
-  if(this.isOpen())this.showHistory();
- };
- P.historyRow=function(e){
-  const what=e.type==='captured'?`${e.nextOwner} captured land from ${e.previousOwner}`:e.type==='ownership'?`${e.previousOwner} → ${e.nextOwner}`:e.type==='boundary'?'Border redrawn':e.type==='removed'?'Removed':e.type==='created'?`Drawn${e.nextOwner&&e.nextOwner!=='Unassigned'?' · '+e.nextOwner:''}`:'Details changed';
-  return `<div class="mpc-history-row"><span><b>${esc(e.name)}</b> · ${esc(what)}</span><span class="mpc-muted">Day ${esc(e.day??'?')}</span></div>`;
- };
- // Events record who made them.
- const changeEvents=P.changeEvents;
- P.changeEvents=function(before,after){const by=state.settings?.playerName||'';return changeEvents.call(this,before,after).map(e=>({...e,by}));};
-
  // ---------------------------------------------------------------- editing
  P.setEditing=function(on,target){
   if(!on&&this.draft){this.status('Save or cancel the border first.');return;}

@@ -6,7 +6,7 @@ play. Nobody else is at the table; older boards in `design/` show a player who
 left, so take names from here. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v49.1**.
+Current version: **web-v49.2**.
 
 > **The live site is https://codex-plus.pages.dev** (Cloudflare Pages, deployed from
 > `main`). The old `the-shackles-campaign.pages.dev` no longer exists; nothing should
@@ -482,7 +482,7 @@ polygon-clipping 0.15.7. Then:
   `CRS.Simple` with the chart as an `imageOverlay`
   (`toLeaflet(x, y, w, h) = [(1 - y) * h, x * w]`), markers from the chart's
   pins, draw / edit / cut-with-review, the territory directory.
-- `95-map-territories.js` — owner colours, history events, claim land,
+- `95-map-territories.js` — owner colours, claim land,
   full screen, owner avatars, import (DM only, 2 MB, 2,000 borders) and
   export.
 - `96-map-labels.js` — layer categories and label collision.
@@ -502,8 +502,8 @@ that campaign state is untouched.
 **v44.0 — territories are campaign data** (`97-map-territories-data.js`).
 State holds `territories` (each `{id, chartId, levelId, name, status,
 ruler, controller, notes, secret, colour, geometry, vertices}`, coordinates
-rounded to 5 places), `territoryEvents` (capped at 500) and
-`factionColours` (owner ref → hex); `mergeDefaults` guards all three and
+rounded to 5 places; since v49.2 also `updatedDay` / `updatedBy`) and
+`factionColours` (owner ref → hex); `mergeDefaults` guards both and
 the sync merge handles them as ordinary id arrays / a record. 97 replaces
 the viewer's `read` / `commit` / `undo`:
 - `commit` applies only what changed between the viewer's copy and its new
@@ -532,7 +532,7 @@ boards: bar (‹ · name and type, level menu ⌄ on multi-level charts · ⋯),
 the chart, and one sheet — peek (summary line) · half · full on a phone, a
 380px side panel from 900px — with Markers · Territories · Factions ·
 Layers. 98 replaces only the shell and panels; the engine (94–97: draw,
-cut, claim, history, labels, storage) is untouched.
+cut, claim, labels, storage) is untouched.
 - **Routing.** `MapEditor.open` / `openAtPin` land here; `MapEditor.render`
   repaints this viewer (`MapPreview.refresh`); `MapEditor.close` peels one
   layer per call (draft → editing → menu → record → chart), which is what
@@ -742,7 +742,7 @@ chart.name})`) then each visible marker's place, each with `P.peopleOf(place)`
 The marker sheet shows the first four as "People here"; See all is
 `P.showPeople(placeId)`. `tools/v4413-check.py`.
 
-**v44.14 — the party, a borders switch, clearing history** (98).
+**v44.14 — the party, a borders switch** (98).
 `chart.party = {x, y, levelId, at, by}` on the map record, drawn by
 `P.paintParty()` (called from the `paintPins` wrapper) as a red `L.marker`
 (`.mpc-party`, z 5000). The bar's flag (`#mpParty`) toggles
@@ -752,8 +752,7 @@ the party')`). Since v44.18 the marker is never interactive (no drag, no tap;
 early (guards at the top of their 98 definitions — an earlier wrapper is
 overwritten by them), Back/Escape peel it. `#mpBordersToggle` (only with
 territories, not plans) is `P.toggleTerritories()`; the Layers chip and
-quick views call `renderBar`. `P.clearHistory()` (DM/dev) drops this
-chart+level's `territoryEvents`. `tools/v4414-check.py`. Since v44.15 the party marker is
+quick views call `renderBar`. `tools/v4414-check.py`. Since v44.15 the party marker is
 `interactive` only while moving (CSS lets taps through otherwise), so the
 place beneath stays tappable. v44.16: `P.placePartyEdge()` (on map move/zoom/
 resize) shows `#mpPartyEdge`, a red disc clamped to the map's edge, half
@@ -1523,9 +1522,6 @@ request in the browser (refuse · hang · accept).
   51 puts the coins in a second column.
 - **Levels fit** (98 `setLevel` sets `fitOnOpen`); without it the engine's fill zoomed in.
 - **No Undo on setup** (116 drops the "Set up the campaign" entry and the pending toast).
-- **Border history without shapes** (97): `previous`/`next` keep no `geometry`/`vertices`;
-  production's `territoryEvents` were 2.3 of the campaign's 2.7 MB. Existing events slim
-  on the next border commit.
 - **The poll is a stamp** (04 `Store.fetchCloudStamp`): `checkCloudUpdate` (30 s poll,
   resume, a realtime payload over 1 MB) reads `updated_at` alone and fetches `data`
   only when it is new; it used to fetch the whole row every 30 s on every open device.
@@ -2176,8 +2172,12 @@ ends the PC's backup keys. Local-only mode checks "local only" (`ACCESS_HASH`). 
 form is gone (`Forms.session`, `Actions.saveSession`, 100's grid and steppers, 07's dead ledger, 70's session entry). People are listed by their own names, as Alex and Dave are at
 the table, not their characters'. **Also fixed in 04:** when two devices saved at the same moment, the one that gave way
 (`_mergeAndRetrySave`) lost its own settings: who is using it, so its next saves said "Unknown" and the next one to arrive opened "Who are you". It may be the
-cause of Alex's "editing an NPC kicked me back to the front page" (v46.32). Any code that replaces `state` with a merge must put `Store.localSettingsSnapshot()` back. **Size:** the
-Shackles' row is 2.75 million characters, 2.29 of them old border shapes in `territoryEvents`; every save sends all of it, which is why taps wait 8 s. `tools/v4910-check.py`.
+cause of Alex's "editing an NPC kicked me back to the front page" (v46.32). Any code that replaces `state` with a merge must put `Store.localSettingsSnapshot()` back. `tools/v4910-check.py`.
+**v49.2 — no border history** (95, 97, 98, 01, 04, 54). Alex cut the feature. `territoryEvents` was 2.29 of the Shackles' 2.75 million characters, sent on every save and fetched by every other
+device. The history pages, a territory's Since line and `changeEvents` are gone, and `Store.mergeDefaults` deletes the list from every copy that comes in, so the next save by an updated device takes it out
+of the cloud (and again if a device on an older version puts it back). It stays in 101's `SKIP`, or an old copy would offer it back as something lost. `P.commit` stamps a changed border's `updatedDay` and
+`updatedBy` for the sheet's "Last edited". **Every save sends the whole campaign: don't keep a list that grows with each change, and never copies of records, in `state`.** `tools/v4920-check.py [page|data|cloud]`
+(`OLD_URL` runs its second device on a copy of v49.1).
 **Bridge 2.8.4:** an update starts the new copy by itself. A PyInstaller one-file exe leaves its unpacked folder in the environment
 (`_PYI_*`), and another copy of the same exe that inherits it uses that folder, which was deleted by then: "Failed to load Python
 DLL" after every update. `installer_env()` (`bridge_update.py`) and the installer's `InitializeSetup` both set

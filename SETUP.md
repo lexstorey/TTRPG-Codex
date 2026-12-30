@@ -1,3 +1,15 @@
+# v49.2 — no border history
+
+- **The border history is gone** from the charts: the "Territory history" page, the History list on a territory, and its "Since" line. The borders,
+  their colours and who holds them stay exactly as they were.
+- **Saving and loading are much lighter.** The history was most of the campaign's size, and every save sent all of it. The first save by an updated
+  device takes it out of the cloud.
+- A territory still says who edited it last, from its next change on.
+
+**To do:** refresh Codex+ on every device. The bridge is unchanged (3.1.0).
+
+**Gate:** `tools/v4920-check.py`.
+
 # v49.1 — counting nat 20s and nat 1s
 
 - **A new counting page.** Table › Dice, then **Count tonight's rolls**. Everyone has a green box for 20s and a red one for 1s. Tap a box to add one.

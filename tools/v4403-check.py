@@ -54,7 +54,7 @@ SEED = """async (who) => { document.querySelectorAll('.player-gate').forEach(g =
      pins: [{ id: 'p1', label: 'Port Peril', x: 0.42, y: 0.42, kind: 'port' }, { id: 'p4', label: 'Wreck', x: 0.43, y: 0.42, kind: 'danger' }] }];
   const sq = (x0, y0, x1, y1) => [[[[x0, y0], [x1, y0], [x1, y1], [x0, y1]]]];
   state.territories = [{ id: 't1', chartId: 'm1', levelId: 'm1', name: 'Pirate waters', status: 'Independent', ruler: '', controller: '', notes: '', secret: false, geometry: sq(.32, .32, .52, .52) }];
-  state.territoryEvents = []; state.factionColours = {};
+  state.factionColours = {};
   Utils.invalidateDerivedCaches?.(); await Actions.commit('Test seed'); App.go('codex'); }"""
 
 

@@ -146,6 +146,8 @@ def main():
         pg.evaluate("() => MapPreview.open('m1')")
         pg.wait_for_function("() => !!MapPreview.map", timeout=15000)
         pg.wait_for_timeout(600)
+        pg.evaluate("() => MapPreview.fitView(true)")  # since v44.29 a chart opens fitted; these taps are for one that fills the screen
+        pg.wait_for_timeout(300)
         mounted = pg.evaluate("""() => ({ leaflet: !!document.querySelector('#mpMap.leaflet-container'),
           overlay: !!document.querySelector('#mpMap img.leaflet-image-layer'), w: MapPreview.w, h: MapPreview.h,
           pins: document.querySelectorAll('#mpMap .mp-feature').length,

@@ -51,7 +51,7 @@ SEED = """async (who) => { document.querySelectorAll('.player-gate').forEach(g =
       { id: 'f1', label: 'Barracks', x: .5, y: .5, kind: 'facility' }, { id: 'f2', label: 'Library', x: .3, y: .85, kind: 'facility' }] }];
   state.bastions = [{ id: 'b1', name: 'Tideborn Manor' }];
   state.territories = [{ id: 't1', chartId: 'm1', levelId: '', name: 'Far reach', status: 'Allied', geometry: [[[[.85,.85],[.95,.85],[.95,.95],[.85,.85]]]], vertices: [[.85,.85],[.95,.85],[.95,.95]] }];
-  state.territoryEvents = []; state.factionColours = {};
+  state.factionColours = {};
   Utils.invalidateDerivedCaches?.(); await Actions.commit('Test seed'); App.go('maps'); }"""
 
 SHOWN = "() => MapPreview.pinLabels.filter(r => !r.marker.getElement().classList.contains('mp-label-hidden')).map(r => r.id)"

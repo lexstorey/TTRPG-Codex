@@ -49,7 +49,7 @@ SEED = """async (who) => { document.querySelectorAll('.player-gate').forEach(g =
      { id: 'p1', label: 'Tideborn Manor', x: .4, y: .5, kind: 'poi' }, { id: 'p2', label: 'Calamari Cove', x: .6, y: .6, kind: 'poi' } ] },
    { id: 'm2', name: 'Empty Rock', chartType: 'place', imageUrl: img, pins: [{ id: 'r1', label: 'Nothing', x: .5, y: .5, kind: 'poi' }] },
    { id: 'm3', name: 'Fort Hazard', chartType: 'bastion', bastionId: 'b1', imageUrl: img, pins: [{ id: 'f1', label: 'Gatehouse', x: .5, y: .5, kind: 'defence' }] }];
-  state.territories = []; state.territoryEvents = []; state.factionColours = {};
+  state.territories = []; state.factionColours = {};
   Utils.invalidateDerivedCaches?.(); await Actions.commit('Test seed'); App.go('maps'); }"""
 
 GROUPS = """() => [...document.querySelectorAll('#mpPanel .mpc-people-group')].map(g => ({

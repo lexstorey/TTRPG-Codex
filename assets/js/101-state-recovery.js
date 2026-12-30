@@ -9,7 +9,8 @@
    deleted on another device looks the same from here. */
 (()=>{
  const KEY=()=>Campaign.localKey('shacklesRecoveryV1');
- // Lists that are rebuilt from the app's own catalogue, or are history.
+ // Lists that are rebuilt from the app's own catalogue, or are history. territoryEvents
+ // went in v49.2 but stays here: an older copy still has it, and it isn't something lost.
  const SKIP=new Set(['log','territoryEvents','dayPasses','weaponSlots','weaponCatalogue','fittings','shipSystems','resources','roster','officers','dailyDuties','hiddenFestivals','pendingChanges','ties','tieTags','beyond']);
  const LABEL={npcs:'People',quests:'Quests',locations:'Places',ships:'Ships',orgs:'Organisations',gods:'Gods',loot:'Treasure',playerItems:'Treasure held',handouts:'Handouts',timeEvents:'Events',crafting:'Crafting projects',pcs:'Characters',maps:'Charts',territories:'Borders',fleet:'Fleet and holdings',sessions:'Sessions',plotHooks:'Plot hooks',documents:'Documents',gameDates:'Game dates',customFestivals:'Festivals',consumables:'Consumables',weaponInventory:'Weapons',falseFlags:'False flags'};
  const isIdArray=v=>Array.isArray(v)&&v.length>0&&v.every(x=>x&&typeof x==='object'&&!Array.isArray(x)&&'id' in x);

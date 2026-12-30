@@ -34,7 +34,7 @@ SEED = """async () => { document.querySelectorAll('.player-gate').forEach(g => g
   state.maps = [{ id: 'm1', name: 'Isles of the Shackles', chartType: 'world', imageUrl: img, pins: [
      { id: 'p1', label: 'Quent', x: .5, y: .5, kind: 'port' }, { id: 'p2', label: 'Bag Island', x: .2, y: .3, kind: 'region' }] }];
   state.territories = [{ id: 't1', chartId: 'm1', levelId: 'x', name: 'Free Coast', status: 'Independent', geometry: [[[[.1,.1],[.3,.1],[.3,.3],[.1,.1]]]], vertices: [[.1,.1],[.3,.1],[.3,.3]] }];
-  state.territoryEvents = []; state.factionColours = {};
+  state.factionColours = {};
   await Actions.commit('Test seed'); App.go('maps'); }"""
 
 AS = """(who) => { App.selectPlayer(who === 'player' ? App.nonDmRoster()[0].name : App.dmRosterEntry().name); }"""

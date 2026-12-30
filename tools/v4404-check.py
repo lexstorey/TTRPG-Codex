@@ -52,7 +52,7 @@ SEED = """async (who) => { document.querySelectorAll('.player-gate').forEach(g =
      { id: 'p7', label: 'Lighthouse', x: .15, y: .15, kind: 'poi' } ] },
    { id: 'm2', name: 'Port Peril', chartType: 'place', imageUrl: img, pins: [{ id: 'q1', label: 'Harbour', x: .5, y: .5, kind: 'port', locationViewIds: ['g1'] }, { id: 'q2', label: 'Rusty Dragon', x: .3, y: .3, kind: 'shop' }] },
    { id: 'm3', name: 'Fort Hazard', chartType: 'bastion', bastionId: 'b1', imageUrl: img, pins: [{ id: 'f1', label: 'Gatehouse', x: .5, y: .5, kind: 'defence' }] }];
-  state.territories = []; state.territoryEvents = []; state.factionColours = {};
+  state.territories = []; state.factionColours = {};
   Utils.invalidateDerivedCaches?.(); await Actions.commit('Test seed'); App.go('codex'); }"""
 
 

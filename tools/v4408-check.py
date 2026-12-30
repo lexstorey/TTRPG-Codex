@@ -37,7 +37,7 @@ SEED = """async () => { document.querySelectorAll('.player-gate').forEach(g => g
   state.npcs = [{ id: 'n1', name: 'Kerdak Bonefist' }, { id: 'n2', name: 'Tessa Fairwind' }];
   state.maps = [{ id: 'm1', name: 'Isles of the Shackles', chartType: 'world', imageUrl: img, pins: [] },
                 { id: 'm2', name: 'Broken chart', chartType: 'place', imageUrl: 'assets/img/no-such-chart.webp', pins: [] }];
-  state.territories = []; state.territoryEvents = []; state.factionColours = {};
+  state.territories = []; state.factionColours = {};
   Utils.invalidateDerivedCaches?.(); await Actions.commit('Test seed'); App.go('maps'); }"""
 
 RATIO = """() => { const img = document.querySelector('#mpMap .leaflet-image-layer').getBoundingClientRect(),
@@ -59,6 +59,7 @@ def open_chart(pg, mid):
 
 
 def draw(pg):
+    pg.evaluate("() => MapPreview.fitView(true)")  # since v44.29 a chart opens fitted; these taps are for one that fills the screen
     pg.evaluate("() => { MapPreview.setEditing(true, 'borders'); MapPreview.draw(); }")
     pg.wait_for_timeout(300)
     r = pg.evaluate("() => { const r = MapPreview.map.getContainer().getBoundingClientRect(); return [r.left, r.top]; }")

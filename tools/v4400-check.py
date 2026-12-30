@@ -5,7 +5,7 @@ tools/v4400-check.py — v44.0 (territories are campaign data).
   · the old chart viewer has a Territories button that opens the territory
     viewer on the same chart
   · a border drawn with real taps lands in state.territories (coordinates
-    rounded), with a history event, through Actions.commit: the app's Undo
+    rounded), through Actions.commit: the app's Undo
     stack names it and the toast offers Undo
   · an overlapping "cut" asks for review, then trims the earlier border in
     the same commit; the map's Undo reverts both together
@@ -45,7 +45,7 @@ SEED = """async (who) => { document.querySelectorAll('.player-gate').forEach(g =
   state.orgs = [{ id: 'o1', name: 'Rock Guild' }];
   state.maps = [{ id: 'm1', name: 'Test chart', chartType: 'world', imageUrl: 'assets/img/shackles-map-seed.webp',
                   pins: [{ id: 'p1', label: 'Tidewater Rock', x: 0.3, y: 0.3, kind: 'port' }] }];
-  state.territories = []; state.territoryEvents = []; state.factionColours = {};
+  state.territories = []; state.factionColours = {};
   Utils.invalidateDerivedCaches?.(); await Actions.commit('Test seed'); App.go('codex'); }"""
 
 AREAS = """() => Object.fromEntries((state.territories || []).map(t => [t.name, TerritoryGeometry.area(TerritoryGeometry.of(t))]))"""
@@ -80,6 +80,8 @@ def open_viewer(pg):
     pg.evaluate("() => MapEditor.open('m1')")
     pg.wait_for_function("() => !!MapPreview.map", timeout=15000)
     pg.wait_for_timeout(500)
+    pg.evaluate("() => MapPreview.fitView(true)")  # since v44.29 a chart opens fitted; these taps are for one that fills the screen
+    pg.wait_for_timeout(300)
     return pg.locator("#mpShell").count() == 1
 
 
@@ -106,13 +108,13 @@ def main():
         pg.evaluate("() => MapPreview.setEditing(true, 'borders')")
         pg.wait_for_timeout(200)
         draw(pg, "West", [(0.2, 0.3), (0.5, 0.3), (0.5, 0.6), (0.2, 0.6)])
-        saved = pg.evaluate("""() => ({ n: state.territories.length, t: state.territories[0], events: state.territoryEvents.length,
+        saved = pg.evaluate("""() => ({ n: state.territories.length, t: state.territories[0], events: 'territoryEvents' in state,
           label: UndoHistory.peekLabel(), toast: document.getElementById('toast').textContent })""")
         t = saved["t"] or {}
         digits = max((len(str(v).split(".")[-1]) for poly in t.get("geometry", []) for ring in poly for pt in ring for v in pt), default=0)
         check("a drawn border is campaign data", saved["n"] == 1 and t.get("name") == "West" and t.get("chartId") == "m1", json.dumps(saved)[:200])
         check("coordinates are rounded to 5 places", 0 < digits <= 5, str(digits))
-        check("a history event is recorded", saved["events"] == 1)
+        check("no history is kept (v49.2)", saved["events"] is False)
         check("the change is on the app's Undo stack", saved["label"].startswith("Borders: "), saved["label"])
         check("the toast offers Undo", "Undo" in saved["toast"], saved["toast"])
         a0 = pg.evaluate(AREAS).get("West", 0)

@@ -11,7 +11,7 @@ history was 85% of the campaign's size).
      gone; each lists only its own entries, + adds the right kind, and an
      old saved "Other" session lands on Gods or Events
   3  Treasure at 1600px: the coins sit beside Who holds what, not above it
-  4  a border change keeps its history without the shapes
+  4  (was the border history without shapes; v49.2 took the history out)
   5  a new campaign's "is ready" toast has no Undo and Undo history does
      not hold "Set up the campaign"
   7  (Alex) moving between a plan's levels lands on Fit the chart, not
@@ -147,24 +147,7 @@ def main():
         all_errs += errs
         ctx.close()
 
-        # 4 border history without shapes
-        ctx, pg, errs = boot(b, 1280)
-        pg.evaluate("""async () => { const img = 'assets/img/shackles-map-seed.webp';
-          const sq = (x, y, s) => [[[[x, y], [x + s, y], [x + s, y + s], [x, y + s], [x, y]]]];
-          state.maps = [{ id: 'm1', name: 'Isles', chartType: 'world', imageUrl: img, pins: [] }];
-          state.territories = [{ id: 't1', chartId: 'm1', levelId: 'x', name: 'Kepre', status: 'Independent', colour: '#7ad151', geometry: sq(.3, .3, .2), vertices: sq(.3, .3, .2)[0][0] }];
-          state.territoryEvents = [{ id: 'old', at: '2026-01-01', type: 'created', territoryId: 't1', chartId: 'm1', levelId: 'x', name: 'Kepre', previous: null, next: { id: 't1', name: 'Kepre', geometry: sq(.3, .3, .2), vertices: [[0, 0]] }, previousOwner: 'Unassigned', nextOwner: 'Unassigned' }];
-          await Actions.commit('Test seed'); MapEditor.open('m1'); }""")
-        pg.wait_for_function("() => MapPreview.chart?.id === 'm1' && !MapPreview.mounting", timeout=15000)
-        pg.wait_for_timeout(600)
-        pg.evaluate("() => { const P = MapPreview; P.read(); P.commit(P.items.map(t => t.id === 't1' ? { ...t, name: 'Kepre Dua', geometry: [[[[.3,.3],[.6,.3],[.6,.6],[.3,.6],[.3,.3]]]] } : t), 'Renamed.'); }")
-        pg.wait_for_timeout(500)
-        ev = pg.evaluate("() => state.territoryEvents.map(e => ({ id: e.id, type: e.type, name: e.name, shapes: !!(e.previous?.geometry || e.previous?.vertices || e.next?.geometry || e.next?.vertices), nextName: e.next?.name }))")
-        check("4 the change is in the history", len(ev) == 2 and ev[-1]["nextName"] == "Kepre Dua", str(ev))
-        check("4 no history entry keeps a shape, old or new", ev and not any(e["shapes"] for e in ev), str(ev))
-        check("4 the border itself keeps its shape", pg.evaluate("() => !!state.territories.find(t => t.id === 't1')?.geometry"))
-        all_errs += errs
-        ctx.close()
+        # 4 was the border history without shapes; v49.2 took the history out (v4920-check.py)
 
         # 5 new campaign: no Undo on "is ready"
         ctx = b.new_context(viewport={"width": 390, "height": 844})

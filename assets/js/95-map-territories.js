@@ -1,24 +1,14 @@
 /* web-v43.3: ported from the territory prototype. v44.0 made its borders
    campaign data (97), v44.1 made it the chart viewer (98), and v44.3 removed
    what those replaced. */
-/* Faction colours, history events, claims, full screen, import and export. Extends MapPreview. */
+/* Faction colours, claims, full screen, import and export. Extends MapPreview. */
 (()=>{
  const P=MapPreview,oldMount=P.mount,oldColour=P.colour,oldForm=P.form,oldCancel=P.cancel,oldClose=P.close;
  P.canImport=function(){return !!App.isDM();}; // App.isDM includes Dev mode.
  P.owner=t=>t.controller||t.ruler||'';
- P.bundle=function(rows=this.items,colours=this.ownerColours,events=this.events){return {format:'shackles-territory-preview-v2',territories:rows,ownerColours:colours||{},events:events||[]};};
+ P.bundle=function(rows=this.items,colours=this.ownerColours){return {format:'shackles-territory-preview-v2',territories:rows,ownerColours:colours||{}};};
  P.cleanTerritory=function(t){return {...t};};
  P.colour=function(t){const colour=this.ownerColours?.[this.owner(t)];return /^#[0-9a-f]{6}$/i.test(colour||'')?colour:oldColour.call(this,t);};
- P.changeEvents=function(before,after){
-  const ids=new Set([...before,...after].map(t=>t.id));
-  return [...ids].flatMap(id=>{
-   const previous=before.find(t=>t.id===id),next=after.find(t=>t.id===id);
-   if(JSON.stringify(previous)===JSON.stringify(next))return [];
-   const source=!previous&&next?.claimFrom?before.find(t=>t.id===next.claimFrom):null;
-   const type=source?'captured':!previous?'created':!next?'removed':this.owner(previous)!==this.owner(next)?'ownership':JSON.stringify(TerritoryGeometry.of(previous))!==JSON.stringify(TerritoryGeometry.of(next))?'boundary':'updated';
-   return [{id:(crypto.randomUUID?.()||Utils.uid("ter")),at:new Date().toISOString(),day:typeof state!=='undefined'?state.campaign?.currentDay:null,type,territoryId:id,chartId:(next||previous).chartId,levelId:(next||previous).levelId,name:(next||previous).name,previous:previous?Utils.clone(previous):null,next:next?Utils.clone(next):null,previousOwner:previous||source?this.referenceLabel(this.owner(previous||source)):'Unassigned',nextOwner:next?this.referenceLabel(this.owner(next)):'Unassigned'}];
-  });
- };
  P.mount=async function(){await oldMount.call(this);if(!this.map)return;this.panel(false);this.fitView(true);this.legend();this.setEditing(this.editing||false);};
  P.fitView=function(fill){if(!this.map)return;this.map.invalidateSize();const bounds=L.latLngBounds([[0,0],[this.h,this.w]]);if(fill)this.map.setView(bounds.getCenter(),Math.min(4,this.map.getBoundsZoom(bounds,true)));else this.map.fitBounds(bounds);};
  P.fullView=async function(on){
@@ -44,7 +34,6 @@
   });this.territoryGroup.addTo(this.map);
  };
  P.politicalText=function(t){return 'Ruled by '+this.referenceLabel(t.ruler)+(t.controller?' · '+(t.status==='Occupied'?'Occupied by ':'Controlled by ')+this.referenceLabel(t.controller):'');};
- P.visibleEvents=function(){return (this.events||[]).filter(e=>e.chartId===this.chart.id&&String(e.levelId)===String(this.levelId)&&([e.previous,e.next].filter(Boolean).every(t=>!t.secret||App.isDM())));};
  P.draw=function(source=null){
   if(!this.map||this.draft)return;if(!this.editing)return this.status('Choose Edit borders first.');
   this.claimSource=source;this.draft={pending:true};this.legend();
@@ -57,7 +46,7 @@
  };
  P.form=function(){
   if(this.claimSource&&!this.items.some(t=>t.id===this.draft.id)){
-   this.draft.name='Claim · '+this.claimSource.name;this.draft.ruler=this.claimSource.ruler;this.draft.controller='';this.draft.status='Occupied';this.draft.claimFrom=this.claimSource.id;this.draft.secret=!!this.claimSource.secret;
+   this.draft.name='Claim · '+this.claimSource.name;this.draft.ruler=this.claimSource.ruler;this.draft.controller='';this.draft.status='Occupied';this.draft.secret=!!this.claimSource.secret;
   }
   oldForm.call(this);this.legend();
   if(this.claimSource)document.getElementById('mpPanel').querySelector('h2').textContent='Claim land';
@@ -65,7 +54,7 @@
  const oldSave=P.save;
  P.save=function(){if(this.claimSource&&!document.getElementById('mpController').value)return this.status('Choose the faction or leader claiming this land.');oldSave.call(this);};
  P.cancel=function(announce=true){this.claimSource=null;oldCancel.call(this,announce);this.legend();};
- P.export=function(){const data=this.bundle(this.currentItems().map(t=>({...t,colour:this.colour(t)})),Object.fromEntries(Object.entries(this.ownerColours||{}).filter(([owner])=>this.currentItems().some(t=>this.owner(t)===owner))),this.visibleEvents());const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='borders.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+ P.export=function(){const data=this.bundle(this.currentItems().map(t=>({...t,colour:this.colour(t)})),Object.fromEntries(Object.entries(this.ownerColours||{}).filter(([owner])=>this.currentItems().some(t=>this.owner(t)===owner))));const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='borders.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
  P.planImport=function(data){
   if(!this.canImport())throw Error('Only the DM or a developer can import borders.');
   if(this.draft)throw Error('Save or Cancel your draft before importing.');

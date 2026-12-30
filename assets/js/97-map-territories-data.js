@@ -1,13 +1,12 @@
 /* web-v44.0: territories are campaign data.
-   Borders, their history and faction colours live in state (territories,
-   territoryEvents, factionColours) and every change goes through
-   Actions.commit — one Undo, synced, logged. Anyone can draw and edit; a
+   Borders and faction colours live in state (territories, factionColours)
+   and every change goes through Actions.commit — one Undo, synced, logged. Anyone can draw and edit; a
    border marked DM only is hidden from players and their cuts never touch it.
    Record sheets list the territories a person, organisation or place rules
    or holds. (v44.0 also put a Territories button on the old chart bar; v44.1
    made this viewer the only one, in 98.) */
 (()=>{
- const P=MapPreview,EVENT_CAP=500,PREFIX='Borders: ';
+ const P=MapPreview,PREFIX='Borders: ';
  const round=g=>g.map(poly=>poly.map(ring=>ring.map(([x,y])=>[Math.round(x*1e5)/1e5,Math.round(y*1e5)/1e5])));
  const tidy=t=>{const geometry=round(TerritoryGeometry.of(t));return {...t,geometry,vertices:geometry[0]?.[0]||[]};};
  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
@@ -15,26 +14,22 @@
  P.read=function(){
   this.items=Utils.clone(Array.isArray(state.territories)?state.territories:[]);
   this.ownerColours=Utils.clone(state.factionColours&&typeof state.factionColours==='object'?state.factionColours:{});
-  this.events=Utils.clone(Array.isArray(state.territoryEvents)?state.territoryEvents:[]);
  };
 
  // Apply what changed between this.items and rows onto the latest state, so a
  // border another player saved while this one was being drawn is kept.
  P.commit=function(rows,message,colours=this.ownerColours){
   const before=new Map(this.items.map(t=>[t.id,t])),after=new Map(rows.map(t=>[t.id,t]));
-  const events=this.changeEvents(this.items,rows);
+  // v49.2: a border says who changed it last, and when; there is no history.
+  const stamp={updatedDay:state.campaign?.currentDay??null,updatedBy:state.settings?.playerName||''};
   const current=new Map((state.territories||[]).map(t=>[t.id,t]));
   before.forEach((t,id)=>{if(!after.has(id))current.delete(id);});
-  after.forEach((t,id)=>{if(!before.has(id)||!same(before.get(id),t))current.set(id,tidy(t));});
+  after.forEach((t,id)=>{if(!before.has(id)||!same(before.get(id),t))current.set(id,{...tidy(t),...stamp});});
   const nextColours={...(state.factionColours||{})};
   const keys=new Set([...Object.keys(this.ownerColours||{}),...Object.keys(colours||{})]);
   keys.forEach(k=>{if((this.ownerColours||{})[k]===(colours||{})[k])return;if(colours&&k in colours)nextColours[k]=colours[k];else delete nextColours[k];});
   state.territories=[...current.values()];
   state.factionColours=nextColours;
-  // v46.11: the history shows names, owners and secrecy, never shapes; the shapes it
-  // kept were 85% of the whole campaign (2.3 of 2.7 MB), sent on every save.
-  const slim=t=>{if(!t||typeof t!=='object')return t;const {geometry,vertices,...rest}=t;return rest;};
-  state.territoryEvents=(state.territoryEvents||[]).concat(events).slice(-EVENT_CAP).map(e=>e&&(e.previous?.geometry||e.previous?.vertices||e.next?.geometry||e.next?.vertices)?{...e,previous:slim(e.previous),next:slim(e.next)}:e);
   this.read();
   Actions.commit(PREFIX+message.replace(/\.$/,''),{chart:this.chart?.name||''});
   App.toast(message);
