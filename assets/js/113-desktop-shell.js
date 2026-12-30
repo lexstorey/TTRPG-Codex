@@ -48,7 +48,7 @@ const DesktopShell = (() => {
     'codex.ships': 'sailboat', 'codex.treasure': 'treasure-chest', 'codex.handouts': 'file-text', 'codex.characters': 'users', 'codex.gods': 'sun', 'codex.events': 'calendar-clock',
     'maps.charts': 'map', 'maps.places': 'map-pin', 'ship.helm': 'ship-wheel', 'ship.stores': 'package', 'ship.loadout': 'swords', 'ship.actions': 'flag',
     'ship.fleet': 'sailboat', 'ship.favour': 'crown', 'holdings.bastions': 'castle', 'calendar.calendar': 'calendar-days', 'calendar.events': 'calendar-clock', 'calendar.crafting': 'anvil',
-    'table.party': 'users', 'table.nextgame': 'clock', 'table.dice': 'dices', 'table.coins': 'coins', 'table.documents': 'file-text', 'dm.dmscreen': 'drama', 'settings.settings': 'settings'
+    'table.party': 'users', 'table.nextgame': 'clock', 'table.logs': 'feather', 'table.dice': 'dices', 'table.coins': 'coins', 'table.documents': 'file-text', 'dm.dmscreen': 'drama', 'settings.settings': 'settings'
   };
   const PIN_KEY = 'shackles-desk-pinned';
   const wide = () => window.matchMedia('(min-width: 900px)').matches;

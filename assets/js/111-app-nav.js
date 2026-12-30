@@ -32,14 +32,14 @@ const AppNav = (() => {
     'maps.charts': 'map', 'maps.places': 'map-pin',
     'ship.helm': 'ship-wheel', 'ship.stores': 'package', 'ship.loadout': 'swords', 'ship.actions': 'flag', 'ship.fleet': 'sailboat', 'ship.favour': 'crown',
     'holdings.bastions': 'castle', 'calendar.calendar': 'calendar-days', 'calendar.events': 'calendar-clock', 'calendar.crafting': 'anvil',
-    'table.party': 'users', 'table.nextgame': 'clock', 'table.dice': 'dices', 'table.coins': 'coins', 'table.documents': 'file-text', 'dm.dmscreen': 'drama', 'settings.settings': 'settings'
+    'table.party': 'users', 'table.nextgame': 'clock', 'table.logs': 'feather', 'table.dice': 'dices', 'table.coins': 'coins', 'table.documents': 'file-text', 'dm.dmscreen': 'drama', 'settings.settings': 'settings'
   };
   // The Sheet board's lines under each channel.
   const CHANNEL_SUB = {
     'ship.helm': 'Supplies, crew, morale, hull', 'ship.stores': 'Supplies, cargo, ship gold and plunder', 'ship.loadout': 'Weapons and fittings',
     'ship.actions': 'The stage of the fight, for everyone', 'ship.fleet': 'Squadrons and the vessels you own', 'ship.favour': 'Where each of the party stands',
     'calendar.calendar': 'The month, festivals and the moon', 'calendar.events': 'Coming up, done, and the festivals', 'calendar.crafting': 'Projects on the go and ready to claim',
-    'table.party': 'Who is at the table', 'table.nextgame': 'The countdown and the dates after', 'table.dice': 'Natural 20s and 1s, by who rolled them',
+    'table.party': 'Who is at the table', 'table.nextgame': 'The countdown and the dates after', 'table.logs': 'Whose turn it is to write one', 'table.dice': 'Natural 20s and 1s, by who rolled them',
     'table.coins': 'Each person\'s gold, silver and inspiration', 'table.documents': 'House rules and other links',
     'maps.charts': 'World charts, towns and bastion plans', 'maps.places': 'Every place, by region'
   };

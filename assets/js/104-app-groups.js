@@ -34,7 +34,7 @@
    ch('fleet','Fleet','fleet',{part:'fleet'}),ch('favour','Captain’s Favour','favour',{part:'favour'})]},
   {id:'holdings',label:'Holdings',module:'holdings',channels:[ch('bastions','Bastions','holdings')]},
   {id:'calendar',label:'Calendar',module:'calendar',channels:[ch('calendar','Calendar','calendar'),ch('events','Events','calendar',{view:'events'}),ch('crafting','Crafting','crafting',{part:'crafting'})]},
-  {id:'table',label:'Table',core:true,channels:[ch('party','Party','admin',{view:'party'}),ch('nextgame','Next game','admin',{view:'nextgame'}),ch('dice','Dice ledger','admin',{view:'dice'}),ch('coins','Coins','admin',{view:'coins'}),ch('documents','Documents','admin',{view:'documents'})]},
+  {id:'table',label:'Table',core:true,channels:[ch('party','Party','admin',{view:'party'}),ch('nextgame','Next game','admin',{view:'nextgame'}),ch('logs','Logs','admin',{view:'logs'}),ch('dice','Dice ledger','admin',{view:'dice'}),ch('coins','Coins','admin',{view:'coins'}),ch('documents','Documents','admin',{view:'documents'})]},
   {id:'dm',label:'DM',dmOnly:true,channels:[ch('dmscreen','DM screen','dmscreen')]},
   {id:'settings',label:'Settings',core:true,channels:[ch('settings','Settings','more')]}
  ]);

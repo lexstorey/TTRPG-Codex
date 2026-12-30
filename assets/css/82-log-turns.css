@@ -1,0 +1,37 @@
+/* 82-log-turns.css — v49.7 Table › Logs (146). One row per player, all the same
+   height, because 44's Reorder slides the others by the height of the one held. */
+.lt-list { margin: 0; padding: 0; list-style: none; }
+.lt-list:has(.is-dragging) { overflow: visible; }
+.lt-row { position: relative; display: flex; align-items: center; gap: 10px; box-sizing: border-box; height: 64px; padding: 0 10px 0 12px; border-top: 1px solid #ddd0ab; background: #efe4c3; }
+.lt-row:first-child { border-top-color: transparent; border-radius: 15px 15px 0 0; }
+.lt-row:last-child { border-radius: 0 0 15px 15px; }
+.lt-row:only-child { border-radius: 15px; }
+.lt-row.is-next { background: linear-gradient(90deg, #c18a2a 4px, #f7eed3 4px); }
+.lt-row.is-dragging { z-index: 3; border-radius: 14px; border-top-color: transparent; box-shadow: 0 0 0 1.5px #c18a2a, 0 8px 22px rgba(23, 17, 11, .35); transition: none; }
+#screen-admin.is-reordering .lt-list, #screen-admin.is-reordering .lt-list * { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+.lt-who { flex: 1 1 auto; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.lt-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.lt-name b { overflow: hidden; font-size: 16px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.lt-who small { display: flex; align-items: center; gap: 4px; font-size: 13px; line-height: 1.3; color: #5c4a30; }
+.lt-row.is-next small { font-weight: 600; color: #7a5410; }
+.lt-row.is-done b, .lt-row.is-done .lt-count { color: #5c4a30; }
+.lt-count { flex-shrink: 0; padding: 2px 9px; border: 0; border-radius: 999px; background: #e0d2ac; color: #3d2f1d; font-size: 13px; font-weight: 600; line-height: 1.4; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tb-screen button.lt-count { position: relative; min-height: 0 !important; font-size: 13px; font-weight: 600; cursor: pointer; }
+.tb-screen button.lt-count::after { content: ""; position: absolute; inset: -11px -6px; }   /* a 44px finger */
+.tb-screen button.lt-count:focus-visible, .lt-row .reorder-grip:focus-visible { outline: 2px solid #845c0f; outline-offset: 2px; }
+.lt-die { display: grid; place-items: center; flex-shrink: 0; width: 34px; height: 38px; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: #2a1e15; color: #e8c069; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.lt-die.is-landed { animation: lt-land .26s ease-out; }
+@keyframes lt-land { 40% { transform: scale(1.22); } }
+.lt-row .reorder-grip { width: 40px; min-width: 40px; height: 44px; border: 0; background: none; color: #6e5b40; font-size: 20px; }
+.lt-acts { display: flex; flex-wrap: wrap; gap: 10px; }
+.lt-acts .tb-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: 1 1 auto; }
+.lt-acts .tb-btn[disabled] { opacity: .5; cursor: default; }
+.lt-step { display: grid; grid-template-columns: 56px minmax(0, 1fr) 56px; gap: 10px; }
+#modal .lt-step button { min-height: 56px; padding: 0; border: 1px solid #b9a77f; border-radius: 14px; background: #fbf7ec; box-shadow: none; color: #231a10; font: inherit; font-size: 24px; font-weight: 600; cursor: pointer; }
+#modal .lt-step input { width: 100%; min-height: 56px; padding: 0; border: 1px solid #b9a77f; border-radius: 14px; background: #fbf7ec; color: #231a10; font: inherit; font-size: 24px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
+@media (min-width: 900px) {
+  .tb-screen[data-view="logs"] { max-width: 720px; }
+  .tb-screen[data-view="logs"] .tb-sec { display: none; }   /* the page header says it */
+  .lt-acts .tb-btn { flex: 0 0 auto; }
+}
+@media (prefers-reduced-motion: reduce) { .lt-die.is-landed { animation: none; } }
