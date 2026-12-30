@@ -292,7 +292,7 @@ const Components = {
     // place sheet (secret quests keep their details hidden, including this).
     const qLoc = Utils.tidyLocation(q.location);
     const locBit = qLoc
-      ? `<button type="button" class="loc-jump" onclick="App.openLocationByName(decodeURIComponent('${encodeURIComponent(qLoc)}'))">${Utils.esc(qLoc)}</button>`
+      ? `<button type="button" class="loc-jump" onclick="App.openLocationByName(decodeURIComponent(${Utils.jsArg(qLoc)}))">${Utils.esc(qLoc)}</button>`
       : Utils.esc(qLoc || 'No location');
     const metaBits = `${Utils.esc(q.giver || 'No giver')} • ${locBit} • ${Utils.esc(q.completedDay ? `Day ${q.completedDay}` : q.createdDay ? `Started Day ${q.createdDay}` : '')}`.replace(/ • $/, '');
     const actions = q.status === 'Completed'
@@ -334,7 +334,7 @@ const Components = {
           ? `<button type="button" class="loc-jump ship-location-jump" onclick="App.openShip('${locationShip.id}')">⚓ Aboard ${Utils.esc(locationShip.name || location)}</button>`
           : '<span class="ship-location-secret">⚓ Aboard a secret ship</span>')
       : Utils.tidyLocation(n.location)
-        ? `<button type="button" class="loc-jump" onclick="App.openLocationByName(decodeURIComponent('${encodeURIComponent(location)}'))">${Utils.esc(location)}</button>`
+        ? `<button type="button" class="loc-jump" onclick="App.openLocationByName(decodeURIComponent(${Utils.jsArg(location)}))">${Utils.esc(location)}</button>`
         : Utils.esc(location);
     const romanticPlayer = n.attitude === 'Romantic' ? Utils.rosterForRomanticWith(n.romanticWith) : null;
     const romantic = n.attitude === 'Romantic' && n.romanticWith
@@ -630,10 +630,10 @@ const Components = {
         : '';
     } else {
       referencePanel = ref.name
-        ? `<button type="button" class="ship-captain-link holding-reference-link" onclick="App.openLocationByName(decodeURIComponent('${encodeURIComponent(ref.name)}'))"><span>Place reference</span><strong>${Utils.esc(ref.name)}</strong><span aria-hidden="true">›</span></button>`
+        ? `<button type="button" class="ship-captain-link holding-reference-link" onclick="App.openLocationByName(decodeURIComponent(${Utils.jsArg(ref.name)}))"><span>Place reference</span><strong>${Utils.esc(ref.name)}</strong><span aria-hidden="true">›</span></button>`
         : `<div class="ship-captain-link ship-captain-empty holding-reference-link"><span>Place reference</span><strong>No linked place or marker</strong></div>`;
       quickActions = ref.name
-        ? `<button class="button primary" onclick="App.openLocationByName(decodeURIComponent('${encodeURIComponent(ref.name)}'))">Place</button>${ref.world ? `<button class="button secondary" onclick="App.openHoldingWorldMap('${f.id}')">World Map</button>` : ''}`
+        ? `<button class="button primary" onclick="App.openLocationByName(decodeURIComponent(${Utils.jsArg(ref.name)}))">Place</button>${ref.world ? `<button class="button secondary" onclick="App.openHoldingWorldMap('${f.id}')">World Map</button>` : ''}`
         : '';
     }
     const hp = isShip && Utils.n(f.maxHp) > 0
@@ -751,7 +751,7 @@ const More = {
   officers() {
     const rows = (state.officers || []).map(o => {
       const assigned = (o.name || '').trim();
-      return `<div class="row"><div><div class="row-title">${Utils.esc(o.role)}</div><div class="row-sub">${Utils.esc(o.note || '')}</div></div><button class="button small${assigned ? '' : ' secondary'}" onclick="Forms.officer('${Utils.esc(o.role)}')">${assigned ? Utils.esc(assigned) : 'Assign'}</button></div>`;
+      return `<div class="row"><div><div class="row-title">${Utils.esc(o.role)}</div><div class="row-sub">${Utils.esc(o.note || '')}</div></div><button class="button small${assigned ? '' : ' secondary'}" onclick="Forms.officer(decodeURIComponent(${Utils.jsArg(o.role)}))">${assigned ? Utils.esc(assigned) : 'Assign'}</button></div>`;
     }).join('');
     const filled = (state.officers || []).filter(o => (o.name || '').trim()).length;
     return More.board('Officer Roster', `${filled}/${(state.officers || []).length}`, rows);

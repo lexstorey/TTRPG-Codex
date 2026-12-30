@@ -77,6 +77,7 @@ const Store = {
   },
 
   mergeDefaults(saved) {
+    Utils.cleanState(saved);   // v49.3: ids that could break out of a button
     const merged = Utils.clone(DefaultState);
     Object.assign(merged, saved || {});
     merged.meta = { ...DefaultState.meta, ...(saved?.meta || {}) };
@@ -1659,11 +1660,13 @@ const Cloud = {
   // so cache-busting works the same way as compressed uploads (see below).
   async uploadRawImage(file, kind, id, version) {
     if (!cloudReady || !supabaseClient?.storage) throw new Error('Cloud is not connected');
-    const ext = (file.name?.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+    // v49.3: a picture only, and named for what it is, not for what the file was called.
+    const ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/avif': 'avif' }[file.type];
+    if (!ext) throw new Error('That file isn’t a picture the app can use. Choose a JPG, PNG or WebP.');
     const path = Campaign.storagePath(kind, `${id}-hd-${version}.${ext}`);
     const { error } = await supabaseClient.storage
       .from(CLOUD_IMAGE_BUCKET)
-      .upload(path, file, { contentType: file.type || 'image/jpeg', upsert: true, cacheControl: '31536000' });
+      .upload(path, file, { contentType: file.type, upsert: true, cacheControl: '31536000' });
     if (error) throw error;
     return path;
   },

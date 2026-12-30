@@ -184,7 +184,7 @@ var holdingsPane = 'all';       // all | ships | islands
     const done = q.status === 'Completed';
     const loc = Utils.tidyLocation(q.location);
     const locHtml = loc
-      ? `<button type="button" class="loc-jump" onclick="App.openLocationByName(decodeURIComponent('${encodeURIComponent(loc)}'))">${esc(loc)}</button>`
+      ? `<button type="button" class="loc-jump" onclick="App.openLocationByName(decodeURIComponent(${Utils.jsArg(loc)}))">${esc(loc)}</button>`
       : '';
     // v48.2: a linked giver opens; one this person can't see is not named.
     const giver = QuestGivers.record(q.giverRef);
@@ -620,7 +620,7 @@ var holdingsPane = 'all';       // all | ships | islands
       <button type="button" class="loc-chart-tile" onclick="Modal.close(); MapEditor.openAtPin('${map.id}', '${pin.id}')">
         <span class="loc-chart-icon">${pinIcon}</span><span class="loc-chart-name">Show on ${esc(map.chartType === 'world' ? 'world chart' : 'chart')}</span>
       </button>`).join('');
-    const nameArg = `decodeURIComponent('${encodeURIComponent(loc.name || '')}')`;
+    const nameArg = `decodeURIComponent(${Utils.jsArg(loc.name || '')})`;
     const gallery = saved ? (loc.gallery || []) : [];
     const galleryTiles = gallery.map(photo => {
       const photoSrc = ImageCache.resolve('placeGallery', photo);
@@ -664,8 +664,8 @@ var holdingsPane = 'all';       // all | ships | islands
       facts: [
         { label: 'Region', value: Utils.tidyLocation(loc.region) || '' },
         // v44.24: the counts open the list of who and what is here (secrets counted only for those who can see them).
-        { label: 'NPCs here', html: true, value: hereNpcs.length ? `<button type="button" class="fact-link" onclick="App.openPlaceList(decodeURIComponent('${encodeURIComponent(loc.name || '')}'),'npcs')">${hereNpcs.length} <span aria-hidden="true">›</span><span class="sr-only"> — see them</span></button>` : '' },
-        { label: 'Quests here', html: true, value: hereQuests.length ? `<button type="button" class="fact-link" onclick="App.openPlaceList(decodeURIComponent('${encodeURIComponent(loc.name || '')}'),'quests')">${hereQuests.length} <span aria-hidden="true">›</span><span class="sr-only"> — see them</span></button>` : '' }
+        { label: 'NPCs here', html: true, value: hereNpcs.length ? `<button type="button" class="fact-link" onclick="App.openPlaceList(decodeURIComponent(${Utils.jsArg(loc.name || '')}),'npcs')">${hereNpcs.length} <span aria-hidden="true">›</span><span class="sr-only"> — see them</span></button>` : '' },
+        { label: 'Quests here', html: true, value: hereQuests.length ? `<button type="button" class="fact-link" onclick="App.openPlaceList(decodeURIComponent(${Utils.jsArg(loc.name || '')}),'quests')">${hereQuests.length} <span aria-hidden="true">›</span><span class="sr-only"> — see them</span></button>` : '' }
       ],
       // v42.50: `cover` below already renders this image, with the right tap
       // target (its own photo opens the viewer, a chart image opens the chart).

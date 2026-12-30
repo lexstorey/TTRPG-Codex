@@ -506,7 +506,7 @@ const Forms = {
       <div><label>${photo && src ? 'Replace image (optional)' : 'Image'}</label><input id="placeGalleryImage" type="file" accept="image/*"></div>
       ${src ? `<div class="place-gallery-form-preview"><img src="${Utils.esc(src)}" alt="${Utils.esc(photo?.name || 'Location view')}"></div>` : ''}
       <div class="row-sub">Stored in <code>${Utils.esc(Campaign.storageFolder('place-gallery'))}/</code> and compressed to the same 520 px / 400 KB profile used for NPC portraits.</div>
-    </div><div class="form-actions"><button class="button primary" onclick="Actions.savePlaceGallery('${locationId || ''}', decodeURIComponent('${encodeURIComponent(name)}'), '${photoId || ''}')">${photo ? 'Save Changes' : 'Add View'}</button><button class="button secondary" onclick="${loc ? `App.openLocation('${loc.id}')` : `App.openLocationByName(decodeURIComponent('${encodeURIComponent(name)}'))`}">Cancel</button></div>`);
+    </div><div class="form-actions"><button class="button primary" onclick="Actions.savePlaceGallery('${locationId || ''}', decodeURIComponent(${Utils.jsArg(name)}), '${photoId || ''}')">${photo ? 'Save Changes' : 'Add View'}</button><button class="button secondary" onclick="${loc ? `App.openLocation('${loc.id}')` : `App.openLocationByName(decodeURIComponent(${Utils.jsArg(name)}))`}">Cancel</button></div>`);
   },
   placeGalleryImage(locationId, photoId, openedFromMap = false, mapId = '', pinId = '', historyBack = false) {
     const loc = (state.locations || []).find(x => x.id === locationId);
@@ -578,13 +578,13 @@ const Forms = {
   },
   officer(role) {
     const o = (state.officers || []).find(x => x.role === role) || { role, name:'', note:'' };
-    const quick = App.playerNames().map(name => { const disp = App.displayName(name); return `<button type="button" class="button small${o.name === disp || o.name === name ? ' active' : ' secondary'}" onclick="document.getElementById('officerName').value='${Utils.esc(disp)}'">${Utils.esc(disp)}</button>`; }).join('');
+    const quick = App.playerNames().map(name => { const disp = App.displayName(name); return `<button type="button" class="button small${o.name === disp || o.name === name ? ' active' : ' secondary'}" onclick="document.getElementById('officerName').value=decodeURIComponent(${Utils.jsArg(disp)})">${Utils.esc(disp)}</button>`; }).join('');
     Modal.open(`Assign ${role}`, `<div class="form-grid">
       <div class="row-sub">${Utils.esc(o.note || '')}</div>
       <div><label>Officer</label><input id="officerName" value="${Utils.esc(o.name)}" placeholder="Crew member's name" autocomplete="off"></div>
       <div class="row-sub">Quick pick:</div>
       <div class="officer-quick-grid">${quick}</div>
-    </div><div class="form-actions"><button class="button primary" onclick="Actions.saveOfficer('${Utils.esc(role)}')">Save</button>${o.name ? `<button class="button secondary" onclick="Actions.clearOfficer('${Utils.esc(role)}')">Clear</button>` : ''}</div>`);
+    </div><div class="form-actions"><button class="button primary" onclick="Actions.saveOfficer(decodeURIComponent(${Utils.jsArg(role)}))">Save</button>${o.name ? `<button class="button secondary" onclick="Actions.clearOfficer(decodeURIComponent(${Utils.jsArg(role)}))">Clear</button>` : ''}</div>`);
   },
   // --- v41.6 campaigns ----------------------------------------------------
   switchCampaign() {

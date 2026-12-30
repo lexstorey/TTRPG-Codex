@@ -364,11 +364,11 @@ const Render = {
       ${shipFilterSummary}
       <div class="ship-filter-group"><div class="ship-filter-label">Status</div><div class="status-chips" role="tablist" aria-label="Ship status filter">
         <button type="button" class="fchip${chosenStatus === 'All' ? ' active' : ''}" onclick="App.setShipStatus('All')">All <span class="fcount">${statusPool.length}</span></button>
-        ${statuses.map(status => `<button type="button" class="fchip${chosenStatus === status ? ' active' : ''}" onclick="App.setShipStatus(decodeURIComponent('${encodeURIComponent(status)}'))">${Utils.esc(status)} <span class="fcount">${statusCounts.get(status) || 0}</span></button>`).join('')}
+        ${statuses.map(status => `<button type="button" class="fchip${chosenStatus === status ? ' active' : ''}" onclick="App.setShipStatus(decodeURIComponent(${Utils.jsArg(status)}))">${Utils.esc(status)} <span class="fcount">${statusCounts.get(status) || 0}</span></button>`).join('')}
       </div></div>
       <div class="ship-filter-group"><div class="ship-filter-label">Relation</div><div class="status-chips" role="tablist" aria-label="Ship relation filter">
         <button type="button" class="fchip${chosenRelation === 'All' ? ' active' : ''}" onclick="App.setShipRelation('All')">All <span class="fcount">${relationPool.length}</span></button>
-        ${relations.map(relation => `<button type="button" class="fchip${chosenRelation === relation ? ' active' : ''}" onclick="App.setShipRelation(decodeURIComponent('${encodeURIComponent(relation)}'))">${Utils.esc(relation)} <span class="fcount">${relationCounts.get(relation) || 0}</span></button>`).join('')}
+        ${relations.map(relation => `<button type="button" class="fchip${chosenRelation === relation ? ' active' : ''}" onclick="App.setShipRelation(decodeURIComponent(${Utils.jsArg(relation)}))">${Utils.esc(relation)} <span class="fcount">${relationCounts.get(relation) || 0}</span></button>`).join('')}
       </div></div>
       <div class="codex-ship-grid">${shipRows}</div>`;
     App.persistSessionUi?.();
@@ -451,7 +451,7 @@ const Render = {
     const regionChips = (seg === 'places' && regions.length)
       ? `<div class="status-chips" role="tablist" aria-label="Region filter">
           <button type="button" class="fchip${chosenRegion === 'All' ? ' active' : ''}" onclick="App.setPlaceRegion('All')">All regions <span class="fcount">${regionPool.length}</span></button>
-          ${regions.filter(r => regionCounts.has(r) || regionKey(chosenRegion) === regionKey(r)).map(r => `<button type="button" class="fchip${regionKey(chosenRegion) === regionKey(r) ? ' active' : ''}" onclick="App.setPlaceRegion(decodeURIComponent('${encodeURIComponent(r)}'))">${Utils.esc(r)} <span class="fcount">${regionCounts.get(r) || 0}</span></button>`).join('')}
+          ${regions.filter(r => regionCounts.has(r) || regionKey(chosenRegion) === regionKey(r)).map(r => `<button type="button" class="fchip${regionKey(chosenRegion) === regionKey(r) ? ' active' : ''}" onclick="App.setPlaceRegion(decodeURIComponent(${Utils.jsArg(r)}))">${Utils.esc(r)} <span class="fcount">${regionCounts.get(r) || 0}</span></button>`).join('')}
           ${regionCounts.has('Untagged') ? `<button type="button" class="fchip${chosenRegion === 'Untagged' ? ' active' : ''}" onclick="App.setPlaceRegion('Untagged')">Untagged <span class="fcount">${regionCounts.get('Untagged')}</span></button>` : ''}
         </div>` : '';
     const placeEmpty = placeFiltersOn

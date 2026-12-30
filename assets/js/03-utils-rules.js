@@ -230,6 +230,12 @@ const Utils = {
     // No scheme → relative path.
     return stripBreakout(raw);
   },
+  // v49.3: an address that would run something instead of opening it (javascript:, vbscript:, a page
+  // written inside a data: link). Web, mail, picture and relative addresses are fine.
+  scriptAddress: (value) => {
+    const bare = String(value ?? '').replace(/[\u0000-\u0020\u007F-\u009F]+/g, '');
+    return /^[a-z][a-z0-9+.-]*:/i.test(bare) && !/^(?:https?:|mailto:|blob:|data:image\/)/i.test(bare);
+  },
   nl: (value) => Utils.esc(value).replace(/\n/g, '<br>'),
   // v39.52 (security): safely embed an untrusted string as an argument to an
   // inline on* handler. HTML-entity-escaping alone is not enough there — the
@@ -246,6 +252,55 @@ const Utils = {
   jsArg: (value) => {
     const enc = encodeURIComponent(String(value ?? '')).replace(/[()'!*.~-]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
     return `'${enc}'`;
+  },
+  // v49.3 (security): ids go straight into buttons and lists all over the app. The app only
+  // makes ids of letters, digits and - _ : | . so one with a quote, a tag or an ampersand was
+  // written by hand to do harm. Every copy of a campaign that comes in (Store.mergeDefaults)
+  // passes through here: such an id gets the same harmless form everywhere it is used, so what
+  // pointed to it still does, a number that isn't one becomes 0, and a link or a picture that is
+  // really a script is dropped. A normal campaign is only
+  // read: nothing in it changes. Names and notes are never touched; those are escaped where shown.
+  cleanState(root) {
+    if (!root || typeof root !== 'object') return root;
+    const BAD = /[<>"'`&\\\u0000-\u001f\u007f\u2028\u2029]/, ALL = new RegExp(BAD.source, 'g');
+    const isId = k => k === 'id' || k === 'slug' || /(?:Id|Ids|Ref|Refs)$/.test(k);
+    const isNumber = k => /^(?:hp|ac|day|hour|qty|price|crew|gold|silver|ones|twenties|number|morale|infamy|exhaustion|level|x|y|CHA|CON|DEX|INT|STR|WIS)$|[a-z](?:Day|Days|Hp|Hour|Crew|Qty|Count|Max|Level|Feet|Ft|Tons|Degrees|PerUnit|Required|Limit)$/.test(k);
+    const isAddress = k => /^(?:url|href|src)$|(?:Url|Href|Src)$/.test(k);
+    const bad = new Map();
+    const note = v => { if (BAD.test(v)) bad.set(v, v.replace(ALL, c => '_' + c.charCodeAt(0).toString(16))); };
+    const look = (v, k) => {
+      if (Array.isArray(v)) {
+        for (let i = 0; i < v.length; i++) { const x = v[i]; if (typeof x === 'string') { if (isId(k)) note(x); } else if (x && typeof x === 'object') look(x, k); }
+        return;
+      }
+      const byName = k === 'userPrefs' || k === 'playerCoins';   // these two go by people's names
+      for (const key of Object.keys(v)) {
+        if (key === '__proto__') { delete v[key]; continue; }
+        if (!byName && BAD.test(key)) note(key);
+        let x = v[key];
+        if (key === 'id' && x && typeof x === 'object') x = v[key] = String(x);
+        if (typeof x === 'string') {
+          if (isId(key)) note(x);
+          else if (isNumber(key) && BAD.test(x)) v[key] = 0;
+          else if (isAddress(key) && Utils.scriptAddress(x)) v[key] = '';
+        } else if (x && typeof x === 'object') look(x, key);
+      }
+    };
+    look(root, '');
+    if (!bad.size) return root;
+    // Whole, or after a type: "npc:<id>", "tie:npc:<id>|npc:<id>", "[[codex:npc:<id>]]".
+    const swaps = [...bad].sort((a, b) => b[0].length - a[0].length);
+    const fix = v => { if (bad.has(v)) return bad.get(v); for (const [from, to] of swaps) if (v.includes(':' + from)) v = v.split(':' + from).join(':' + to); return v; };
+    const swap = v => {
+      for (const key of Object.keys(v)) {
+        const x = v[key], to = Array.isArray(v) ? key : fix(key);
+        if (to !== key) delete v[key];
+        if (typeof x === 'string') v[to] = fix(x);
+        else { if (to !== key) v[to] = x; if (x && typeof x === 'object') swap(x); }
+      }
+    };
+    swap(root);
+    return root;
   },
   // v39.41: aliases are deliberately free-form, but normalised here so one
   // profile cannot accumulate duplicate spellings. Canonical real/character

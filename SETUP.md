@@ -1,3 +1,15 @@
+# v49.3 — safer inside
+
+- **Nothing written into a campaign can run on someone else's phone.** Every copy that comes in is checked first, from the cloud, a backup or the phone itself.
+  An ordinary campaign isn't changed by it.
+- **The site can only talk to its own services:** its cloud and the PC that answers the Ask box. Nobody can show Codex+ inside their own page.
+- **A chart's picture must be a picture.**
+- **Names with an apostrophe** no longer break a few buttons, such as a place filter or an officer's name.
+
+**To do:** refresh Codex+ on every device. The bridge is unchanged (3.1.0).
+
+**Gate:** `tools/v4930-check.py`.
+
 # v49.2 — no border history
 
 - **The border history is gone** from the charts: the "Territory history" page, the History list on a territory, and its "Since" line. The borders,

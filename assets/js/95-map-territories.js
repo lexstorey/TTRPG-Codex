@@ -59,6 +59,7 @@
   if(!this.canImport())throw Error('Only the DM or a developer can import borders.');
   if(this.draft)throw Error('Save or Cancel your draft before importing.');
   if(!data||!['shackles-territory-preview-v1','shackles-territory-preview-v2','shackles-territories-v2'].includes(data.format)||!Array.isArray(data.territories)||!data.territories.length||data.territories.length>2000)throw Error('Choose a borders JSON export containing 1–2,000 territories.');
+  Utils.cleanState(data);   // v49.3: a file's ids go into buttons too
   const ids=new Set(),refs=new Set(this.refs().map(r=>r.value));
   // v44.9: a file made outside the app (Gazetteer borders) has no chart id; it is placed on the open chart and level.
   const onOpen=data.placeOnOpenChart===true;
@@ -82,7 +83,7 @@
  P.reviewImport=function(plan){
   if(!this.canImport()){this.pendingImport=null;return this.status('Only the DM or a developer can import borders.');}
   this.pendingImport=plan;this.selectedId=null;const panel=document.getElementById('mpPanel');panel.classList.remove('mp-empty');
-  panel.innerHTML=`<h2>Import borders</h2><p>${plan.added} new · ${plan.updated} existing borders to update</p><p>Other borders stay in place. Matching IDs are updated; shared faction colours in the file apply to that faction. Imported changes are recorded in your history. Undo restores the previous borders and colours.</p><ul>${plan.incoming.slice(0,12).map(t=>`<li>${this.esc(t.name)}</li>`).join('')}</ul>${plan.incoming.length>12?`<p>And ${plan.incoming.length-12} more</p>`:''}<div class="mp-actions"><button id="mpConfirmImport" class="mp-primary">Import ${plan.incoming.length} ${plan.incoming.length===1?'border':'borders'}</button><button id="mpCancelImport">Cancel</button></div>`;
+  panel.innerHTML=`<h2>Import borders</h2><p>${plan.added} new · ${plan.updated} existing borders to update</p><p>Other borders stay in place. Matching IDs are updated; shared faction colours in the file apply to that faction. Undo restores the previous borders and colours.</p><ul>${plan.incoming.slice(0,12).map(t=>`<li>${this.esc(t.name)}</li>`).join('')}</ul>${plan.incoming.length>12?`<p>And ${plan.incoming.length-12} more</p>`:''}<div class="mp-actions"><button id="mpConfirmImport" class="mp-primary">Import ${plan.incoming.length} ${plan.incoming.length===1?'border':'borders'}</button><button id="mpCancelImport">Cancel</button></div>`;
   document.getElementById('mpConfirmImport').onclick=()=>{if(!this.canImport()){this.pendingImport=null;this.list();this.status('Only the DM or a developer can import borders. Nothing was imported.');return;}if(this.pendingImport!==plan)return;if(this.draft||plan.before!==JSON.stringify(this.bundle())){this.pendingImport=null;this.list();this.status('Borders changed during the review. Import the file again to review the latest changes.');return;}if(this.commit(plan.rows,'Borders imported. Undo restores the previous borders.',plan.colours)){this.pendingImport=null;this.list();}};
   document.getElementById('mpCancelImport').onclick=()=>{this.pendingImport=null;this.list();};this.panel(true);
  };
