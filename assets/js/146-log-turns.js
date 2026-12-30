@@ -109,7 +109,7 @@ const LogTurns = (() => {
       while (dice.children.length > n) dice.lastChild.remove();
       while (dice.children.length < n) {
         const i = dice.children.length;
-        dice.insertAdjacentHTML('beforeend', `<span class="lt-die"><svg viewBox="0 0 56 62" aria-hidden="true"><path d="M28 2 53 16v30L28 60 3 46V16z"></path></svg><input inputmode="numeric" autocomplete="off" maxlength="2" enterkeyhint="next" data-i="${i}" value="${r[i] || ''}" aria-label="${esc(el.dataset.name)}’s ${i ? nth(i) + ' roll again' : 'roll'}"></span>`);
+        dice.insertAdjacentHTML('beforeend', `<span class="lt-die"><svg viewBox="0 0 56 62" aria-hidden="true"><path d="M28 2 53 16v30L28 60 3 46V16z"></path></svg><input inputmode="numeric" autocomplete="off" maxlength="2" enterkeyhint="next" data-i="${i}" value="${r[i] || ''}" aria-label="${esc(el.dataset.name)}’s ${i ? nth(i) + ' roll' : 'roll'}"></span>`);
       }
       [...dice.children].forEach((d, i) => { d.classList.toggle('is-set', !!r[i]); d.classList.toggle('is-tied', tied && i === n - 1); });
       const line = el.querySelector('small');
