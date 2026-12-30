@@ -4,19 +4,10 @@
    Deleting (DM or dev mode, never the first campaign):
      1. type the campaign's name, 2. type the alphabet, 3. "Are you sure you
      want to delete all campaign files for [name]?"
-   Then, in this order, each step only if the one before worked:
-     a. the whole campaign row is copied to `__trash:<slug>` in the same
-        table (ids starting "__" can't be campaign slugs), with its registry
-        entry, who deleted it and when;
-     b. the copy is read back and compared; if it isn't there, nothing else
-        happens;
-     c. the campaign's own row is overwritten with a marker
-        ({ __deleted: true }): production's anon role can update rows but
-        has no delete policy (tools/sync/schema.sql), so the row can't go;
-     d. the campaign leaves the campaign list (registry);
-     e. this device's own copies of it are removed (localStorage keys and
-        the IndexedDB mirror). Backups are never kept on a device.
-   Pictures stay in Storage under <slug>/ for the 30 days, so a restore
+   v49.0: the cloud then does it in one go, for a device that has the DM's seat: the whole
+   campaign is kept privately for 30 days, its row becomes a marker ({ __deleted: true }) and
+   it leaves the list. This device's own copies of it are removed (localStorage keys and the
+   IndexedDB mirror). Pictures stay in Storage under <slug>/ for the 30 days, so a restore
    brings them back.
 
    Any device that still has the campaign open sees the marker (realtime, a
@@ -24,12 +15,10 @@
    campaign was deleted" and never saves again, so it can't write the old
    campaign back over the marker.
 
-   The deleted list (Settings › Switch campaign, dev mode): each backup
-   with its days left and Restore. Opening the list removes backups older
-   than 30 days: their pictures (Storage allows anon deletes), then the row
-   (deleted if the table allows it, otherwise emptied to a "purged"
-   marker). Nothing runs on a schedule; for that, see
-   design/structure/REUSE.md › Deleting after 30 days (pg_cron).
+   The deleted list (Settings › Switch campaign, dev mode): the campaigns this device was the
+   DM of, with their days left and Restore. Opening it removes the ones older than 30 days,
+   pictures first. Nothing runs on a schedule; see design/structure/REUSE.md › Deleting after
+   30 days (pg_cron).
 
    Import as a new campaign (DM or dev): name, short name and password as
    for Create a campaign, plus the backup file. The campaign is registered,
@@ -37,24 +26,25 @@
    the first time that campaign opens here 10's restoreBackupData() fills
    it, then the file is removed.
 
-   CampaignVault.backend is the only thing that talks to Supabase; a check
+   CampaignVault.backend is the only thing here that talks to the cloud; a check
    replaces it with an in-memory one. */
 (()=>{
- const TABLE='shackles_campaign_state',TRASH='__trash:',KEEP_DAYS=30,DAY=86400000;
+ const KEEP_DAYS=30,DAY=86400000;
  const ALPHABET='abcdefghijklmnopqrstuvwxyz';
- let sb=null;
- const supa=()=>{if(sb)return sb;if(!window.supabase?.createClient||!DEFAULT_CLOUD_URL||!DEFAULT_CLOUD_KEY)return null;try{sb=window.supabase.createClient(DEFAULT_CLOUD_URL,DEFAULT_CLOUD_KEY);}catch(e){sb=null;}return sb;};
  const folders=slug=>CAMPAIGN_IMAGE_FOLDERS.map(kind=>`${slug}/${kind}`);
+ const did=async(promise,outside)=>{const r=await promise;if(!r.ok)throw new Error(r.why==='outside'?outside:PartyLock.why(r));return r;};
 
- const supabaseBackend={
-  available:()=>!!supa(),
-  async getRow(id){const {data,error}=await supa().from(TABLE).select('id,data,updated_at').eq('id',id).maybeSingle();if(error)throw error;return data||null;},
-  async putRow(id,data){const {error}=await supa().from(TABLE).upsert({id,data,updated_at:new Date().toISOString()});if(error)throw error;},
-  async listRows(prefix){const {data,error}=await supa().from(TABLE).select('id,data').like('id',`${prefix}%`);if(error)throw error;return data||[];},
-  async deleteRow(id){const {error}=await supa().from(TABLE).delete().eq('id',id);if(error)throw error;},
+ // v49.0: the cloud does the deleting and keeps the 30-day copy itself (tools/sync/lock.sql).
+ const cloudBackend={
+  available:()=>PartyLock.on()&&!!PartyLock.client(),
+  remove:(slug,by)=>did(PartyLock.remove(slug,by),'Only a device that has typed the DM password can delete it.'),
+  deleted:()=>PartyLock.deleted(),
+  restore:slug=>did(PartyLock.restore(slug),'Only its DM’s device can bring it back.'),
+  purge:slug=>did(PartyLock.purge(slug),'Only its DM’s device can remove it.'),
+  refresh:()=>App.fetchCampaignRegistry?.(),
   // Removes every file under a folder, sub-folders included.
   async removeFolder(folder){
-   const bucket=supa().storage.from(CLOUD_IMAGE_BUCKET);let removed=0;
+   const bucket=PartyLock.client().storage.from(CLOUD_IMAGE_BUCKET);let removed=0;
    const walk=async path=>{
     for(let guard=0;guard<500;guard++){
      const {data,error}=await bucket.list(path,{limit:100});if(error)throw error;
@@ -66,13 +56,11 @@
     }
    };
    await walk(folder);return removed;
-  },
-  async getRegistry(){await App.fetchCampaignRegistry?.();return Campaign.registry();},
-  async saveRegistry(rows){if(CLOUD_ON_LOCALHOST&&!DEFAULT_CLOUD_URL)return Campaign.cacheRegistry(rows);return App.saveCampaignRegistry(rows);}
+  }
  };
 
  const V=window.CampaignVault={
-  backend:supabaseBackend,
+  backend:cloudBackend,
   KEEP_DAYS,
   canDelete(slug=Campaign.slug){return App.isDM()&&Campaign.normalizeSlug(slug)!==LEGACY_CAMPAIGN_SLUG;},
   daysLeft(t,now=Date.now()){return Math.max(0,KEEP_DAYS-Math.floor((now-Date.parse(t.deletedAt||0))/DAY));},
@@ -82,18 +70,9 @@
    if(!App.isDM())throw new Error('Only the DM (or dev mode) can delete a campaign.');
    if(slug===LEGACY_CAMPAIGN_SLUG)throw new Error('The first campaign can’t be deleted.');
    const b=V.backend;if(!b.available())throw new Error('Deleting a campaign needs the cloud. Check the connection and try again.');
-   const entry=(await b.getRegistry()).find(r=>r.slug===slug)||Campaign.entry(slug)||{slug,name:slug};
-   const row=await b.getRow(slug);
-   if(row?.data?.__deleted)throw new Error('That campaign has already been deleted.');
-   const now=new Date().toISOString(),by=App.displayName?.(state.settings.playerName)||state.settings.playerName||'';
-   const trash={kind:'trash',slug,entry,deletedAt:now,deletedBy:by,state:row?.data||null,keepDays:KEEP_DAYS};
-   await b.putRow(TRASH+slug,trash);
-   const check=await b.getRow(TRASH+slug);
-   if(!check?.data||check.data.deletedAt!==now||JSON.stringify(check.data.state)!==JSON.stringify(trash.state))throw new Error('The backup copy couldn’t be confirmed, so nothing was deleted.');
-   await b.putRow(slug,{__deleted:true,deletedAt:now,deletedBy:by});
-   await b.saveRegistry((await b.getRegistry()).filter(r=>r.slug!==slug));
+   await b.remove(slug,App.displayName?.(state.settings.playerName)||state.settings.playerName||'');
+   await b.refresh?.();
    V.forgetLocal(slug);
-   return trash;
   },
 
   // Remove this device's copies of a campaign: its localStorage keys
@@ -105,34 +84,22 @@
    try{const req=indexedDB.open(Store.MIRROR_DB,1);req.onsuccess=()=>{try{const db=req.result;const tx=db.transaction(Store.MIRROR_STORE,'readwrite');tx.objectStore(Store.MIRROR_STORE).delete(`${STORAGE_KEY}${suffix}`);}catch(e){}};}catch(e){}
   },
 
-  // Deleted campaigns still inside their 30 days; older ones are removed.
+  // Deleted campaigns still inside their 30 days; older ones are removed, pictures first.
   async listDeleted(now=Date.now()){
    const b=V.backend;if(!b.available())return [];
-   const rows=(await b.listRows(TRASH)).filter(r=>r.data&&r.data.kind==='trash'&&!r.data.restored&&!r.data.purged);
    const keep=[];
-   for(const r of rows){
-    if(V.daysLeft(r.data,now)>0){keep.push(r.data);continue;}
-    try{await V.purge(r.data);}catch(e){console.warn('Could not remove an expired campaign backup',r.id,e);}
+   for(const t of await b.deleted()){
+    if(V.daysLeft(t,now)>0){keep.push(t);continue;}
+    try{for(const f of folders(t.slug))await b.removeFolder(f);await b.purge(t.slug);}catch(e){console.warn('Could not remove an expired campaign',t.slug,e);}
    }
    return keep.sort((a,b)=>String(b.deletedAt).localeCompare(String(a.deletedAt)));
-  },
-  async purge(t){
-   const b=V.backend;
-   for(const f of folders(t.slug))await b.removeFolder(f);
-   try{await b.deleteRow(TRASH+t.slug);}catch(e){await b.putRow(TRASH+t.slug,{kind:'trash',slug:t.slug,purged:true,purgedAt:new Date().toISOString()});}
   },
   async restore(slug){
    slug=Campaign.normalizeSlug(slug);
    if(!devMode)throw new Error('Restoring a campaign needs dev mode.');
-   const b=V.backend;const t=(await b.getRow(TRASH+slug))?.data;
-   if(!t||t.kind!=='trash'||t.restored||t.purged||!t.state)throw new Error('There is no backup of that campaign to restore.');
-   const live=(await b.getRow(slug))?.data;
-   if(live&&!live.__deleted)throw new Error('A campaign with that short name is in use again, so the backup wasn’t restored.');
-   await b.putRow(slug,t.state);
-   const reg=await b.getRegistry();
-   if(!reg.some(r=>r.slug===slug))await b.saveRegistry(reg.concat([t.entry||{slug,name:slug}]));
-   await b.putRow(TRASH+slug,{kind:'trash',slug,restored:true,restoredAt:new Date().toISOString()});
-   return t.entry||{slug,name:slug};
+   const r=await V.backend.restore(slug);
+   await V.backend.refresh?.();
+   return {slug,name:r.name||slug};
   }
  };
 
@@ -203,7 +170,7 @@
   if(!devMode)return App.toast('Deleted campaigns are in dev mode.');
   Modal.open('Deleted','<div class="form-grid"><div class="row-sub">Looking…</div></div>');
   let list=[];try{list=await V.listDeleted();}catch(e){Modal.close();return App.toast('The deleted campaigns couldn’t be read. Check the connection and try again.');}
-  const rows=list.map(t=>{const name=t.entry?.name||t.slug,left=V.daysLeft(t),low=left<=7;
+  const rows=list.map(t=>{const name=t.name||t.slug,left=V.daysLeft(t),low=left<=7;
    return `<div class="vault-row vault-card${low?' is-low':''}"><div class="vault-card-head"><span class="vault-badge" style="background:${tintOf(t.slug)}" aria-hidden="true">${Utils.esc(name.replace(/^the\s+/i,'').charAt(0).toUpperCase()||'?')}</span><span class="vault-card-text"><span class="vault-card-name">${Utils.esc(name)}</span><span class="vault-card-sub">Deleted${t.deletedBy?` by ${Utils.esc(t.deletedBy)}`:''} on ${Utils.esc(dayMonth(t.deletedAt))}</span></span></div>
     <div class="vault-left"><span class="vault-progress" aria-hidden="true"><span style="width:${Math.max(3,Math.round(left/KEEP_DAYS*100))}%"></span></span><span class="vault-left-text">${left} day${left===1?'':'s'} left</span></div>
     <button class="button secondary vault-restore" onclick="App.restoreDeletedCampaign(decodeURIComponent(${Utils.jsArg(t.slug)}))">Restore ${Utils.esc(name)}</button></div>`;}).join('');

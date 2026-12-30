@@ -1,3 +1,17 @@
+# v49.0 and Codex Bridge 3.1.0 — the party password, checked by the cloud
+
+- **Typed once.** Each phone or computer types the party password one time and stays signed in, instead of once a week. Settings › You › Keep me signed in still
+  switches that off for a shared computer.
+- **A new party password puts every other device out.** They're asked for the new one, and anything changed on them meanwhile is kept and saved after. It asks for
+  the password now in use first, and a new one needs at least 8 characters.
+- **Too many wrong tries** from one place wait 15 minutes. The message says how long.
+- **The DM's password** is checked by the cloud too. Typing it at the first screen still opens the campaign and takes the DM's seat.
+- **Backups on the PC carry on by themselves.** The first phone that opens the Ask box gives the bridge its own read-only key for each campaign.
+
+**To do:** update the bridge to 3.1.0. Open Codex+ on every device and type the party password. If a device says there's a new version, close Codex+ and open it again.
+
+**Gate:** `tools/v4900-check.py`, `bridge/test_bridge.py`.
+
 # v48.26 — the right game number
 
 - **Logging a game offers the right number.** It used to be one more than the highest, so one night that nobody logged put every later game out by

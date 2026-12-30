@@ -64,6 +64,7 @@
     return App.rosterEntries().find(r => r && r.role === 'dm') || null;
   };
   App.dmHasPassword = function(entry = App.dmRosterEntry()) {
+    if (PartyLock.on()) return !!PartyLock.seat()?.dmLocked;   // v49.0: the cloud keeps it (04b)
     return !!(entry && typeof entry.dmPassword === 'string' && entry.dmPassword.length);
   };
   // Is the *currently selected* profile a DM whose password gate is satisfied?
@@ -72,6 +73,7 @@
     const dm = App.dmRosterEntry();
     if (!dm) return false;
     if (!App.dmHasPassword(dm)) return true;             // no password set → open
+    if (PartyLock.on() && PartyLock.seat()?.role !== 'dm') return false;
     return App._dmUnlocked.has(String(dm.id));
   };
   App.markDmUnlocked = function(entry = App.dmRosterEntry()) {
@@ -133,7 +135,7 @@
     if (devMode) return false;
     if (!App.selectedProfileIsDM()) return false;
     const dm = App.dmRosterEntry();
-    return App.dmHasPassword(dm) && !App._dmUnlocked.has(String(dm.id));
+    return App.dmHasPassword(dm) && !App.isDmUnlocked();
   };
   App._dmLockReturn = null;   // profile to fall back to if the lock is cancelled
   App.openDmLock = function(previousProfile = '') {
@@ -153,13 +155,19 @@
     if (gate) gate.classList.remove('active');
     document.body.style.overflow = '';
   };
+  // v49.0: { ok } or { why }: only the DM's own password takes the seat, checked by the cloud.
+  App.checkDmPassword = async function(typed) {
+    if (!typed) return { ok: false, why: 'wrong' };
+    const r = await PartyLock.enter(Campaign.slug, typed);
+    return r.ok && r.as !== 'dm' ? { ok: false, why: 'wrong' } : r;
+  };
   App.submitDmLock = async function(e) {
     if (e) e.preventDefault();
     const input = document.getElementById('dmLockPassword');
     const err = document.getElementById('dmLockError');
     const dm = App.dmRosterEntry();
-    const entered = input ? input.value : '';
-    if (dm && App.dmHasPassword(dm) && entered === dm.dmPassword) {
+    const r = await App.checkDmPassword(input ? input.value : '');
+    if (dm && r.ok) {
       App.markDmUnlocked(dm);
       App._dmLockReturn = null;
       App.closeDmLock();
@@ -168,8 +176,8 @@
       Render.all();
       App.toast(`DM seat unlocked. Signed in as ${App.displayName(state.settings.playerName) || dm.name}.`);
     } else {
-      if (err) err.hidden = false;
-      if (input) { input.value = ''; input.focus(); }
+      if (err) { err.textContent = r.why === 'wrong' ? 'That’s not the DM password.' : PartyLock.why(r); err.hidden = false; }
+      if (input) { if (r.why === 'wrong') input.value = ''; input.focus(); }
     }
   };
   // v40.25: DM quick sign-in on the player gate. Typing the DM password
@@ -189,13 +197,13 @@
     if (err) err.hidden = true;
     if (input) input.value = '';
   };
-  App.submitPlayerGateDm = function(e) {
+  App.submitPlayerGateDm = async function(e) {
     if (e) e.preventDefault();
     const input = document.getElementById('playerGateDmPassword');
     const err = document.getElementById('playerGateDmError');
     const dm = App.dmRosterEntry();
-    const entered = input ? input.value : '';
-    if (dm && App.dmHasPassword(dm) && entered === dm.dmPassword && App.isCrewName(dm.name)) {
+    const r = await App.checkDmPassword(input ? input.value : '');
+    if (dm && r.ok && App.isCrewName(dm.name)) {
       App.markDmUnlocked(dm);
       if (input) input.value = '';
       App.selectPlayer(dm.name);   // already unlocked, so no lock prompt follows
@@ -455,7 +463,8 @@
     // carry one; a non-string is coerced to '' (= no password / open access).
     roster.forEach(r => {
       if (!r) return;
-      if (r.role === 'dm') r.dmPassword = typeof r.dmPassword === 'string' ? r.dmPassword : '';
+      if (PartyLock.on()) delete r.dmPassword;   // v49.0: the cloud keeps it (04b)
+      else if (r.role === 'dm') r.dmPassword = typeof r.dmPassword === 'string' ? r.dmPassword : '';
       else if ('dmPassword' in r) delete r.dmPassword;
     });
     const normaliseIds = values => Utils.normaliseSecretIds(values, roster);

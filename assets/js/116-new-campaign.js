@@ -62,7 +62,7 @@ const NewCampaign = (() => {
 
   function canNext() {
     if (d.step === 1) return d.name.trim().length > 0;
-    if (d.step === 2) return d.pw.length >= 4 && (!d.dmOn || d.dmPw.length >= 4);
+    if (d.step === 2) return d.pw.length >= PartyLock.MIN && (!d.dmOn || (d.dmPw.length >= 4 && d.dmPw !== d.pw));
     return true;
   }
   function render() {
@@ -76,9 +76,9 @@ const NewCampaign = (() => {
     if (i === 1) body = `<h1 class="nc-title" id="ncTitle">What’s it called?</h1><p class="nc-help">The name everyone sees at the top. You can change it later.</p>
       <label class="nc-label" for="ncName">Campaign name</label><input class="nc-input" id="ncName" autocomplete="off" value="${esc(d.name)}" oninput="NewCampaign.field('name', this.value)">
       <div class="nc-preview"><span class="gate-badge" style="background:#c79a8a" aria-hidden="true">${esc((name.replace(/^the\s+/i, '').charAt(0) || '?').toUpperCase())}</span><span class="gate-camp-text"><span class="gate-camp-name">${esc(name || 'Your campaign')}</span><span class="gate-camp-sub">You’ll be its DM</span></span></div>`;
-    else if (i === 2) body = `<h1 class="nc-title" id="ncTitle">A party password</h1><p class="nc-help">Tell it to the people at your table. They type it once and the device remembers it for ${typeof ACCESS_TTL_HOURS !== 'undefined' && ACCESS_TTL_HOURS % 24 === 0 ? (ACCESS_TTL_HOURS === 168 ? 'a week' : `${ACCESS_TTL_HOURS / 24} days`) : `${typeof ACCESS_TTL_HOURS !== 'undefined' ? ACCESS_TTL_HOURS : 168} hours`}. You can change it in Settings.</p>
+    else if (i === 2) body = `<h1 class="nc-title" id="ncTitle">A party password</h1><p class="nc-help">Tell it to the people at your table. They type it once, and their device stays signed in. You can change it in Settings.</p>
       <label class="nc-label" for="ncPw">Password</label><input class="nc-input" id="ncPw" autocomplete="new-password" value="${esc(d.pw)}" oninput="NewCampaign.field('pw', this.value)">
-      ${d.pw && d.pw.length < 4 ? '<p class="nc-warn">At least 4 characters.</p>' : ''}
+      ${d.pw && d.pw.length < PartyLock.MIN ? `<p class="nc-warn">At least ${PartyLock.MIN} characters.</p>` : ''}
       <div class="nc-mod${d.dmOn ? ' is-on' : ''}"><div class="nc-mod-row"><span class="nc-mod-text"><span class="nc-mod-name">A DM password too</span><span class="nc-mod-sub">So only you can take the DM seat</span></span><button type="button" class="st-switch" role="switch" aria-checked="${d.dmOn}" aria-label="A DM password too" onclick="NewCampaign.set('dmOn', ${!d.dmOn})"><span></span></button></div></div>
       ${d.dmOn ? `<label class="nc-label" for="ncDmPw">DM password</label><input class="nc-input" id="ncDmPw" type="password" autocomplete="new-password" value="${esc(d.dmPw)}" oninput="NewCampaign.field('dmPw', this.value)">` : ''}`;
     else if (i === 3) body = `<h1 class="nc-title" id="ncTitle">What does it use?</h1><p class="nc-help">Turn on what your game needs. Anything off stays hidden, and you can change it later.</p>
@@ -167,6 +167,20 @@ const NewCampaign = (() => {
     if (d.busy) return;
     d.busy = true; d.error = ''; render();
     const name = d.name.trim();
+    const dmNamed = String(state?.settings?.playerName || '').trim() || 'DM';
+    if (PartyLock.on()) {
+      const base = Campaign.normalizeSlug(name.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40).replace(/^-+|-+$/g, '')) || 'campaign';
+      const r = await timed(PartyLock.create({ slug: base, name, password: d.pw, dmPassword: d.dmOn ? d.dmPw : '' }), WAIT_MS).catch(e => ({ ok: false, why: 'offline', e }));
+      if (!d) return;
+      if (!r.ok) {
+        d.busy = false;
+        d.error = r.why === 'outside' ? 'New campaigns start from a device that is already in one. Open a campaign with its password, then start this one from Settings.' : r.e ? reason(r.e) : PartyLock.why(r);
+        render();
+        document.querySelector('#newCampaignFlow .nc-error')?.scrollIntoView?.({ block: 'nearest' });
+        return;
+      }
+      return begin(r.slug, dmNamed);
+    }
     try {
       if (App.fetchCampaignRegistry) { try { await timed(App.fetchCampaignRegistry(), WAIT_MS); } catch (e) { /* offline or slow: the cached list */ } }
       const rows = Campaign.registry();
@@ -176,25 +190,28 @@ const NewCampaign = (() => {
       const hash = await App.sha256(d.pw);
       const next = rows.concat([{ slug, name, accessHash: hash, createdAt: new Date().toISOString() }]);
       if (typeof CLOUD_ON_LOCALHOST !== 'undefined' && CLOUD_ON_LOCALHOST && !DEFAULT_CLOUD_URL) Campaign.cacheRegistry(next); else await timed(App.saveCampaignRegistry(next), WAIT_MS);
-      const dmName = String(state?.settings?.playerName || '').trim() || 'DM';
-      const pending = readPending();
-      pending[slug] = {
-        dmName, dmPassword: d.dmOn ? d.dmPw : '',
-        features: { ship: !!d.ship, fleet: !!d.ship, favour: !!d.ship, bastions: !!d.holdings, calendar: !!d.calendar, crafting: !!(d.calendar && d.crafting) },
-        calendar: d.calendar ? d.preset : 'simple', calendarStart: d.calendar && d.preset !== 'simple' ? (d.start || startOf(d.preset)) : null
-      };
-      writePending(pending);
-      // This device is in: the new campaign's access and player cookies.
+      // This device is in: the new campaign's access cookie.
       App.setCookie(`${ACCESS_COOKIE}::${slug}`, hash, ACCESS_TTL_HOURS);
-      App.setCookie(`${PLAYER_COOKIE}::${slug}`, dmName, PLAYER_TTL_HOURS);
-      close();
-      Campaign.select(slug);
+      begin(slug, dmNamed);
     } catch (e) {
       console.warn('New campaign not created', e);
       if (!d) return;
       d.busy = false; d.error = reason(e); render();
       document.querySelector('#newCampaignFlow .nc-error')?.scrollIntoView?.({ block: 'nearest' });
     }
+  }
+  // It's on the list: keep what it uses for its first open, and go there.
+  function begin(slug, dmName) {
+      const pending = readPending();
+      pending[slug] = {
+        dmName, dmPassword: d.dmOn && !PartyLock.on() ? d.dmPw : '', dmOn: !!d.dmOn,
+        features: { ship: !!d.ship, fleet: !!d.ship, favour: !!d.ship, bastions: !!d.holdings, calendar: !!d.calendar, crafting: !!(d.calendar && d.crafting) },
+        calendar: d.calendar ? d.preset : 'simple', calendarStart: d.calendar && d.preset !== 'simple' ? (d.start || startOf(d.preset)) : null
+      };
+      writePending(pending);
+      App.setCookie(`${PLAYER_COOKIE}::${slug}`, dmName, PLAYER_TTL_HOURS);
+      close();
+      Campaign.select(slug);
   }
 
   // --- the first open: a blank campaign ---------------------------------------------
@@ -223,26 +240,31 @@ const NewCampaign = (() => {
   }
   const startApp = App.startApp;
   App.startApp = async function(...args) {
+    let first = null;
     const pending = readPending();
     const setup = pending[Campaign.slug];
     if (setup && !Campaign.isLegacy()) {
       try {
         blank(setup);
-        if (setup.dmPassword && App.markDmUnlocked) App.markDmUnlocked(state.roster[0]);
+        if ((setup.dmPassword || setup.dmOn) && App.markDmUnlocked) App.markDmUnlocked(state.roster[0]);
         delete pending[Campaign.slug];
         writePending(pending);
         Store.saveLocal();
-        setTimeout(() => {
+        // v49.0: once the app has started. Any sooner the cloud isn't connected yet, and the new
+        // campaign stayed on this device until somebody changed something.
+        first = () => {
           const done = Actions.commit('Set up the campaign');
           // v46.11: no Undo for this one. Undoing it would bring back the sample
           // campaign the blank one was made from.
           App._commitUndoPending = null;
           if (UndoHistory.peekLabel() === 'Set up the campaign') { UndoHistory.stack.shift(); UndoHistory.persist(); }
           done.then(() => App.toast(`${Campaign.displayName()} is ready. You’re its DM.`));
-        }, 0);
+        };
       } catch (e) { console.warn('New campaign setup failed', e); }
     }
-    return startApp.apply(this, args);
+    const out = await startApp.apply(this, args);
+    if (first) first();
+    return out;
   };
 
   // --- first steps, and an empty Codex ----------------------------------------------------

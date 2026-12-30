@@ -12,6 +12,7 @@ from pathlib import Path
 HOME = tempfile.mkdtemp(prefix="codex-window-")
 os.environ.update(CODEX_BRIDGE_HOME=HOME, CODEX_BRIDGE_NO_CREDSTORE="1")
 sys.path.insert(0, str(Path(__file__).parent))
+import bridge_backup
 import bridge_log
 import bridge_window
 import codex_bridge as cb
@@ -43,7 +44,9 @@ def build():
     b.ollama_state, b.funnel = "ready", {"installed": True, "address": "https://pc.example.ts.net", "on": True, "checked": True}
     b.check_funnel = lambda: None
     b.today = {"day": time.strftime("%Y-%m-%d"), "questions": 14, "seconds": [5.1], "waited": 0}
-    w = bridge_window.Window(b, Updates(), "3.0.0", lambda c: None, lambda v=None: True, lambda v: None, lambda: HOME)
+    backs = bridge_backup.Backups(cfg, lambda: Path(HOME), url="https://example.invalid", key="sb_publishable_made_up")  # never started, so it asks nobody anything
+    backs.state, backs.message = "waiting", "Waiting for a key. Open Codex+ on a phone that uses the Ask box"
+    w = bridge_window.Window(b, Updates(), "3.0.0", lambda c: None, lambda v=None: True, lambda v: None, lambda: HOME, backups=backs)
     return b, w
 
 
@@ -216,6 +219,7 @@ def main():
     w.keys["clear-log"].press()
     settle()
     check("Settings can clear the whole log, asking the same way", "Clear these 2 questions?" in said(w.page) and len(log.list()) == 2)
+    check("and says what the backups are waiting for", "Waiting for a key. Open Codex+ on a phone that uses the Ask box" in said(w.page), said(w.page))
     shot("7-settings")
     w.keys["clear-yes"].press()
     settle()

@@ -12,11 +12,10 @@ v48.7 gave the DM's hidden tie a row of its own. Three ways were left for a play
 
 Made-up people only, and never the production project: the cloud is answered here. Run a server at the
 repo root on 8899 (or set BASE_URL). Parts: devices sheet lost"""
-import datetime
+import importlib.util
 import json
 import os
 import sys
-import urllib.parse
 
 from playwright.sync_api import sync_playwright
 
@@ -77,39 +76,20 @@ def done(b, errors, name):
     b.close()
 
 
-class Cloud:
-    """One table, held here: what the app's own saves and pulls talk to."""
+spec = importlib.util.spec_from_file_location("lock_cloud", os.path.join(os.path.dirname(os.path.abspath(__file__)), "lock_cloud.py"))
+lock_cloud = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(lock_cloud)
+
+
+class Cloud(lock_cloud.Cloud):
+    """One table with the party lock on it (v49.0), held here: what the app's own saves and pulls talk to."""
 
     def __init__(self):
-        self.rows, self.clashes = {}, 0
+        super().__init__(FAKE)
+        self.seed("the-eternal", "A made-up table", "first-party")
 
-    def handle(self, route):
-        req = route.request
-        head = {"access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*"}
-        send = lambda status, body: route.fulfill(status=status, headers=head, content_type="application/json", body=json.dumps(body))
-        url = urllib.parse.urlparse(req.url)
-        if req.method == "OPTIONS":
-            return route.fulfill(status=204, headers=head)
-        if not url.path.endswith("/shackles_campaign_state"):
-            return send(200, [])
-        q = {k: v[0] for k, v in urllib.parse.parse_qs(url.query).items()}
-        one = "vnd.pgrst.object" in (req.headers.get("accept") or "")
-        want = (q.get("id") or "").replace("eq.", "", 1)
-        give = lambda row: send(200, row if one else [row]) if row else (send(406, {"code": "PGRST116", "details": "The result contains 0 rows", "hint": None, "message": "Cannot coerce the result to a single JSON object"}) if one else send(200, []))
-        if req.method == "GET":
-            return give(self.rows.get(want))
-        body = json.loads(req.post_data or "{}")
-        body = body[0] if isinstance(body, list) else body
-        if req.method == "PATCH":
-            row = self.rows.get(want)
-            if not row or ("updated_at" in q and self.stamp(q["updated_at"][3:]) != self.stamp(row["updated_at"])):
-                self.clashes += 1
-                return give(None)
-        row = {"id": body.get("id") or want, "data": body["data"], "updated_at": body["updated_at"]}
-        self.rows[row["id"]] = row
-        return give(row)
 
-    stamp = staticmethod(lambda s: datetime.datetime.fromisoformat(s.replace("Z", "+00:00").replace(" ", "+")))
+JOIN = "async () => { await PartyLock.enter('the-eternal', 'first-party'); }"
 
 
 def devices(p):
@@ -124,6 +104,7 @@ def devices(p):
         pg.on("pageerror", lambda e: errors.append(str(e)))
         pg.goto(BASE, wait_until="domcontentloaded")
         pg.wait_for_function("() => typeof TidyNotes !== 'undefined' && !!state", timeout=20000)
+        pg.evaluate(JOIN)
         pg.evaluate("() => { document.querySelectorAll('.player-gate, #accessGate').forEach(g => g.classList.remove('active')); document.body.style.overflow = ''; App.startApp(); }")
         pg.wait_for_function("() => cloudReady", timeout=10000)
         pg.wait_for_timeout(400)
