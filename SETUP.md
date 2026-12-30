@@ -1,3 +1,18 @@
+# v49.7 — whose turn it is to write the log
+
+**Table › Logs** is new: the players on hanging planks, whoever writes next at the top, each with how many logs they've written.
+
+- **The DM marks the top player's log done.** Their count goes up by one and they go to the bottom. Undo takes it back.
+- **The DM drags anybody to another spot** by the dots on the right.
+- **The DM taps a name to change their count.**
+- **When everybody has had a turn, it's time to roll off.** Roll real d20s and type in what you got: highest writes first. If two people tie, only they roll again. Leave somebody blank and they keep their place.
+
+Players see the same list and can't change it.
+
+**To do:** refresh Codex+ on every device. The bridge is unchanged (3.1.0).
+
+**Gate:** `tools/v4970-check.py`.
+
 # v49.6 — quicker on a phone
 
 - **Opening is about three times faster.** If nothing has changed since last time, Codex+ no longer fetches the whole campaign and draws everything twice.

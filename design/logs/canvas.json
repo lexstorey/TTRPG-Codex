@@ -1,0 +1,62 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-30T23:55:00Z"
+ },
+ "title": "Log turns",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "A · The stack",
+   "is_interactive": true
+  },
+  "OptionB.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "B · The quill",
+   "is_interactive": true
+  },
+  "OptionC.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "C · Hanging planks",
+   "is_interactive": true
+  },
+  "RollOff.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "The roll-off, with real dice",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "OptionB.dc.html",
+  "OptionC.dc.html",
+  "RollOff.dc.html"
+ ],
+ "notes": {
+  "t1": {
+   "x": 0,
+   "y": -300,
+   "text": "Who writes the next log",
+   "kind": "title1",
+   "maxW": 1330
+  }
+ },
+ "designSystems": []
+}

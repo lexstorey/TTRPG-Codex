@@ -3,13 +3,14 @@
    Dave's list, 2026-12-31: every player in a stack with their log count after
    the name; the DM marks the top one's log done (count up one, down to the
    bottom), drags anybody to another spot and can set a count. Alex: once
-   everybody has had a turn, a roll-off sets the order of the next round.
+   everybody has had a turn, a roll-off sets the order of the next round, and
+   the dice are on the table: the app never rolls, it only takes the numbers.
+   Drawn as hanging planks with chalk tallies (design/logs, board C).
 
    state.logTurns = {
      orderIds: [roster id…]   the stack, top first
      doneIds:  [roster id…]   who has had their turn this round
      counts:   { roster id: logs written }
-     rolls:    { roster id: d20 }   the roll-off that set the order
    }
    One record, never a list that grows. stack() is the only reader: a player
    who joins goes to the bottom, one who leaves the table drops out and keeps
@@ -17,14 +18,13 @@
 const LogTurns = (() => {
   const esc = v => Utils.esc(String(v ?? ''));
   const plural = n => `${n} log${n === 1 ? '' : 's'}`;
-  const DIE = 20, TUMBLE = 900, HOLD = 550;
-  let rolling = null;   // roster id → what they rolled, while the dice are still tumbling
+  const DIE = 20;
   let editing = '';
 
   const data = () => {
     const list = v => Array.isArray(v) ? v.map(String) : [], map = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
     const d = map(state.logTurns);
-    return { orderIds: list(d.orderIds), doneIds: list(d.doneIds), counts: map(d.counts), rolls: map(d.rolls) };
+    return { orderIds: list(d.orderIds), doneIds: list(d.doneIds), counts: map(d.counts) };
   };
   const count = v => Math.max(0, Math.min(9999, Utils.int(v) || 0));
   const nameOf = r => r.name || 'Someone';
@@ -34,14 +34,14 @@ const LogTurns = (() => {
     const at = new Map(d.orderIds.map((id, i) => [id, i])), done = new Set(d.doneIds);
     return players.map((r, i) => ({ r, id: String(r.id), i: at.has(String(r.id)) ? at.get(String(r.id)) : d.orderIds.length + i }))
       .sort((a, b) => a.i - b.i)
-      .map(x => ({ id: x.id, r: x.r, name: nameOf(x.r), logs: count(d.counts[x.id]), done: done.has(x.id), roll: count(d.rolls[x.id]) }));
+      .map(x => ({ id: x.id, r: x.r, name: nameOf(x.r), logs: count(d.counts[x.id]), done: done.has(x.id) }));
   }
   const isOver = list => list.length > 0 && list.every(x => x.done);
 
   // Everybody keeps the place they had: ids of people no longer at the table stay at the end.
   async function save(change, label, toast) {
     const list = stack(), old = data();
-    const next = { orderIds: list.map(x => x.id), doneIds: old.doneIds.slice(), counts: { ...old.counts }, rolls: { ...old.rolls } };
+    const next = { orderIds: list.map(x => x.id), doneIds: old.doneIds.slice(), counts: { ...old.counts } };
     change(next, list);
     next.orderIds.push(...old.orderIds.filter(id => !next.orderIds.includes(id)));
     state.logTurns = next;
@@ -53,18 +53,17 @@ const LogTurns = (() => {
   // --- the DM's four actions -----------------------------------------------------
   function mark() {
     const list = stack(), top = list[0];
-    if (!App.isDM() || rolling || !top) return;
+    if (!App.isDM() || !top) return;
     const over = isOver(list);
     glide(() => save(next => {
-      if (over) { next.doneIds = []; next.rolls = {}; }   // nobody rolled off: this is the new round's first
+      if (over) next.doneIds = [];   // nobody rolled off: this is the new round's first
       next.counts[top.id] = top.logs + 1;
       next.doneIds = [...next.doneIds.filter(id => id !== top.id), top.id];
-      delete next.rolls[top.id];
       next.orderIds = [...next.orderIds.filter(id => id !== top.id), top.id];
     }, `Marked ${top.name}’s log done`, now => isOver(now) ? `${top.name}’s log is done. That’s everyone, so it’s time to roll off.` : `${top.name}’s log is done. ${now[0].name} is up next.`));
   }
   function move(ids, from, to) {
-    if (!App.isDM() || rolling || from === to || !ids[from]) return;
+    if (!App.isDM() || from === to || !ids[from]) return;
     const who = stack().find(x => x.id === ids[from]);
     if (!who) return;
     const order = ids.slice();
@@ -74,42 +73,69 @@ const LogTurns = (() => {
   }
   const place = (i, n) => i === 0 ? 'up next' : i === n - 1 ? 'at the bottom' : `number ${i + 1}`;
 
-  function roll() {
-    const list = stack(), over = isOver(list), pool = list.filter(x => over || !x.done);
-    if (!App.isDM() || rolling || pool.length < 2) return;
-    // A tie is rolled again on the spot, so nobody has to.
-    const got = new Map(), used = new Set();
-    for (const x of pool) {
-      let n = d20();
-      while (used.has(n) && used.size < DIE) n = d20();
-      used.add(n); got.set(x.id, n);
-    }
-    const settle = () => {
-      rolling = null;
-      glide(() => save(next => {
-        const rolled = next.orderIds.filter(id => got.has(id)).sort((a, b) => got.get(b) - got.get(a));
-        next.orderIds = [...rolled, ...next.orderIds.filter(id => !got.has(id))];
-        if (over) next.doneIds = [];
-        next.rolls = Object.fromEntries(got);
-      }, 'Rolled off for the logs', now => `${now[0].name} rolled ${now[0].roll} and writes next.`));
-    };
-    if (still()) return settle();
-    rolling = got;
-    repaint();
-    const face = (id, n) => { const el = document.querySelector(`#screen-admin .lt-row[data-id="${CSS.escape(id)}"] .lt-die`); if (el) el.textContent = n; };
-    const tick = setInterval(() => got.forEach((_, id) => face(id, d20())), 70);
-    setTimeout(() => {
-      clearInterval(tick);
-      got.forEach((n, id) => face(id, n));
-      document.querySelectorAll('#screen-admin .lt-die').forEach(el => el.classList.add('is-landed'));
-      if (App.haptic) App.haptic('tick');
-      setTimeout(settle, HOLD);
-    }, TUMBLE);
+  // --- the roll-off ----------------------------------------------------------------
+  // Everybody rolls a real d20 and somebody types them in. Equal rolls get another box
+  // each, and only settle it between those two. Nobody typed in for keeps their place,
+  // so whoever is already writing can be left out.
+  let rolls = null;     // roster id → [their roll, the one that broke a tie, …], while the page is open
+  const pool = () => { const list = stack(); return isOver(list) ? list : list.filter(x => !x.done); };
+  const same = (a, b, n) => { for (let i = 0; i < n; i++) if (!a[i] || a[i] !== b[i]) return false; return true; };
+  const boxes = id => { const r = rolls.get(id); let n = 1; while ([...rolls].some(([k, q]) => k !== id && same(r, q, n))) n++; return n; };
+  const higher = (a, b) => { const x = rolls.get(a), y = rolls.get(b); let i = 0; while (x[i] && x[i] === y[i]) i++; return (y[i] || 0) - (x[i] || 0); };
+  function reading(ids) {
+    const typed = ids.filter(id => rolls.get(id)[0]), tied = new Set(typed.filter(id => !rolls.get(id)[boxes(id) - 1]));
+    const sorted = typed.slice().sort(higher);
+    return { typed, tied, sorted, ready: typed.length > 1 && !tied.size, order: ids.map(id => typed.includes(id) ? sorted.shift() : id) };
   }
-  function d20() {
-    const a = new Uint32Array(1), top = Math.floor(2 ** 32 / DIE) * DIE;
-    do crypto.getRandomValues(a); while (a[0] >= top);
-    return a[0] % DIE + 1;
+  const nth = i => { const n = i + 1, t = n % 100; return n + (t > 10 && t < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'); };
+
+  function roll() {
+    const list = pool();
+    if (!App.isDM() || list.length < 2) return;
+    rolls = new Map(list.map(x => [x.id, []]));
+    Modal.open('Roll-off', `<div class="tb-page lt-roll">
+      <div class="tb-page-head"><button type="button" class="tb-link" onclick="Modal.close()">‹ Logs</button><span>Roll-off</span><span></span></div>
+      <p>Roll a d20 each and type what you got. Highest writes first.</p>
+      <div>${list.map(x => `<div class="lt-roller" data-id="${esc(x.id)}" data-name="${esc(x.name)}">${TableScreens.face(x.r, x.name, 42)}
+        <span class="lt-roller-who"><b>${esc(x.name)}</b><small></small></span><span class="lt-dice"></span></div>`).join('')}</div>
+      <button type="button" class="sh-save" id="ltOrder" onclick="LogTurns.settle()">Set the order</button></div>`);
+    fill();
+  }
+  // Only what changed: a box being typed in is never replaced.
+  function fill() {
+    const els = [...document.querySelectorAll('#modal .lt-roller')], ids = els.map(el => el.dataset.id), now = reading(ids), told = now.ready || now.typed.length === ids.length;
+    els.forEach(el => {
+      const id = el.dataset.id, dice = el.querySelector('.lt-dice'), n = boxes(id), r = rolls.get(id), tied = now.tied.has(id), at = nth(now.order.indexOf(id));
+      while (dice.children.length > n) dice.lastChild.remove();
+      while (dice.children.length < n) {
+        const i = dice.children.length;
+        dice.insertAdjacentHTML('beforeend', `<span class="lt-die"><svg viewBox="0 0 56 62" aria-hidden="true"><path d="M28 2 53 16v30L28 60 3 46V16z"></path></svg><input inputmode="numeric" autocomplete="off" maxlength="2" enterkeyhint="next" data-i="${i}" value="${r[i] || ''}" aria-label="${esc(el.dataset.name)}’s ${i ? nth(i) + ' roll again' : 'roll'}"></span>`);
+      }
+      [...dice.children].forEach((d, i) => { d.classList.toggle('is-set', !!r[i]); d.classList.toggle('is-tied', tied && i === n - 1); });
+      const line = el.querySelector('small');
+      line.textContent = tied ? 'Tied, roll again' : !r[0] ? (now.ready ? `Not rolled, stays ${at}` : 'Not rolled yet') : told ? at : '';
+      line.classList.toggle('is-tied', tied);
+    });
+    document.getElementById('ltOrder').disabled = !now.ready;
+  }
+  function type(input) {
+    const id = input.closest('.lt-roller').dataset.id, i = Number(input.dataset.i), r = rolls.get(id);
+    const n = Utils.int(String(input.value).replace(/\D/g, '')) || 0;
+    if (n > DIE) { input.value = r[i] || ''; return; }   // no such number on the die: the digit doesn't take
+    input.value = n || '';
+    r[i] = n;
+    fill();
+  }
+  function settle() {
+    if (!App.isDM() || !rolls || !reading([...rolls.keys()]).ready) return;
+    const sorted = reading([...rolls.keys()]).typed.sort(higher);
+    const names = new Map(stack().map(x => [x.id, x.name])), told = sorted.map(id => `${names.get(id)} ${rolls.get(id)[0]}`).join(', ');
+    Modal.close();
+    glide(() => save((next, list) => {
+      const queue = sorted.filter(id => next.orderIds.includes(id)), slots = new Set(queue);
+      next.orderIds = next.orderIds.map(id => slots.has(id) ? queue.shift() : id);
+      if (isOver(list)) next.doneIds = [];
+    }, `Rolled off for the logs: ${told}`, now => `${now[0].name} writes next.`));
   }
 
   function edit(id) {
@@ -135,23 +161,30 @@ const LogTurns = (() => {
   // --- the page ------------------------------------------------------------------
   // Beside the heading on a phone; in the page header on a desktop.
   const headline = (list = stack()) => !list.length ? '' : isOver(list) ? 'Round finished' : `${list.filter(x => !x.done).length} to go this round`;
+  // Chalk on wood: four strokes and a bar across, a little uneven like a hand's. Past sixty the number says it alone.
+  function tally(n) {
+    if (!n || n > 60) return '';
+    let d = '', x = 2;
+    for (let i = 0; i < n; i++) {
+      const w = i * 7 % 3 - 1;
+      if (i % 5 < 4) { d += `M${x} ${3 + w}L${x + w} ${17 - w}`; x += 5; } else { d += `M${x - 22} 14L${x} 6`; x += 8; }
+    }
+    return `<svg width="${x}" height="20" viewBox="0 0 ${x} 20" preserveAspectRatio="xMinYMid meet" aria-hidden="true"><path d="${d}"></path></svg>`;
+  }
   function html() {
-    const list = stack(), dm = App.isDM(), over = isOver(list), left = list.filter(x => !x.done).length;
+    const list = stack(), dm = App.isDM(), over = isOver(list);
     if (!list.length) return '<div class="tb-list"><div class="tb-empty">No players at the table yet.</div></div>';
     const row = (x, i) => {
-      const die = rolling ? (rolling.has(x.id) ? d20() : 0) : (!x.done && x.roll);
-      const line = over ? '' : i === 0 ? 'Up next' : x.done ? `${Components.icon('check', { size: 14 })}Done this round` : '';
-      const logs = dm ? `<button type="button" class="lt-count" aria-label="${esc(x.name)}: ${plural(x.logs)}. Change it" onclick="LogTurns.edit('${esc(x.id)}')">${plural(x.logs)}</button>` : `<span class="lt-count">${plural(x.logs)}</span>`;
-      return `<li class="lt-row${i === 0 && !over ? ' is-next' : ''}${x.done && !over ? ' is-done' : ''}" data-id="${esc(x.id)}">${TableScreens.face(x.r, x.name, 40)}
-        <span class="lt-who"><span class="lt-name"><b>${esc(x.name)}</b>${logs}</span>${line ? `<small>${line}</small>` : ''}</span>
-        ${die ? `<span class="lt-die"${rolling ? ' aria-hidden="true"' : ` role="img" aria-label="Rolled ${die}"`}>${die}</span>` : ''}
-        ${dm && list.length > 1 ? Reorder.grip(x.name) : ''}</li>`;
+      const next = i === 0 && !over, gone = x.done && !over, tag = next ? 'Up next' : gone ? 'Done' : '';
+      const who = `<span class="lt-name"><b>${esc(x.name)}</b><span class="lt-count">(${x.logs})</span>${tag ? `<span class="lt-tag">${tag}</span>` : ''}</span>${tally(x.logs)}`;
+      return `<li class="lt-row" data-id="${esc(x.id)}"><div class="lt-plank${next ? ' is-next' : gone ? ' is-done' : ''}">${TableScreens.face(x.r, x.name, 40)}
+        ${dm ? `<button type="button" class="lt-who" aria-label="${esc(x.name)}: ${plural(x.logs)}${tag ? `, ${tag.toLowerCase()}` : ''}. Change the count" onclick="LogTurns.edit('${esc(x.id)}')">${who}</button>` : `<span class="lt-who">${who}</span>`}
+        ${dm && list.length > 1 ? Reorder.grip(x.name) : ''}</div></li>`;
     };
-    const canRoll = (over ? list.length : left) > 1, off = rolling ? ' disabled' : '';
-    const doneBtn = main => `<button type="button" class="tb-btn${main ? ' is-primary' : ''}" id="ltDone" onclick="LogTurns.mark()"${off}>${esc(list[0].name)}’s log is done</button>`;
-    const rollBtn = main => canRoll ? `<button type="button" class="tb-btn${main ? ' is-primary' : ''}" id="ltRoll" onclick="LogTurns.roll()"${off}>${Components.icon('dices', { size: 18 })}${over ? 'Roll off for the next round' : 'Roll off'}</button>` : '';
+    const doneBtn = main => `<button type="button" class="tb-btn${main ? ' is-primary' : ''}" id="ltDone" onclick="LogTurns.mark()">${esc(list[0].name)}’s log is done</button>`;
+    const rollBtn = main => pool().length > 1 ? `<button type="button" class="tb-btn${main ? ' is-primary' : ''}" id="ltRoll" onclick="LogTurns.roll()">${Components.icon('dices', { size: 18 })}${over ? 'Roll off for the next round' : 'Roll-off'}</button>` : '';
     return `<div class="tb-sec"><h3 class="tb-head">Who writes the next log</h3><span class="tb-hint">${headline(list)}</span></div>
-      <ol class="tb-list lt-list">${list.map(row).join('')}</ol>
+      <ol class="lt-list">${list.map(row).join('')}</ol>
       ${dm ? `<div class="lt-acts">${over ? rollBtn(true) + doneBtn(false) : doneBtn(true) + rollBtn(false)}</div>` : ''}`;
   }
 
@@ -159,7 +192,6 @@ const LogTurns = (() => {
   const still = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
   const rows = () => [...document.querySelectorAll('#screen-admin .lt-row')];
   const showing = () => typeof activeScreen !== 'undefined' && activeScreen === 'admin' && App.tableView() === 'logs';
-  const repaint = () => { if (showing()) TableScreens.render(); };
   // Whoever changed place slides there from where they were.
   function glide(change) {
     const was = new Map(rows().map(el => [el.dataset.id, el.getBoundingClientRect().top]));
@@ -189,5 +221,14 @@ const LogTurns = (() => {
     });
   }
 
-  return { html, stack, mark, roll, edit, step, saveCount, headline };
+  document.addEventListener('input', e => { if (rolls && e.target.matches?.('#modal .lt-roller input')) type(e.target); });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || !e.target.matches?.('#modal .lt-roller input')) return;
+    e.preventDefault();
+    const all = [...document.querySelectorAll('#modal .lt-roller input')], from = all.indexOf(e.target);
+    // Everybody's first roll before anybody's second.
+    ([...all.slice(from + 1), ...all.slice(0, from)].filter(x => !x.value).sort((x, y) => x.dataset.i - y.dataset.i)[0] || document.getElementById('ltOrder')).focus();
+  });
+
+  return { html, stack, mark, roll, settle, edit, step, saveCount, headline };
 })();

@@ -110,7 +110,7 @@ VIEWS = [
                 "if(n[0]) state.councilHeadNpcId=String(n[0].id);"
                 "App.go('council');})()"),
     ("Council member sheet", "(()=>{const n=(state.npcs||[]).find(x=>x.council); if(n) Council.openMember(n.id);})()"),
-    ("Table/Logs",   "(()=>{const ids=LogTurns.stack().map(x=>x.id);state.logTurns={orderIds:ids,doneIds:ids.slice(-1),counts:{},rolls:Object.fromEntries(ids.map((x,i)=>[x,20-i]))};AppNav.openChannel('table','logs');})()"),
+    ("Table/Logs",   "(()=>{const ids=LogTurns.stack().map(x=>x.id);state.logTurns={orderIds:ids,doneIds:ids.slice(-1),counts:Object.fromEntries(ids.map((x,i)=>[x,i*3]))};AppNav.openChannel('table','logs');})()"),
     ("Calendar",     "App.go('calendar')"),
     ("More",         "App.go('more')"),
 ]

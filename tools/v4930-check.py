@@ -87,7 +87,7 @@ SPOIL = r"""([part, fixture]) => {
     if (v && typeof v === 'object') {
       const o = {};
       for (const kk in v) o[ids.has(kk) ? ids.get(kk) : kk] = walk(v[kk], p ? p + '.' + kk : kk, kk);
-      if (part === 'words' && /^(factionColours|diceBacklog|captainFavor|byPlayer|tags|counts|rolls)$/.test(k)) for (const kk of Object.keys(v)) o[kk + pay(n(p + '{key}'))] = v[kk];
+      if (part === 'words' && /^(factionColours|diceBacklog|captainFavor|byPlayer|tags|counts)$/.test(k)) for (const kk of Object.keys(v)) o[kk + pay(n(p + '{key}'))] = v[kk];
       return o;
     }
     if (part === 'words') {

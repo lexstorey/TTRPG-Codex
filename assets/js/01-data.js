@@ -325,7 +325,7 @@ const DefaultState = {
   tieTags: [],
   beyond: [],          // v48.19: money to type into D&D Beyond (143)
   factionColours: {},
-  logTurns: {},          // v49.7: whose turn it is to write the log (146): { orderIds, doneIds, counts, rolls }
+  logTurns: {},          // v49.7: whose turn it is to write the log (146): { orderIds, doneIds, counts }
   diceBacklog: {},       // v44.5: roster id → { ones, twenties } from before sessions were split by player
   // v41.80: crafting projects — a timer, not a rules engine. Days worked are
   // logged by hand unless a project counts every day that passes.

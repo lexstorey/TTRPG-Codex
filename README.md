@@ -4,16 +4,16 @@ A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
 by a table of six. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
-**Current version: web-v49.6**
+**Current version: web-v49.7**
 
 The version lives in three places that always agree: `assets/js/00-config.js`,
 `sw.js` and the `?v=` strings in `index.html`.
 
 ## Recent releases
 
+- **v49.7 — Whose turn it is to write the log.** Table › Logs has the players in order with their log counts. The DM marks one done, drags people about, and types in the roll-off.
 - **v49.6 — Quicker on a phone.** The app opens in about a third of the time, a save is close to instant, and Codex lists and sheets open several times faster.
 - **v49.5 — Ready for Cloudflare's login.** A login page in front of the site can't take the place of the offline copy, and the app opens with no signal straight after an update.
-- **v49.4 — The login is a book.** The right password opens it, and the names are on the page. Each campaign has its own cover on a shelf.
 
 ## Deploying (the zip for Cloudflare)
 
