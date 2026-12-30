@@ -20,6 +20,7 @@ import os
 import sys
 
 from playwright.sync_api import sync_playwright
+from signed_in import sign_in  # v49.4: a device that has to log in never sees the opening
 
 BASE = os.environ.get("BASE_URL", "http://localhost:8899/index.html")
 failures = []
@@ -48,6 +49,7 @@ def main():
         errors = []
 
         ctx = b.new_context(viewport={"width": 390, "height": 844})
+        sign_in(ctx, BASE)
         ctx.add_init_script(INIT)
         pg = ctx.new_page()
         pg.on("pageerror", lambda e: errors.append(str(e)))
@@ -58,12 +60,13 @@ def main():
         pg.wait_for_timeout(300)
         t = pg.evaluate("() => window.__t")
         check("1 it appears shut and still, with no sound yet", t["first"] == {"waiting": True, "anims": 0, "osc": 0}, json.dumps(t["first"]))
-        check("2 it opens only after the first screen is drawn", t["open"] >= t["drawn"], json.dumps({k: round(v) for k, v in t.items() if isinstance(v, (int, float))}))
+        check("2 it opens once the first screen is drawn, or at 0.9 s if that is sooner", t["open"] >= min(t["drawn"], t["seen"] + 850), json.dumps({k: round(v) for k, v in t.items() if isinstance(v, (int, float))}))
         check("2 the sound is made as it opens", bool(t.get("sound")) and abs(t["sound"] - t["open"]) < 50, json.dumps({k: round(v) for k, v in t.items() if isinstance(v, (int, float))}))
         ctx.close()
 
         # 3: no word from the app (128 is not loaded): it opens at 0.9 s anyway
         ctx = b.new_context(viewport={"width": 390, "height": 844})
+        sign_in(ctx, BASE)
         ctx.add_init_script(INIT)
         pg = ctx.new_page()
         pg.on("pageerror", lambda e: errors.append(str(e)))

@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The opening at 0.56 s</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#e8c069}a:hover{color:#f1d08a}
+/* One sheet is 348 by 520. Everything that moves is a transform or an opacity. */
+.bk { position: absolute; inset: 0; overflow: hidden; perspective: 1800px; perspective-origin: 50% 42%; }
+.bk, .bk * { box-sizing: border-box; }
+.bk-book { position: absolute; left: 0; top: 0; width: 348px; height: 520px; transform-origin: 0 0; transform-style: preserve-3d; transform: var(--shut); }
+.bk-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
+.bk-face.is-back { transform: rotateY(180deg); }
+.bk-shadow { position: absolute; left: -60px; top: 420px; width: 500px; height: 190px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.5), rgba(0,0,0,.28) 55%, rgba(0,0,0,0)); transform: translateZ(-4px); }
+.bk-glow { position: absolute; left: -180px; top: -160px; width: 710px; height: 840px; border-radius: 50%; background: radial-gradient(closest-side, rgba(232,192,105,.30), rgba(232,192,105,.10) 55%, rgba(232,192,105,0)); transform: translateZ(-5px); opacity: 0; }
+.bk-board { position: absolute; left: -3px; top: -7px; width: 373px; height: 545px; border-radius: 4px 9px 9px 4px; background: linear-gradient(100deg, #3a2012, #4b2b19 30%, #38200f); transform: translateZ(-3px); box-shadow: inset 0 0 0 1px rgba(0,0,0,.35); }
+.bk-block { position: absolute; left: 0; top: 0; width: 348px; height: 520px; border-radius: 0 3px 3px 0; background: #e9dab2; transform: translateZ(-2px);
+  box-shadow: 1.5px 1.5px 0 #c9b584, 3px 3px 0 #efe3c3, 4.5px 4.5px 0 #cdb988, 6px 6px 0 #efe3c3, 7.5px 7.5px 0 #cbb786, 9px 9px 0 #efe3c3, 10.5px 10.5px 0 #b9a472; }
+.bk-page { position: absolute; inset: 0; border-radius: 0 3px 3px 0; overflow: hidden; background: #f4ead4; }
+.bk-page::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(92,62,24,.34), rgba(92,62,24,.13) 3%, rgba(92,62,24,.04) 8%, rgba(92,62,24,0) 14%, rgba(255,255,255,.25) 40%, rgba(92,62,24,0) 70%, rgba(92,62,24,.07)); }
+.bk-dim { position: absolute; inset: 0; background: #3a2410; opacity: 0; }
+
+/* the cover: one stiff board */
+.bk-cover { position: absolute; left: 0; top: -7px; width: 358px; height: 534px; transform-origin: 0 50%; transform-style: preserve-3d; transform: rotateY(0deg) translateZ(5px); }
+.bk-cover > .bk-face { border-radius: 4px 9px 9px 4px; background: #4a2a18; }
+.bk-cover > .is-back { border-radius: 9px 4px 4px 9px; }
+.bk-cover svg { position: absolute; inset: 0; display: block; }
+.bk-title { position: absolute; left: 58px; right: 30px; top: 64px; text-align: center; color: #f1dcae; }
+.bk-title span { display: block; font-size: 20px; line-height: 1.3; color: #d8bf8c; }
+.bk-title strong { display: block; margin-top: 6px; font-size: 37px; line-height: 1.1; font-weight: 700; text-wrap: balance; text-shadow: 0 2px 0 rgba(30,14,6,.75); }
+.bk-boss { position: absolute; left: 114px; top: 262px; width: 150px; height: 150px; }
+.bk-boss svg { inset: 0; }
+.bk-plus { position: absolute; inset: 0; transform: rotate(0deg); }
+.bk-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(20,8,2,.15), rgba(20,8,2,.85)); opacity: 0; }
+
+/* the clasp, on the back board, folded over the front */
+.bk-clasp { position: absolute; left: 292px; top: 305px; width: 78px; height: 64px; transform-origin: 100% 50%; transform-style: preserve-3d; transform: translateZ(8px) rotateY(0deg); }
+
+/* a page that bends: five strips, each hinged on the one before */
+.bk-leaf { position: absolute; left: 0; top: 0; width: 72px; height: 520px; transform-origin: 0 50%; transform-style: preserve-3d; visibility: hidden; }
+.bk-strip { position: absolute; left: 69px; top: 0; width: 72px; height: 520px; transform-origin: 0 50%; transform-style: preserve-3d; }
+.bk-paper { background: #f4ead4; }
+/* the shade of a turning page: one sweep, shared out over its strips */
+.p0::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(92,62,24,0.30), rgba(92,62,24,0.10) 9px, rgba(92,62,24,0.05) 69px); }
+.p0.is-back::before { background: linear-gradient(270deg, rgba(92,62,24,0.30), rgba(92,62,24,0.10) 9px, rgba(92,62,24,0.05) 69px); }
+.p1::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(92,62,24,0.05), rgba(92,62,24,0.00) 69px); }
+.p1.is-back::before { background: linear-gradient(270deg, rgba(92,62,24,0.05), rgba(92,62,24,0.00) 69px); }
+.p2::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(92,62,24,0.00), rgba(92,62,24,0.05) 69px); }
+.p2.is-back::before { background: linear-gradient(270deg, rgba(92,62,24,0.00), rgba(92,62,24,0.05) 69px); }
+.p3::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(92,62,24,0.05), rgba(92,62,24,0.12) 69px); }
+.p3.is-back::before { background: linear-gradient(270deg, rgba(92,62,24,0.05), rgba(92,62,24,0.12) 69px); }
+.p4::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(92,62,24,0.12), rgba(92,62,24,0.21) 69px); }
+.p4.is-back::before { background: linear-gradient(270deg, rgba(92,62,24,0.12), rgba(92,62,24,0.21) 69px); }
+.bk-lines { position: absolute; left: 0; right: 0; top: 78px; height: 372px; background: repeating-linear-gradient(180deg, rgba(92,62,24,.20) 0 1.5px, transparent 1.5px 24px); }
+
+/* the left page, once it is open (a wide screen shows it) */
+.bk-left { position: absolute; left: -348px; top: 0; width: 348px; height: 520px; transform: translateZ(1px); opacity: 0; color: #231a10; text-align: center; border-radius: 3px 0 0 3px; background: linear-gradient(270deg, rgba(92,62,24,.34), rgba(92,62,24,.13) 3%, rgba(92,62,24,.04) 8%, rgba(92,62,24,0) 14%, rgba(255,255,255,.25) 40%, rgba(92,62,24,0) 70%, rgba(92,62,24,.07)) #f4ead4; }
+
+/* ---- opening ---- */
+.is-open .bk-book { animation: bk-camera 1.15s cubic-bezier(.5,.02,.16,1) both; }
+.is-open .bk-plus { animation: bk-turn .5s cubic-bezier(.5,0,.2,1) both; }
+.is-open .bk-clasp { animation: bk-unclasp .46s cubic-bezier(.45,0,.3,1) both; }
+.is-open .bk-cover { animation: bk-swing .92s cubic-bezier(.42,.02,.24,1) both; }
+.is-open .bk-shade { animation: bk-dim .92s linear both; }
+.is-open .bk-page > .bk-dim { animation: bk-lift .8s ease-out both; }
+.is-open .bk-glow { animation: bk-glow 1.3s ease-out both; }
+.is-open .bk-leaf:not(.is-spare) { animation: bk-leaf .86s cubic-bezier(.4,.03,.26,1) both; }
+.is-open .bk-leaf:not(.is-spare) .bk-strip { animation: bk-bend .86s linear both; }
+.is-open .bk-left { animation: bk-show .35s ease-out both; }
+.is-open .bk-names .bk-ink { animation: bk-ink .3s ease-out both; }
+.is-open .bk-book, .is-open .bk-plus, .is-open .bk-clasp, .is-open .bk-cover, .is-open .bk-shade, .is-open .bk-page > .bk-dim, .is-open .bk-glow, .is-open .bk-leaf, .is-open .bk-strip, .is-open .bk-left, .is-open .bk-ink, .bk-form, .bk-foot { animation-delay: calc(var(--d, 0ms) + var(--at, 0ms)) !important; animation-play-state: var(--play, running) !important; }
+.is-open .bk-book { --d: 180ms; } .is-open .bk-clasp { --d: 240ms; } .is-open .bk-cover, .is-open .bk-shade { --d: 420ms; }
+.is-open .bk-page > .bk-dim { --d: 700ms; } .is-open .bk-glow { --d: 300ms; } .is-open .bk-left { --d: 1380ms; }
+@keyframes bk-camera { 0% { transform: var(--shut); } 100% { transform: var(--wide); } }
+@keyframes bk-turn { 0% { transform: rotate(0) scale(1); } 45% { transform: rotate(50deg) scale(1.1); } 100% { transform: rotate(90deg) scale(1); } }
+@keyframes bk-unclasp { 0% { transform: translateZ(8px) rotateY(0); } 100% { transform: translateZ(8px) rotateY(172deg); } }
+@keyframes bk-swing { 0% { transform: rotateY(0) translateZ(5px); } 100% { transform: rotateY(-180deg) translateZ(5px); } }
+@keyframes bk-dim { 0%, 8% { opacity: 0; } 50%, 100% { opacity: 1; } }
+@keyframes bk-lift { 0% { opacity: .32; } 100% { opacity: 0; } }
+@keyframes bk-glow { 0% { opacity: 0; } 40% { opacity: 1; } 100% { opacity: .45; } }
+@keyframes bk-leaf { 0% { visibility: visible; transform: rotateY(0) translateZ(var(--z)); } 100% { visibility: visible; transform: rotateY(-180deg) translateZ(var(--z)); } }
+@keyframes bk-bend { 0% { transform: rotateY(0); } 22% { transform: rotateY(9deg); } 50% { transform: rotateY(12deg); } 76% { transform: rotateY(-5deg); } 90% { transform: rotateY(-2.5deg); } 100% { transform: rotateY(0); } }
+@keyframes bk-show { 0% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes bk-ink { 0% { opacity: 0; transform: translateY(7px); } 100% { opacity: 1; transform: none; } }
+
+/* ---- the form under it ---- */
+.is-open .bk-form, .is-open .bk-foot { animation: bk-away .22s ease-in both; }
+@keyframes bk-away { 0% { opacity: 1; transform: none; visibility: visible; } 99% { opacity: 0; transform: translateY(14px); visibility: visible; } 100% { opacity: 0; visibility: hidden; } }
+.bk-ink { opacity: 0; }
+
+/* ---- a wrong password: the clasp holds ---- */
+.is-wrong .bk-book { animation: bk-no .42s cubic-bezier(.3,.6,.3,1) both; }
+.is-wrong .bk-clasp { animation: bk-hold .42s ease-out both; }
+@keyframes bk-no { 0%, 100% { transform: var(--shut); } 18% { transform: translateX(-9px) var(--shut); } 40% { transform: translateX(7px) var(--shut); } 62% { transform: translateX(-4px) var(--shut); } 82% { transform: translateX(2px) var(--shut); } }
+@keyframes bk-hold { 0%, 100% { transform: translateZ(8px) rotateY(0); } 25%, 60% { transform: translateZ(8px) rotateY(13deg); } }
+
+/* ---- one more page, to the DM's password ---- */
+.is-open.is-dm .bk-leaf.is-spare { animation: bk-leaf .8s cubic-bezier(.4,.03,.26,1) both; }
+.is-dm .bk-leaf.is-spare .bk-strip { animation: bk-bend .8s linear both; }
+.is-dm .bk-names { opacity: 0; visibility: hidden; transition: opacity .1s, visibility 0s .1s; }
+.is-dm .bk-dmpage { visibility: visible; }
+.is-dm .bk-dmpage .bk-ink { animation: bk-ink .3s ease-out both; animation-delay: calc(var(--d, 0ms) + var(--at, 0ms)); animation-play-state: var(--play, running); }
+.bk-dmpage { visibility: hidden; }
+.bk-names { visibility: hidden; }
+.is-open .bk-names { visibility: visible; }
+.is-open.is-dm .bk-names { visibility: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bk.bk.bk *, .bk.bk.bk { animation-duration: 1ms !important; animation-delay: 0ms !important; }
+  .is-open .bk-leaf, .is-dm .bk-leaf.is-spare { display: none; }
+}
+
+/* ---- where it stands, and when each part starts ---- */
+.on-phone { --shut: translate3d(64px,84px,0) scale(.71); --wide: translate3d(18px,124px,0) scale(1); }
+.on-desk { --shut: translate3d(511px,44px,0) scale(.72); --wide: translate3d(640px,96px,0) scale(1.16); }
+.l0 { --d: 790ms; --z: 1px; } .l1 { --d: 650ms; --z: 2px; } .is-spare { --d: 60ms; --z: .5px; }
+.n0 { --d: 1060ms; } .n1 { --d: 1115ms; } .n2 { --d: 1157ms; } .n3 { --d: 1199ms; } .n4 { --d: 1241ms; } .n5 { --d: 1283ms; } .n6 { --d: 1325ms; }
+.m0 { --d: 520ms; } .m1 { --d: 580ms; } .m2 { --d: 640ms; }
+
+.on-phone .bk-form { position: absolute; left: 24px; top: 492px; width: 342px; }
+.on-desk .bk-form { position: absolute; left: 440px; top: 462px; width: 400px; }
+.bk-form { display: flex; flex-direction: column; gap: 10px; }
+.bk-foot { position: absolute; left: 0; right: 0; bottom: 26px; text-align: center; }
+.at-300 { --at: -300ms; --play: paused; }
+.at-560 { --at: -560ms; --play: paused; }
+.at-740 { --at: -740ms; --play: paused; }
+.at-900 { --at: -900ms; --play: paused; }
+.at-1050 { --at: -1050ms; --play: paused; }
+.at-1250 { --at: -1250ms; --play: paused; }
+.at-1900 { --at: -1900ms; --play: paused; }
+.is-done { --at: -4000ms; }
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; background: #1f1712; color: #f1e4c4; font-family: Inter, system-ui, sans-serif; overflow: hidden"><div class="bk on-phone {{cls}}"><div class="bk-book"><div class="bk-glow"></div><div class="bk-shadow"></div><div class="bk-board"></div><div class="bk-block"></div>
+<section class="bk-page" aria-label="Who's playing?"><div class="bk-names" style="position: absolute; inset: 0; padding: 22px 26px 0 28px; color: #231a10">
+  <div class="bk-ink n0"><p style="margin: 0 0 3px; font-size: 15px; font-weight: 600; color: #845c0f">The Shackles</p><h2 style="margin: 0; font-size: 24px; line-height: 1.2; font-weight: 700">Who’s playing?</h2><p style="margin: 5px 0 12px; font-size: 15px; color: #5c4a30">This device will remember you.</p></div>
+  <sc-for list="{{people}}" as="p" hint-placeholder-count="5"><button type="button" onClick="{{p.pick}}" class="{{p.cls}}" style="{{p.row}}"><span aria-hidden="true" style="{{p.face}}">{{p.initial}}</span><span style="flex: 1 1 auto; min-width: 0"><span style="display: block; font-size: 17px; font-weight: 600; color: #231a10">{{p.name}}</span><span style="display: block; margin-top: 1px; font-size: 14px; color: #5c4a30">{{p.as}}</span></span><sc-if value="{{p.on}}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; font-weight: 600; color: #386b3b">Welcome</span></sc-if></button></sc-for>
+  <button type="button" onClick="{{dm}}" class="bk-ink n6" style="{{rowStyle}}"><span aria-hidden="true" style="display: grid; place-items: center; flex-shrink: 0; width: 42px; height: 42px; border-radius: 999px; background: #845c0f; color: #f1e4c4"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM7 11V7a5 5 0 0 1 10 0v4"></path></svg></span><span style="flex: 1 1 auto; min-width: 0"><span style="display: block; font-size: 17px; font-weight: 600; color: #231a10">Dave</span><span style="display: block; margin-top: 1px; font-size: 14px; color: #5c4a30">DM, with a password of their own</span></span></button>
+</div>
+<div class="bk-dmpage" style="position: absolute; inset: 0; padding: 22px 26px 0 28px; color: #231a10; display: flex; flex-direction: column; gap: 10px">
+  <div class="bk-ink m0"><p style="margin: 0 0 3px; font-size: 15px; font-weight: 600; color: #845c0f">Dave</p><h2 style="margin: 0; font-size: 24px; line-height: 1.2; font-weight: 700">The DM’s password</h2><p style="margin: 5px 0 8px; font-size: 15px; line-height: 1.45; color: #5c4a30">It opens the DM’s pages and every secret.</p></div>
+  <div class="bk-ink m1"><label for="dmpw" style="display: block; margin-bottom: 8px; font-size: 15px; font-weight: 600">DM password</label><input id="dmpw" type="password" autocomplete="off" style="box-sizing: border-box; width: 100%; height: 54px; padding: 0 14px; border: 1.5px solid #9a835a; border-radius: 12px; background: #fbf5e6; color: #231a10; font-family: inherit; font-size: 18px"></div>
+  <div class="bk-ink m2" style="display: flex; flex-direction: column; gap: 4px; margin-top: 6px"><button type="button" style="min-height: 54px; border: 0; border-radius: 12px; background: #c18a2a; color: #1f1712; font-family: inherit; font-size: 17px; font-weight: 700; cursor: pointer">Come in</button><button type="button" onClick="{{back}}" style="min-height: 46px; border: 0; background: none; color: #6f4b08; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Back to the names</button></div>
+</div><span class="bk-dim" aria-hidden="true" style="pointer-events: none"></span></section>
+<div class="bk-leaf l0"><div class="bk-face bk-paper p0"><span class="bk-lines"></span></div><div class="bk-face is-back bk-paper p0"><span class="bk-lines"></span></div><div class="bk-strip"><div class="bk-face bk-paper p1"><span class="bk-lines"></span></div><div class="bk-face is-back bk-paper p1"><span class="bk-lines"></span></div><div class="bk-strip"><div class="bk-face bk-paper p2"><span class="bk-lines"></span></div><div class="bk-face is-back bk-paper p2"><span class="bk-lines"></span></div><div class="bk-strip"><div class="bk-face bk-paper p3"><span class="bk-lines"></span></div><div class="bk-face is-back bk-paper p3"><span class="bk-lines"></span></div><div class="bk-strip"><div class="bk-face bk-paper p4"><span class="bk-lines"></span></div><div class="bk-face is-back bk-paper p4"><span class="bk-lines"></span></div></div></div></div></div></div><div class="bk-leaf l1"><div class="bk-face bk-paper p0"><span class="bk-lines"></span></div><div class="bk-face is-back bk-paper p0"><span class="bk-lines"></span></div><div class="bk-strip"><div class="bk-face bk-paper p1"><span class="bk-lines"></span></div><div class="bk-face is-back bk-paper p1"><span class="bk-lines"></span></div><div class="bk-strip"><div class="bk-face bk-paper p2"><span class="bk-lines"></span></div><div class="bk-face is-back bk-paper p2"><span class="bk-lines"></span></div><div class="bk-strip"><div class="bk-face bk-paper p3"><span class="bk-lines"></span></div><div class="bk-face is-back bk-paper p3"><span class="bk-lines"></span></div><div class="bk-strip"><div class="bk-face bk-paper p4"><span class="bk-lines"></span></div><div class="bk-face is-back bk-paper p4"><span class="bk-lines"></span></div></div></div></div></div></div><div class="bk-leaf is-spare"><div class="bk-face bk-paper p0"><span class="bk-lines"></span></div><div class="bk-face is-back bk-paper p0"><span class="bk-lines"></span></div><div class="bk-strip"><div class="bk-face bk-paper p1"><span class="bk-lines"></span></div><div class="bk-face is-back bk-paper p1"><span class="bk-lines"></span></div><div class="bk-strip"><div class="bk-face bk-paper p2"><span class="bk-lines"></span></div><div class="bk-face is-back bk-paper p2"><span class="bk-lines"></span></div><div class="bk-strip"><div class="bk-face bk-paper p3"><span class="bk-lines"></span></div><div class="bk-face is-back bk-paper p3"><span class="bk-lines"></span></div><div class="bk-strip"><div class="bk-face bk-paper p4"><span class="bk-lines"></span></div><div class="bk-face is-back bk-paper p4"><span class="bk-lines"></span></div></div></div></div></div></div><div class="bk-left"><div style="position: absolute; inset: 24px 30px 24px 24px; border: 1.5px solid #b08a45; border-radius: 4px"></div><div style="position: absolute; inset: 30px 36px 30px 30px; border: 1px solid #cdb47c; border-radius: 3px"></div>
+<div style="position: absolute; left: 50px; right: 56px; top: 118px"><p style="margin: 0; font-size: 17px; color: #5c4a30">The book of</p><p style="margin: 6px 0 0; font-size: 34px; line-height: 1.12; font-weight: 700; color: #231a10">The Shackles</p></div>
+<svg width="120" height="14" viewBox="0 0 120 14" aria-hidden="true" style="position: absolute; left: 111px; top: 238px"><path d="M0 7h50M70 7h50" stroke="#b08a45" stroke-width="1.5"></path><path d="M60 0l7 7-7 7-7-7z" fill="#b08a45"></path></svg>
+<svg width="88" height="88" viewBox="0 0 88 88" aria-hidden="true" style="position: absolute; left: 127px; top: 284px"><circle cx="44" cy="44" r="42" fill="none" stroke="#b08a45" stroke-width="1.5"></circle><path d="M36 20h16v16h16v16H52v16H36V52H20V36h16z" fill="#c18a2a"></path></svg></div>
+<div class="bk-cover"><div class="bk-face"><svg width="358" height="534" viewBox="0 0 358 534" aria-hidden="true"><defs>
+<linearGradient id="bkLeather" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a3f26"></stop><stop offset=".45" stop-color="#532f1c"></stop><stop offset="1" stop-color="#3a1f11"></stop></linearGradient>
+<linearGradient id="bkSpine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2b160b"></stop><stop offset=".45" stop-color="#5a341f"></stop><stop offset=".8" stop-color="#3a2011"></stop><stop offset="1" stop-color="#241107"></stop></linearGradient>
+<linearGradient id="bkBrass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0cc7e"></stop><stop offset=".45" stop-color="#c8922f"></stop><stop offset="1" stop-color="#8f6119"></stop></linearGradient>
+<radialGradient id="bkWell" cx=".5" cy=".4" r=".65"><stop offset="0" stop-color="#3b2010"></stop><stop offset="1" stop-color="#1f0f06"></stop></radialGradient>
+<filter id="bkGrain" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".55 .7" numOctaves="3" seed="7"></feTurbulence><feColorMatrix values="0 0 0 0 .12  0 0 0 0 .05  0 0 0 0 .02  0 0 0 1.5 -.62"></feColorMatrix></filter>
+</defs>
+<rect width="358" height="534" rx="8" fill="url(#bkLeather)"></rect><rect width="358" height="534" rx="8" filter="url(#bkGrain)" opacity=".55"></rect>
+<path d="M4 0h24v534H4q-4 0-4-4V4q0-4 4-4z" fill="url(#bkSpine)"></path><path d="M29.5 0v534" stroke="#8a5a37" stroke-width="1" opacity=".6"></path>
+<rect x="45" y="20" width="296" height="494" rx="5" fill="none" stroke="#2a1408" stroke-width="2" transform="translate(0 1.5)"></rect><rect x="45" y="20" width="296" height="494" rx="5" fill="none" stroke="#c8922f" stroke-width="2"></rect>
+<path d="M65 28h256q0 12 12 12v454q-12 0-12 12H65q0-12-12-12V40q12 0 12-12z" fill="none" stroke="#a9772a" stroke-width="1"></path>
+<path d="M112 214h68M198 214h68" stroke="#c8922f" stroke-width="1.5"></path><path d="M189 206l8 8-8 8-8-8z" fill="#c8922f"></path>
+<g class=""><path d="M286 0h63q9 0 9 9v63q-13-2-19-11-4-7-13-7-10 0-13-10 0-9-8-13-14-6-19-31z" fill="url(#bkBrass)" stroke="#6d4611" stroke-width="1"></path><path d="M297 5h50q6 0 6 6v50" fill="none" stroke="#f3d48c" stroke-width="1.5" stroke-linecap="round" opacity=".75"></path><circle cx="336" cy="22" r="5" fill="#8a5c17"></circle><circle cx="335" cy="21" r="4" fill="#f0cd80"></circle></g><g transform="translate(0 534) scale(1 -1)"><g class=""><path d="M286 0h63q9 0 9 9v63q-13-2-19-11-4-7-13-7-10 0-13-10 0-9-8-13-14-6-19-31z" fill="url(#bkBrass)" stroke="#6d4611" stroke-width="1"></path><path d="M297 5h50q6 0 6 6v50" fill="none" stroke="#f3d48c" stroke-width="1.5" stroke-linecap="round" opacity=".75"></path><circle cx="336" cy="22" r="5" fill="#8a5c17"></circle><circle cx="335" cy="21" r="4" fill="#f0cd80"></circle></g></g></svg><div class="bk-title"><span>The book of</span><strong>The Shackles</strong></div><div class="bk-boss"><svg width="150" height="150" viewBox="0 0 150 150" aria-hidden="true"><circle cx="75" cy="78" r="70" fill="#1c0d05" opacity=".5"></circle><circle cx="75" cy="75" r="69" fill="url(#bkBrass)" stroke="#6d4611" stroke-width="1"></circle><circle cx="75" cy="75" r="58" fill="url(#bkWell)" stroke="#6d4611" stroke-width="1.5"></circle><g fill="#f0cd80" stroke="#7b5015" stroke-width=".8"><circle cx="75" cy="11.5" r="3"></circle><circle cx="75" cy="138.5" r="3"></circle><circle cx="11.5" cy="75" r="3"></circle><circle cx="138.5" cy="75" r="3"></circle></g></svg><div class="bk-plus"><svg width="150" height="150" viewBox="0 0 150 150" aria-hidden="true"><path d="M63 34h24q3 0 3 3v23h23q3 0 3 3v24q0 3-3 3H90v23q0 3-3 3H63q-3 0-3-3V90H37q-3 0-3-3V63q0-3 3-3h23V37q0-3 3-3z" fill="#1a0b04" transform="translate(0 3)" opacity=".7"></path><path d="M63 34h24q3 0 3 3v23h23q3 0 3 3v24q0 3-3 3H90v23q0 3-3 3H63q-3 0-3-3V90H37q-3 0-3-3V63q0-3 3-3h23V37q0-3 3-3z" fill="#cd9836"></path><path d="M65 39h20v26h26v20H85v26H65V85H39V65h26z" fill="none" stroke="#f3d48c" stroke-width="1.5" stroke-linejoin="round" opacity=".85"></path></svg></div></div><span class="bk-shade"></span></div><div class="bk-face is-back"><svg width="358" height="534" viewBox="0 0 358 534" aria-hidden="true"><rect width="358" height="534" rx="8" fill="#43260f"></rect><rect x="9" y="8" width="349" height="518" rx="2" fill="#d9c597"></rect><rect x="9" y="8" width="349" height="518" rx="2" fill="none" stroke="#a98f58" stroke-width="1"></rect></svg></div></div>
+<div class="bk-clasp"><div class="bk-face"><svg width="78" height="64" viewBox="0 0 78 64" aria-hidden="true"><path d="M78 9H30Q8 9 3 32q5 23 27 23h48z" fill="#1c0d05" opacity=".45" transform="translate(0 3)"></path><path d="M78 7H30Q8 7 3 32q5 25 27 25h48z" fill="url(#bkBrass)" stroke="#6d4611" stroke-width="1"></path><path d="M76 11H31Q12 11 8 30" fill="none" stroke="#f6dc9c" stroke-width="1.5" stroke-linecap="round" opacity=".8"></path><circle cx="31" cy="28" r="5.5" fill="#2b1508"></circle><path d="M28.5 30h5l2.5 12h-10z" fill="#2b1508"></path><circle cx="64" cy="18" r="3" fill="#f0cd80" stroke="#7b5015" stroke-width=".8"></circle><circle cx="64" cy="46" r="3" fill="#f0cd80" stroke="#7b5015" stroke-width=".8"></circle></svg></div><div class="bk-face is-back"><svg width="78" height="64" viewBox="0 0 78 64" aria-hidden="true"><path d="M0 7h48q22 0 27 25-5 25-27 25H0z" fill="#7d5516" stroke="#5a3a0c" stroke-width="1"></path><path d="M2 12h45q18 0 23 20-5 20-23 20H2" fill="none" stroke="#b98634" stroke-width="1.5" opacity=".7"></path><circle cx="47" cy="32" r="6" fill="#1f1712" opacity=".8"></circle></svg></div></div></div><form class="bk-form" onSubmit="{{open}}">
+  <label for="pw" style="font-size: 15px; font-weight: 600; color: #f1e4c4">Party password</label>
+  <span style="position: relative; display: block"><input id="pw" type="{{kind}}" value="{{pw}}" onChange="{{type}}" autocomplete="off" aria-invalid="{{bad}}" aria-describedby="pwErr" style="{{field}}"><button type="button" onClick="{{peek}}" aria-label="Show the password" style="position: absolute; top: 5px; right: 5px; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; background: none; color: #bfae8c; cursor: pointer"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="M2.1 12.3a1 1 0 0 1 0-.7 10.8 10.8 0 0 1 19.8 0 1 1 0 0 1 0 .7 10.8 10.8 0 0 1-19.8 0M12 9a3 3 0 1 0 .01 0"></path></svg></button></span>
+  <p id="pwErr" role="status" style="{{err}}">{{says}}</p>
+  <button type="submit" style="min-height: 56px; border: 0; border-radius: 14px; background: #c18a2a; color: #1f1712; font-family: inherit; font-size: 17px; font-weight: 700; cursor: pointer">Open the book</button>
+</form>
+<footer class="bk-foot"><a href="BookShelf.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 600; text-decoration: none">A different campaign</a></footer></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  state = { at: '', pw: '', bad: false, shown: false, who: '' };
+  renderVals() {
+    const s = this.state, at = s.at || 'is-open at-560', bad = at === 'is-wrong';
+    const names = [['Alana', 'Wren', '#8fb0a0'], ['Alex', 'Kit', '#c9a77a'], ['Charles', 'Bram', '#a9b48a'], ['Guy', 'Odo', '#c79a8a'], ['Nick', 'Sable', '#bfa3b8']];
+    const row = 'display: flex; align-items: center; gap: 12px; width: 100%; height: 60px; padding: 0; border: 0; border-top: 1px solid #d9caa0; background: none; font-family: inherit; text-align: left; cursor: pointer';
+    return {
+      cls: at, rowStyle: row, kind: s.shown ? 'text' : 'password', pw: s.pw, bad: bad ? 'true' : 'false',
+      says: bad ? 'That’s not the right password.' : 'You only type it once on this device.',
+      err: 'margin: 0; min-height: 21px; font-size: 14px; line-height: 1.5; color: ' + (bad ? '#f0a48c' : '#bfae8c'),
+      field: 'box-sizing: border-box; width: 100%; height: 56px; padding: 0 54px 0 16px; border-radius: 14px; background: #2a1e15; color: #f1e4c4; font-family: inherit; font-size: 18px; border: 1.5px solid ' + (bad ? '#e27b5a' : '#6e5b40'),
+      type: e => this.setState({ pw: e.target.value, at: 'shut' }), peek: () => this.setState({ shown: !s.shown }),
+      open: e => { if (e && e.preventDefault) e.preventDefault(); const no = !s.pw.trim() || /wrong/i.test(s.pw); this.setState({ at: 'shut' }); setTimeout(() => this.setState({ at: no ? 'is-wrong' : 'is-open' }), 20); },
+      people: names.map(([name, as, c], i) => ({ name, as, initial: name[0], on: s.who === name, cls: 'bk-ink n' + (i + 1), row, pick: () => this.setState({ who: name }),
+        face: 'display: grid; place-items: center; flex-shrink: 0; width: 42px; height: 42px; border-radius: 999px; font-size: 17px; font-weight: 600; color: #231a10; background: ' + c + (s.who === name ? '; box-shadow: 0 0 0 3px #f4ead4, 0 0 0 5px #386b3b' : '') })),
+      dm: () => this.setState({ at: 'is-open is-dm' }), back: () => this.setState({ at: 'is-open is-done' })
+    };
+  }
+}
+</script>
+</body>
+</html>

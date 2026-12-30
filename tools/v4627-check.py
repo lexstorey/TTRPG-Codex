@@ -22,6 +22,7 @@ import sys
 
 from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright
+from signed_in import sign_in  # v49.4: a device that has to log in never sees the opening
 
 BASE = os.environ.get("BASE_URL", "http://localhost:8899/index.html")
 failures = []
@@ -44,6 +45,7 @@ def main():
     with sync_playwright() as p:
         b = p.chromium.launch()
         ctx = b.new_context(viewport={"width": 390, "height": 844})
+        sign_in(ctx, BASE)
         ctx.add_init_script(INIT)
         pg = ctx.new_page()
         errors = []

@@ -58,17 +58,18 @@ def main():
         top = pg.evaluate("() => { const e = document.elementFromPoint(200, 20); return !!e && !!e.closest('#campaignGate'); }")
         bg = pg.evaluate("() => getComputedStyle(document.getElementById('campaignGate')).backgroundColor")
         check("1 the gate is a full-screen dark page above the campaign bar", top and bg == "rgb(31, 23, 18)", bg)
-        rows = pg.evaluate("() => [...document.querySelectorAll('#campaignChoiceGrid .campaign-choice')].map(b => ({ badge: b.querySelector('.gate-badge')?.textContent, name: b.querySelector('.gate-camp-name')?.textContent, sub: b.querySelector('.gate-camp-sub')?.textContent }))")
+        rows = pg.evaluate("() => [...document.querySelectorAll('#campaignChoiceGrid .campaign-choice')].map(b => ({ cover: !!b.querySelector('.bk-leather'), name: b.querySelector('.gate-camp-name')?.textContent, sub: b.querySelector('.gate-camp-sub')?.textContent }))")
         mine = next((r for r in rows if r["name"] == "The Shackles"), {})
         other = next((r for r in rows if r["name"] == "Ptolus"), {})
-        check("2 a badge per campaign", mine.get("badge") == "S" and other.get("badge") == "P", json.dumps(rows))
-        check("2 last opened, and the DM of the loaded one", "Last opened today" in (mine.get("sub") or "") and "DM: " in (mine.get("sub") or "") and other.get("sub") == "Not opened on this device yet", json.dumps(rows))
-        check("2 the version at the foot", pg.evaluate("() => document.querySelector('#campaignGate .gate-version')?.textContent") == pg.evaluate("() => APP_VERSION"))
+        # v49.4 (design/login): the campaigns are books on a shelf, the way in is the chosen one.
+        check("2 a book per campaign", mine.get("cover") is True and other.get("cover") is True, json.dumps(rows))
+        check("2 when each was last opened here", mine.get("sub") == "Today" and other.get("sub") == "Not opened here yet", json.dumps(rows))
+        check("2 the version at the foot", pg.evaluate("() => document.querySelector('#campaignGate .gate-version')?.textContent") == "Codex+ " + pg.evaluate("() => APP_VERSION"))
 
         # 3
         pg.evaluate(OFF); pg.evaluate("() => App.openAccessGate()"); pg.wait_for_timeout(250)
-        a = pg.evaluate("() => ({ badge: document.querySelector('#accessGate .gate-badge')?.textContent, name: document.getElementById('accessGateTitle')?.textContent, label: !!document.querySelector('#accessGate label[for=accessPassword]') })")
-        check("3 the campaign's badge and name, a Password label", a == {"badge": "S", "name": "The Shackles", "label": True}, json.dumps(a))
+        a = pg.evaluate("() => ({ cover: document.querySelector('#bookLogin .bk-title strong')?.textContent, name: document.getElementById('accessGateTitle')?.textContent, label: !!document.querySelector('#accessGate label[for=accessPassword]') })")
+        check("3 the campaign's book and name, a Password label", a == {"cover": "The Shackles", "name": "The Shackles", "label": True}, json.dumps(a))
         pg.fill("#accessPassword", "secret")
         pg.click("#accessGate .gate-eye"); t1 = pg.get_attribute("#accessPassword", "type")
         pg.click("#accessGate .gate-eye"); t2 = pg.get_attribute("#accessPassword", "type")
@@ -79,14 +80,14 @@ def main():
 
         # 4
         pg.evaluate(OFF); pg.evaluate("() => { state.settings.playerName = ''; App.openPlayerGate(); }"); pg.wait_for_timeout(250)
-        w = pg.evaluate("""() => { const dm = App.dmRosterEntry(); return { tiles: [...document.querySelectorAll('#playerChoiceGrid .gate-player .gate-player-name')].map(e => e.textContent),
+        w = pg.evaluate("""() => { const dm = App.dmRosterEntry(); return { tiles: [...document.querySelectorAll('#playerChoiceGrid .gate-player:not(.gate-dm) .gate-player-name')].map(e => e.textContent),
           players: App.crewProfiles().filter(n => n !== dm.name).length, card: document.getElementById('gateDmCard')?.innerText || '', form: document.getElementById('playerGateDmForm')?.hidden }; }""")
         check("4 a tile per player", len(w["tiles"]) == w["players"] and w["players"] > 0, json.dumps(w))
-        check("4 the DM as a Take the DM seat card; the inline form hidden", "· DM" in w["card"] and "Take the DM seat" in w["card"] and w["form"] is True, json.dumps(w))
+        check("4 the DM is the last name in the list; the inline form hidden", w["card"].split("\n")[1:2] == ["DM"] and w["form"] is True, json.dumps(w))
         pg.evaluate("async () => { const dm = App.dmRosterEntry(); dm.dmPassword = 'kraken'; App._dmUnlocked && App._dmUnlocked.clear && App._dmUnlocked.clear(); }")
         pg.click("#gateDmCard"); pg.wait_for_timeout(300)
-        d = pg.evaluate("() => ({ open: document.getElementById('dmLockGate').classList.contains('active'), seat: document.querySelector('#dmLockGate .gate-seat')?.textContent || '', lock: !!document.querySelector('#dmLockGate .gate-lock svg') })")
-        check("4 the card opens the DM password page naming the seat", d["open"] and d["seat"].endswith("· DM") and d["lock"], json.dumps(d))
+        d = pg.evaluate("() => ({ open: document.getElementById('dmLockGate').classList.contains('active'), seat: document.querySelector('#dmLockGate .gate-seat')?.textContent || '', name: App.dmRosterEntry().name })")
+        check("4 the card opens the DM password page naming the seat", d["open"] and d["seat"] == d["name"], json.dumps(d))
         pg.fill("#dmLockPassword", "kraken"); pg.click("#dmLockForm .access-submit"); pg.wait_for_timeout(300)
         check("4 the DM password takes the seat", pg.evaluate("() => App.isDM()") is True)
 

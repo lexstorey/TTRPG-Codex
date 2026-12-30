@@ -1,84 +1,123 @@
 /*
-  60-gates.css — v46.0 the way in as full-screen pages (design/settings/
-  Main, Password, Who, DMLock). 09-gates.css drew them as cream cards over
-  the dimmed app; the boards draw each as a dark page, centred, 420px wide.
+  60-gates.css — the way in (v46.0; since v49.4 a book: 145-book-login.js draws it, 81 moves it).
+  This file is the words: the shelf, the form under the shut book, and what is on its pages. The
+  numbers (--px, --fx …) are 145's place(), the same ones the book itself uses.
 */
 
-.player-gate { z-index: 280; background: #1f1712; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 0; }
+.player-gate { z-index: 280; align-items: flex-start; justify-content: center; padding: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; overflow: hidden; }
 .player-gate .player-panel, .player-gate .access-panel {
-  width: 100%; max-width: 420px; margin: 0 auto; box-sizing: border-box;
-  min-height: 100dvh; display: flex; flex-direction: column; align-items: stretch;
-  padding: 40px 16px 24px; border: 0; border-radius: 0; background: none; box-shadow: none; color: #f1e4c4; text-align: center;
+  position: absolute; max-width: none; max-height: none; min-height: 0; margin: 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: stretch;
+  padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; text-align: left;
 }
 .player-gate .player-panel::before { display: none; }
-.player-gate .gate-eyebrow { margin: 6px 0 0; font-size: 13px; font-weight: 700; letter-spacing: 0; text-transform: none; color: #e8c069; }
-.player-gate .player-panel h2 { margin: 4px 0 6px; font-size: 24px; font-weight: 700; line-height: 1.2; color: #f1e4c4; text-shadow: none; }
-.player-gate .gate-help, .player-gate .player-panel .row-sub { margin: 0 0 18px; font-size: 14px; line-height: 1.45; color: #bfae8c; }
-.player-gate .player-help { margin: 14px 0 0; font-size: 13px; line-height: 1.45; color: #bfae8c; display: block; }
-.gate-logo { align-self: center; width: 72px; height: 72px; border-radius: 18px; }
-.gate-version { margin: auto 0 0; padding-top: 24px; font-size: 12px; color: #8f8574; }
+.player-gate .player-panel h2 { margin: 0; font-size: 24px; font-weight: 700; line-height: 1.2; letter-spacing: 0; text-shadow: none; color: #231a10; }
+.player-gate h2:focus { outline: none; }
+.player-gate .gate-eyebrow { margin: 0 0 3px; font-size: 15px; font-weight: 600; line-height: 1.35; letter-spacing: 0; text-transform: none; color: #7a5410; }
+.player-gate .player-panel .gate-help { margin: 5px 0 12px; font-size: 15px; line-height: 1.45; text-wrap: pretty; color: #5c4a30; }
+.player-gate button { font-family: inherit; text-shadow: none; -webkit-tap-highlight-color: transparent; }
 
-/* Choose a campaign */
-.player-gate .campaign-list { display: flex; flex-direction: column; gap: 10px; text-align: left; }
-.player-gate .campaign-choice {
-  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 12px;
-  border: 1px solid #3a2a1d; border-radius: 16px; background: #2a1e15; color: #f1e4c4; box-shadow: none; font: inherit; text-align: left; cursor: pointer;
-}
-.player-gate .campaign-choice[aria-current="true"] { border-color: #6e5b40; }
-.player-gate .campaign-choice:hover { border-color: #c18a2a; box-shadow: none; }
-.player-gate .campaign-choice .chev { margin-left: auto; color: #bfae8c; font-size: 20px; }
-.gate-badge { flex-shrink: 0; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #c18a2a; color: #1f1712; font-size: 17px; font-weight: 800; }
-.gate-badge-lg { width: 56px; height: 56px; border-radius: 16px; font-size: 24px; }
-.gate-camp-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.gate-camp-name { font-size: 16px; font-weight: 700; color: #f1e4c4; }
-.gate-camp-sub { font-size: 13px; color: #bfae8c; }
-
-/* Party password, DM password */
-.gate-head { display: flex; justify-content: center; margin-top: 8px; }
-.player-gate #accessForm, .player-gate #dmLockForm { display: flex; flex-direction: column; gap: 10px; text-align: left; }
-.gate-label { font-size: 13px; font-weight: 700; color: #bfae8c; }
+/* The form under the shut book */
+#accessGate .player-panel { left: var(--fx, 24px); top: var(--fy, 50%); width: var(--fw, 342px); height: var(--fh, auto); }
+#accessGate .player-panel .gate-help { margin: 0 0 10px; color: #e8d6b2; }
+.player-gate #accessForm, .player-gate #dmLockForm { display: flex; flex-direction: column; gap: 10px; margin: 0; }
+.gate-label { font-size: 15px; font-weight: 600; line-height: 1.35; color: #231a10; }
+#accessGate .gate-label { color: #f1e4c4; }
 .gate-field { position: relative; }
-.player-gate .access-input,
-#accessGate input.access-input, #dmLockGate input.access-input {
-  width: 100%; box-sizing: border-box; min-height: 52px; padding: 0 48px 0 14px; border-radius: 14px;
-  border: 1px solid #6e5b40; background: #2a1e15; color: #f1e4c4; font: inherit; font-size: 17px;
+.player-gate .access-input, #accessGate input.access-input, #dmLockGate input.access-input {
+  width: 100%; box-sizing: border-box; min-height: 56px; margin: 0; padding: 0 54px 0 16px; border-radius: 14px; font: inherit; font-size: 18px; box-shadow: none;
 }
-.player-gate #dmLockPassword { padding-right: 14px; }
-#accessGate input.access-input:focus, #dmLockGate input.access-input:focus { background: #2a1e15; color: #f1e4c4; }
-.player-gate .access-input:focus-visible { outline: 2px solid #e8c069; outline-offset: 2px; border-color: #e8c069; }
-#accessGate input.access-input[aria-invalid="true"] { border-color: #e0705c; }
-.gate-eye { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #bfae8c; cursor: pointer; }
-.gate-eye[aria-pressed="true"] { color: #e8c069; }
-.player-gate .access-error { margin: 0; font-size: 14px; line-height: 1.4; font-weight: 400; color: #f0a48c; }
-.player-gate .access-submit { min-height: 52px; margin: 4px 0 0; border: 0; border-radius: 14px; background: #c18a2a; color: #1f1712; font-size: 17px; font-weight: 700; box-shadow: none; }
-.player-gate .dm-lock-cancel {
-  margin: auto auto 0; padding: 24px 0 0; min-height: 44px; border: 0; background: none; box-shadow: none;
-  color: #e8c069; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px;
+#accessGate input.access-input, #accessGate input.access-input:focus { border: 1.5px solid #6e5b40; background: #2a1e15; color: #f1e4c4; }
+#dmLockGate input.access-input, #dmLockGate input.access-input:focus { min-height: 54px; padding: 0 14px; border: 1.5px solid #9a835a; border-radius: 12px; background: #fbf5e6; color: #231a10; }
+#accessGate input.access-input:focus-visible { outline: 1.5px solid #e8c069; outline-offset: 0; border-color: #e8c069; }
+#dmLockGate input.access-input:focus-visible { outline: 1.5px solid #845c0f; outline-offset: 0; border-color: #845c0f; }
+#accessGate input.access-input[aria-invalid="true"] { border-color: #e27b5a; outline-color: #e27b5a; }
+#dmLockGate input.access-input[aria-invalid="true"] { border-color: #a33b2e; outline-color: #a33b2e; }
+.player-gate .gate-eye { position: absolute; top: 5px; right: 5px; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; background: none; box-shadow: none; color: #bfae8c; cursor: pointer; }
+.player-gate .gate-eye[aria-pressed="true"] { color: #e8c069; }
+.player-gate .access-error, .player-gate .player-help { display: block; margin: 0; padding: 0; min-height: 21px; border: 0; background: none; font-size: 14px; line-height: 1.5; font-weight: 400; text-align: left; color: #bfae8c; }
+.player-gate .access-error { color: #f0a48c; }
+#dmLockGate .access-error { color: #96301f; }
+.player-gate .access-error[hidden], .player-gate .access-error:not([hidden]) + .player-help { display: none; }
+#accessGate .player-panel .access-submit, #dmLockGate .player-panel .access-submit { width: 100%; min-height: 56px !important; margin: 0; border: 0; border-radius: 14px; background: #c18a2a; color: #1f1712; font-size: 17px !important; font-weight: 700; box-shadow: none; }
+.player-gate .player-panel .dm-lock-cancel {
+  align-self: center; width: auto; min-height: 44px; margin: auto 0 0; padding: 0 12px; border: 0; background: none; box-shadow: none; color: #e8c069; font-size: 15px !important; font-weight: 600; text-decoration: none;
 }
-.player-gate #dmLockForm .dm-lock-cancel { margin-top: 18px; }
+.player-gate .player-panel .dm-lock-cancel[hidden] { display: none; }
 
-/* DM password */
-.player-gate .gate-crest { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 8px; }
-.player-gate .gate-crest .gate-lock svg { display: block; stroke: currentColor; width: 28px; height: 28px; }
-.gate-lock { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 999px; background: #845c0f; color: #f1e4c4; }
-.gate-seat { font-size: 14px; font-weight: 700; color: #e8c069; }
-.player-gate .gate-crest h2 { margin-top: 6px; }
-
-/* Who's playing? */
-.player-gate .player-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.player-gate .gate-player {
-  display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 0; padding: 14px 6px 12px;
-  border: 1px solid #3a2a1d; border-radius: 16px; background: #2a1e15; color: #f1e4c4; box-shadow: none; font: inherit; cursor: pointer;
+/* On the page: who's playing, and the DM's password */
+#playerGate .player-panel, #dmLockGate .player-panel { left: var(--px, 18px); top: var(--py, 100px); width: var(--pw, 348px); height: var(--ph, 520px); padding: 22px 26px 10px 28px; color: #231a10; overflow-y: auto; scrollbar-width: none; }
+#playerGate .player-panel::-webkit-scrollbar { display: none; }
+.player-gate .player-grid { display: flex; flex-direction: column; gap: 0; }
+#playerGate .gate-player {
+  display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; flex: 0 0 auto; width: 100%; min-height: 60px !important; margin: 0; padding: 0;
+  border: 0; border-top: 1px solid #d9caa0; border-radius: 0; background: none; box-shadow: none; color: #231a10; font-size: 17px; text-align: left; cursor: pointer;
 }
-.player-gate .gate-player:hover { border-color: #c18a2a; box-shadow: none; }
-.gate-face { display: grid; place-items: center; width: 56px; height: 56px; overflow: hidden; border-radius: 999px; color: #1f1712; font-size: 22px; font-weight: 800; }
+.gate-dm[hidden] { display: none; }
+.gate-face { display: grid; place-items: center; flex-shrink: 0; width: 42px; height: 42px; overflow: hidden; border-radius: 999px; color: #231a10; font-size: 17px; font-weight: 600; }
 .gate-face img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
-.gate-player-name { max-width: 100%; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.gate-dm-card {
-  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; margin-top: 12px; padding: 10px 12px;
-  border: 1px solid #6e5b40; border-radius: 16px; background: #2a1e15; color: #f1e4c4; font: inherit; text-align: left; cursor: pointer;
+.gate-dm-lock { background: #845c0f; color: #f1e4c4; }
+.gate-row-text { flex: 1 1 auto; min-width: 0; }
+.gate-player-name, .gate-player-as { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gate-player-name { font-size: 17px; font-weight: 600; line-height: 1.3; }
+.gate-player-as { margin-top: 1px; font-size: 14px; font-weight: 400; line-height: 1.35; color: #5c4a30; }
+.gate-welcome { display: none; font-size: 14px; font-weight: 600; color: #386b3b; }
+.gate-player.is-picked .gate-welcome { display: block; }
+.gate-player.is-picked .gate-face { box-shadow: 0 0 0 3px #f4ead4, 0 0 0 5px #386b3b; }
+#dmLockForm .access-input { margin: -2px 0 0; }
+#dmLockGate #dmLockForm .access-submit { min-height: 54px !important; margin-top: 6px; border-radius: 12px; }
+#dmLockGate .player-panel .dm-lock-cancel { margin: -4px 0 0; color: #6f4b08; }
+
+/* Coming up on the page, going as it turns (145) */
+#playerGate:not(.is-inked):not(.is-set) .player-panel, #dmLockGate:not(.is-inked):not(.is-set) .player-panel { opacity: 0; }
+.is-inked .player-panel > *, .is-inked .player-grid > * { animation: gate-ink .3s ease-out calc(var(--ink, 0ms) + var(--n, 0) * 42ms) both; }
+.is-inked .player-panel > .player-grid { animation: none; }
+.is-inked .player-grid > :nth-child(1) { --n: 1; } .is-inked .player-grid > :nth-child(2) { --n: 2; } .is-inked .player-grid > :nth-child(3) { --n: 3; } .is-inked .player-grid > :nth-child(4) { --n: 4; } .is-inked .player-grid > :nth-child(5) { --n: 5; } .is-inked .player-grid > :nth-child(n+6) { --n: 6; }
+.is-inked .player-panel > #gateDmCard { --n: 7; }
+.is-inked .player-panel > #dmLockForm { --n: 2; }
+@keyframes gate-ink { 0% { opacity: 0; transform: translateY(7px); } 100% { opacity: 1; transform: none; } }
+@keyframes gate-away { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(14px); } }
+@keyframes gate-fade { 0% { opacity: 1; } 100% { opacity: 0; } }
+#accessGate.is-gone { pointer-events: none; }
+#accessGate.is-gone .player-panel { animation: gate-away .22s ease-in both; }
+#playerGate.is-quick, .player-gate.is-going { display: flex; pointer-events: none; }
+#playerGate.is-quick .player-panel { opacity: 1; animation: gate-fade .1s ease-in both; }
+.player-gate.is-going .player-panel { opacity: 1; animation: gate-fade .28s ease-in .12s both; }
+
+/* Which book? */
+#campaignGate { background: #1f1712; overflow-y: auto; }
+#campaignGate .player-panel { position: relative; width: min(100%, 390px); min-height: 100%; padding: max(28px, min(74px, 8.8vh)) 32px 20px; }
+#campaignGate h2 { margin-bottom: 40px; font-size: 30px; line-height: 1.15; text-align: center; color: #f1e4c4; }
+.player-gate .campaign-list { --in-row: 2; display: grid; grid-template-columns: repeat(var(--in-row), minmax(0, 150px)); justify-content: center; gap: 36px 26px; }
+.player-gate .campaign-list > button {
+  position: relative; display: block; width: 100%; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: #d9caa6; font-size: 14px; text-align: center; cursor: pointer; overflow: visible;
 }
-.gate-dm-card[hidden] { display: none; }
-.gate-dm-card .chev { margin-left: auto; color: #bfae8c; font-size: 20px; }
-.gate-dm-lock { flex-shrink: 0; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; background: #845c0f; color: #f1e4c4; }
-.player-gate .campaign-choice:focus-visible, .player-gate .gate-player:focus-visible, .gate-dm-card:focus-visible, .gate-eye:focus-visible, .player-gate .dm-lock-cancel:focus-visible, .player-gate .access-submit:focus-visible { outline: 2px solid #e8c069; outline-offset: 2px; }
+/* the plank, one a row, drawn by the row's first book */
+.player-gate .campaign-list > :nth-child(2n+1)::before { content: ''; position: absolute; left: -18px; width: calc(200% + 62px); top: 0; height: 100%; pointer-events: none; background: linear-gradient(180deg, #6b4429, #41260f) 0 calc(100% - 32px) / 100% 14px no-repeat; }
+.bk-small { position: relative; display: block; width: 100%; aspect-ratio: 358 / 534; container-type: inline-size; overflow: hidden; background-size: 120px, 8% 100%, auto; box-shadow: 0 10px 22px rgba(0,0,0,.4); }
+.bk-small svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gate-camp-name { position: absolute; left: 16%; right: 8%; top: 10%; font-size: calc(var(--size) * 1cqw); font-weight: 700; line-height: 1.08; color: #f1dcae; overflow-wrap: anywhere; text-wrap: balance; text-shadow: 0 1px 0 rgba(20,10,4,.75); }
+.gate-camp-sub { display: block; height: 46px; padding-top: 26px; font-size: 14px; line-height: 20px; }
+.gate-new-book { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; width: 100%; aspect-ratio: 358 / 534; padding: 0 14px; border: 2px dashed #7d6540; border-radius: 4px 9px 9px 4px; background: rgba(42,30,21,.55); color: #e8c069; font-size: 16px; font-weight: 600; line-height: 1.35; }
+.player-gate .gate-new-campaign::after { content: ''; display: block; height: 46px; }
+.player-gate .player-panel .gate-version { margin: 6px 0 0; font-size: 12px; text-align: center; color: #9b8f7a; }
+#campaignGate .player-panel .gate-version { margin-top: auto; padding-top: 24px; }
+#campaignGate .player-panel .dm-lock-cancel:not([hidden]) + .gate-version { margin-top: 0; padding-top: 0; }
+@media (min-width: 900px) {
+  #campaignGate .player-panel { width: 800px; }
+  .player-gate .campaign-list { --in-row: 4; }
+  .player-gate .campaign-list > :nth-child(2n+1)::before { content: none; }
+  .player-gate .campaign-list > :nth-child(4n+1)::before { content: ''; width: calc(400% + 114px); }
+  .player-gate .gate-player:hover { background: rgba(132,92,15,.07); }
+}
+
+.player-gate .campaign-list > button:focus-visible, .player-gate .gate-eye:focus-visible, .player-gate .player-panel .dm-lock-cancel:focus-visible, .player-gate .player-panel .access-submit:focus-visible { outline: 2px solid #e8c069; outline-offset: 2px; }
+#playerGate .gate-player:focus-visible, #dmLockGate .player-panel .dm-lock-cancel:focus-visible, #dmLockGate .player-panel .access-submit:focus-visible { outline: 2px solid #845c0f; outline-offset: 2px; border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) {
+  .is-inked .player-panel > *, .is-inked .player-grid > * { animation: none; }
+}
+
+/* The new-campaign flow (62) previews its card with these. */
+.gate-badge { flex-shrink: 0; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #c18a2a; color: #1f1712; font-size: 17px; font-weight: 800; }
+.gate-camp-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.nc-preview .gate-camp-name { position: static; overflow-wrap: anywhere; text-shadow: none; line-height: 1.3; }
+.nc-preview .gate-camp-sub { height: auto; padding: 0; line-height: 1.4; }

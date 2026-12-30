@@ -1,3 +1,16 @@
+# v49.4 — the login is a book
+
+- **The campaign is a book with a clasp.** Type the party password under it and it opens: two pages turn, and the names are on the page. Tap yours. The DM's row turns one more
+  page, for the DM's password.
+- **A wrong password** rattles the clasp and says so.
+- **Your campaigns are books on a shelf,** each with its own colour of leather.
+- **On a computer** the book opens to both pages.
+- Somebody who is already in never sees it, and the app's own opening no longer plays in front of a login. A device set to less motion gets the open page straight away.
+
+**To do:** refresh Codex+ on every device. The bridge is unchanged (3.1.0).
+
+**Gate:** `tools/v4940-check.py`.
+
 # v49.3 — safer inside
 
 - **Nothing written into a campaign can run on someone else's phone.** Every copy that comes in is checked first, from the cloud, a backup or the phone itself.

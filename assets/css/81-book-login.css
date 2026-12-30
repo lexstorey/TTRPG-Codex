@@ -1,0 +1,98 @@
+/*
+  81-book-login.css — v49.4 the login is a book (145-book-login.js; design/login, boards B).
+  Everything that moves is a transform or an opacity on its own animation, so it runs off the main
+  thread. The words are the gates' own (60-gates.css), laid over the page at the same place.
+*/
+
+.bk { position: fixed; inset: 0; z-index: 279; overflow: hidden; background: radial-gradient(520px 520px at 50% 44%, rgba(232,192,105,.07), rgba(232,192,105,.03) 55%, rgba(232,192,105,0)) #1f1712; perspective: 1800px; perspective-origin: 50% 42%; color: #f1dcae; }
+.bk, .bk * { box-sizing: border-box; }
+.bk svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.bk-book { position: absolute; left: 0; top: 0; width: 348px; height: 520px; transform-origin: 0 0; transform-style: preserve-3d; transform: var(--shut); }
+.bk-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.bk-face.is-back { transform: rotateY(180deg); }
+.bk-shadow { position: absolute; left: -25px; top: 455px; width: 420px; height: 130px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.5), rgba(0,0,0,.28) 55%, rgba(0,0,0,0)); transform: translateZ(-4px); }
+.bk-board { position: absolute; left: -3px; top: -7px; width: 373px; height: 545px; border-radius: 4px 9px 9px 4px; background: linear-gradient(100deg, var(--l3), var(--l2) 30%, var(--l3)); transform: translateZ(-3px); box-shadow: inset 0 0 0 1px rgba(0,0,0,.35); }
+.bk-block { position: absolute; inset: 0; border-radius: 0 3px 3px 0; background: #e9dab2; transform: translateZ(-2px);
+  box-shadow: 1.5px 1.5px 0 #c9b584, 3px 3px 0 #efe3c3, 4.5px 4.5px 0 #cdb988, 6px 6px 0 #efe3c3, 7.5px 7.5px 0 #cbb786, 9px 9px 0 #efe3c3, 10.5px 10.5px 0 #b9a472; }
+.bk-page { position: absolute; inset: 0; border-radius: 0 3px 3px 0;
+  background: linear-gradient(90deg, rgba(92,62,24,.34), rgba(92,62,24,.13) 3%, rgba(92,62,24,.04) 8%, rgba(92,62,24,0) 14%, rgba(255,255,255,.25) 40%, rgba(92,62,24,0) 70%, rgba(92,62,24,.07)) #f4ead4; }
+.bk-dim { position: absolute; inset: 0; border-radius: 0 3px 3px 0; background: #3a2410; opacity: 0; }
+
+/* leather: a small grain tile over the dye, the spine down the left */
+.bk-leather { border-radius: 4px 9px 9px 4px; background: url(../img/leather-grain.webp) 0 0 / 96px 96px, linear-gradient(90deg, var(--s1), var(--s2) 45%, var(--l3) 80%, var(--s1)) 0 0 / 28px 100% no-repeat, linear-gradient(145deg, var(--l1), var(--l2) 45%, var(--l3)); }
+.bk-cover { position: absolute; left: 0; top: -7px; width: 358px; height: 534px; transform-origin: 0 50%; transform-style: preserve-3d; transform: rotateY(0deg) translateZ(5px); }
+.bk-inside { border-radius: 9px 4px 4px 9px; background: linear-gradient(#d9c597, #d9c597) 9px 8px / 349px 518px no-repeat var(--l3); }
+.bk-title { position: absolute; left: 58px; right: 30px; top: 64px; text-align: center; }
+.bk-title span { display: block; font-size: 20px; line-height: 1.3; color: #d8bf8c; }
+.bk-title strong { display: block; margin-top: 6px; font-size: calc(var(--size) * 3.58px); line-height: 1.1; font-weight: 700; text-wrap: balance; overflow-wrap: anywhere; text-shadow: 0 2px 0 rgba(30,14,6,.75); }
+.bk-boss { position: absolute; left: 114px; top: 262px; width: 150px; height: 150px; }
+.bk-plus { position: absolute; inset: 0; }
+.bk-shade { position: absolute; inset: 0; border-radius: 4px 9px 9px 4px; background: linear-gradient(90deg, rgba(20,8,2,.15), rgba(20,8,2,.85)); opacity: 0; }
+
+/* the clasp, on the back board, folded over the front */
+.bk-clasp { position: absolute; left: 292px; top: 305px; width: 78px; height: 64px; transform-origin: 100% 50%; transform-style: preserve-3d; transform: translateZ(8px) rotateY(0deg); }
+
+/* a page that bends: five strips, each hinged on the one before. One shade, shared over them. */
+.bk-leaf, .bk-strip { position: absolute; left: 69px; top: 0; width: 72px; height: 520px; transform-origin: 0 50%; transform-style: preserve-3d; }
+/* The paper is a box inside the strip: painted on the strip itself, a sharp screen loses half of it as it turns. */
+.bk-sheet { position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgba(92,62,24,var(--from)), rgba(92,62,24,var(--to)) 69px), repeating-linear-gradient(180deg, rgba(92,62,24,.2) 0 1.5px, transparent 1.5px 24px) 0 78px / 100% 372px no-repeat, #f4ead4; }
+.bk-leaf { left: 0; visibility: hidden; }
+.p0 { --from: .22; --to: .05; } .p1 { --from: .05; --to: 0; } .p2 { --from: 0; --to: .05; } .p3 { --from: .05; --to: .12; } .p4 { --from: .12; --to: .21; }
+
+/* the left page, once it is open: a wide screen shows it */
+.bk-left { position: absolute; left: -348px; top: 0; width: 348px; height: 520px; padding: 118px 56px 0 50px; transform: translateZ(1px); opacity: 0; color: #231a10; text-align: center; border-radius: 3px 0 0 3px;
+  background: linear-gradient(270deg, rgba(92,62,24,.34), rgba(92,62,24,.13) 3%, rgba(92,62,24,.04) 8%, rgba(92,62,24,0) 14%, rgba(255,255,255,.25) 40%, rgba(92,62,24,0) 70%, rgba(92,62,24,.07)) #f4ead4; }
+.bk.is-narrow .bk-left > * { display: none; }
+.bk-left p { margin: 0; font-size: 17px; line-height: 1.4; color: #5c4a30; }
+.bk-left strong { display: block; margin-top: 6px; font-size: calc(var(--size) * 3.48px); line-height: 1.12; font-weight: 700; text-wrap: balance; overflow-wrap: anywhere; }
+.bk-frame { position: absolute; inset: 24px 30px 24px 24px; border: 1.5px solid #b08a45; border-radius: 4px; box-shadow: inset 0 0 0 5px #f4ead4, inset 0 0 0 6px #cdb47c; }
+.bk-left p, .bk-left strong { position: relative; }
+.bk .bk-rule, .bk .bk-mark { position: relative; inset: auto; margin: 26px auto 0; }
+.bk .bk-rule { width: 120px; height: 14px; }
+.bk .bk-mark { width: 88px; height: 88px; margin-top: 32px; }
+
+.bk-wait { position: absolute; left: var(--px); top: calc(var(--py) + 40px); width: var(--pw); margin: 0; text-align: center; font-size: 15px; color: #5c4a30; }
+
+/* ---- the opening ---- */
+.bk.is-open .bk-book { animation: bk-camera 1.15s cubic-bezier(.5,.02,.16,1) 180ms both; }
+.bk.is-open .bk-plus { animation: bk-turn .5s cubic-bezier(.5,0,.2,1) both; }
+.bk.is-open .bk-clasp { animation: bk-unclasp .46s cubic-bezier(.45,0,.3,1) 240ms both; }
+.bk.is-open .bk-cover { animation: bk-swing .92s cubic-bezier(.42,.02,.24,1) 420ms both; }
+.bk.is-open .bk-shade { animation: bk-shade .92s linear 420ms both; }
+.bk.is-open .bk-dim { animation: bk-lift .8s ease-out 700ms both; }
+.bk.is-open .bk-left { animation: bk-show .35s ease-out 1380ms both; }
+.bk.is-open .bk-leaf { visibility: visible; animation: bk-leaf .86s cubic-bezier(.4,.03,.26,1) var(--d) both; }
+.bk.is-open .bk-strip { animation: bk-bend .86s linear var(--d) both; }
+.l0 { --d: 790ms; --z: 1px; } .l1 { --d: 650ms; --z: 2px; } .is-spare { --d: 60ms; --z: .5px; }
+.bk.is-open .is-spare, .bk.is-open .is-spare .bk-strip { visibility: hidden; animation: none; }
+@keyframes bk-camera { 0% { transform: var(--shut); } 100% { transform: var(--wide); } }
+@keyframes bk-turn { 0% { transform: rotate(0) scale(1); } 45% { transform: rotate(50deg) scale(1.1); } 100% { transform: rotate(90deg) scale(1); } }
+@keyframes bk-unclasp { 0% { transform: translateZ(8px) rotateY(0); } 100% { transform: translateZ(8px) rotateY(172deg); } }
+@keyframes bk-swing { 0% { transform: rotateY(0) translateZ(5px); } 100% { transform: rotateY(-180deg) translateZ(5px); } }
+@keyframes bk-shade { 0%, 8% { opacity: 0; } 50%, 100% { opacity: 1; } }
+@keyframes bk-lift { 0% { opacity: .32; } 100% { opacity: 0; } }
+@keyframes bk-leaf { 0% { transform: rotateY(0) translateZ(var(--z)); } 100% { transform: rotateY(-180deg) translateZ(var(--z)); } }
+@keyframes bk-bend { 0% { transform: rotateY(0); } 22% { transform: rotateY(9deg); } 50% { transform: rotateY(12deg); } 76% { transform: rotateY(-5deg); } 90% { transform: rotateY(-2.5deg); } 100% { transform: rotateY(0); } }
+@keyframes bk-show { 0% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes bk-out { 0% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ---- open, and nothing moving ---- */
+.bk.is-still .bk-book { transform: var(--wide); }
+.bk.is-still .bk-cover { transform: rotateY(-180deg) translateZ(5px); }
+.bk.is-still .bk-clasp { transform: translateZ(8px) rotateY(172deg); }
+.bk.is-still .bk-left { opacity: 1; }
+.bk.is-still .l0, .bk.is-still .l1 { display: none; }
+
+/* ---- a wrong password: the clasp holds ---- */
+.bk.is-wrong .bk-book { animation: bk-no .42s cubic-bezier(.3,.6,.3,1); }
+.bk.is-wrong .bk-clasp { animation: bk-hold .42s ease-out; }
+@keyframes bk-no { 0%, 100% { transform: var(--shut); } 18% { transform: translateX(-9px) var(--shut); } 40% { transform: translateX(7px) var(--shut); } 62% { transform: translateX(-4px) var(--shut); } 82% { transform: translateX(2px) var(--shut); } }
+@keyframes bk-hold { 0%, 100% { transform: translateZ(8px) rotateY(0); } 25%, 60% { transform: translateZ(8px) rotateY(13deg); } }
+
+/* ---- one more page, to the DM's password ---- */
+.bk.is-turning .is-spare { visibility: visible; animation: bk-leaf .8s cubic-bezier(.4,.03,.26,1) 60ms both; }
+.bk.is-turning .is-spare .bk-strip { animation: bk-bend .8s linear 60ms both; }
+
+/* ---- the book gives way to the app ---- */
+.bk.is-leaving { pointer-events: none; animation: bk-out .28s ease-in .12s both; }
