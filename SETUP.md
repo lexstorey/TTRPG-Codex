@@ -3,6 +3,7 @@
 - **Logging a game offers the right number.** It used to be one more than the highest, so one night that nobody logged put every later game out by
   one. Now it goes by the date: the game before it, plus any planned game in between that was never logged.
 - Change the date and the number follows. Type your own number and it stays.
+- **A count over 9 is seen whole.** The boxes for nat 1s and nat 20s only showed the first digit, so 12 read as 1. The number saved was always right.
 
 **To do:** refresh Codex+ on every device. The bridge is unchanged (3.0.0).
 

@@ -11,6 +11,7 @@ number, so a game nobody logged put every later one out by one.
   4  the number follows the date until someone types their own
   5  an existing game keeps its number whatever its date is changed to
   6  no dates, no games, or a date before the first game: as it was before
+  7  a count of two or three digits is seen whole (12 used to read as 1)
 
 Synthetic records only. Run:  python3 -m http.server 8899   (app root)
                               python3 tools/v4826-check.py
@@ -73,6 +74,13 @@ def main():
         check("1 the 8 January game is offered 7: 11 December was game 6", f == {"n": "7", "d": "2027-01-08"}, f)
         if OUT:
             pg.screenshot(path=os.path.join(OUT, "v4826-form.png"))
+
+        cut = pg.evaluate("""() => { const el = document.querySelector('.dice-step-input'), was = el.value, out = {};
+          for (const v of ['7', '12', '104']) { el.value = v; const s = getComputedStyle(el), c = document.createElement('canvas').getContext('2d');
+            c.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+            out[v] = el.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) >= c.measureText(v).width && el.scrollWidth <= el.clientWidth; }
+          el.value = was; return out; }""")
+        check("7 one, two and three digits are seen whole", cut == {"7": True, "12": True, "104": True}, cut)
 
         pg.fill("#sessDate", "2026-12-11")
         f = pg.evaluate(FORM)
