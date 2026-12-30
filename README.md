@@ -11,7 +11,7 @@ The version lives in three places that always agree: `assets/js/00-config.js`,
 
 ## Recent releases
 
-- **v49.7 — Whose turn it is to write the log.** Table › Logs has the players in order with their log counts. The DM marks one done, drags people about, and types in the roll-off.
+- **v49.7 — Whose turn it is to write the log.** Table › Logs has the players with their log counts, says when it's time for a roll-off, and shows who has to write the next one.
 - **v49.6 — Quicker on a phone.** The app opens in about a third of the time, a save is close to instant, and Codex lists and sheets open several times faster.
 - **v49.5 — Ready for Cloudflare's login.** A login page in front of the site can't take the place of the offline copy, and the app opens with no signal straight after an update.
 

@@ -2,13 +2,13 @@
 
 **Table › Logs** is new: the players on hanging planks, whoever writes next at the top, each with how many logs they've written.
 
-- **The DM marks the top player's log done.** Their count goes up by one and they go to the bottom. Undo takes it back.
-- **The DM drags anybody to another spot** by the dots on the right.
-- **The DM taps a name to change their count.**
-- **When everybody has had a turn, it's time to roll off.** Roll real d20s and type in what you got: highest writes first. If two people tie, only they roll again. Leave somebody blank and they keep their place.
-- **Somebody volunteers?** Tap Volunteer beside their name on the roll-off page: they write next, and the others roll for the places after. Any other time, the DM drags them to the top.
+- **Log done?** Tap the button and that player's count goes up by one and they go to the bottom. Undo takes it back.
+- **Then it's time for a roll-off,** and the page says so to everybody. Roll at the table, then tap **Up next** beside whoever has to write it, or whoever volunteers. Nobody types a roll in.
+- **Whoever has written one sits out** until the round is over. The last one left is up next without a roll. Then a new round starts with everybody in it.
+- **Drag anybody to another spot** by the dots on the right. Dragged to the top, they're up next.
+- **Tap a name to change their count.**
 
-Players see the same list and can't change it.
+Anybody at the table can do all of this, not just the DM. Settings › What changed shows who did what.
 
 **To do:** refresh Codex+ on every device. The bridge is unchanged (3.1.0).
 
