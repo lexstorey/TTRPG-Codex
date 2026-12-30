@@ -1,7 +1,7 @@
 # The Eternal — Shackles Web
 
 A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game, used
-by a table of seven. Vanilla-JS PWA (no build step), deployed to Cloudflare
+by a table of six. Vanilla-JS PWA (no build step), deployed to Cloudflare
 Pages with Supabase behind it.
 
 **Current version: web-v49.0**
