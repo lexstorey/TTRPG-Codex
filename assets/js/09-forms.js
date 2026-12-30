@@ -930,11 +930,11 @@ const Forms = {
   /* ---------- v39: Admin screen forms ---------- */
   session(id) {
     const sess = id ? (state.sessions || []).find(x => x.id === id) : null;
-    const nextNum = Math.max(0, ...(state.sessions || []).map(x => Utils.n(x.number))) + 1;
-    const v = sess || { number: nextNum, date: new Date().toISOString().slice(0, 10), ones: 0, twenties: 0 };
+    const today = new Date().toISOString().slice(0, 10);
+    const v = sess || { number: DiceRolls.nextNumber(today), date: today, ones: 0, twenties: 0 };
     Modal.open(sess ? 'Edit Session' : 'Add Session', `<div class="modal-form-grid">
-      <div><label>Session number</label><input id="sessNumber" type="number" min="0" value="${Utils.esc(v.number)}"></div>
-      <div><label>Session date</label><input id="sessDate" type="date" value="${Utils.esc(v.date)}"></div>
+      <div><label>Session number</label><input id="sessNumber" type="number" min="0" value="${Utils.esc(v.number)}"${sess ? '' : ` data-offered="${Utils.esc(v.number)}"`}></div>
+      <div><label>Session date</label><input id="sessDate" type="date" value="${Utils.esc(v.date)}"${sess ? '' : ' onchange="DiceRolls.renumber(this.value)"'}></div>
       <div><label for="sessOnes">Nat 1s in total</label><input id="sessOnes" type="number" min="0" value="${Utils.esc(v.ones)}" readonly tabindex="-1"></div>
       <div><label for="sessTwenties">Nat 20s in total</label><input id="sessTwenties" type="number" min="0" value="${Utils.esc(v.twenties)}" readonly tabindex="-1"></div>
       <div class="dice-grid-field"><label>Who rolled them</label>${DiceRolls.sessionGrid(v)}</div>

@@ -42,6 +42,9 @@
   width: 36px; min-width: 0; height: 40px; min-height: 40px; padding: 0; margin: 0; border: 0; background: transparent;
   text-align: center; font-variant-numeric: tabular-nums; font-weight: 700; -moz-appearance: textfield;
 }
+/* v48.26: 10-controls' 12px of side padding came back and left 10px for the
+   number, so 12 read as 1. Three digits fit. */
+#modal .dice-grid .dice-step input.dice-step-input[type="number"] { padding: 0 !important; }
 .dice-step-input::-webkit-outer-spin-button, .dice-step-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .dice-grid-field { grid-column: 1 / -1; }
 #sessOnes[readonly], #sessTwenties[readonly] { background: transparent; }
