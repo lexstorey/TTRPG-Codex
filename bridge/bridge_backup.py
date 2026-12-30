@@ -1,13 +1,7 @@
 """Backups of the campaign onto this PC (bridge 2.1).
 
-3.1.0: the cloud gives a campaign only to somebody who has typed its party password, so the
-bridge has a key for each campaign: a phone that is in the campaign and uses the Ask box
-asks the cloud for one and hands it over (POST /backup-key, by itself). A key can only read
-that one campaign. It is kept where the bridge's secret is, and stops working when the party
-password changes; the next phone to open the Ask box brings a new one. Until the cloud asks
-for keys, the bridge reads with the site's public key as before.
-
-To keep the load low:
+The bridge reads the campaign from Supabase the way the site does, with the site's own
+public key, read only. To keep the load low:
 
 - every 30 minutes it asks for the time of each campaign's last save (a few bytes);
 - only when that has changed, and at most once an hour, it downloads the campaign;
@@ -23,15 +17,11 @@ Nothing here goes to the AI: backups and the Ask box never meet.
 from __future__ import annotations
 
 import base64
-import hashlib
 import json
 import mimetypes
 import os
-import re
-import shutil
 import threading
 import time
-import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -49,11 +39,6 @@ KEEP_DAILY_DAYS = 30
 KEEP_WEEKLY_WEEKS = 26
 PICTURES_PER_RUN = 100
 UA = "CodexBridge-backup"
-MB = 1024 * 1024
-MOST_LIST, MOST_CAMPAIGN, MOST_PICTURE = 1 * MB, 80 * MB, 26 * MB  # more than any real one: a runaway answer stops here
-LEAVE_FREE = 2 * 1024 * MB  # never fill the disk with pictures
-KEY = re.compile(r"[0-9a-f]{32,128}")
-WINDOWS_NAMES = re.compile(r"(con|prn|aux|nul|com[0-9]|lpt[0-9])(\..*)?", re.I)
 
 # The fields the app's own export embeds and its import turns back into pictures.
 PICTURE_KINDS = ("npcs", "ships", "pcs", "maps", "locations", "loot", "playerItems")
@@ -77,18 +62,7 @@ def parse_time(s: str) -> datetime:
 
 
 def safe_id(campaign_id: str) -> str:
-    """A folder name of its own for each campaign; anything out of the ordinary gets a tail, so two never share one."""
-    name = "".join(ch if ch.isascii() and ch.isalnum() or ch in "-_" else "_" for ch in campaign_id)[:80] or "campaign"
-    if name == campaign_id and name == name.lower() and name != "pictures" and not WINDOWS_NAMES.fullmatch(name):
-        return name
-    return f"{name}-{hashlib.sha256(campaign_id.encode('utf-8', 'replace')).hexdigest()[:8]}"
-
-
-def safe_path(path: str) -> bool:
-    """A picture's name in the cloud that can also be a file inside the pictures folder, on Windows too."""
-    parts = path.split("/")
-    return 0 < len(path) <= 200 and len(parts) <= 6 and all(
-        re.fullmatch(r"[\w][\w .()+=@,-]*", p) and not p.endswith((".", " ")) and not WINDOWS_NAMES.fullmatch(p) for p in parts)
+    return "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in campaign_id)[:80] or "campaign"
 
 
 def to_keep(names: list[str], now: datetime) -> set[str]:
@@ -126,7 +100,7 @@ def picture_paths(data, base: str = SUPABASE_URL) -> set[str]:
         if isinstance(v, str):
             if v.startswith(marker):
                 path = urllib.parse.unquote(v[len(marker):].split("?")[0].split("#")[0])
-                if safe_path(path):
+                if path and ".." not in path.split("/"):
                     found.add(path)
         elif isinstance(v, dict):
             for x in v.values():
@@ -144,11 +118,7 @@ class Backups:
         self.home = home  # callable → Path (the settings folder)
         self.url = (url or os.environ.get("CODEX_BRIDGE_SUPABASE_URL") or SUPABASE_URL).rstrip("/")
         self.key = key or os.environ.get("CODEX_BRIDGE_SUPABASE_KEY") or SUPABASE_KEY
-        self.state = "idle"  # idle · checking · saving · ok · failed · off · waiting (for a key)
-        self.names: dict[str, str] = {}  # campaign id → its name, for the window
-        self.need_keys = False  # the cloud has said no to reading without one
-        self._keys: dict[str, str] | None = None
-        self._keys_lock = threading.Lock()
+        self.state = "idle"  # idle · checking · saving · ok · failed · off
         self.message = ""
         self.last_check = 0.0
         self.last_saved = 0.0
@@ -180,106 +150,20 @@ class Backups:
                 "state": self.state, "message": self.message}
 
     # ------------------------------------------------------------- network --
-    def _get(self, path: str, timeout: float = 30, most: int = MOST_LIST, body: dict | None = None) -> bytes:
-        head = {"apikey": self.key, "User-Agent": UA, "Accept": "application/json"}
-        if body is not None:
-            head["Content-Type"] = "application/json"
-        req = urllib.request.Request(self.url + path, headers=head, data=None if body is None else json.dumps(body).encode())
+    def _get(self, path: str, timeout: float = 30) -> bytes:
+        req = urllib.request.Request(self.url + path, headers={"apikey": self.key, "User-Agent": UA,
+                                                               "Accept": "application/json"})
         with urllib.request.urlopen(req, timeout=timeout) as r:
-            got = r.read(most + 1)
-        if len(got) > most:
-            raise ValueError("far bigger than it should be")
-        return got
-
-    # The keys, one a campaign.
-    def _keys_file(self) -> Path:
-        return Path(self.home()) / "backup-keys.json"
-
-    def keys(self) -> dict[str, str]:
-        with self._keys_lock:
-            if self._keys is None:
-                import bridge_secret
-                raw = bridge_secret.read(bridge_secret.KEYS)
-                try:
-                    raw = raw or self._keys_file().read_text(encoding="utf-8")
-                except OSError:
-                    pass
-                try:
-                    got = json.loads(raw or "{}")
-                except ValueError:
-                    got = {}
-                self._keys = {str(k): v for k, v in got.items() if isinstance(v, str) and KEY.fullmatch(v)} if isinstance(got, dict) else {}
-            return dict(self._keys)
-
-    def set_key(self, campaign_id: str, key: str = "") -> None:
-        now = self.keys()
-        now.pop(campaign_id, None)
-        if key:
-            now[campaign_id] = key
-        import bridge_secret
-        with self._keys_lock:
-            self._keys = now
-            raw, f = json.dumps(now, separators=(",", ":")), self._keys_file()
-            if bridge_secret.write(raw, bridge_secret.KEYS):
-                f.unlink(missing_ok=True)  # never in both places
-                return
-            tmp = f.with_name(f.name + ".part")
-            tmp.write_text(raw, encoding="utf-8")
-            os.replace(tmp, f)
-
-    def _with_key(self, what: str, key: str, timeout: float = 30, most: int = MOST_LIST):
-        return json.loads(self._get(f"/rest/v1/rpc/codex_backup_{what}", timeout, most, {"p_key": key}))
-
-    def take_key(self, campaign_id: object, key: object) -> bool:
-        """A phone brings a key. Kept only if the cloud says it opens that campaign."""
-        if not self.cfg.get("backups", True) or not (isinstance(campaign_id, str) and isinstance(key, str) and KEY.fullmatch(key)):
-            return False
-        try:
-            r = self._with_key("stamp", key, 15)
-        except (OSError, ValueError):
-            return False
-        if not isinstance(r, dict) or not r.get("ok") or r.get("id") != campaign_id:
-            return False
-        first = campaign_id not in self.keys()
-        self.set_key(campaign_id, key)
-        self.names[campaign_id] = str(r.get("name") or campaign_id)
-        if first and self.state in ("waiting", "failed"):
-            threading.Thread(target=self.run_once, daemon=True).start()
-        return True
-
-    def has_keys(self) -> list[str] | None:
-        """For /health: which campaigns need no key, or None when backups are off."""
-        return sorted(self.keys()) if self.cfg.get("backups", True) else None
+            return r.read()
 
     def stamps(self) -> dict[str, str]:
-        """When each campaign was last saved: with its key, or (until the cloud asks for keys) without."""
-        out: dict[str, str] = {}
-        for cid, key in self.keys().items():
-            r = self._with_key("stamp", key)
-            if not isinstance(r, dict) or not r.get("ok"):
-                self.set_key(cid)  # the party password changed: a phone will bring another
-                continue
-            self.names[cid] = str(r.get("name") or cid)
-            if not r.get("deleted"):
-                out[cid] = r.get("updated_at") or ""
-        if not self.need_keys:
-            try:
-                rows = json.loads(self._get(f"/rest/v1/{TABLE}?select=id,updated_at"))
-                for r in rows:
-                    if isinstance(r, dict) and r.get("id") and not str(r["id"]).startswith("__trash:"):
-                        out.setdefault(r["id"], r.get("updated_at") or "")
-            except urllib.error.HTTPError as err:
-                if err.code not in (401, 403):
-                    raise
-                self.need_keys = True
-        return out
+        rows = json.loads(self._get(f"/rest/v1/{TABLE}?select=id,updated_at"))
+        return {r["id"]: r.get("updated_at") or "" for r in rows
+                if isinstance(r, dict) and r.get("id") and not str(r["id"]).startswith("__trash:")}
 
     def fetch(self, campaign_id: str) -> dict | None:
-        key = self.keys().get(campaign_id)
-        if key:
-            return self._with_key("copy", key, 60, MOST_CAMPAIGN)
         q = urllib.parse.quote(campaign_id, safe="")
-        rows = json.loads(self._get(f"/rest/v1/{TABLE}?select=id,updated_at,data&id=eq.{q}", 60, MOST_CAMPAIGN))
+        rows = json.loads(self._get(f"/rest/v1/{TABLE}?select=id,updated_at,data&id=eq.{q}", timeout=60))
         return rows[0] if rows else None
 
     # ---------------------------------------------------------------- work --
@@ -324,9 +208,6 @@ class Backups:
                 stamps = self.stamps()
             except Exception as err:
                 self._set("failed", f"Couldn't reach the campaign: {short(err)}")
-                return 0
-            if self.need_keys and not self.keys():
-                self._set("waiting", "Waiting for a key. Open Codex+ on a phone that uses the Ask box")
                 return 0
             saved, pictures, failed = 0, 0, 0
             for cid, updated in stamps.items():
@@ -389,9 +270,7 @@ class Backups:
                 break
             try:
                 q = urllib.parse.quote(path)
-                if shutil.disk_usage(self.folder()).free < LEAVE_FREE:
-                    raise OSError("the disk is nearly full")
-                body = self._get(f"/storage/v1/object/public/{BUCKET}/{q}", 60, MOST_PICTURE)
+                body = self._get(f"/storage/v1/object/public/{BUCKET}/{q}", timeout=60)
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 tmp = dest.with_name(dest.name + ".part")
                 tmp.write_bytes(body)
@@ -436,8 +315,6 @@ class Backups:
             if not isinstance(v, str) or not v.startswith(marker):
                 return
             path = urllib.parse.unquote(v[len(marker):].split("?")[0])
-            if not safe_path(path):
-                return
             f = self.picture_file(path)
             if f.exists():
                 mime = mimetypes.guess_type(f.name)[0] or "image/webp"

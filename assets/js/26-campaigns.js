@@ -34,7 +34,7 @@
   // is not campaign data, so it deliberately does not wait on campaign sync.
   let registryClient = null;
   const client = () => {
-    if (registryClient || PartyLock.on()) return registryClient || PartyLock.client();
+    if (registryClient) return registryClient;
     if (!window.supabase?.createClient || !DEFAULT_CLOUD_URL || !DEFAULT_CLOUD_KEY) return null;
     try { registryClient = window.supabase.createClient(DEFAULT_CLOUD_URL, DEFAULT_CLOUD_KEY); }
     catch (e) { registryClient = null; }
@@ -42,8 +42,6 @@
   };
 
   async function fetchRegistry() {
-    // v49.0: the names, and which ones this device is in (04b). No passwords, in any form.
-    if (PartyLock.on()) return (await PartyLock.list()) ? Campaign.registry() : null;
     const sb = client();
     if (!sb) return null;
     try {
@@ -171,10 +169,7 @@
     const rows = Campaign.registry().map(row => row.slug === Campaign.slug ? { ...row, name } : row);
     // Local-only (localhost without a cloud) has no registry row to write.
     const localOnly = CLOUD_ON_LOCALHOST && !DEFAULT_CLOUD_URL;
-    if (PartyLock.on()) {
-      const r = await PartyLock.rename(Campaign.slug, name);
-      if (!r.ok) return App.toast(PartyLock.why(r), { kind: 'error' });
-    } else try { if (localOnly) Campaign.cacheRegistry(rows); else await saveRegistry(rows); }
+    try { if (localOnly) Campaign.cacheRegistry(rows); else await saveRegistry(rows); }
     catch (e) { return App.toast('Could not save the campaign list. Check the connection and try again.'); }
     Modal.close();
     Render.all();
@@ -191,7 +186,7 @@
     if (!name) return App.toast('Give the campaign a name.');
     const slug = Campaign.normalizeSlug(rawSlug || name.toLowerCase().replace(/[^a-z0-9]+/g, '-'));
     if (!slug) return App.toast('That short name will not work. Use letters, numbers and hyphens.');
-    if (pw.length < PartyLock.MIN) return App.toast(`Set a password of at least ${PartyLock.MIN} characters.`);
+    if (pw.length < 4) return App.toast('Set a password of at least 4 characters.');
     if (pw !== pw2) return App.toast('The two passwords do not match.');
 
     // Re-read before writing so a campaign added on another device is not lost.
@@ -199,11 +194,6 @@
     const rows = Campaign.registry();
     if (rows.some(row => row.slug === slug)) return App.toast(`A campaign already uses the short name "${slug}".`);
 
-    if (PartyLock.on()) {
-      const r = await PartyLock.create({ slug, name, password: pw });
-      if (!r.ok) return App.toast(PartyLock.why(r), { kind: 'error' });
-      return made(name, r.slug);
-    }
     const next = rows.concat([{
       slug, name, accessHash: await App.sha256(pw), createdAt: new Date().toISOString()
     }]);
@@ -211,13 +201,10 @@
     try { if (CLOUD_ON_LOCALHOST && !DEFAULT_CLOUD_URL) Campaign.cacheRegistry(next); else await saveRegistry(next); }
     catch (e) { return App.toast('Could not save the campaign list. Check the connection and try again.'); }
 
-    made(name, slug);
-  };
-  function made(name, slug) {
     Modal.close();
     Modal.open('Campaign created', `<div class="form-grid">
       <div class="row-sub"><b>${Utils.esc(name)}</b> is ready. It starts empty: no party, no records, every feature on. Switching to it reloads the app; you can come back here any time from Settings.</div>
       <div class="rule-note compact-rule">Add its party in Settings &rarr; Campaign app settings once you are inside, and share the password with that table.</div>
     </div><div class="form-actions"><button class="button primary" onclick="App.chooseCampaign(decodeURIComponent(${Utils.jsArg(slug)}))">Switch to it now</button><button class="button secondary" onclick="Modal.close()">Stay here</button></div>`);
-  }
+  };
 })();

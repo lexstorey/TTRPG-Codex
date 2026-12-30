@@ -25,7 +25,6 @@ history was 85% of the campaign's size).
 Synthetic records only. Run:  python3 -m http.server 8899   (app root)
                               python3 tools/v4611-check.py
 """
-import importlib.util
 import json
 import os
 import sys
@@ -177,7 +176,7 @@ def main():
         pg.evaluate("() => { document.querySelectorAll('.player-gate').forEach(g => g.classList.remove('active')); App.selectPlayer(App.dmRosterEntry().name); NewCampaign.open(); }")
         pg.fill("#ncName", "Testbed")
         pg.click("#ncNext")
-        pg.fill("#ncPw", "test-word")
+        pg.fill("#ncPw", "test")
         pg.click("#ncNext")
         pg.evaluate("() => [...document.querySelectorAll('#newCampaignFlow [role=switch]')].forEach(s => { if (s.getAttribute('aria-checked') === 'true') s.click(); })")
         pg.wait_for_timeout(150)
@@ -242,24 +241,17 @@ def main():
             if route.request.method == "GET" and "shackles_campaign_state" in u and "the-eternal" in u:
                 if "select=updated_at" in u:
                     seen["stamp"] += 1
-                    return route.fulfill(status=200, headers=lock_cloud.HEAD, content_type="application/json", body=json.dumps({"updated_at": stamp["v"]}))
+                    return route.fulfill(status=200, content_type="application/json", body=json.dumps({"updated_at": stamp["v"]}))
                 if "select=data" in u:
                     seen["full"] += 1
-                    return route.fulfill(status=200, headers=lock_cloud.HEAD, content_type="application/json", body=json.dumps({"data": {}, "updated_at": stamp["v"]}))
-            return lock.handle(route)
-        spec = importlib.util.spec_from_file_location("lock_cloud", os.path.join(os.path.dirname(os.path.abspath(__file__)), "lock_cloud.py"))
-        lock_cloud = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(lock_cloud)
-        lock = lock_cloud.Cloud(FAKE)
+                    return route.fulfill(status=200, content_type="application/json", body=json.dumps({"data": {}, "updated_at": stamp["v"]}))
+            return route.fulfill(status=200, content_type="application/json", body="[]")
         ctx.route(f"{FAKE}/**", handle)
         pg = ctx.new_page()
         pg.goto(BASE, wait_until="load")
         pg.wait_for_function("() => typeof Store !== 'undefined' && typeof Store.fetchCloudStamp === 'function' && !!state", timeout=20000)
         pg.wait_for_timeout(1500)
-        # v49.0: the signed-in client, on a device that is in (04b).
-        lock.seed("the-eternal", "A made-up table", "first-party")
-        pg.evaluate("async () => { await PartyLock.enter('the-eternal', 'first-party'); }")
-        pg.evaluate(f"() => {{ supabaseClient = PartyLock.client(); cloudReady = true; state.settings.autoPull = true; state.meta.cloudUpdatedAt = '{stamp['v']}'; Store.applyCloudRow = async () => true; }}")
+        pg.evaluate(f"() => {{ supabaseClient = window.supabase.createClient('{FAKE}', 'sb_publishable_v4611_fixture'); cloudReady = true; state.settings.autoPull = true; state.meta.cloudUpdatedAt = '{stamp['v']}'; Store.applyCloudRow = async () => true; }}")
         seen["stamp"] = 0; seen["full"] = 0
         pg.evaluate("async () => { for (let i = 0; i < 5; i++) await Store.checkCloudUpdate({ source: 'poll' }); }")
         check("9 five checks with nothing new ask for the stamp only", seen["stamp"] == 5 and seen["full"] == 0, str(seen))

@@ -164,7 +164,7 @@
 .st-ask-fields { display: flex; flex-direction: column; gap: 12px; padding: 4px 14px 14px; border-top: 1px solid #ddd0ab; }
 .st-ask-fields .st-actions { margin-top: 2px; }
 .st-ask .st-ask-hint { margin: 8px 0 0; font-size: 13px; line-height: 1.4; color: #5c4a30; }
-.st-pw-error, .st-ask .st-ask-error { margin: 0; padding: 10px 12px; border-radius: 12px; border: 1px solid #d9a495; background: #f7e2da; color: #8a2f20; font-size: 14px; line-height: 1.4; }
+.st-ask .st-ask-error { margin: 0; padding: 10px 12px; border-radius: 12px; border: 1px solid #d9a495; background: #f7e2da; color: #8a2f20; font-size: 14px; line-height: 1.4; }
 .st-ask-status::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 999px; background: #948160; vertical-align: 1px; }
 .st-ask-status[data-state="ready"]::before { background: #24733a; }
 .st-ask-status[data-state="busy"]::before, .st-ask-status[data-state="checking"]::before { background: #bd741b; }

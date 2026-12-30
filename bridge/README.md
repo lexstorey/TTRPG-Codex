@@ -18,7 +18,7 @@ Ollama            ── 127.0.0.1:11434  (qwen2.5:14b on the RTX 4070)
 
 The Ask box side never talks to Supabase: the AI sees only the entries a question sends,
 and remembers nothing between questions. Separately, the bridge keeps **backups of the campaign** (below), read
-from Supabase with a key of its own that can only read. The two never meet. Since 3.0.0 the bridge keeps a **log of questions** (below), on this
+from Supabase with the site's public key. The two never meet. Since 3.0.0 the bridge keeps a **log of questions** (below), on this
 PC only. Its settings are `config.json` in `%LOCALAPPDATA%\CodexBridge`. The secret is kept in Windows
 Credential Manager (as "CodexBridge/Secret"), not in the file. Since 2.6.0, a request that says
 `debug: true` gets the model's raw text and what was dropped back with its answer, for the
@@ -84,11 +84,8 @@ It is not signed, so Windows shows "Windows protected your PC" the first time. C
 
 ## Backups
 
-The bridge keeps copies of the campaign in `backups\` in the settings folder. It only reads.
-- **Its key:** each campaign has a read-only key for this PC. The first phone that is in the
-  campaign and has the Ask box brings it, without anybody doing anything. Until then the window
-  says "Waiting for a key". The key is in Windows Credential Manager (as
-  "CodexBridge/BackupKeys"). A new party password ends it, and the next phone brings another.
+The bridge keeps copies of the campaign in `backups\` in the settings folder. It reads
+Supabase the way the site does, with the site's public key, and only reads.
 - **Load:** every 30 minutes it asks for the time of the last save, which is a few bytes.
   Only when that has changed, and at most once an hour, does it download the campaign
   (under 1 MB). Pictures the campaign uses are downloaded once each.
@@ -99,7 +96,8 @@ The bridge keeps copies of the campaign in `backups\` in the settings folder. It
   restore file** in the window: it writes the newest copy with the pictures inside, as the
   app's own export does.
 - **Privacy:** the copies hold everything, the DM's secrets included, in plain files on this
-  PC. Keep the folder private. Switch backups off in the window if you'd rather not keep them.
+  PC. Anyone with the site's public key can already read the campaign, but keep the folder
+  private. Switch backups off in the window if you'd rather not keep them.
 
 ## Sleep
 

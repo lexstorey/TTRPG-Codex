@@ -164,7 +164,6 @@ window.AskBridge = (() => {
         usual = Number.isFinite(b.usual) && b.usual > 0 ? Math.round(b.usual) : null;
         room = Number.isFinite(b.room) && b.room > 0 ? Math.round(b.room) : 0;
         keeps = b.log === true;
-        bringKey(b.backup_keys);
         if (b.ok) return set('ready', m);
         if (b.busy) return set('busy', m);
         set(b.ollama === 'no-model' ? 'nomodel' : 'noollama', m);
@@ -214,26 +213,6 @@ window.AskBridge = (() => {
       if (again) setTimeout(() => note(body, false), 5000);
       return false;
     }
-  }
-
-  // v49.0, bridge 3.1: the PC can only back up a campaign it has a key for. When it says it has
-  // none for this one, a device that is in the campaign gets one from the cloud and hands it over.
-  // It reads this campaign and nothing else, and ends when the party password changes.
-  let bringing = false;
-  async function bringKey(has) {
-    if (bringing || !Array.isArray(has) || has.includes(Campaign.slug) || !PartyLock.on() || !(await PartyLock.inside())) return;
-    bringing = true;                      // once a visit is enough; a failure waits for the next
-    const { url, secret } = read(), slug = Campaign.slug;
-    const made = await PartyLock.backupKey(slug);
-    if (!made.ok || !made.key) return;
-    try {
-      const r = await fetch(url + '/backup-key', {
-        method: 'POST', cache: 'no-store', signal: timeout(20000),
-        headers: { Authorization: 'Bearer ' + secret, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ campaign: slug, key: made.key })
-      });
-      if (r.ok && (await r.json()).ok) bringing = false;   // it can ask again when the password changes
-    } catch (e) { /* the PC went: the next visit brings it */ }
   }
 
   function schedule() {
@@ -304,10 +283,6 @@ window.AskBridge = (() => {
   // The typed party password, checked against the campaign's own lock first: '' or what's wrong.
   async function wrongWith(pw) {
     if (!pw) return 'Type the party password.';
-    if (PartyLock.on()) {
-      const r = await PartyLock.enter(Campaign.slug, pw);
-      return !r.ok ? (r.why === 'wrong' ? 'That isn’t the party password.' : PartyLock.why(r)) : r.as === 'player' ? '' : 'That’s the DM’s password. This needs the party’s.';
-    }
     const expected = Campaign.accessHash();
     return expected && await App.sha256(pw) !== expected ? 'That isn’t the party password.' : '';
   }
@@ -378,20 +353,27 @@ window.AskBridge = (() => {
   }
 
   // --- learning the key ------------------------------------------------------------------
-  // The gate: remember the key when the party password is right (04b says when it is).
-  PartyLock.onEnter(async (slug, pw, r) => {
-    if (slug !== Campaign.slug || r.as !== 'player') return;
-    await rememberPassword(pw);
-    refreshShared(true);
-  });
+  // The gate: remember the key when the party password is right. preventDefault comes
+  // first, because the hashing below is async and the form would submit meanwhile.
+  if (typeof App !== 'undefined' && typeof App.submitAccess === 'function') {
+    const submitInner = App.submitAccess.bind(App);
+    App.submitAccess = async function(e, ...rest) {
+      if (e && e.preventDefault) e.preventDefault();
+      const pw = String(document.getElementById('accessPassword')?.value || '');
+      try { if (pw && await App.sha256(pw) === Campaign.accessHash()) await rememberPassword(pw); } catch (err) { /* the gate still works */ }
+      const out = await submitInner(e, ...rest);
+      refreshShared(true);
+      return out;
+    };
+  }
   // A new party password: share again under it, if this device could read the old copy.
   if (typeof SettingsPages !== 'undefined' && typeof SettingsPages.savePassword === 'function') {
     const saveInner = SettingsPages.savePassword;
     SettingsPages.savePassword = async function(...args) {
       const pw = String(document.getElementById('stPw1')?.value || '');
-      const readable = sharedState === 'ok' ? shared : null;
+      const before = Campaign.accessHash(), readable = sharedState === 'ok' ? shared : null;
       const out = await saveInner.apply(this, args);
-      if (pw && out === true) {
+      if (pw && Campaign.accessHash() !== before && await App.sha256(pw) === Campaign.accessHash()) {
         const key = await rememberPassword(pw);
         if (readable) {
           state.campaign.askBridge = { ...(await seal(readable, key)), by: blob()?.by || state.settings.playerName || '', at: new Date().toISOString() };

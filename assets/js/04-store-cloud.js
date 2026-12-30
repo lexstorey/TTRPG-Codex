@@ -824,9 +824,7 @@ const Store = {
   newerOf(local, remote) {
     const t = v => (Store.isPlainObject(v) && typeof (v.updatedAt || v.at) === 'string') ? (v.updatedAt || v.at) : '';
     const a = t(local), b = t(remote);
-    if (a === b) return null;
-    // v49.0: a time is never taken off again, so the side without one hasn't seen the other's edit.
-    if (!a || !b) return a ? 'local' : 'remote';
+    if (!a || !b || a === b) return null;
     return a > b ? 'local' : 'remote';
   },
 
@@ -1551,11 +1549,10 @@ const Cloud = {
     realtimeChannel = null;
 
     if (url && key && window.supabase) {
-      // v49.0: one signed-in client for the whole app (04b).
-      supabaseClient = PartyLock.on() ? PartyLock.client() : window.supabase.createClient(url, key);
-      cloudReady = !!supabaseClient;
+      supabaseClient = window.supabase.createClient(url, key);
+      cloudReady = true;
       App.updateSyncPill('cloud', 'Cloud');
-      PartyLock.on() ? PartyLock.prepare().then(() => Cloud.subscribeRealtime()) : Cloud.subscribeRealtime();
+      Cloud.subscribeRealtime();
       Cloud.bindLifecycleSync();
 
       // Realtime is the primary path. Polling remains as a quiet fallback in case

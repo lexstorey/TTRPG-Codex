@@ -36,9 +36,7 @@ OUTCOMES = {"asking", "answered", "failed", "stopped", "busy"}
 
 
 def text(value: object, most: int) -> str:
-    # 3.1.0: half an emoji (a phone can cut one in two) can't be written to a file.
-    s = str(value if value is not None else "").encode("utf-8", "replace").decode("utf-8")
-    return s.replace("\r", "").strip()[:most]
+    return str(value if value is not None else "").replace("\r", "").strip()[:most]
 
 
 def clean_id(value: object) -> str:
@@ -95,7 +93,7 @@ class QuestionLog:
             return
         try:
             self.folder().mkdir(parents=True, exist_ok=True)
-            with (self.folder() / f"{time.strftime('%Y-%m-%d')}.jsonl").open("a", encoding="utf-8", errors="replace") as f:
+            with (self.folder() / f"{time.strftime('%Y-%m-%d')}.jsonl").open("a", encoding="utf-8") as f:
                 f.write(json.dumps(line, ensure_ascii=False) + "\n")
             self.trouble = ""
         except OSError as err:   # a full disk never stops an answer
@@ -303,7 +301,7 @@ class QuestionLog:
             path.unlink()
             return
         beside = path.with_suffix(".tmp")
-        beside.write_text("\n".join(keep) + "\n", encoding="utf-8", errors="replace", newline="\n")
+        beside.write_text("\n".join(keep) + "\n", encoding="utf-8", newline="\n")
         beside.replace(path)
 
     def load_again(self, asking: set) -> None:
@@ -358,7 +356,7 @@ class QuestionLog:
         path, n = folder / f"{stem}.md", 2
         while path.exists():
             path, n = folder / f"{stem}-{n}.md", n + 1
-        path.write_text(self.export_text(ids, version, model), encoding="utf-8", errors="replace", newline="\n")
+        path.write_text(self.export_text(ids, version, model), encoding="utf-8", newline="\n")
         self._step({"exported": ids, "at": time.time()})
         return path
 
@@ -413,7 +411,7 @@ def pack(rows: list[dict]) -> str:
                 entries.append(e)
             refs.append(at[key])
         out.append({**x, "n": n, "request": {"question": req.get("question", ""), "entries": refs}})
-    raw = json.dumps({"entries": entries, "questions": out}, ensure_ascii=False).encode("utf-8", "replace")
+    raw = json.dumps({"entries": entries, "questions": out}, ensure_ascii=False).encode("utf-8")
     return "\n".join(textwrap.wrap(base64.b64encode(gzip.compress(raw, 9)).decode(), 120))
 
 

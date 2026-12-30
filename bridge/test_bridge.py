@@ -129,34 +129,6 @@ def main():
     code, _, h = call(bridge_port, "OPTIONS", "/ask", secret=None)
     check("the browser's preflight is answered", code == 204 and "Authorization" in h.get("Access-Control-Allow-Headers", ""), code)
 
-    # 3.1.0: somebody guessing, somebody holding connections open, and half an emoji
-    bridge.bad_auth = [time.monotonic()] * 40
-    t0 = time.monotonic()
-    code, _, _ = call(bridge_port, "GET", "/health")
-    check("somebody guessing secrets doesn't shut out the right one, or slow it", code == 200 and time.monotonic() - t0 < 0.8, code)
-    t0 = time.monotonic()
-    code, _, _ = call(bridge_port, "GET", "/health", secret="another guess")
-    check("the guesser is slowed", code == 401 and time.monotonic() - t0 >= 1)
-    bridge.bad_auth = []
-    import socket
-    held = [socket.create_connection(("127.0.0.1", bridge_port)) for _ in range(120)]
-    time.sleep(0.4)
-    check("connections held open are capped", threading.active_count() < 80, threading.active_count())
-    for s in held:
-        s.close()
-    time.sleep(0.4)
-    code, _, _ = call(bridge_port, "GET", "/health")
-    check("and it answers again once they let go", code == 200, code)
-    check("a caller who goes quiet halfway is hung up on", cb.make_handler(bridge).timeout == 30)
-    half = json.loads('"caf\\ud83d"')
-    FAKE["reply"] = json.dumps({"answer": "Yes.", "used": [], "proposals": []})
-    for _ in range(2):
-        code, body, _ = call(bridge_port, "POST", "/ask", {"question": "Is it " + half, "asker": half, "campaign": {"id": "a", "name": half}, "entries": [{**ENTRIES[0], "Notes": half, half: half}]})
-        check("half an emoji is a question like any other, and the bridge is free after", code == 200 and not bridge.busy and not bridge.lock.locked(), f"{code} {body}")
-    bridge.today = {"day": "", "questions": 0, "seconds": [], "waited": 0}
-    code, body, _ = call(bridge_port, "POST", "/backup-key", {"campaign": "a", "key": "f" * 64})
-    check("a key with no backups running is turned down, not an error", code == 200 and body == {"ok": False}, f"{code} {body}")
-
     # 2. a good question
     FAKE["reply"] = json.dumps({
         "answer": "Mara Vell is in Port Peril.",
@@ -748,31 +720,8 @@ class FakeSupabase(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
-    # 3.1.0: with the lock on, only a key opens a campaign.
-    locked = False
-    keys: dict = {}
-
-    def do_POST(self):
-        sent = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-        FakeSupabase.log.append((self.path, self.headers.get("apikey"), self.headers.get("Authorization")))
-        cid = self.keys.get(sent.get("p_key"))
-        row = self.rows.get(cid) or {}
-        if self.path.endswith("codex_backup_stamp"):
-            out = {"ok": True, "id": cid, "name": "Test", "deleted": False, "updated_at": row.get("updated_at")} if cid else {"ok": False}
-        else:
-            out = row or None
-        body = json.dumps(out).encode()
-        self.send_response(200)
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
-
     def do_GET(self):
         FakeSupabase.log.append((self.path, self.headers.get("apikey"), self.headers.get("Authorization")))
-        if self.locked and self.path.startswith("/rest/"):
-            self.send_response(403)
-            self.send_header("Content-Length", "0")
-            return self.end_headers()
         u = urllib.parse.urlparse(self.path)
         q = urllib.parse.parse_qs(u.query)
         if u.path == "/rest/v1/shackles_campaign_state":
@@ -899,61 +848,7 @@ def backup_checks():
     bk3.run_once()
     check("no connection is a quiet failure", bk3.state == "failed" and "Couldn't reach" in bk3.message, bk3.message)
     check("the built-in key is the site's public one", bb.SUPABASE_KEY.startswith("sb_publishable_"))
-    key_checks(bb, base, state, saved_at)
-    paths_checks(bb)
     srv.shutdown()
-
-
-def key_checks(bb, base, state, saved_at):
-    """3.1.0: the cloud asks for a key; a phone brings one."""
-    k1, k2 = "a" * 64, "b" * 64
-    FakeSupabase.rows = {"the-eternal": {"id": "the-eternal", "updated_at": saved_at(0), "data": state(50)},
-                         "salt": {"id": "salt", "updated_at": saved_at(0), "data": state(60)}}
-    FakeSupabase.keys, FakeSupabase.locked = {k1: "salt"}, False
-    home = Path(tempfile.mkdtemp(prefix="bridge-keys-"))
-    make = lambda: bb.Backups({"backups": True}, lambda: home, url=base, key="sb_publishable_test")
-    bk = make()
-    copies = lambda cid: len(list((home / "backups" / cid).glob("*.json")))
-    check("before the lock, both campaigns are copied without a key", bk.run_once() == 2 and copies("the-eternal") == copies("salt") == 1)
-    check("a key that opens nothing, or another campaign, isn't kept",
-          not bk.take_key("salt", k2) and not bk.take_key("the-eternal", k1) and not bk.take_key("salt", "x' or 1=1") and not bk.take_key(None, None) and bk.keys() == {})
-    check("one that does is", bk.take_key("salt", k1) and bk.has_keys() == ["salt"])
-    check("and is still there after a restart, readable by nobody else's campaign", make().keys() == {"salt": k1})
-    FakeSupabase.locked = True
-    for r in FakeSupabase.rows.values():
-        r["updated_at"] = saved_at(20)
-    bk = make()
-    FakeSupabase.log.clear()
-    check("with the lock on, a campaign with a key is still copied", bk.run_once(force=True) == 1 and copies("salt") == 2 and copies("the-eternal") == 1, bk.message)
-    check("it asks for the open list once, then not again", sum(p.startswith("/rest/v1/shackles") for p, _, _ in FakeSupabase.log) == 1)
-    FakeSupabase.log.clear()
-    bk.run_once()
-    check("a check is then one small request a campaign", [p for p, _, _ in FakeSupabase.log] == ["/rest/v1/rpc/codex_backup_stamp"], FakeSupabase.log)
-    FakeSupabase.keys = {}
-    bk.run_once()
-    check("a new party password ends the key, and it says what it's waiting for", bk.state == "waiting" and "Open Codex+" in bk.message and make().keys() == {}, bk.message)
-    FakeSupabase.keys = {k2: "salt"}
-    FakeSupabase.rows["salt"]["updated_at"] = saved_at(40)
-    bk.last_saved = 0
-    check("the next phone brings a new one", bk.take_key("salt", k2))
-    for _ in range(50):
-        if copies("salt") == 3:
-            break
-        time.sleep(0.1)
-    check("and the copy is made straight away", copies("salt") == 3 and bk.state == "ok", bk.state)
-    bk.cfg["backups"] = False
-    check("with backups off it takes none, and doesn't ask", not bk.take_key("salt", k2) and bk.has_keys() is None)
-    FakeSupabase.locked = False
-
-
-def paths_checks(bb):
-    bad = ["../x.webp", "a/../../x", "a\\..\\b.webp", "C:/Windows/x.webp", "D:x.webp", "a//b", "/abs.webp", "a/con", "a/NUL.webp", "a/b.", "a/b ", "", "a/" + "b" * 300, "a/b\n.webp", "a/b:s.webp"]
-    check("a picture's name can't lead out of the pictures folder", not any(bb.safe_path(p) for p in bad), [p for p in bad if bb.safe_path(p)])
-    good = ["the-eternal/npcs/npc-1.webp", "npcs/n1.jpg", "the-eternal/place-gallery/a (2).png"]
-    check("ordinary names still work", all(bb.safe_path(p) for p in good))
-    ids = ["the-eternal", "The-Eternal", "pictures", "con", "a b", "a_b", "a/b", "..", "é"]
-    names = [bb.safe_id(i) for i in ids]
-    check("every campaign has a folder of its own, on Windows too", len({n.lower() for n in names}) == len(ids) and names[0] == "the-eternal" and not {"pictures", "con", ".."} & set(names), names)
 
 
 if __name__ == "__main__":

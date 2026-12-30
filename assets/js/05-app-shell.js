@@ -55,7 +55,6 @@ const App = {
   },
   // Called once access is granted (either a valid cookie or correct password).
   async startApp() {
-    App._running = true;
     App.applyGayModeClass();
     Cloud.init();
     // Load cached photos from IndexedDB before the first paint so they show
@@ -607,19 +606,16 @@ const App = {
     App._adminTimer = setInterval(tick, 1000);
   },
   async checkAccess() {
-    // v49.0: the cloud checks the password (04b); a device that has joined opens offline too.
-    if (PartyLock.on()) return PartyLock.inside(Campaign.slug);
-    // Without a cloud (localhost): a stored cookie holds the correct hash and hasn't expired.
+    // Valid if a stored cookie holds the correct hash (and hasn't expired —
+    // the browser drops expired cookies automatically).
     // v41.6: both the cookie and the hash are per-campaign, so passing the
     // gate for one campaign never admits you to another.
     const expected = Campaign.accessHash();
     if (!expected) return true;   // a campaign with no password set is open
     return this.getCookie(Campaign.localKey(ACCESS_COOKIE)) === expected;
   },
-  openAccessGate(note) {
+  openAccessGate() {
     const gate = document.getElementById('accessGate');
-    const help = gate.querySelector('.gate-help');
-    if (help) help.textContent = typeof note === 'string' && note ? note : 'Shared by everyone at this table.';
     // v41.6: say which campaign is being unlocked, so a mis-tap on the picker
     // is obvious rather than looking like a wrong password.
     const title = document.getElementById('accessGateTitle');
@@ -634,48 +630,34 @@ const App = {
     if (e) e.preventDefault();
     const input = document.getElementById('accessPassword');
     const err = document.getElementById('accessError');
-    const btn = document.querySelector('#accessForm button[type="submit"]');
-    if (!input.value || btn?.disabled) return;
-    const label = btn?.textContent;
-    if (btn && PartyLock.on()) { btn.disabled = true; btn.textContent = 'Checking…'; }
-    err.hidden = true;
-    const done = () => { if (btn) { btn.disabled = false; btn.textContent = label; } };
-    const r = await PartyLock.enter(Campaign.slug, input.value);
-    if (!r.ok) {
-      done();
-      err.textContent = PartyLock.why(r);
+    const hash = await App.sha256(input.value || '');
+    // v40.26: typing the DM password here (instead of the shared crew
+    // password) grants access AND signs straight in as the DM profile with
+    // the seat unlocked — one password, one step. Store.load() runs before
+    // this gate, so the roster (and its DM password) is already available on
+    // any device that has synced at least once. Same table-privacy gate as
+    // the DM lock, not real security.
+    const dm = App.dmRosterEntry?.();
+    const dmShortcut = !!(dm && App.dmHasPassword?.(dm) && input.value === dm.dmPassword && App.isCrewName(dm.name));
+    const expected = Campaign.accessHash();
+    if (hash === expected || dmShortcut) {
+      App.setCookie(Campaign.localKey(ACCESS_COOKIE), expected, ACCESS_TTL_HOURS);
+      if (dmShortcut) {
+        App.markDmUnlocked?.(dm);
+        state.settings.playerName = dm.name;
+        App.setCookie(Campaign.localKey(PLAYER_COOKIE), dm.name, PLAYER_TTL_HOURS);
+        Store.saveLocal();
+      }
+      input.value = '';
+      document.getElementById('accessGate').classList.remove('active');
+      document.body.style.overflow = '';
+      App.startApp();
+      if (dmShortcut) App.toast(`DM seat unlocked. Signed in as ${App.displayName?.(dm.name) || dm.name}.`);
+    } else {
       err.hidden = false;
-      if (r.why === 'wrong') input.value = '';
+      input.value = '';
       input.focus();
-      return;
     }
-    if (!PartyLock.on()) App.setCookie(Campaign.localKey(ACCESS_COOKIE), Campaign.accessHash(), ACCESS_TTL_HOURS);
-    // v49.0: a device that has never opened this campaign gets it before it asks who's playing,
-    // so the names are the party's.
-    if (PartyLock.on() && !state.meta?.cloudUpdatedAt) {
-      if (btn) btn.textContent = 'Opening…';
-      Cloud.init();
-      await Promise.race([Store.pullCloud({ silent: true }), new Promise(go => setTimeout(go, 8000))]);
-      document.getElementById('playerGate')?.classList.remove('active');
-    }
-    // v40.26: the DM password here (instead of the party's) lets this device in AND takes the
-    // DM's seat, unlocked: one password, one step.
-    const dm = r.as === 'dm' ? App.dmRosterEntry?.() : null;
-    const dmShortcut = !!(dm && App.isCrewName(dm.name));
-    if (dmShortcut) {
-      App.markDmUnlocked?.(dm);
-      state.settings.playerName = dm.name;
-      App.setCookie(Campaign.localKey(PLAYER_COOKIE), dm.name, PLAYER_TTL_HOURS);
-      Store.saveLocal();
-    }
-    done();
-    input.value = '';
-    document.getElementById('accessGate').classList.remove('active');
-    document.body.style.overflow = '';
-    // Asked again while the app was open: carry on, and save what was changed here.
-    if (App._running) { Render.all(); App.ensurePlayerSelected(); Store.pullCloud({ silent: true }); }
-    else App.startApp();
-    if (dmShortcut) App.toast(`DM seat unlocked. Signed in as ${App.displayName?.(dm.name) || dm.name}.`);
   },
   ensurePlayerSelected() {
     if (App.isCrewName(state.settings.playerName)) return;

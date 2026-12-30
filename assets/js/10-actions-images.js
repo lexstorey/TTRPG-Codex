@@ -934,7 +934,6 @@ const Actions = {
     const next = (document.getElementById('dmPwNew')?.value ?? '');
     const confirm = (document.getElementById('dmPwConfirm')?.value ?? '');
     if (next !== confirm) return App.toast('The two passwords do not match.');
-    if (PartyLock.on()) return Actions.setDmPassword(dm, next);
     const had = typeof dm.dmPassword === 'string' && dm.dmPassword.length;
     dm.dmPassword = String(next);
     // The DM setting their own password is, by definition, unlocked already.
@@ -947,20 +946,10 @@ const Actions = {
     await Actions.commit(had ? 'Changed DM password' : 'Set DM password', {});
     App.toast('DM password saved. It applies the next time this profile is selected.');
   },
-  // v49.0: kept by the cloud, never in the campaign.
-  async setDmPassword(dm, next) {
-    const r = await PartyLock.setDmPassword(Campaign.slug, next);
-    if (!r.ok) return App.toast(r.why === 'short' ? 'Use at least 4 characters.' : r.why === 'outside' ? 'Only a device that has typed the DM password can change it.' : PartyLock.why(r), { kind: 'error' });
-    App.markDmUnlocked?.(dm);
-    Modal.close();
-    Render.all();
-    App.toast(next ? 'DM password saved. Other devices need it to take the DM seat.' : 'DM password removed. The DM profile is open again.');
-  },
   async clearDmPassword() {
     const dm = App.dmRosterEntry ? App.dmRosterEntry() : null;
     if (!dm) return;
     if (!App.isDM()) return App.toast('Only the DM can change the DM password.');
-    if (PartyLock.on()) return Actions.setDmPassword(dm, '');
     dm.dmPassword = '';
     App.markDmUnlocked?.(dm);
     Modal.close();

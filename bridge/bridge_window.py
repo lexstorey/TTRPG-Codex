@@ -1271,8 +1271,6 @@ class Window:
             line = "Nothing is copied to this PC"
         elif bk.state == "failed":
             line, colour = bk.message, RED
-        elif bk.state == "waiting":
-            line = bk.message
         elif busy:
             line = bk.message + "…"
         elif sm["kept"]:

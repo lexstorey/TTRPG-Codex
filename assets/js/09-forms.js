@@ -742,14 +742,13 @@ const Forms = {
     if (!dm) return App.toast('No DM profile is set.');
     // Only the unlocked DM (or dev mode) may change the password.
     if (!App.isDM()) return App.toast('Only the DM can set the DM password.');
-    if (PartyLock.on() && PartyLock.seat()?.dmLocked && PartyLock.seat().role !== 'dm') return App.toast('Only a device that has typed the DM password can change it.');
     const has = App.dmHasPassword ? App.dmHasPassword(dm) : false;
     Modal.open('DM password', `<div class="form-grid">
       <div class="row-sub">Set an optional password for the <b>${Utils.esc(dm.name)}</b> DM profile. When set, anyone selecting or switching to this profile must enter it before DM tools and secrets appear. Leave both boxes empty and save to remove the password.</div>
       <div><label>New password</label><input id="dmPwNew" type="password" autocomplete="new-password" placeholder="${has ? 'Enter a new password' : 'Choose a password'}" value=""></div>
       <div><label>Confirm password</label><input id="dmPwConfirm" type="password" autocomplete="new-password" placeholder="Re-enter to confirm" value=""></div>
       <label class="check-inline"><input type="checkbox" id="dmPwShow" onchange="Forms.toggleDmPwVisibility(this.checked)"> Show what I'm typing</label>
-      <div class="rule-note compact-rule">${PartyLock.on() ? 'Nobody can read it back, so keep it somewhere safe. Your other devices ask for the new one.' : 'Kept on this device only, because there is no cloud here.'}</div>
+      <div class="rule-note compact-rule">This is a table-privacy gate, not real security: the campaign is shared, and anyone in developer mode can read the stored password. Don't reuse an important password here.</div>
     </div><div class="form-actions"><button class="button primary" onclick="Actions.saveDmPassword()">Save</button>${has ? '<button class="button danger" onclick="Actions.clearDmPassword()">Remove password</button>' : ''}</div>`);
   },
   toggleDmPwVisibility(show) {
