@@ -49,7 +49,7 @@ SEED = """(opts) => {
   const now = Date.now(), iso = h => new Date(now - h * 3600e3).toISOString();
   const dm = App.dmRosterEntry(), pl = App.nonDmRoster()[0];
   const day = Utils.int(state.campaign.currentDay, 1);
-  state.gameDates = opts.noGame ? [] : [{ id: 'g1', iso: new Date(now + 2 * 86400e3 + 3600e3).toISOString() }];
+  state.gameDates = opts.noGame ? [] : [{ id: 'g1', iso: (d => { d.setDate(d.getDate() + 2); d.setHours(19, 0, 0, 0); return d.toISOString(); })(new Date(now)) }];
   const P = 'Harbour Vale', LONG = 'The Very Long Named Island of Empty Eyes and Whispering Gales';
   state.npcs = [
     { id: 'n-t', name: 'Wren Tallow', job: 'Harbourmaster', location: P, status: 'Alive', updatedAt: iso(2), updatedBy: pl.name },

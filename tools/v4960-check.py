@@ -72,7 +72,7 @@ def part_open(b):
     ctx.add_init_script(cloud.script)
     # every drawing and every arrival, from the first line of the page
     ctx.add_init_script("""window.seen = { draws: 0, applied: 0, settled: 0 };
-      document.addEventListener('DOMContentLoaded', () => { const r = Render.all; Render.all = function() { seen.draws++; return r.apply(this, arguments); };
+      document.addEventListener('DOMContentLoaded', () => { if (typeof Render === 'undefined') return; const r = Render.all; Render.all = function() { seen.draws++; return r.apply(this, arguments); };
         const a = Store.applyCloudRow; Store.applyCloudRow = function() { seen.applied++; return a.apply(this, arguments); };
         const s = Store.settleUpToDate; if (s) Store.settleUpToDate = function() { seen.settled++; return s.apply(this, arguments); }; });""")
     ctx.route(cloud.url + "/**", answer)
@@ -91,8 +91,11 @@ def part_open(b):
     check("open: a save that got there leaves the word beside the copy", (pg.evaluate(word) or "").endswith(cloud.rows["the-eternal"]["updated_at"]), [pg.evaluate(word), cloud.rows["the-eternal"]["updated_at"]])
 
     def visit():
+        # leave the last page first: what it was still asking for (logging in asks twice) isn't this visit's
+        pg.goto("about:blank")
+        pg.wait_for_timeout(300)
         asked.clear()
-        pg.reload(wait_until="domcontentloaded")
+        pg.goto(BASE, wait_until="domcontentloaded")
         pg.wait_for_function("() => typeof cloudReady !== 'undefined' && cloudReady && (seen.applied + seen.settled) > 0", timeout=10000)
         pg.wait_for_timeout(500)
         return pg.evaluate("() => ({ ...seen, who: state.settings.playerName, npc: state.npcs.find(n => n.id === 'n1')?.notes, ahead: !!state.meta.localAhead, pill: document.getElementById('syncText')?.textContent, base: !!Store._syncBase })")

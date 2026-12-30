@@ -2156,7 +2156,7 @@ festival "months" (Harptos) and leap ones it hasn't got. Guy asked for it. `tool
 **v48.26 — the right game number** (100, 09). `DiceRolls.nextNumber(date)` is what a new game is offered: the last logged game before that date, plus one for every
 `gameDates` night in between that nobody logged, plus one. It was one more than the highest number, which stayed wrong for good after the first night
 no one logged. `renumber` follows the date until a number is typed. A past game date must stay in `gameDates`, or its night isn't counted. The Shackles' ledger was put
-right against Alex's own list on 2026-12-30 (`backups.campaign_before_ledger_2026_12_30`). `tools/v4826-check.py`.
+right against Alex's own list on 2026-12-30 (`backups.campaign_before_ledger_2026_12_30`), and again the next day to the full count of 48 games up to 11 December (`backups.campaign_before_ledger_48_2026_12_31`). `tools/v4826-check.py`.
 **v49.0 and Bridge 3.1.0 — the party password is checked by the cloud** (`04b-party-lock.js`, 04, 05, 13, 26, 108, 115, 116, 132; `tools/sync/lock.sql`,
 `tools/lock_cloud.py`). `PartyLock` owns the one Supabase client: each device signs in anonymously (no name, no email) and `codex_join`
 puts it in a campaign; the table and picture rules answer only for campaigns it is in. **Anything that talks to the cloud uses `PartyLock.client()`**, never
