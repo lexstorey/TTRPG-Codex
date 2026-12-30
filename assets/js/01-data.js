@@ -7,7 +7,7 @@
 // the campaign — this list is used ONCE, to populate an empty roster on a
 // brand-new save. The DM adds and removes crew in Settings → Campaign app
 // settings; nothing here is re-applied to an existing roster.
-const SEED_CREW = Object.freeze(['Alana', 'Alex', 'Charles', 'Dave', 'Guy', 'Lucas', 'Nick']);
+const SEED_CREW = Object.freeze(['Alana', 'Alex', 'Charles', 'Dave', 'Guy', 'Nick']);
 // Who holds the DM seat in a freshly seeded roster. Only ever consulted when
 // SEED_CREW itself is used, i.e. on a roster with no records at all.
 const SEED_DM = 'Dave';

@@ -1,8 +1,9 @@
 # The Eternal — Shackles Web
 
-A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game. Seven
-people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
-players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
+A mobile-first campaign companion for a Pathfinder *Skull & Shackles* game. Six
+people use it: Dave is the DM, and Alana, Alex (the owner), Charles, Guy and Nick
+play. Nobody else is at the table; older boards in `design/` show a player who
+left, so take names from here. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
 Current version: **web-v49.0**.
