@@ -72,7 +72,7 @@ def main():
 
         # 1
         go("calendar")
-        m = pg.evaluate("""() => ({ name: document.querySelector('.cl-month-name')?.textContent, today: document.querySelector('.cl-day.is-today .cl-num')?.textContent,
+        m = pg.evaluate("""() => ({ name: document.querySelector('.cl-month-name span')?.textContent, today: document.querySelector('.cl-day.is-today .cl-num')?.textContent,
           ar: Calendar.campaignDayToAR(23), heads: [...document.querySelectorAll('.cl-wd')].map(e => e.textContent), marks: document.querySelectorAll('.cl-day .cl-marks i').length,
           rows: [...document.querySelectorAll('.cl-list .cl-row-text b')].map(e => e.textContent) })""")
         check("1 the month, today outlined", m["name"] == f"{m['ar']['monthName']} {m['ar']['year']}" and m["today"] == str(m["ar"]["day"]), json.dumps(m))
@@ -85,7 +85,7 @@ def main():
         # 2
         pg.evaluate("async () => { state.campaign.calendar = 'harptos'; state.campaign.currentDay = 200; await Actions.commit('Harptos'); }"); pg.wait_for_timeout(400)
         go("calendar")
-        h = pg.evaluate("() => ({ rows: [...document.querySelectorAll('.cl-row-label')].map(e => e.textContent), heads: document.querySelectorAll('.cl-wd').length, fest: [...document.querySelectorAll('.cl-festival-day b')].map(e => e.textContent), name: document.querySelector('.cl-month-name')?.textContent })")
+        h = pg.evaluate("() => ({ rows: [...document.querySelectorAll('.cl-row-label')].map(e => e.textContent), heads: document.querySelectorAll('.cl-wd').length, fest: [...document.querySelectorAll('.cl-festival-day b')].map(e => e.textContent), name: document.querySelector('.cl-month-name span')?.textContent })")
         check("2 Harptos: rows per tenday, no weekday header", h["rows"][:3] == ["First tenday", "Second tenday", "Third tenday"] and h["heads"] == 0 and h["name"] == "Flamerule 1492", json.dumps(h))
         check("2 a festival day outside the tenday", "Midsummer" in h["fest"], json.dumps(h["fest"]))
         pg.evaluate("async () => { state.campaign.calendar = 'simple'; await Actions.commit('Simple'); }"); pg.wait_for_timeout(400)

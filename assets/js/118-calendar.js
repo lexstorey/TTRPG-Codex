@@ -56,6 +56,12 @@ const CalendarScreens = (() => {
     shown = { m, y };
     render();
   }
+  // Which month of the year this is, as { n, of }. Festival days stand between
+  // the months, and one a year hasn't got isn't counted.
+  function place(mi, y) {
+    const real = months().map((x, i) => i).filter(i => !months()[i].festival && inYear(i, y) > 0);
+    return { n: real.indexOf(mi) + 1, of: real.length };
+  }
   function goToday() { shown = null; render(); }
   // Events and festivals that fall in a month, keyed by day of the month.
   function marks(mi, y) {
@@ -105,12 +111,13 @@ const CalendarScreens = (() => {
   function monthCard(wide) {
     const { m, y } = current();
     const name = months()[m]?.name || '';
+    const at = place(m, y);
     const nav = wide
       ? `<span class="cl-nav-wide"><button type="button" onclick="CalendarScreens.step(-1)">‹ ${esc(months()[(m + months().length - 1) % months().length]?.name || '')}</button> · <button type="button" onclick="CalendarScreens.step(1)">${esc(months()[(m + 1) % months().length]?.name || '')} ›</button></span>`
       : '';
     return `<section class="cl-month" aria-label="${esc(name)} ${y}">
       <div class="cl-month-head">${wide ? '' : `<button type="button" class="cl-arrow" aria-label="Previous month" onclick="CalendarScreens.step(-1)">‹</button>`}
-        <button type="button" class="cl-month-name" onclick="CalendarScreens.goToday()" aria-label="${esc(name)} ${y}, back to today">${esc(name)} ${y}</button>
+        <button type="button" class="cl-month-name" onclick="CalendarScreens.goToday()" aria-label="${esc(name)} ${y}${at.n ? `, month ${at.n} of ${at.of}` : ''}, back to today"><span>${esc(name)} ${y}</span>${at.n ? ` <span class="cl-month-at">${at.n}/${at.of}</span>` : ''}</button>
         ${wide ? nav : `<button type="button" class="cl-arrow" aria-label="Next month" onclick="CalendarScreens.step(1)">›</button>`}</div>
       ${grid(m, y, wide)}
       ${wide ? '' : '<div class="cl-key"><span><i class="is-event"></i>Event</span><span><i class="is-festival"></i>Festival</span></div>'}

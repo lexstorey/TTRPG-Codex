@@ -5,7 +5,7 @@ people use it: Alex (owner), Dave the DM (in-app as "Dr Gideon"), and five
 players. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v48.24**.
+Current version: **web-v48.25**.
 
 > **The live site is https://codex-plus.pages.dev** (Cloudflare Pages, deployed from
 > `main`). The old `the-shackles-campaign.pages.dev` no longer exists; nothing should
@@ -2136,6 +2136,8 @@ tells people it is kept: **don't take that out while the log exists.** `bridge_l
 `want`), a page is laid out below the fold and swapped in, and a warning takes the place of the words it is about, so nothing moves; other threads still only use its queue. **Trap:** a canvas's wrapped text settles over several passes, which is what `self.fits` is
 for. `bridge/test_window.py [folder]` draws it for real (`xvfb-run -a /usr/bin/python3.12` here; `-s "-screen 0 1700x1300x24 -dpi 144"` for 150%), on Windows in CI too, with its pictures as an artifact.
 `tools/v4824-check.py [told|kept|secrets|old|look]` runs the page against the bridge's own code.
+**v48.25 — which month it is** (118, 64). The Calendar's month heading ends with a quiet "10/12" (`.cl-month-at`): `place(mi, y)` counts the months a year has, leaving out
+festival "months" (Harptos) and leap ones it hasn't got. Guy asked for it. `tools/v4825-check.py`; `v4602` retargeted.
 **Bridge 2.8.4:** an update starts the new copy by itself. A PyInstaller one-file exe leaves its unpacked folder in the environment
 (`_PYI_*`), and another copy of the same exe that inherits it uses that folder, which was deleted by then: "Failed to load Python
 DLL" after every update. `installer_env()` (`bridge_update.py`) and the installer's `InitializeSetup` both set
