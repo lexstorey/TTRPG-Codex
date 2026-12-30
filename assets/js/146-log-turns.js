@@ -75,17 +75,18 @@ const LogTurns = (() => {
 
   // --- the roll-off ----------------------------------------------------------------
   // Everybody rolls a real d20 and somebody types them in. Equal rolls get another box
-  // each, and only settle it between those two. Nobody typed in for keeps their place,
-  // so whoever is already writing can be left out.
+  // each, and only settle it between those two. Whoever volunteers goes in front of the
+  // dice, in the order they offered. Nobody typed in for keeps their place.
   let rolls = null;     // roster id → [their roll, the one that broke a tie, …], while the page is open
+  let offered = [];
   const pool = () => { const list = stack(); return isOver(list) ? list : list.filter(x => !x.done); };
   const same = (a, b, n) => { for (let i = 0; i < n; i++) if (!a[i] || a[i] !== b[i]) return false; return true; };
   const boxes = id => { const r = rolls.get(id); let n = 1; while ([...rolls].some(([k, q]) => k !== id && same(r, q, n))) n++; return n; };
   const higher = (a, b) => { const x = rolls.get(a), y = rolls.get(b); let i = 0; while (x[i] && x[i] === y[i]) i++; return (y[i] || 0) - (x[i] || 0); };
   function reading(ids) {
     const typed = ids.filter(id => rolls.get(id)[0]), tied = new Set(typed.filter(id => !rolls.get(id)[boxes(id) - 1]));
-    const sorted = typed.slice().sort(higher);
-    return { typed, tied, sorted, ready: typed.length > 1 && !tied.size, order: ids.map(id => typed.includes(id) ? sorted.shift() : id) };
+    const sorted = typed.sort(higher), queue = sorted.slice(), rest = ids.filter(id => !offered.includes(id));
+    return { typed, tied, sorted, ready: (offered.length > 0 || typed.length > 1) && !tied.size, order: [...offered, ...rest.map(id => typed.includes(id) ? queue.shift() : id)] };
   }
   const nth = i => { const n = i + 1, t = n % 100; return n + (t > 10 && t < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'); };
 
@@ -93,11 +94,12 @@ const LogTurns = (() => {
     const list = pool();
     if (!App.isDM() || list.length < 2) return;
     rolls = new Map(list.map(x => [x.id, []]));
+    offered = [];
     Modal.open('Roll-off', `<div class="tb-page lt-roll">
       <div class="tb-page-head"><button type="button" class="tb-link" onclick="Modal.close()">‹ Logs</button><span>Roll-off</span><span></span></div>
       <p>Roll a d20 each and type what you got. Highest writes first.</p>
       <div>${list.map(x => `<div class="lt-roller" data-id="${esc(x.id)}" data-name="${esc(x.name)}">${TableScreens.face(x.r, x.name, 42)}
-        <span class="lt-roller-who"><b>${esc(x.name)}</b><small></small></span><span class="lt-dice"></span></div>`).join('')}</div>
+        <span class="lt-roller-who"><b>${esc(x.name)}</b><span class="lt-line"><small></small><button type="button" class="lt-offer" onclick="LogTurns.offer('${esc(x.id)}')"></button></span></span><span class="lt-dice"></span></div>`).join('')}</div>
       <button type="button" class="sh-save" id="ltOrder" onclick="LogTurns.settle()">Set the order</button></div>`);
     fill();
   }
@@ -112,9 +114,12 @@ const LogTurns = (() => {
         dice.insertAdjacentHTML('beforeend', `<span class="lt-die"><svg viewBox="0 0 56 62" aria-hidden="true"><path d="M28 2 53 16v30L28 60 3 46V16z"></path></svg><input inputmode="numeric" autocomplete="off" maxlength="2" enterkeyhint="next" data-i="${i}" value="${r[i] || ''}" aria-label="${esc(el.dataset.name)}’s ${i ? nth(i) + ' roll' : 'roll'}"></span>`);
       }
       [...dice.children].forEach((d, i) => { d.classList.toggle('is-set', !!r[i]); d.classList.toggle('is-tied', tied && i === n - 1); });
-      const line = el.querySelector('small');
-      line.textContent = tied ? 'Tied, roll again' : !r[0] ? (now.ready ? `Not rolled, stays ${at}` : 'Not rolled yet') : told ? at : '';
+      const line = el.querySelector('small'), hand = el.querySelector('.lt-offer'), up = offered.includes(id);
+      line.textContent = tied ? 'Tied, roll again' : told ? at : '';
       line.classList.toggle('is-tied', tied);
+      hand.hidden = !!r[0];
+      hand.textContent = up ? 'Volunteered' : 'Volunteer';
+      hand.setAttribute('aria-pressed', up);
     });
     document.getElementById('ltOrder').disabled = !now.ready;
   }
@@ -124,18 +129,25 @@ const LogTurns = (() => {
     if (n > DIE) { input.value = r[i] || ''; return; }   // no such number on the die: the digit doesn't take
     input.value = n || '';
     r[i] = n;
+    if (n) offered = offered.filter(x => x !== id);
+    fill();
+  }
+  function offer(id) {
+    if (!rolls?.has(id) || rolls.get(id)[0]) return;
+    offered = offered.includes(id) ? offered.filter(x => x !== id) : [...offered, id];
     fill();
   }
   function settle() {
-    if (!App.isDM() || !rolls || !reading([...rolls.keys()]).ready) return;
-    const sorted = reading([...rolls.keys()]).typed.sort(higher);
-    const names = new Map(stack().map(x => [x.id, x.name])), told = sorted.map(id => `${names.get(id)} ${rolls.get(id)[0]}`).join(', ');
+    const now = App.isDM() && rolls && reading([...rolls.keys()]);
+    if (!now || !now.ready) return;
+    const names = new Map(stack().map(x => [x.id, x.name]));
+    const told = [...offered.map(id => `${names.get(id)} volunteered`), ...now.sorted.map(id => `${names.get(id)} ${rolls.get(id)[0]}`)].join(', ');
     Modal.close();
     glide(() => save((next, list) => {
-      const queue = sorted.filter(id => next.orderIds.includes(id)), slots = new Set(queue);
+      const queue = now.order.filter(id => next.orderIds.includes(id)), slots = new Set(queue);
       next.orderIds = next.orderIds.map(id => slots.has(id) ? queue.shift() : id);
       if (isOver(list)) next.doneIds = [];
-    }, `Rolled off for the logs: ${told}`, now => `${now[0].name} writes next.`));
+    }, `${now.sorted.length ? 'Rolled off for the logs' : 'Set the log order'}: ${told}`, after => `${after[0].name} writes next.`));
   }
 
   function edit(id) {
@@ -230,5 +242,5 @@ const LogTurns = (() => {
     ([...all.slice(from + 1), ...all.slice(0, from)].filter(x => !x.value).sort((x, y) => x.dataset.i - y.dataset.i)[0] || document.getElementById('ltOrder')).focus();
   });
 
-  return { html, stack, mark, roll, settle, edit, step, saveCount, headline };
+  return { html, stack, mark, roll, offer, settle, edit, step, saveCount, headline };
 })();

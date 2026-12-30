@@ -8,7 +8,7 @@ override log count for player". Alex: "I still like the roll off once round fini
   stack   the page, the DM's log-is-done, setting a count, Undo; a player only reads it
   drag    a finger, a mouse and the arrow keys; letting go where it was changes nothing
   round   a finished round asks for the roll-off: real dice, typed in, highest first; a tie rolls again and
-          settles only that pair; anybody not typed in keeps their place; the app never makes up a number
+          settles only that pair; whoever volunteers goes first; anybody not typed in keeps their place; the app never makes up a number
   people  somebody joins, leaves and comes back; a campaign that has never used it; a new campaign
   two     two devices and a made-up cloud: a log marked done while somebody else edits an entry keeps both
   look    360, 390 and 1280 wide: rows level, tabs all in view, buttons big enough
@@ -45,11 +45,11 @@ SEED = """() => {
   window.wait = ms => new Promise(r => setTimeout(r, ms));
   window.told = []; if (!window.__t) { window.__t = App.toast; App.toast = function(x) { told.push(String(x)); return __t.apply(this, arguments); }; }
   window.now = () => { const d = state.logTurns; return [d.orderIds.join(' '), d.doneIds.join(' '), LogTurns.stack().map(x => x.logs).join(' ')]; };
-  window.seen = () => [...document.querySelectorAll('.lt-row')].map(r => r.querySelector('.lt-name').innerText.replace(/\s+/g, ' ').trim());
+  window.seen = () => [...document.querySelectorAll('.lt-row')].map(r => [...r.querySelector('.lt-name').children].map(x => x.textContent).join(' '));
   // what the chalk adds up to: every stroke is one
   window.chalk = () => [...document.querySelectorAll('.lt-row')].map(r => (r.querySelector('.lt-who path')?.getAttribute('d').match(/M/g) || []).length).join(' ');
   window.dice = rolls => rolls.forEach(([who, ...n]) => n.forEach((v, i) => { const f = document.querySelectorAll(`.lt-roller[data-id=${who}] input`)[i]; f.value = v; f.dispatchEvent(new Event('input', { bubbles: true })); }));
-  window.lines = () => [...document.querySelectorAll('.lt-roller')].map(r => [r.dataset.id, [...r.querySelectorAll('input')].map(x => x.value || '_').join('+'), r.querySelector('small').textContent].join(' ')).join(' | ');
+  window.lines = () => [...document.querySelectorAll('.lt-roller')].map(r => [r.dataset.id, [...r.querySelectorAll('input')].map(x => x.value || '_').join('+'), r.querySelector('small').textContent, r.querySelector('.lt-offer[aria-pressed=true]') ? 'offers' : ''].filter(Boolean).join(' ')).join(' | ');
 }"""
 OPEN = "who => { App.selectPlayer(who); Render.all(); AppNav.openChannel('table', 'logs'); }"
 
@@ -158,11 +158,11 @@ def round_(b):
     ready = lambda: not pg.is_disabled("#ltOrder")
     pg.click("#ltDone")
     pg.click("#ltRoll")
-    check("round: part-way, only those still to go", pg.evaluate("lines()") == "p1 _ Not rolled yet | p4 _ Not rolled yet | p3 _ Not rolled yet" and not ready(), pg.evaluate("lines()"))
+    check("round: part-way, only those still to go", pg.evaluate("lines()") == "p1 _ | p4 _ | p3 _" and not ready(), pg.evaluate("lines()"))
     pg.evaluate("dice([['p3', 18]])")
     check("round: one roll can't set an order", not ready())
     pg.evaluate("dice([['p4', 7]])")
-    check("round: somebody not typed in keeps their place, and is told so", ready() and pg.evaluate("lines()") == "p1 _ Not rolled, stays 1st | p4 7 3rd | p3 18 2nd", pg.evaluate("lines()"))
+    check("round: somebody not typed in keeps their place, and it shows", ready() and pg.evaluate("lines()") == "p1 _ 1st | p4 7 3rd | p3 18 2nd", pg.evaluate("lines()"))
     pg.click("#ltOrder"); pg.wait_for_timeout(100)
     check("round: and does", pg.evaluate("now()") == ["p1 p3 p4 p2", "p2", "3 2 1 3"] and not pg.query_selector(".lt-roller"), pg.evaluate("now()"))
     for _ in range(3):
@@ -203,6 +203,32 @@ def round_(b):
     pg.click("#ltRoll")
     check("round: and the page opens empty again", pg.evaluate("[...document.querySelectorAll('.lt-roller input')].every(x => !x.value)"))
     pg.evaluate("Modal.close()")
+    # somebody offers, with the round finished: first, whatever anybody rolls
+    was = pg.evaluate("Utils.clone(state.logTurns)")
+    pg.click("#ltRoll")
+    hand = lambda who: pg.click(f".lt-roller[data-id={who}] .lt-offer")
+    hand("p3")
+    check("volunteer: one is enough to set the order, everybody else where they were", ready() and pg.evaluate("lines()") == "p2 _ 2nd | p1 _ 3rd | p3 _ 1st offers | p4 _ 4th", pg.evaluate("lines()"))
+    hand("p3")
+    check("volunteer: and can take it back", not ready() and "offers" not in pg.evaluate("lines()"))
+    hand("p3"); pg.evaluate("dice([['p4', 19], ['p2', 5], ['p1', 11]])")
+    check("volunteer: the rest roll for the places after", ready() and pg.evaluate("lines()") == "p2 5 4th | p1 11 3rd | p3 _ 1st offers | p4 19 2nd", pg.evaluate("lines()"))
+    check("volunteer: nothing to offer once they've rolled", pg.evaluate("[...document.querySelectorAll('.lt-offer')].filter(x => x.getClientRects().length).length") == 1)
+    pg.click("#ltOrder"); pg.wait_for_timeout(120)
+    check("volunteer: up next, in a new round", pg.evaluate("now()")[:2] == ["p3 p4 p1 p2", ""] and pg.evaluate("told.at(-1)") == "Dot writes next." and "Rolled off for the logs: Dot volunteered, Ewan 19, Bea 11, Colm 5" in json.dumps(pg.evaluate("state.log")), pg.evaluate("now()"))
+    pg.click("#ltRoll"); hand("p1"); hand("p2"); pg.evaluate("dice([['p1', 2]])")
+    check("volunteer: a roll typed in for them is a change of mind", pg.evaluate("lines()") == "p3 _ 2nd | p4 _ 3rd | p1 2 4th | p2 _ 1st offers" and ready(), pg.evaluate("lines()"))
+    pg.evaluate("dice([['p1', '']])"); hand("p1"); pg.click("#ltOrder"); pg.wait_for_timeout(120)
+    check("volunteer: two of them, in the order they offered", pg.evaluate("now()")[0] == "p2 p1 p3 p4" and "Set the log order: Colm volunteered, Bea volunteered" in json.dumps(pg.evaluate("state.log")), pg.evaluate("now()"))
+    # an extra log, part-way, by somebody who has had their turn: dragged up and marked, and nobody loses theirs
+    pg.click("#ltDone"); n = pg.evaluate("state.logTurns.counts.p2")
+    pg.focus(".lt-row[data-id=p2] .reorder-grip")
+    for _ in range(3):
+        pg.keyboard.press("ArrowUp")
+    check("volunteer: somebody who's done can go up again", pg.evaluate("seen()")[0] == f"Colm ({n}) Up next", pg.evaluate("seen()"))
+    pg.click("#ltDone")
+    check("volunteer: their extra log counts and the round carries on", pg.evaluate("now()")[:2] == ["p1 p3 p4 p2", "p2"] and pg.evaluate("state.logTurns.counts.p2") == n + 1 and "3 to go" in pg.inner_text(".tb-sec"), pg.evaluate("now()"))
+    pg.evaluate("was => { state.logTurns = was; Render.all(); }", was)
     top = pg.evaluate("now()")[0].split()[0]
     pg.click("#ltDone")
     check("round: nobody has to roll: the next log done starts the round", pg.evaluate("now()")[1] == top and "3 to go" in pg.inner_text(".tb-sec"), pg.evaluate("now()"))
@@ -312,10 +338,10 @@ def look(b):
             check("look: 1280 the round is said once, in the header", "to go this round" in pg.inner_text("#deskHead") and not pg.is_visible(".tb-screen[data-view=logs] .tb-sec") and pg.is_visible("#deskNav >> text=Logs"))
         if SHOT:
             pg.screenshot(path=os.path.join(SHOT, f"logs-{w}.png"))
-        pg.evaluate("() => { LogTurns.roll(); dice([['p1', 14], ['p4', 14]]); }")
+        pg.evaluate("() => { LogTurns.roll(); dice([['p1', 14], ['p4', 14]]); LogTurns.offer('p3'); }")
         pg.wait_for_timeout(250)
         r = pg.evaluate("""() => { const m = document.querySelector('#modal'), b = m.getBoundingClientRect(); return { over: m.scrollWidth - m.clientWidth, dice: [...document.querySelectorAll('.lt-die')].every(d => { const r = d.getBoundingClientRect(); return r.right <= b.right - 8 && r.width === 56 && r.height === 62; }),
-          clear: [...document.querySelectorAll('.lt-roller')].every(x => x.querySelector('.lt-roller-who').getBoundingClientRect().right <= x.querySelector('.lt-dice').getBoundingClientRect().left && [...x.querySelectorAll('small')].every(s => s.getClientRects().length && s.getBoundingClientRect().height < 24)) }; }""")
+          clear: [...document.querySelectorAll('.lt-roller')].every(x => x.querySelector('.lt-roller-who').getBoundingClientRect().right <= x.querySelector('.lt-dice').getBoundingClientRect().left && [...x.querySelectorAll('.lt-line > *')].every(s => !s.getClientRects().length || s.getBoundingClientRect().right <= x.querySelector('.lt-roller-who').getBoundingClientRect().right)) }; }""")
         check(f"look: {w} the roll-off fits, with a tie on it", r["over"] <= 0 and r["dice"] and r["clear"], r)
         if SHOT:
             pg.screenshot(path=os.path.join(SHOT, f"roll-{w}.png"))
