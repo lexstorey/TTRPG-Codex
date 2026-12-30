@@ -10,12 +10,9 @@
      row; each opens Forms.rosterMember.
    - Next game: the countdown card (07's cd ids, so App.startAdminCountdown
      still ticks it), the dates after it, Set the dates (DM).
-   - Dice ledger: the two totals and Log a session, the last 8 sessions as
-     bars (12 on a desktop; each opens Forms.session), Who · 20s · 1s from
-     DiceRolls.tally(); a person opens their page (DiceRolls.openPerson is
-     replaced with the Person board).
-   - Coins: each person's count and which session it was last updated after;
-     red when an older session than the latest.
+   - Dice ledger: 144's (DiceCount.ledger), redrawn in v49.1.
+   - Coins: each person's count and which game it was last updated after;
+     red when an older game than the latest.
    - Documents: the links, with their kind, and Add a link.
 
    The DM Screen (14's Render.dmScreen) is redrawn for the DM: the strip
@@ -54,7 +51,6 @@ const TableScreens = (() => {
   const longDate = iso => new Date(iso).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
   const time = iso => new Date(iso).toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true }).replace(/\s?([ap])m$/i, ' $1m');
   const daysTo = iso => Math.max(0, Math.round((new Date(iso).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 86400000));
-  const sessions = () => (state.sessions || []).slice().sort((a, b) => (Utils.n(a.number) - Utils.n(b.number)) || String(a.date || '').localeCompare(String(b.date || '')));
 
   // --- Party ------------------------------------------------------------------
   function party() {
@@ -88,71 +84,18 @@ const TableScreens = (() => {
       <p class="tb-note">Only the DM sets the dates. Everyone sees them here and on the desktop sidebar.</p>`;
   }
 
-  // --- Dice ledger ----------------------------------------------------------------
-  function totals() {
-    return (state.sessions || []).reduce((t, s) => ({ ones: t.ones + n(s.ones), twenties: t.twenties + n(s.twenties) }), { ones: 0, twenties: 0 });
-  }
-  function chart(count) {
-    const list = sessions().slice(-count);
-    if (!list.length) return '<div class="tb-card tb-chart is-empty">No sessions logged yet. Log the first one.</div>';
-    const max = Math.max(1, ...list.map(s => Math.max(n(s.ones), n(s.twenties))));
-    const bar = (v, cls) => `<span class="tb-bar ${cls}" style="height:${Math.max(4, Math.round(n(v) / max * 100))}%"></span>`;
-    const cols = list.map(s => `<button type="button" class="tb-col" onclick="Forms.session('${esc(s.id)}')" aria-label="Session ${esc(s.number)}: ${n(s.twenties)} twenties, ${n(s.ones)} ones">${bar(s.twenties, 'is-20')}${bar(s.ones, 'is-1')}</button>`).join('');
-    const legend = '<span class="tb-legend"><span><i class="is-20"></i>20s</span><span><i class="is-1"></i>1s</span></span>';
-    return `<div class="tb-card tb-chart"><div class="tb-chart-head"><b>Last ${plural(list.length, 'session').replace(/^1 session$/, 'session')}</b>${legend}</div><div class="tb-bars">${cols}</div></div>`;
-  }
-  function whoTable() {
-    const { rows, rest } = DiceRolls.tally();
-    if (!rows.length && !rest.ones && !rest.twenties) return '';
-    const sorted = rows.slice().sort((a, b) => (b.twenties - a.twenties) || (a.ones - b.ones) || a.label.localeCompare(b.label));
-    const line = r => `<button type="button" class="tb-who-row dice-person-open" onclick="DiceRolls.openPerson('${esc(r.id)}')" aria-label="${esc(r.label)}: which sessions"><span class="tb-who-name">${esc(r.label)}</span><b class="tb-n">${r.twenties}</b><span class="tb-n">${r.ones}</span>${icon('chevron-right', 16)}</button>`;
-    const restRow = rest.ones || rest.twenties ? `<div class="tb-who-row is-rest"><span class="tb-who-name">Not split by player</span><b class="tb-n">${rest.twenties}</b><span class="tb-n">${rest.ones}</span><span class="tb-chev-space"></span></div>` : '';
-    return `<div class="tb-card tb-who" role="table" aria-label="Natural 20s and 1s by player"><div class="tb-who-row is-head"><span>Who</span><span class="tb-n">20s</span><span class="tb-n">1s</span><span class="tb-chev-space"></span></div>${sorted.map(line).join('')}${restRow}</div>
-      <button type="button" class="tb-link dice-backlog-btn" onclick="DiceRolls.openBacklog()">Counts from before the ledger</button>`;
-  }
-  function dice() {
-    const t = totals();
-    return `<div class="tb-dice-top"><span class="tb-tile"><small>Natural 20s</small><b>${t.twenties}</b></span><span class="tb-tile"><small>Natural 1s</small><b>${t.ones}</b></span><button type="button" class="tb-log" onclick="Forms.session()">Log a session</button></div>
-      <div class="tb-dice-body">${chart(wide() ? 12 : 8)}${whoTable()}</div>`;
-  }
-
-  // The Person board, in place of 100's list.
-  function person(id) {
-    const p = DiceRolls.people([id]).find(x => x.id === String(id));
-    if (!p) return;
-    const r = App.rosterEntries().find(x => String(x.id) === String(id));
-    const list = DiceRolls.personSessions(String(id));
-    const back = (state.diceBacklog || {})[id];
-    const tot = list.reduce((t, x) => ({ ones: t.ones + n(x.v.ones), twenties: t.twenties + n(x.v.twenties) }), { ones: n(back?.ones), twenties: n(back?.twenties) });
-    // The year only when it is not this one.
-    const when = d => { const t = Date.parse(d || ''); if (!Number.isFinite(t)) return ''; const x = new Date(t);
-      return x.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', ...(x.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) }); };
-    const rows = list.map(({ s, v }) => `<button type="button" class="tb-sess dice-sess-row" onclick="Modal.close(); Forms.session('${esc(s.id)}')">
-        <span class="tb-sess-what"><b class="dice-person-name">Session ${esc(s.number)}${when(s.date) ? ` · ${esc(when(s.date))}` : ''}</b></span>
-        <span class="tb-sess-n"><b class="dice-person-n dice-n-twenties">${n(v.twenties)}</b> 20s</span><span class="tb-sess-n"><span class="dice-person-n dice-n-ones">${n(v.ones)}</span> 1s</span></button>`).join('');
-    const backBox = back && (n(back.ones) || n(back.twenties))
-      ? `<div class="tb-before"><span><b>Before the ledger</b><small>${plural(n(back.twenties), 'twenty').replace('twentys', 'twenties')} · ${plural(n(back.ones), 'one')}, counted in the totals</small></span><button type="button" class="tb-link" onclick="Modal.close(); DiceRolls.openBacklog()">Edit</button></div>` : '';
-    Modal.open(p.label, `<div class="tb-page">
-      <div class="tb-page-head"><button type="button" class="tb-link" onclick="Modal.close()">‹ Dice ledger</button><span>${esc(p.label)}</span><span></span></div>
-      <div class="tb-person">${face(r, p.label, 56)}<span class="tb-big"><b>${tot.twenties}</b><small>natural 20s</small></span><span class="tb-big"><b>${tot.ones}</b><small>natural 1s</small></span></div>
-      ${backBox}
-      ${rows ? `<h3 class="tb-head">Sessions, newest first</h3><div class="tb-list">${rows}</div><p class="tb-note">Tap a session to change its counts or delete it.</p>`
-        : `<p class="tb-note">No nat 1s or nat 20s counted for them yet.</p>`}
-    </div>`);
-  }
-
   // --- Coins ----------------------------------------------------------------------
-  // Which session a count was last updated after: the latest session dated on or
+  // Which game a count was last updated after: the latest one dated on or
   // before the update.
   function updatedAfter(iso) {
-    const list = sessions().filter(s => s.date);
+    const list = DiceRolls.games().filter(s => s.date);
     const latest = list.length ? list[list.length - 1] : null;
     if (!iso) return { text: 'Not updated yet', stale: !!latest };
     const day = String(iso).slice(0, 10);
     const hit = list.filter(s => String(s.date).slice(0, 10) <= day).pop();
-    if (!hit) return { text: latest ? `Not updated since before session ${latest.number}` : 'Updated', stale: !!latest };
+    if (!hit) return { text: latest ? `Not updated since before game ${latest.number}` : 'Updated', stale: !!latest };
     const stale = latest && Utils.n(hit.number) < Utils.n(latest.number);
-    return { text: stale ? `Not updated since session ${hit.number}` : `Updated after session ${hit.number}`, stale };
+    return { text: stale ? `Not updated since game ${hit.number}` : `Updated after game ${hit.number}`, stale };
   }
   function coins() {
     const roster = App.activeRoster();
@@ -191,8 +134,11 @@ const TableScreens = (() => {
     const el = document.getElementById('screen-admin');
     if (!el) return;
     if (!VIEWS.includes(view)) view = 'party';
-    const body = { party, nextgame: nextGame, dice, coins, documents }[view]();
-    el.innerHTML = `<div class="tb-screen" data-view="${view}">${body}</div>`;
+    if (view === 'dice') {
+      // Kept where it is: its numbers change under the finger that taps them.
+      if (!el.querySelector('.tb-screen[data-view="dice"]')) el.innerHTML = '<div class="tb-screen" data-view="dice"></div>';
+      DiceCount.ledger(el.firstElementChild);
+    } else el.innerHTML = `<div class="tb-screen" data-view="${view}">${{ party, nextgame: nextGame, coins, documents }[view]()}</div>`;
     App.startAdminCountdown(view === 'nextgame' && upcoming()[0] ? upcoming()[0].iso : '');
     // A channel switch redraws only this screen; the strip's tabs and the
     // desktop header and sidebar follow it.
@@ -255,7 +201,6 @@ const TableScreens = (() => {
 
   // --- wiring ---------------------------------------------------------------------
   Render.admin = render;
-  DiceRolls.openPerson = person;
   const baseDm = Render.dmScreen;
   Render.dmScreen = function(...args) {
     if (!App.isDM()) return baseDm.apply(this, args);
@@ -268,9 +213,8 @@ const TableScreens = (() => {
   if (typeof DesktopShell !== 'undefined' && DesktopShell.headExtra) {
     DesktopShell.headExtra('table', () => {
       if (view === 'dice') {
-        const t = totals();
-        return { title: 'Dice ledger', sub: esc(`${plural(t.twenties, 'twenty').replace('twentys', 'twenties')} · ${plural(t.ones, 'one')} · ${plural((state.sessions || []).length, 'session')}`),
-          aside: '<button type="button" class="tb-head-btn" onclick="Forms.session()">Log a session</button>' };
+        const t = DiceRolls.totals();
+        return { title: 'Dice ledger', sub: esc(`${plural(t.twenties, 'natural 20')} · ${plural(t.ones, 'natural 1')}`), aside: '' };
       }
       if (view === 'nextgame') { const nx = upcoming()[0]; return { title: 'Next game', sub: esc(nx ? `${longDate(nx.iso)} · ${time(nx.iso)}` : 'Not set yet'), aside: App.isDM() ? '<button type="button" class="tb-head-btn" onclick="Forms.gameDates()">Set the dates</button>' : '' }; }
       if (view === 'documents') return { title: 'Documents', sub: '', aside: '<button type="button" class="tb-head-btn" onclick="Forms.document()">Add a link</button>' };
@@ -279,7 +223,7 @@ const TableScreens = (() => {
     });
     DesktopShell.headExtra('dm', () => App.isDM() ? { title: 'DM Screen', sub: 'What the party doesn’t know, and who is in on what', aside: '<button type="button" class="tb-head-btn" onclick="Forms.plotHook()">Add a plot hook</button>' } : null);
   }
-  // The chart shows 12 sessions from 900px, 8 below.
+  // From 900px the ledger's table has the boxes to tap in it.
   let wasWide = null;
   window.addEventListener('resize', () => {
     const w = wide();
@@ -288,5 +232,5 @@ const TableScreens = (() => {
     if (typeof activeScreen !== 'undefined' && activeScreen === 'admin' && view === 'dice') render();
   });
 
-  return { render, person, dossier, dmScreen, dmCounts, upcoming, updatedAfter, longDate, time, daysTo, view: () => view };
+  return { render, face, dossier, dmScreen, dmCounts, upcoming, updatedAfter, longDate, time, daysTo, view: () => view };
 })();

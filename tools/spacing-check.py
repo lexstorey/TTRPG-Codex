@@ -61,7 +61,7 @@ VIEWS = [
     ("calendar/crafting", "AppNav.pick('calendar','crafting')"),
     ("holdings", "AppNav.openGroup('holdings')"),
     ("holdings/page", "AppNav.openGroup('holdings'); HoldingsScreens.open(App.bastionCore.bastions()[0].id)"),
-    ("holdings/turn", "AppNav.openGroup('holdings'); Forms.bastionTurn('', true); Forms.bastionTurnStep(2)"), ("council", "App.go('council')"), ("council/member", "App.go('council'); setTimeout(() => { const n = Council.members()[0]; if (n) CouncilPage.member(n.id); }, 50)"), ("council/add", "App.go('council'); setTimeout(() => CouncilPage.add(), 50)"), ("popups/alerts", "App.openAlerts()"), ("popups/log", "App.openLog()"), ("popups/suggest", "Forms.suggestionTicket()"), ("table", "AppNav.openChannel('table', 'party')"), ("table/nextgame", "AppNav.openChannel('table', 'nextgame')"), ("table/dice", "AppNav.openChannel('table', 'dice')"), ("table/coins", "AppNav.openChannel('table', 'coins')"), ("table/documents", "AppNav.openChannel('table', 'documents')"), ("dm", "AppNav.openGroup('dm')"),
+    ("holdings/turn", "AppNav.openGroup('holdings'); Forms.bastionTurn('', true); Forms.bastionTurnStep(2)"), ("council", "App.go('council')"), ("council/member", "App.go('council'); setTimeout(() => { const n = Council.members()[0]; if (n) CouncilPage.member(n.id); }, 50)"), ("council/add", "App.go('council'); setTimeout(() => CouncilPage.add(), 50)"), ("popups/alerts", "App.openAlerts()"), ("popups/log", "App.openLog()"), ("popups/suggest", "Forms.suggestionTicket()"), ("table", "AppNav.openChannel('table', 'party')"), ("table/nextgame", "AppNav.openChannel('table', 'nextgame')"), ("table/dice", "AppNav.openChannel('table', 'dice')"), ("table/dice/count", "AppNav.openChannel('table', 'dice'); DiceCount.openTonight(); document.querySelector('#diceCount .dc-tile').click()"), ("table/dice/type", "AppNav.openChannel('table', 'dice'); DiceCount.openTonight(); document.querySelector('#diceCount .dc-who').click()"), ("table/dice/game", "AppNav.openChannel('table', 'dice'); DiceCount.openTonight(); DiceCount.gameSheet()"), ("table/dice/person", "AppNav.openChannel('table', 'dice'); DiceCount.openPerson(DiceRolls.people()[0].id)"), ("table/coins", "AppNav.openChannel('table', 'coins')"), ("table/documents", "AppNav.openChannel('table', 'documents')"), ("dm", "AppNav.openGroup('dm')"),
     ("menu", "App.go('menu')"), ("settings", "App.go('more')"),
     ("settings/you", "SettingsPages.open('you')"), ("settings/backups", "SettingsPages.open('backups')"),
     ("settings/setup", "SettingsPages.open('setup')"),
@@ -97,7 +97,7 @@ MEASURE = r"""() => {
   // v46.7: a transparent border is no surface (the bar sheet's plain list rows read as one list).
   const clear = c => !c || c === 'transparent' || /rgba\(.*, 0\)$/.test(c);
   const surface = el => { const s = getComputedStyle(el); return !clear(s.backgroundColor) || (parseFloat(s.borderTopWidth) > 0 && !clear(s.borderTopColor)) || (parseFloat(s.borderLeftWidth) > 0 && !clear(s.borderLeftColor)); };
-  const roots = [...document.querySelectorAll('.screen.active, #modal, #cbSheet:not([hidden]), .campaign-bar, #groupStrip, #bottomNav, #deskNav, #deskHead')].filter(vis);
+  const roots = [...document.querySelectorAll('.screen.active, #modal, #cbSheet:not([hidden]), #diceCount.is-on, .campaign-bar, #groupStrip, #bottomNav, #deskNav, #deskHead')].filter(vis);
   const seen = new Set();
   const vw = document.documentElement.clientWidth;
   for (const root of roots) for (const el of [root, ...root.querySelectorAll('*')]) {
@@ -180,7 +180,7 @@ def main():
             for name, js in VIEWS:
                 if only and only not in name:
                     continue
-                pg.evaluate("() => { try { Modal.close(); } catch (e) {} try { CampaignBar.close(); } catch (e) {} }")
+                pg.evaluate("() => { try { Modal.close(); } catch (e) {} try { CampaignBar.close(); } catch (e) {} try { DiceCount.close(); } catch (e) {} }")
                 try:
                     pg.evaluate(f"() => {{ {js}; }}")
                 except Exception as e:

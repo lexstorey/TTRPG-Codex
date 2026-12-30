@@ -1335,28 +1335,13 @@ const Actions = {
     m.pinned = !m.pinned;
     await Actions.commit(m.pinned ? 'Pinned map' : 'Unpinned map', { name: m.name });
   },
-  // Admin: dice ledger sessions.
-  async saveSession(id) {
-    if (!Array.isArray(state.sessions)) state.sessions = [];
-    const sess = id ? state.sessions.find(x => x.id === id) : { id: Utils.uid('session') };
-    if (!sess) return;
-    Object.assign(sess, {
-      number: Math.max(0, Utils.int(document.getElementById('sessNumber').value)),
-      date: document.getElementById('sessDate').value || '',
-      ones: Math.max(0, Utils.int(document.getElementById('sessOnes').value)),
-      twenties: Math.max(0, Utils.int(document.getElementById('sessTwenties').value))
-    });
-    // v44.5: who rolled them (100-dice-rolls.js); the totals are their sum.
-    const rolls = DiceRolls.readSession();
-    if (rolls) Object.assign(sess, { ones: rolls.ones, twenties: rolls.twenties, byPlayer: rolls.byPlayer });
-    if (!id) state.sessions.push(sess);
-    Modal.close();
-    await Actions.commit(id ? 'Edited session' : 'Logged session', { session: sess.number, ones: sess.ones, twenties: sess.twenties });
-  },
+  // A game on the dice ledger (144 counts it and asks first).
   async deleteSession(id) {
-    state.sessions = (state.sessions || []).filter(x => x.id !== id);
+    const gone = (state.sessions || []).find(x => x.id === id);
+    if (!gone) return;
+    state.sessions = state.sessions.filter(x => x.id !== id);
     Modal.close();
-    await Actions.commit('Deleted session', { id });
+    await Actions.commit(`Deleted game ${gone.number}`, { id });
   },
   // Admin: end-of-session coin counts (current totals + last update time, per player).
   async savePlayerCoins(name) {
