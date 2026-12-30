@@ -208,7 +208,7 @@
       connectionCount ? `<span class="marker-menu-summary-chip">${connectionCount} connection${connectionCount === 1 ? '' : 's'}</span>` : ''
     ].filter(Boolean).join('');
     const primaryActions = [
-      Utils.tidyLocation(pin.label) ? `<button class="marker-primary-action" onclick="App.openLocationByName(decodeURIComponent('${encodeURIComponent(Utils.tidyLocation(pin.label))}'),'${Utils.esc(map.id)}','${Utils.esc(pin.id)}')"><span aria-hidden="true">⌖</span><b>Open Place</b><small>Details for this marker</small></button>` : '',
+      Utils.tidyLocation(pin.label) ? `<button class="marker-primary-action" onclick="App.openLocationByName(decodeURIComponent(${Utils.jsArg(Utils.tidyLocation(pin.label))}),'${Utils.esc(map.id)}','${Utils.esc(pin.id)}')"><span aria-hidden="true">⌖</span><b>Open Place</b><small>Details for this marker</small></button>` : '',
       matched.photos.length ? `<button class="marker-primary-action" onclick="MapEditor.openAssignedMarkerViews('${Utils.esc(map.id)}','${Utils.esc(pin.id)}')"><span aria-hidden="true">▣</span><b>View images</b><small>${matched.photos.length} linked Location view${matched.photos.length === 1 ? '' : 's'}</small></button>` : '',
       connectionCount ? `<button class="marker-primary-action" onclick="App.openCodexConnections('mapPin','${Utils.esc(markerRefId)}')"><span aria-hidden="true">${Components.connectionsGlyph ? Components.connectionsGlyph() : '⚭'}</span><b>Connections</b><small>${connectionCount} visible record${connectionCount === 1 ? '' : 's'}</small></button>` : ''
     ].filter(Boolean).join('');

@@ -6,7 +6,7 @@ play. Nobody else is at the table; older boards in `design/` show a player who
 left, so take names from here. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v49.2**.
+Current version: **web-v49.3**.
 
 > **The live site is https://codex-plus.pages.dev** (Cloudflare Pages, deployed from
 > `main`). The old `the-shackles-campaign.pages.dev` no longer exists; nothing should
@@ -2178,6 +2178,12 @@ device. The history pages, a territory's Since line and `changeEvents` are gone,
 of the cloud (and again if a device on an older version puts it back). It stays in 101's `SKIP`, or an old copy would offer it back as something lost. `P.commit` stamps a changed border's `updatedDay` and
 `updatedBy` for the sheet's "Last edited". **Every save sends the whole campaign: don't keep a list that grows with each change, and never copies of records, in `state`.** `tools/v4920-check.py [page|data|cloud]`
 (`OLD_URL` runs its second device on a copy of v49.1).
+**v49.3 — ids, addresses and headers** (03, 04, 95, 07, 08, 08b, 09, 18, `_headers`, both workflows). Every copy of a campaign goes through `Utils.cleanState` first
+(`Store.mergeDefaults`; a borders file too): an id, or what points to one, that holds a quote, a tag, `&`, a backtick or a backslash is swapped for a harmless form everywhere at once,
+a number that isn't one becomes 0, and a script for an address is dropped. An ordinary campaign is only read. So ids can go into a handler as they are; **names and anything typed can't: in a handler write
+`decodeURIComponent(${Utils.jsArg(x)})`, never `'${encodeURIComponent(x)}'` or `'${Utils.esc(x)}'`** (an apostrophe ends the string). It knows ids, numbers and addresses by the field's name (`…Id`, `…Ids`, `…Ref`, `…Url`, `hp`, `day` …),
+so name a new field the same way. **`_headers` has a Content-Security-Policy: a new outside service, picture host or bridge address that isn't on Tailscale needs a word there, or the live site blocks it while localhost
+works.** Workflow actions are pinned to a commit; don't go back to a tag. `tools/v4930-check.py [words|values|clean|headers|files]` spoils every field and opens every screen: **a new sheet goes in its `SHEETS`**; `headers` serves the site with its own `_headers`.
 **Bridge 2.8.4:** an update starts the new copy by itself. A PyInstaller one-file exe leaves its unpacked folder in the environment
 (`_PYI_*`), and another copy of the same exe that inherits it uses that folder, which was deleted by then: "Failed to load Python
 DLL" after every update. `installer_env()` (`bridge_update.py`) and the installer's `InitializeSetup` both set
