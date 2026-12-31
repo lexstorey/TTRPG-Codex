@@ -21,7 +21,15 @@ const App = {
     // Soft password gate: must pass before anything else loads.
     const ok = await App.checkAccess();
     if (!ok) { App.openAccessGate(); return; }
+    await App.firstCopy();
     App.startApp();
+  },
+  // v49.0: a device that has never opened this campaign gets it before it asks who's playing,
+  // so the names are the party's.
+  async firstCopy() {
+    if (!PartyLock.on() || state.meta?.cloudUpdatedAt) return;
+    Cloud.init();
+    await Promise.race([Store.pullCloud({ silent: true }), new Promise(go => setTimeout(go, 8000))]);
   },
   // v36.5: offline support. The service worker caches the app shell so the
   // whole tool keeps working at a table with no wifi (state already lives in
@@ -75,6 +83,7 @@ const App = {
     App.bindSessionScrollMemory();
     App.bindKeyboardShortcuts();
     App.ensurePlayerSelected();
+    if (state.settings.playerName) App.setCookie(Campaign.localKey(PLAYER_COOKIE), state.settings.playerName, PLAYER_TTL_HOURS);
     if (Store._loadWarning) App.toast(Store._loadWarning);
     if (cloudReady && state.settings.autoPull) Store.pullCloud({ silent: true, ifNew: true });
   },
@@ -144,9 +153,19 @@ const App = {
     return document.cookie.split('; ').reduce((acc, c) => {
       const [k, v] = c.split('=');
       return k === name ? decodeURIComponent(v || '') : acc;
-    }, '');
+    }, '') || App.keptPlayer(name);
+  },
+  // Who is playing, kept beside its cookie (00-config, PLAYER_TTL_HOURS). '' forgets it.
+  keptPlayer(name, value) {
+    if (!String(name).startsWith(PLAYER_COOKIE)) return '';
+    try {
+      if (value === undefined) return localStorage.getItem(name) || '';
+      if (value) localStorage.setItem(name, value); else localStorage.removeItem(name);
+    } catch (e) { /* the cookie does it */ }
+    return '';
   },
   setCookie(name, value, hours) {
+    App.keptPlayer(name, hours > 0 ? value : '');
     const exp = new Date(Date.now() + hours * 3600 * 1000).toUTCString();
     document.cookie = `${name}=${encodeURIComponent(value)}; expires=${exp}; path=/; SameSite=Lax`;
   },
@@ -608,7 +627,13 @@ const App = {
   },
   async checkAccess() {
     // v49.0: the cloud checks the password (04b); a device that has joined opens offline too.
-    if (PartyLock.on()) return PartyLock.inside(Campaign.slug);
+    if (PartyLock.on()) {
+      if (await PartyLock.inside(Campaign.slug)) return true;
+      // v50.0: behind Cloudflare's login a campaign has no password unless somebody put one on it,
+      // so ask the cloud before asking anybody.
+      await Promise.race([PartyLock.list(), new Promise(go => setTimeout(go, 9000))]);
+      return PartyLock.inside(Campaign.slug);
+    }
     // Without a cloud (localhost): a stored cookie holds the correct hash and hasn't expired.
     // v41.6: both the cookie and the hash are per-campaign, so passing the
     // gate for one campaign never admits you to another.
@@ -619,19 +644,25 @@ const App = {
   openAccessGate(note) {
     const gate = document.getElementById('accessGate');
     const help = gate.querySelector('.gate-help');
+    // v50.0: it is Cloudflare that asks (81 hides the password's own rows).
+    const out = PartyLock.outside();
+    gate.classList.toggle('is-door', !!out);
+    if (out) note = out === 'none' ? 'This address isn’t behind the login. Open codex-plus.pages.dev instead.' : 'Your sign-in has run out. Cloudflare asks for your email and sends you a code, and then you’re back. Anything you changed here is kept.';
+    gate.querySelector('.access-submit').textContent = out ? 'Sign in' : 'Open the book';
     if (help) { help.textContent = typeof note === 'string' ? note : ''; help.hidden = !help.textContent; }
     // v41.6: say which campaign is being unlocked, so a mis-tap on the picker
     // is obvious rather than looking like a wrong password.
     const title = document.getElementById('accessGateTitle');
     if (title) title.textContent = Campaign.displayName();
     const back = document.getElementById('accessGateBack');
-    if (back) back.hidden = Campaign.registry().length < 2;
+    if (back) back.hidden = !!out || Campaign.registry().length < 2;
     gate.classList.add('active');
     document.body.style.overflow = 'hidden';
-    setTimeout(() => document.getElementById('accessPassword')?.focus(), 0);
+    setTimeout(() => (out ? gate.querySelector('.access-submit') : document.getElementById('accessPassword'))?.focus(), 0);
   },
   async submitAccess(e) {
     if (e) e.preventDefault();
+    if (PartyLock.outside()) return PartyLock.toLogin();
     const input = document.getElementById('accessPassword');
     const err = document.getElementById('accessError');
     const btn = document.querySelector('#accessForm button[type="submit"]');
@@ -650,13 +681,8 @@ const App = {
       return;
     }
     if (!PartyLock.on()) App.setCookie(Campaign.localKey(ACCESS_COOKIE), Campaign.accessHash(), ACCESS_TTL_HOURS);
-    // v49.0: a device that has never opened this campaign gets it before it asks who's playing,
-    // so the names are the party's.
-    if (PartyLock.on() && !state.meta?.cloudUpdatedAt) {
-      if (btn) btn.textContent = 'Opening…';
-      Cloud.init();
-      await Promise.race([Store.pullCloud({ silent: true }), new Promise(go => setTimeout(go, 8000))]);
-    }
+    if (btn && PartyLock.on() && !state.meta?.cloudUpdatedAt) btn.textContent = 'Opening…';
+    await App.firstCopy();
     // v40.26: the DM password here (instead of the party's) lets this device in AND takes the
     // DM's seat, unlocked: one password, one step.
     const dm = r.as === 'dm' ? App.dmRosterEntry?.() : null;
@@ -718,7 +744,7 @@ const App = {
     // v39: this player's own menu layout and prefs apply the moment they sign in.
     App.renderNav();
     Render.all();
-    App.toast(`You're playing as ${name}. This device remembers you for a week.`, { person: name, kind: 'info' });
+    App.toast(`You're playing as ${name}. This device will remember you.`, { person: name, kind: 'info' });
   },
   go(screen, opts = {}) {
     if (App.effectiveUiOverlay && App.effectiveUiOverlay() === UI_EASTER_EGG_SKUTTLES) App.playSkuttlesTone('white', 1);

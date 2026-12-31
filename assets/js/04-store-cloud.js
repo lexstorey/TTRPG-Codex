@@ -57,8 +57,8 @@ const Store = {
       }
     }
 
-    // Crew identity is remembered on this device for PLAYER_TTL_HOURS via a
-    // cookie. Restore it here if present; otherwise the player gate will ask.
+    // Crew identity is remembered on this device (00-config, PLAYER_TTL_HOURS).
+    // Restore it here if present; otherwise the player gate will ask.
     state.settings.playerName = '';
     localStorage.removeItem(PLAYER_CONFIRMED_KEY);
     localStorage.removeItem(PLAYER_KEY);
