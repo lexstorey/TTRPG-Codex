@@ -6,7 +6,7 @@ play. Nobody else is at the table; older boards in `design/` show a player who
 left, so take names from here. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v50.0**.
+Current version: **web-v50.1**.
 
 > **The live site is https://codex-plus.pages.dev** (Cloudflare Pages, deployed from
 > `main`). The old `the-shackles-campaign.pages.dev` no longer exists; nothing should
@@ -2223,6 +2223,10 @@ password is optional (`locked`): Settings › Party password puts one on, change
 (`toLogin`), or a number changed while out loses to the cloud's. **The picker** is Codex+'s own book (`BookLogin`, `CODEX`), which opens by itself when the list is in; the first choice of a visit doesn't reload (`BookLogin.turn()`, 26's `begin`), so nothing may read `Campaign.slug` once at load. Who is playing is kept for good
 (`PLAYER_TTL_HOURS`, and `App.keptPlayer` beside the cookie, because Safari drops a page's cookies after a week). **The Ask box** (`askBridge.v` 2) is sealed with the campaign's own key from `codex_ask_key`; a v: 1 copy is sealed again by whoever shared it. The team name and the two applications' tags are at the top of `door.ts`: an Access application
 made again has a new tag, and nobody gets in until it is there. `tools/v5000-check.py [open|out|stay|lock|new|ask|leave|before|look]` (`cloud.door`, `cloud.knock` in `tools/lock_cloud.py`); `v4600`, `v4605`, `v4900`, `v4940` retargeted.
+**The door is on in production since 2026-12-31** (migration `cloudflare_door`; the cloud function `door` is deployed from `door.ts` by hand, not by a merge) and neither campaign has a password. The way back is `update gate.house set door_on = false`: the party password is asked for again.
+**v50.1 — what comes after whoever is up** (146, 82; Alex: "its not clear that after guy its a roll off"). Table › Logs shows the round in the order it will happen: `stack()` files the writer, then who is still to go, then `doneIds`, whatever `orderIds` says, and a small
+sign (`.lt-mark`) hangs where each part starts: "Then a roll-off between these three" (or the last one left), "Then a new round with everyone". Dragging somebody onto a row takes that row's part (`move`): past the second sign they sit out, back over it they're in; the counts don't change. The signs fade while
+a plank is held, because `Reorder` slides planks over them. `tools/v4970-check.py signs`.
 
 **Bridge 2.8.4:** an update starts the new copy by itself. A PyInstaller one-file exe leaves its unpacked folder in the environment
 (`_PYI_*`), and another copy of the same exe that inherits it uses that folder, which was deleted by then: "Failed to load Python

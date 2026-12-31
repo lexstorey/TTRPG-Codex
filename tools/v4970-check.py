@@ -11,10 +11,11 @@ time, somebody taps who writes, the last one left has to, and nobody types a rol
   round   a whole round and into the next: the sign, the tap, the last one left; a volunteer at any time
   people  somebody joins, leaves and comes back; a campaign that has never used it; a new campaign
   two     two devices and a made-up cloud: a log marked done while somebody else edits an entry keeps both
+  signs   v50.1: what comes after whoever is up, at every step of a round; dragged past the sign, out of the round and back in
   look    360, 390 and 1280 wide: rows level, tabs all in view, buttons big enough
 
 Made-up people only, and never the production project. Run a server at the repo root on 8899 (or set
-BASE_URL). Parts: stack drag round people two look"""
+BASE_URL). Parts: stack drag round people two signs look"""
 import importlib.util
 import json
 import os
@@ -108,7 +109,7 @@ def stack(b):
     pg.click(".lt-row[data-id=p3] .lt-pick")
     pg.focus(".lt-row[data-id=p2] .reorder-grip"); pg.keyboard.press("ArrowUp")
     pg.click(".lt-row[data-id=p4] .lt-who"); pg.fill("#ltCount", "6"); pg.press("#ltCount", "Enter"); pg.wait_for_timeout(120)
-    check("stack: say who's next, drag, and set a count", pg.evaluate("now()") == ["p3 p1 p2 p4", "p2", "2 3 3 6"] and pg.evaluate("state.logTurns.nextId") == "p3", pg.evaluate("now()"))
+    check("stack: say who's next, drag, and set a count", pg.evaluate("now()") == ["p3 p1 p2 p4", "", "2 3 3 6"] and pg.evaluate("state.logTurns.nextId") == "p3", pg.evaluate("now()"))
     check("stack: and What changed says it was them", pg.evaluate("state.log.length") == 4 and "Bea" in json.dumps(pg.evaluate("state.log")), pg.evaluate("state.log.slice(0, 1)"))
     shut(ctx, errors, "stack (player)")
 
@@ -212,7 +213,7 @@ def round_(b):
     pg.evaluate("() => { LogTurns.mark(); LogTurns.pick('p3'); }")
     check("round: the planks slide", pg.evaluate("document.querySelectorAll('.lt-row').length === 4 && document.getAnimations().some(a => a.effect?.target?.matches?.('.lt-row'))"))
     pg.wait_for_timeout(600)
-    check("round: and end in their places", pg.evaluate("now()")[0] == "p3 p1 p4 p2" and pg.evaluate("(() => { const t = [...document.querySelectorAll('.lt-row')].map(r => Math.round(r.getBoundingClientRect().top)); return t.every((x, i) => !i || x - t[i - 1] === 76); })()"), pg.evaluate("now()"))
+    check("round: and end in their places", pg.evaluate("now()")[0] == "p3 p1 p4 p2" and pg.evaluate("(() => { const t = [...document.querySelectorAll('.lt-row')].map(r => Math.round(r.getBoundingClientRect().top)); return t.every((x, i) => !i || x - t[i - 1] === (r => r[i].previousElementSibling.matches('.lt-mark') ? 122 : 76)([...document.querySelectorAll('.lt-row')])); })()"), pg.evaluate("now()"))
     shut(ctx, errors, "round (motion)")
 
 
@@ -220,9 +221,9 @@ def people(b):
     ctx, pg, errors = local(b)
     pg.click("#ltDone")
     pg.evaluate("() => { state.roster.push({ id: 'p5', name: 'Fern', role: 'player', character: '', active: true }); Render.all(); }")
-    check("people: somebody new starts at the bottom with none", pg.evaluate("seen()")[-1] == "Fern (0)" and pg.evaluate("page()").split(" | ")[1] == "p1 p4 p3 p5" and "4 to go" in pg.inner_text(".tb-sec"), pg.evaluate("seen()"))
+    check("people: somebody new starts at the bottom of this round with none", pg.evaluate("seen()")[-2:] == ["Fern (0)", "Colm (3) Done"] and pg.evaluate("page()").split(" | ")[1] == "p1 p4 p3 p5" and "4 to go" in pg.inner_text(".tb-sec"), pg.evaluate("seen()"))
     pg.evaluate("() => { state.roster.find(r => r.id === 'p1').active = false; Render.all(); }")
-    check("people: somebody who leaves is out of the stack", pg.evaluate("LogTurns.stack().map(x => x.id).join(' ')") == "p4 p3 p2 p5")
+    check("people: somebody who leaves is out of the stack", pg.evaluate("LogTurns.stack().map(x => x.id).join(' ')") == "p4 p3 p5 p2")
     pg.evaluate("() => { LogTurns.pick('p4'); LogTurns.mark(); LogTurns.pick('p3'); state.roster.find(r => r.id === 'p3').active = false; Render.all(); }")
     check("people: whoever was picked leaves, and it's time to roll off again or the last one's turn", pg.evaluate("page()").startswith("- | - | Fern’s log is done"), pg.evaluate("page()"))
     pg.evaluate("() => { state.roster.forEach(r => r.active = true); Render.all(); }")
@@ -286,6 +287,49 @@ def two(b):
     check("two: no script errors", not errors, errors)
 
 
+def signs(b):
+    ctx, pg, errors = local(b)
+    # the stack as a list, a sign written as itself
+    hung = lambda: pg.evaluate("[...document.querySelectorAll('.lt-list > li')].map(x => x.dataset.id || x.textContent.trim())")
+    doing = lambda js: (pg.evaluate(js), pg.wait_for_timeout(60))
+    roll, last, new = lambda n: f"Then a roll-off between these {n}", "Then the last one left, no roll-off", "Then a new round with everyone"
+    check("signs: whoever is up, then who rolls off", hung() == ["p2", roll("three"), "p1", "p4", "p3"], hung())
+    doing("() => { state.logTurns.doneIds = ['p1']; Render.all(); }")
+    check("signs: somebody who's had their turn waits under the new round, wherever they were kept", hung() == ["p2", roll("two"), "p4", "p3", new, "p1"] and pg.evaluate("seen()")[-1] == "Bea (3) Done", hung())
+    doing("LogTurns.mark()")
+    check("signs: at a roll-off, the big sign says it once", hung() == ["p4", "p3", new, "p1", "p2"] and pg.evaluate("page()") == "Time for a roll-off | p4 p3 | - | 2 to go this round", [hung(), pg.evaluate("page()")])
+    doing("LogTurns.pick('p3')")
+    check("signs: one left after them", hung() == ["p3", last, "p4", new, "p1", "p2"], hung())
+    doing("LogTurns.mark()")
+    check("signs: the last one, then the new round", hung() == ["p4", new, "p1", "p2", "p3"] and pg.evaluate("page()").startswith("- | - | Ewan"), hung())
+    doing("LogTurns.mark()")
+    check("signs: the new round has everybody in it and nothing else to say", hung() == ["p1", "p2", "p3", "p4"] and pg.evaluate("page()") == "Time for a roll-off | p1 p2 p3 p4 | - | New round", hung())
+    doing("LogTurns.pick('p1')")
+    key = lambda who, k: (pg.focus(f".lt-row[data-id={who}] .reorder-grip"), pg.keyboard.press(k), pg.wait_for_timeout(60))
+    doing("() => { state.logTurns.doneIds = ['p4']; Render.all(); }")
+    check("signs: (set up)", hung() == ["p1", roll("two"), "p2", "p3", new, "p4"], hung())
+    key("p3", "ArrowDown")
+    check("signs: past the sign, they sit out", hung() == ["p1", last, "p2", new, "p4", "p3"] and pg.evaluate("told.at(-1)") == "Dot sits out until the new round.", [hung(), pg.evaluate("told.at(-1)")])
+    key("p4", "ArrowUp")
+    check("signs: and past it the other way, they're back in", hung() == ["p1", roll("two"), "p4", "p2", new, "p3"] and pg.evaluate("told.at(-1)") == "Ewan is back in this round." and pg.evaluate("state.logTurns.counts") == {"p1": 3, "p2": 3, "p3": 3, "p4": 2}, [hung(), pg.evaluate("told.at(-1)"), pg.evaluate("state.logTurns")])
+    pg.click("#toast >> text=Undo"); pg.wait_for_timeout(120)
+    check("signs: Undo puts them back", hung() == ["p1", last, "p2", new, "p4", "p3"], hung())
+    # a finger, from under the sign to over it
+    box = lambda who: pg.locator(f".lt-row[data-id={who}] .reorder-grip").bounding_box()
+    a, z = box("p3"), box("p2")
+    pg.mouse.move(a["x"] + 20, a["y"] + 20); pg.mouse.down(); pg.mouse.move(a["x"] + 20, z["y"] + 12, steps=8)
+    pg.wait_for_timeout(250)
+    check("signs: out of the way while a plank is held", pg.evaluate("[...document.querySelectorAll('.lt-mark')].every(x => getComputedStyle(x).opacity === '0')"))
+    pg.mouse.up(); pg.wait_for_timeout(250)
+    check("signs: dragged over it by hand", hung() == ["p1", roll("two"), "p3", "p2", new, "p4"] and pg.evaluate("[...document.querySelectorAll('.lt-mark')].every(x => getComputedStyle(x).opacity === '1')"), hung())
+    # somebody who's had their turn volunteers, then the page is put back
+    doing("LogTurns.pick('p4')")
+    check("signs: a volunteer from under it still leaves the same people to go", hung() == ["p4", roll("three"), "p1", "p3", "p2"], hung())
+    doing("LogTurns.mark()")
+    check("signs: and goes back under it", hung() == ["p1", "p3", "p2", new, "p4"], hung())
+    shut(ctx, errors, "signs")
+
+
 def look(b):
     for w, h in ((360, 740), (390, 844), (1280, 800)):
         ctx, pg, errors = local(b, w, h)
@@ -298,6 +342,9 @@ def look(b):
             counts: q('.lt-count').every(x => x.scrollWidth <= x.clientWidth + 1), chalk: chalk(), who: q('button.lt-who').map(x => box(x)[5]), grip: box(rows[0].querySelector('.reorder-grip')).slice(4), btns: q('.lt-acts button').map(x => box(x)[5]), rope: getComputedStyle(document.querySelector('.lt-list'), '::before').width }; }""")
         check(f"look: {w} nothing wider than the screen, every tab in view", m["over"] <= 0 and m["tabs"] <= 0 and m["last"] >= 0, m)
         check(f"look: {w} planks all one height; name, count, tag, tally and grip each in their place", len(m["heights"]) == 1 and m["line"] and m["counts"], m)
+        k = pg.evaluate("""() => { const box = e => e.getBoundingClientRect(); return [...document.querySelectorAll('.lt-mark')].map(m => { const l = box(m.parentElement), s = box(m.querySelector('span')), n = box(m.nextElementSibling.querySelector('.lt-plank')), p = box(m.previousElementSibling.querySelector('.lt-plank'));
+          return box(m).left >= l.left && box(m).right <= l.right && s.right <= box(m).right - 10 && Math.round(box(m).top - p.bottom) === 12 && Math.round(n.top - box(m).bottom) === 12 && Math.round(box(m).height); }); }""")
+        check(f"look: {w} two signs, on one line, a gap either side", k == [34, 34], k)
         check(f"look: {w} a tally up to sixty, then the number says it", m["chalk"] == "60 27 0 0", m["chalk"])
         check(f"look: {w} big enough for a finger", min(m["who"]) >= 44 and min(m["grip"]) >= 40 and min(m["btns"]) >= 44, m)
         if w == 1280:
@@ -316,7 +363,7 @@ def look(b):
 
 
 if __name__ == "__main__":
-    parts = {"stack": stack, "drag": drag, "round": round_, "people": people, "two": two, "look": look}
+    parts = {"stack": stack, "drag": drag, "round": round_, "people": people, "two": two, "signs": signs, "look": look}
     with sync_playwright() as p:
         b = p.chromium.launch()
         for name in sys.argv[1:] or parts:
