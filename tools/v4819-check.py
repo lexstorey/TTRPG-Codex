@@ -231,6 +231,48 @@ def beyond(b):
     pg.context.close()
 
 
+# v50.1.3: 10 plunder. The model gave Alex only the city's price; these are answered without it.
+ALL10 = "All 10 plunder would sell for 2,000 gold in a village, 4,000 in a town or 6,000 in a city, after the crew’s cut."
+ONE1 = "1 plunder sells for 200 gold in a village, 400 in a town or 600 in a city, after the crew’s cut."
+SALE = [(q, ALL10) for q in ("How much is all our plunder worth", "What's our plunder worth?", "how much is the plunder we have worth", "What would we get for all the plunder?", "how much gold can we sell our plunder for",
+                             "Value of our plunder", "Our plunder, how much is it worth?", "What does plunder sell for?", "How much could we get for the ship’s plunder right now?", "how much is plunder worth")]
+SALE += [(q, ONE1) for q in ("How much is a plunder worth?", "What is one plunder worth", "how much does each plunder sell for", "how much is 1 plunder worth", "what do we get per plunder")]
+ONE1_ = ONE1.replace("sells", "would sell")
+SALE += [("How much is all our plunder worth in a city?", "All 10 plunder would sell for 6,000 gold in a city, after the crew’s cut."),
+         ("What would three plunder sell for in a town", "3 plunder would sell for 1,200 gold in a town, after the crew’s cut."),
+         ("How much would 1,000 plunder sell for in a village", "1,000 plunder would sell for 200,000 gold in a village, after the crew’s cut."),
+         ("How much is a plunder worth in a village", "1 plunder sells for 200 gold in a village, after the crew’s cut.")]
+SALE_NOT = ["How much plunder do we have?", "How much plunder can we get", "What did we sell the plunder for?", "How much is our plunder and gold worth?", "How much is Mira's plunder worth", "How much would 1000 gold of plunder cost",
+            "What is our gold worth?", "Our plunder is worth 6,000 gold", "Who would buy our plunder?", "How much is our plunder worth without the crew's cut", "Where can we sell plunder?", "What is plunder?"]
+
+
+def worth(b):
+    pg, errors = load(b, "Bea")
+    pg.evaluate(SEED)
+    pg.evaluate("() => { Utils.getResource('plunder').qty = 10; }")
+    why = "q => { const r = AskTreasure.read(q, []); return r && r.whole && !r.changes.length ? r.why : null; }"
+    for q, want in SALE:
+        got = pg.evaluate(why, q)
+        check(f"worth: {q}", got in ([want, ONE1_] if want == ONE1 else [want]), got)
+    for q in SALE_NOT:
+        got = pg.evaluate("q => { const r = AskTreasure.read(q, []); return r && /would sell for|sells for/.test(r.why) ? r.why : null; }", q)
+        check(f"worth: not read: {q}", got is None, got)
+    got = ask(pg, "How much is all our plunder worth", "THE MODEL WAS ASKED")
+    check("worth: the box says it, and the PC isn't asked", "2,000 gold in a village, 4,000 in a town or 6,000 in a city" in pg.inner_text("#askSheet") and "THE MODEL" not in pg.inner_text("#askSheet") and not got["cards"], pg.inner_text("#askSheet"))
+    if SHOTS:
+        pg.screenshot(path=os.path.join(SHOTS, "worth.png"))
+    table = pg.evaluate("() => Components.plunderSaleTable(10).replace(/<[^>]+>/g, ' ')")
+    check("worth: the same as the Plunder sale value sheet", all(x in table for x in ("2,000", "4,000", "6,000")), table)
+    for n, want in ((1, "Our 1 plunder would sell for 200 gold in a village, 400 in a town or 600 in a city, after the crew’s cut."), (0, "There’s no plunder to sell. " + ONE1), (-2, "There’s no plunder to sell. " + ONE1)):
+        pg.evaluate("n => { Utils.getResource('plunder').qty = n; }", n)
+        got = pg.evaluate(why, "How much is all our plunder worth")
+        check(f"worth: with {n}", got == want, got)
+    pg.evaluate("() => { const was = App.moduleOn; App.moduleOn = m => m === 'ship' ? false : was.call(App, m); }")
+    check("worth: with Ship off there is no plunder to price", pg.evaluate(why, "How much is all our plunder worth") is None)
+    check("worth: no script errors", not errors, errors)
+    pg.context.close()
+
+
 def sync(b):
     pg, errors = load(b, "Bea")
     pg.evaluate(SEED)
@@ -291,7 +333,7 @@ def look(b):
 
 
 if __name__ == "__main__":
-    parts = sys.argv[1:] or ["mend", "coins", "beyond", "sync", "asked", "look"]
+    parts = sys.argv[1:] or ["mend", "coins", "beyond", "worth", "sync", "asked", "look"]
     with sync_playwright() as p:
         b = p.chromium.launch()
         for part in parts:
