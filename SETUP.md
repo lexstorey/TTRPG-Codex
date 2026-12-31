@@ -1,6 +1,6 @@
 # v50.1 — what comes after whoever is up
 
-**Table › Logs** now shows the round in order: whoever is writing, then "Then a roll-off between these three" above the people who roll, then "Then a new round with everyone" above whoever has had their turn and sits out until then.
+**Table › Logs** now shows the round in order: whoever is writing, then "Then a roll-off between these three" above the people who roll, then "Sitting out until the new round" above whoever has had their turn.
 
 **To take somebody out of this round,** drag them below the second sign. Drag them back above it to put them in. Their count stays as it is.
 

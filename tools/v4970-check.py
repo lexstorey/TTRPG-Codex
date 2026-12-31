@@ -292,7 +292,7 @@ def signs(b):
     # the stack as a list, a sign written as itself
     hung = lambda: pg.evaluate("[...document.querySelectorAll('.lt-list > li')].map(x => x.dataset.id || x.textContent.trim())")
     doing = lambda js: (pg.evaluate(js), pg.wait_for_timeout(60))
-    roll, last, new = lambda n: f"Then a roll-off between these {n}", "Then the last one left, no roll-off", "Then a new round with everyone"
+    roll, last, new = lambda n: f"Then a roll-off between these {n}", "Then the last one left, no roll-off", "Sitting out until the new round"
     check("signs: whoever is up, then who rolls off", hung() == ["p2", roll("three"), "p1", "p4", "p3"], hung())
     doing("() => { state.logTurns.doneIds = ['p1']; Render.all(); }")
     check("signs: somebody who's had their turn waits under the new round, wherever they were kept", hung() == ["p2", roll("two"), "p4", "p3", new, "p1"] and pg.evaluate("seen()")[-1] == "Bea (3) Done", hung())
