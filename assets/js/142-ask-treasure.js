@@ -568,8 +568,27 @@ const AskTreasure = (() => {
     const cp = inCopper(mixOf(t)), g = { gold: Math.floor(cp / 100), silver: Math.floor(cp % 100 / 10), copper: cp % 10 };
     return `${cap(saidAs(t))} is ${spell(g)}.`;
   }
+  // v50.1.3: "How much is all our plunder worth" is a sum the app has already done, and the model gave only the city's
+  // price. Read whatever the order, as long as every word is one of these: any other could be asking something else.
+  const SALE = new Set("how much many what whats is are does do would will could can we us i it our ours the that this all have got get for of in at a an each one per sell sells selling worth value price cost gold gp money ship ships party crew right now currently today total altogether village town city".split(' '));
+  function sale(q) {
+    const s = digits(str(q).toLowerCase().replace(/[‘’']/g, '')), words = s.match(/[\p{L}\d.,]*[\p{L}\d]/gu) || [];
+    if (!/\bplunder\b/.test(s) || !/\b(?:worth|sells?|selling|value|price|cost|get)\b/.test(s) || !/\b(?:how|whats?)\b|^(?:the )?(?:value|price|worth)\b/.test(s) || /\bhow (?:much|many) plunder\b/.test(s)) return null;
+    const m = s.match(/\b(\d[\d,]*) (?:of )?(?:(?:our|the) )?plunder\b/), nums = words.filter(w => /\d/.test(w));
+    if (nums.length !== (m ? 1 : 0) || !words.every(w => w === 'plunder' || /\d/.test(w) || SALE.has(w)) || !shipOn() || !Components.plunderRates) return null;
+    const rates = Components.plunderRates(), said = rates.filter(r => words.includes(r.name.toLowerCase())), at = said.length ? said : rates;
+    const sells = n => { const l = at.map((r, i) => `${num(n * (r.each - r.cut))}${i ? '' : ' gold'} in a ${r.name.toLowerCase()}`); return l.length > 1 ? `${l.slice(0, -1).join(', ')} or ${l[l.length - 1]}` : l[0]; };
+    const n = m ? Number(m[1].replace(/,/g, '')) : 0, have = Utils.n(Utils.getResource('plunder')?.qty), cut = 'after the crew’s cut';
+    if (m && !n) return null;
+    if (n) return `${num(n)} plunder would sell for ${sells(n)}, ${cut}.`;
+    const one = `1 plunder sells for ${sells(1)}, ${cut}.`;
+    if (/\b(?:a|an|each|one|per)\b(?: (?:of )?(?:our |the )?plunder)?/.test(s.replace(/\bin an? /g, 'in '))) return one;
+    if (have <= 0) return `There’s no plunder to sell. ${one}`;
+    return `${have === 1 ? 'Our 1 plunder' : `All ${num(have)} plunder`} would sell for ${sells(have)}, ${cut}.`;
+  }
+
   function read(q, marks = []) {
-    const same = convert(q);
+    const same = convert(q) || sale(q);
     if (same) return { changes: [], why: same, whole: true };
     if (typeof AskWords === 'undefined' || !AskWords.asksChange(q)) return null;
     const ctx = { names: [], out: {}, typed: {}, named: new Set(), each: false };
