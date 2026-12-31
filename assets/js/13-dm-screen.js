@@ -49,7 +49,7 @@
   const DM_UNLOCK_COOKIE = 'shackles_dm_unlocked';
   const DM_UNLOCK_TTL_HOURS = 168;
   App._dmUnlocked = App._dmUnlocked || new Set();       // DM roster ids unlocked
-  (function restoreDmUnlock() {
+  (App.restoreDmUnlock = function() {
     try {
       const raw = App.getCookie(Campaign.localKey(DM_UNLOCK_COOKIE)) || '';
       raw.split(',').map(s => s.trim()).filter(Boolean).forEach(id => App._dmUnlocked.add(id));

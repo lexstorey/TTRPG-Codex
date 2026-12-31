@@ -129,7 +129,23 @@ const PartyLock = (() => {
     knock();
   }
   const outside = () => shutOut;
-  const toLogin = () => location.assign(DOOR);
+  // The page goes away to sign in, and what the cloud last had goes with it: without that, a number
+  // changed on this device while it was out loses to the cloud's when the two are joined.
+  const BASE_KEY = 'codex-door-base';
+  function toLogin() {
+    try { if (Store._syncBase && state?.meta?.localAhead) sessionStorage.setItem(BASE_KEY, JSON.stringify({ slug: Campaign.slug, base: Store._syncBase })); } catch (e) { /* no room: entries are still kept */ }
+    location.assign(DOOR);
+  }
+  const load = Store.load;
+  Store.load = function(...args) {
+    const out = load.apply(this, args);
+    try {
+      const kept = JSON.parse(sessionStorage.getItem(BASE_KEY) || 'null');
+      sessionStorage.removeItem(BASE_KEY);
+      if (kept && kept.slug === Campaign.slug && state.meta?.localAhead && !Store._syncBase) Store._syncBase = kept.base;
+    } catch (e) { /* as if it weren't there */ }
+    return out;
+  };
 
   // --- the password ---------------------------------------------------------------------------------
   const heard = [];
@@ -209,7 +225,7 @@ const PartyLock = (() => {
         if (k === 'offline') return null;
         if (k === 'in') rows = await rpc('campaigns');
         shutOut = rows.length ? '' : k === 'none' ? 'none' : 'out';
-      }
+      } else shutOut = '';
     } catch (e) { return null; }
     if (!Array.isArray(rows)) return null;
     if (shutOut) {

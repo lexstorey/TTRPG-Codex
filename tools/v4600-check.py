@@ -56,14 +56,14 @@ def main():
         # 1 + 2
         pg.evaluate(OFF); pg.evaluate("() => App.openCampaignPicker()"); pg.wait_for_timeout(300)
         top = pg.evaluate("() => { const e = document.elementFromPoint(200, 20); return !!e && !!e.closest('#campaignGate'); }")
-        bg = pg.evaluate("() => getComputedStyle(document.getElementById('campaignGate')).backgroundColor")
+        bg = pg.evaluate("() => getComputedStyle(document.getElementById('bookLogin')).backgroundColor")
         check("1 the gate is a full-screen dark page above the campaign bar", top and bg == "rgb(31, 23, 18)", bg)
         rows = pg.evaluate("() => [...document.querySelectorAll('#campaignChoiceGrid .campaign-choice')].map(b => ({ cover: !!b.querySelector('.bk-leather'), name: b.querySelector('.gate-camp-name')?.textContent, sub: b.querySelector('.gate-camp-sub')?.textContent }))")
         mine = next((r for r in rows if r["name"] == "The Shackles"), {})
         other = next((r for r in rows if r["name"] == "Ptolus"), {})
-        # v49.4 (design/login): the campaigns are books on a shelf, the way in is the chosen one.
+        # v50.0: the campaigns are small books on the first page of Codex+'s own.
         check("2 a book per campaign", mine.get("cover") is True and other.get("cover") is True, json.dumps(rows))
-        check("2 when each was last opened here", mine.get("sub") == "Today" and other.get("sub") == "Not opened here yet", json.dumps(rows))
+        check("2 when each was last opened here", mine.get("sub") == "Today" and other.get("sub") is None, json.dumps(rows))
         check("2 the version at the foot", pg.evaluate("() => document.querySelector('#campaignGate .gate-version')?.textContent") == "Codex+ " + pg.evaluate("() => APP_VERSION"))
 
         # 3

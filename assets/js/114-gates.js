@@ -3,8 +3,9 @@
    everything sits, and this file writes what is on the pages.
 
    The four gates keep their ids and flows (26's picker, 05's access and player gates, 13's DM lock):
-     Which book?        a book per campaign, when this device last opened it (stamped whenever a
-                        campaign opens, under shackles-last-opened), and one to start
+     Which book?        on the first page of Codex+'s own book: a small book per campaign, when this
+                        device last opened it (stamped whenever a campaign opens, under
+                        shackles-last-opened), and a row to start another
      Party password     under the shut book: a show-password eye, the field marked when it's wrong
      Who’s playing?     on the page: a row per player with their portrait or initial, their own name
                         and their character's, and the DM last (13's inline form stays hidden; the
@@ -20,7 +21,7 @@
   const readLast = () => { try { return JSON.parse(localStorage.getItem(LAST) || '{}') || {}; } catch (e) { return {}; } };
   const when = iso => {
     const t = Date.parse(iso || '');
-    if (!Number.isFinite(t)) return 'Not opened here yet';
+    if (!Number.isFinite(t)) return '';
     const d = new Date(t), now = new Date();
     const days = Math.floor((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
     if (days <= 0) return 'Today';
@@ -45,11 +46,11 @@
       if (!r) return;
       btn.dataset.gateDone = '1';
       const name = r.name || r.slug;
-      btn.innerHTML = `${BookLogin.cover(r.slug, name)}<span class="gate-camp-sub">${esc(when(last[r.slug]))}</span>`;
+      btn.innerHTML = `${BookLogin.cover(r.slug, name)}${last[r.slug] ? `<span class="gate-camp-sub">${esc(when(last[r.slug]))}</span>` : ''}`;
     });
-    // Anyone can start a campaign (D15): the last place on the shelf. 26 redraws the list, so it is
+    // Anyone can start a campaign (D15): the last row on the page. 26 redraws the list, so it is
     // put back each time.
-    if (!grid.querySelector('.gate-new-campaign') && typeof NewCampaign !== 'undefined') grid.insertAdjacentHTML('beforeend', `<button type="button" class="gate-new-campaign" onclick="NewCampaign.open()"><span class="gate-new-book">${Components.icon('plus', { size: 34 })}<span>Start a new campaign</span></span></button>`);
+    if (!grid.querySelector('.gate-new-campaign') && typeof NewCampaign !== 'undefined') grid.insertAdjacentHTML('beforeend', `<button type="button" class="gate-new-campaign" onclick="NewCampaign.open()">${Components.icon('plus', { size: 22 })}<span>Start a new campaign</span></button>`);
     let back = document.getElementById('campaignGateBack');
     if (panel && !back) {
       panel.insertAdjacentHTML('beforeend', `<button type="button" class="button secondary dm-lock-cancel" id="campaignGateBack" onclick="App.closeCampaignPicker()"></button><p class="gate-version">Codex+ ${esc(typeof APP_VERSION !== 'undefined' ? APP_VERSION : '')}</p>`);

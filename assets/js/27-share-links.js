@@ -74,7 +74,7 @@
     } catch (e) {
       // Older iOS Safari and any non-secure context land here.
       Modal.open('Share link', `<div class="form-grid">
-        <div class="row-sub">Copy this link to ${Utils.esc(name)}. It needs this campaign's password and a party profile to open.</div>
+        <div class="row-sub">Copy this link to ${Utils.esc(name)}. ${PartyLock.door() && !PartyLock.locked() ? 'It opens for anyone who can sign in to Codex+.' : "It needs this campaign's password to open."}</div>
         <div><label>Link</label><input id="shareLinkField" value="${Utils.esc(url)}" readonly onclick="this.select()"></div>
       </div><div class="form-actions"><button class="button secondary" onclick="Modal.close()">Done</button></div>`);
       setTimeout(() => document.getElementById('shareLinkField')?.select(), 0);
@@ -175,7 +175,7 @@
       const entry = Campaign.registry().find(row => row.slug === ref.slug);
       const name = entry ? entry.name : ref.slug;
       Modal.open('Open shared link', `<div class="form-grid">
-        <div class="row-sub">That link points at <b>${Utils.esc(name)}</b>, and you're in <b>${Utils.esc(Campaign.displayName())}</b>. Switching reloads the app and asks for that campaign's password.</div>
+        <div class="row-sub">That link points at <b>${Utils.esc(name)}</b>, and you're in <b>${Utils.esc(Campaign.displayName())}</b>. Switching reloads the app${PartyLock.seat(ref.slug) ? '' : " and asks for that campaign's password"}.</div>
       </div><div class="form-actions"><button class="button primary" onclick="Campaign.select(decodeURIComponent(${Utils.jsArg(ref.slug)}))">Switch and open</button><button class="button secondary" onclick="Modal.close()">Stay here</button></div>`);
       return;
     }

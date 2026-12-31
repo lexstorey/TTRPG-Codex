@@ -392,21 +392,18 @@ def ask(p):
     check("ask: the PC gets a key for its backups, once", len(pc["got"]) == 1 and pc["got"][0]["campaign"] == "salt" and len(pc["got"][0]["key"]) == 64, pc)
     dm = t.device()
     t.enter(dm, SEAT)
-    dm.wait_for_function("() => AskBridge.shared() === 'locked'")
-    wrong = dm.evaluate("pw => AskBridge.unlockWith(pw)", "nonsense word")
-    seat_ = dm.evaluate("pw => AskBridge.unlockWith(pw)", SEAT)
-    right = dm.evaluate("pw => AskBridge.unlockWith(pw)", PARTY)
-    check("ask: the DM's phone types the party's once", wrong == "That isn’t the party password." and "DM’s password" in seat_ and right == "" and dm.evaluate("() => AskBridge.shared()") == "ok", [wrong, seat_, right])
+    dm.wait_for_function("() => AskBridge.shared() === 'ok'")          # v50.0: the cloud has the key, so nobody types anything
+    check("ask: the DM's phone has it without the party's password", dm.evaluate("() => AskBridge.configured()") is True)
     check("ask: and is still in the DM's seat", dm.evaluate("() => App.isDM()") is True)
     ines.evaluate("() => { App.toggleDevMode(); App.go('more'); SettingsPages.open('setup'); Forms.changePartyPassword(); }")
     for k, v in (("#stPw0", PARTY), ("#stPw1", "lantern otter quay"), ("#stPw2", "lantern otter quay")):
         ines.fill(k, v)
     ines.click("#stPwSave")
-    ines.wait_for_function("() => /Shared the Ask box again/.test(JSON.stringify(state.log))")
+    ines.wait_for_function("() => !CampaignBar.isOpen()")
     bea.evaluate("() => Store.pullCloud({ silent: true })")
     t.enter(bea, "lantern otter quay")
     bea.wait_for_function("() => AskBridge.shared() === 'ok'")
-    check("ask: a new party password seals it again, and typing that opens it", bea.evaluate("() => AskBridge.configured()") is True)
+    check("ask: a new party password makes no difference to it", bea.evaluate("() => AskBridge.configured()") is True)
     t.end("ask")
 
 

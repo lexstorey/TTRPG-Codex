@@ -591,7 +591,7 @@ const Forms = {
     const others = Campaign.registry().filter(row => row.slug !== Campaign.slug);
     Modal.open('Switch campaign', `<div class="form-grid">
       <div class="row-sub">You're currently in <b>${Utils.esc(Campaign.displayName())}</b>. ${others.length
-        ? 'Switching reloads the app and asks for the other campaign&rsquo;s password. Nothing in this campaign changes.'
+        ? 'Switching reloads the app. Nothing in this campaign changes.'
         : 'There are no other campaigns yet. The DM can create one in Campaign app settings.'}</div>
       ${others.length ? `<div class="row-sub">Also available: ${others.map(row => Utils.esc(row.name)).join(', ')}.</div>` : ''}
       ${devMode && typeof Forms.deletedCampaigns === 'function' ? '<div class="row"><div><div class="row-title">Deleted campaigns <span class="chip warn">Dev</span></div><div class="row-sub">Kept in the cloud for 30 days; restore one from here.</div></div><button class="button small secondary" onclick="Forms.deletedCampaigns()">Open</button></div>' : ''}

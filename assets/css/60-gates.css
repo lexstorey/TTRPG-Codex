@@ -1,6 +1,6 @@
 /*
   60-gates.css — the way in (v46.0; since v49.4 a book: 145-book-login.js draws it, 81 moves it).
-  This file is the words: the shelf, the form under the shut book, and what is on its pages. The
+  This file is the words: the form under the shut book, and what is on its pages. The
   numbers (--px, --fx …) are 145's place(), the same ones the book itself uses.
 */
 
@@ -32,6 +32,7 @@
 #dmLockGate input.access-input:focus-visible { outline: 1.5px solid #845c0f; outline-offset: 0; border-color: #845c0f; }
 #accessGate input.access-input[aria-invalid="true"] { border-color: #e27b5a; outline-color: #e27b5a; }
 #dmLockGate input.access-input[aria-invalid="true"] { border-color: #a33b2e; outline-color: #a33b2e; }
+#accessGate.is-door :is(.gate-label, .gate-field, .access-error, .player-help) { display: none; }
 .player-gate .gate-eye { position: absolute; top: 5px; right: 5px; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; background: none; box-shadow: none; color: #bfae8c; cursor: pointer; }
 .player-gate .gate-eye[aria-pressed="true"] { color: #e8c069; }
 .player-gate .access-error, .player-gate .player-help { display: block; margin: 0; padding: 0; min-height: 21px; border: 0; background: none; font-size: 14px; line-height: 1.5; font-weight: 400; text-align: left; color: #bfae8c; }
@@ -45,8 +46,8 @@
 .player-gate .player-panel .dm-lock-cancel[hidden] { display: none; }
 
 /* On the page: who's playing, and the DM's password */
-#playerGate .player-panel, #dmLockGate .player-panel { left: var(--px, 18px); top: var(--py, 100px); width: var(--pw, 348px); height: var(--ph, 520px); padding: 22px 26px 10px 28px; color: #231a10; overflow-y: auto; scrollbar-width: none; }
-#playerGate .player-panel::-webkit-scrollbar { display: none; }
+#campaignGate .player-panel, #playerGate .player-panel, #dmLockGate .player-panel { left: var(--px, 18px); top: var(--py, 100px); width: var(--pw, 348px); height: var(--ph, 520px); padding: 22px 26px 10px 28px; color: #231a10; overflow-y: auto; scrollbar-width: none; }
+#campaignGate .player-panel::-webkit-scrollbar, #playerGate .player-panel::-webkit-scrollbar { display: none; }
 .player-gate .player-grid { display: flex; flex-direction: column; gap: 0; }
 #playerGate .gate-player {
   display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; flex: 0 0 auto; width: 100%; min-height: 60px !important; margin: 0; padding: 0;
@@ -68,10 +69,10 @@
 #dmLockGate .player-panel .dm-lock-cancel { margin: -4px 0 0; color: #6f4b08; }
 
 /* Coming up on the page, going as it turns (145) */
-#playerGate:not(.is-inked):not(.is-set) .player-panel, #dmLockGate:not(.is-inked):not(.is-set) .player-panel { opacity: 0; }
-.is-inked .player-panel > *, .is-inked .player-grid > * { animation: gate-ink .3s ease-out calc(var(--ink, 0ms) + var(--n, 0) * 42ms) both; }
-.is-inked .player-panel > .player-grid { animation: none; }
-.is-inked .player-grid > :nth-child(1) { --n: 1; } .is-inked .player-grid > :nth-child(2) { --n: 2; } .is-inked .player-grid > :nth-child(3) { --n: 3; } .is-inked .player-grid > :nth-child(4) { --n: 4; } .is-inked .player-grid > :nth-child(5) { --n: 5; } .is-inked .player-grid > :nth-child(n+6) { --n: 6; }
+#campaignGate:not(.is-inked):not(.is-set) .player-panel, #playerGate:not(.is-inked):not(.is-set) .player-panel, #dmLockGate:not(.is-inked):not(.is-set) .player-panel { opacity: 0; }
+.is-inked .player-panel > *, .is-inked .player-grid > *, .is-inked .campaign-list > * { animation: gate-ink .3s ease-out calc(var(--ink, 0ms) + var(--n, 0) * 42ms) both; }
+.is-inked .player-panel > :is(.player-grid, .campaign-list) { animation: none; }
+.is-inked :is(.player-grid, .campaign-list) > :nth-child(1) { --n: 1; } .is-inked :is(.player-grid, .campaign-list) > :nth-child(2) { --n: 2; } .is-inked :is(.player-grid, .campaign-list) > :nth-child(3) { --n: 3; } .is-inked :is(.player-grid, .campaign-list) > :nth-child(4) { --n: 4; } .is-inked :is(.player-grid, .campaign-list) > :nth-child(5) { --n: 5; } .is-inked :is(.player-grid, .campaign-list) > :nth-child(n+6) { --n: 6; }
 .is-inked .player-panel > #gateDmCard { --n: 7; }
 .is-inked .player-panel > #dmLockForm { --n: 2; }
 @keyframes gate-ink { 0% { opacity: 0; transform: translateY(7px); } 100% { opacity: 1; transform: none; } }
@@ -79,41 +80,31 @@
 @keyframes gate-fade { 0% { opacity: 1; } 100% { opacity: 0; } }
 #accessGate.is-gone { pointer-events: none; }
 #accessGate.is-gone .player-panel { animation: gate-away .22s ease-in both; }
-#playerGate.is-quick, .player-gate.is-going { display: flex; pointer-events: none; }
-#playerGate.is-quick .player-panel { opacity: 1; animation: gate-fade .1s ease-in both; }
+#campaignGate.is-quick, #playerGate.is-quick, .player-gate.is-going { display: flex; pointer-events: none; }
+#campaignGate.is-quick .player-panel, #playerGate.is-quick .player-panel { opacity: 1; animation: gate-fade .1s ease-in both; }
 .player-gate.is-going .player-panel { opacity: 1; animation: gate-fade .28s ease-in .12s both; }
 
-/* Which book? */
-#campaignGate { background: #1f1712; overflow-y: auto; }
-#campaignGate .player-panel { position: relative; width: min(100%, 390px); min-height: 100%; padding: max(28px, min(74px, 8.8vh)) 32px 20px; }
-#campaignGate h2 { margin-bottom: 40px; font-size: 30px; line-height: 1.15; text-align: center; color: #f1e4c4; }
-.player-gate .campaign-list { --in-row: 2; display: grid; grid-template-columns: repeat(var(--in-row), minmax(0, 150px)); justify-content: center; gap: 36px 26px; }
-.player-gate .campaign-list > button {
-  position: relative; display: block; width: 100%; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: #d9caa6; font-size: 14px; text-align: center; cursor: pointer; overflow: visible;
-}
-/* the plank, one a row, drawn by the row's first book */
-.player-gate .campaign-list > :nth-child(2n+1)::before { content: ''; position: absolute; left: -18px; width: calc(200% + 62px); top: 0; height: 100%; pointer-events: none; background: linear-gradient(180deg, #6b4429, #41260f) 0 calc(100% - 32px) / 100% 14px no-repeat; }
-.bk-small { position: relative; display: block; width: 100%; aspect-ratio: 358 / 534; container-type: inline-size; overflow: hidden; background-size: 120px, 8% 100%, auto; box-shadow: 0 10px 22px rgba(0,0,0,.4); }
+/* Which book? A small one each, on the first page of Codex+'s own */
+.campaign-list { display: grid; grid-template-columns: repeat(2, minmax(0, 132px)); justify-content: center; gap: 16px 24px; margin-top: 16px; }
+.player-gate .campaign-list > button { display: block; width: 100%; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: #5c4a30; font-size: 14px; text-align: center; cursor: pointer; }
+.player-gate .campaign-list > .campaign-choice:first-child:nth-last-child(2) { grid-column: 1 / -1; justify-self: center; width: 150px; }
+.bk-small { position: relative; display: block; width: 100%; aspect-ratio: 358 / 534; container-type: inline-size; overflow: hidden; background-size: 120px, 8% 100%, auto; box-shadow: 0 5px 12px rgba(58,36,16,.42); transition: transform .16s ease-out; }
+.campaign-choice:active .bk-small { transform: scale(.96); }
 .bk-small svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .gate-camp-name { position: absolute; left: 16%; right: 8%; top: 10%; font-size: calc(var(--size) * 1cqw); font-weight: 700; line-height: 1.08; color: #f1dcae; overflow-wrap: anywhere; text-wrap: balance; text-shadow: 0 1px 0 rgba(20,10,4,.75); }
-.gate-camp-sub { display: block; height: 46px; padding-top: 26px; font-size: 14px; line-height: 20px; }
-.gate-new-book { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; width: 100%; aspect-ratio: 358 / 534; padding: 0 14px; border: 2px dashed #7d6540; border-radius: 4px 9px 9px 4px; background: rgba(42,30,21,.55); color: #e8c069; font-size: 16px; font-weight: 600; line-height: 1.35; }
-.player-gate .gate-new-campaign::after { content: ''; display: block; height: 46px; }
-.player-gate .player-panel .gate-version { margin: 6px 0 0; font-size: 12px; text-align: center; color: #9b8f7a; }
-#campaignGate .player-panel .gate-version { margin-top: auto; padding-top: 24px; }
-#campaignGate .player-panel .dm-lock-cancel:not([hidden]) + .gate-version { margin-top: 0; padding-top: 0; }
+.gate-camp-sub { display: block; padding-top: 8px; font-size: 14px; font-weight: 400; line-height: 20px; }
+.player-gate .campaign-list > .gate-new-campaign { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 54px; margin-top: 2px; border-top: 1px solid #d9caa0; color: #6f4b08; font-size: 16px; font-weight: 600; }
+.player-gate .player-panel .gate-version { margin: auto 0 0; padding-top: 10px; font-size: 12px; text-align: center; color: #6b5636; }
+#campaignGate .player-panel .dm-lock-cancel { margin: 0; color: #6f4b08; }
 @media (min-width: 900px) {
-  #campaignGate .player-panel { width: 800px; }
-  .player-gate .campaign-list { --in-row: 4; }
-  .player-gate .campaign-list > :nth-child(2n+1)::before { content: none; }
-  .player-gate .campaign-list > :nth-child(4n+1)::before { content: ''; width: calc(400% + 114px); }
+  .campaign-choice:hover .bk-small { transform: translateY(-3px); }
   .player-gate .gate-player:hover { background: rgba(132,92,15,.07); }
 }
 
-.player-gate .campaign-list > button:focus-visible, .player-gate .gate-eye:focus-visible, .player-gate .player-panel .dm-lock-cancel:focus-visible, .player-gate .player-panel .access-submit:focus-visible { outline: 2px solid #e8c069; outline-offset: 2px; }
-#playerGate .gate-player:focus-visible, #dmLockGate .player-panel .dm-lock-cancel:focus-visible, #dmLockGate .player-panel .access-submit:focus-visible { outline: 2px solid #845c0f; outline-offset: 2px; border-radius: 6px; }
+#accessGate .gate-eye:focus-visible, .player-gate .player-panel .dm-lock-cancel:focus-visible, .player-gate .player-panel .access-submit:focus-visible { outline: 2px solid #e8c069; outline-offset: 2px; }
+#campaignGate button:focus-visible, #playerGate .gate-player:focus-visible, #dmLockGate .player-panel .dm-lock-cancel:focus-visible, #dmLockGate .player-panel .access-submit:focus-visible { outline: 2px solid #845c0f; outline-offset: 2px; border-radius: 6px; }
 @media (prefers-reduced-motion: reduce) {
-  .is-inked .player-panel > *, .is-inked .player-grid > * { animation: none; }
+  .is-inked .player-panel > *, .is-inked .player-grid > *, .is-inked .campaign-list > * { animation: none; }
 }
 
 /* The new-campaign flow (62) previews its card with these. */
