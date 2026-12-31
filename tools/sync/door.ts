@@ -5,9 +5,12 @@
 // with Cloudflare's published keys, that it was made by our team for our site and hasn't run out, and that it
 // is a person's; then it lets that device in (codex_let_in, tools/sync/door.sql). It keeps nothing.
 //
-// Its two settings, neither of them secret, are ACCESS_TEAM (the name before .cloudflareaccess.com) and
-// ACCESS_AUD (the site's Application Audience tag; the previews' too, with a comma between).
+// TEAM (the name before .cloudflareaccess.com) and TAGS (the site's Application Audience tag, then the
+// previews') aren't secret: the login page's own address shows both. If either Access application is made
+// again its tag changes: put the new one here and deploy, or set ACCESS_AUD on the function.
 // It is deployed without Supabase's own token check, because it does that itself.
+const TEAM = "codex-plus";
+const TAGS = "0d6ab2955b1ed4db40cb70067777e05f574110dc3efbbb381e9a03eb2c58c682,c72ce9e5808a990eb8c9124cb683479fc3f3f9bd68b01e5e500af6d15185a4b8";
 const env = (k: string) => Deno.env.get(k) || "";
 const say = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const no = (why: string) => say({ ok: false, why });
@@ -33,7 +36,7 @@ async function keyFor(team: string, kid: string) {
 
 // Who the note says it is and when it runs out, or null.
 async function read(note: string): Promise<{ person: string; until: number } | null> {
-  const name = env("ACCESS_TEAM"), auds = env("ACCESS_AUD").split(",").map((x) => x.trim()).filter(Boolean);
+  const name = env("ACCESS_TEAM") || TEAM, auds = (env("ACCESS_AUD") || TAGS).split(",").map((x) => x.trim()).filter(Boolean);
   if (!/^[a-z0-9-]+$/.test(name) || !auds.length) throw new Error("ACCESS_TEAM and ACCESS_AUD are not set");
   const team = `https://${name}.cloudflareaccess.com`, [h, p, s, more] = note.split(".");
   if (!h || !p || !s || more !== undefined || note.length > 8000) return null;

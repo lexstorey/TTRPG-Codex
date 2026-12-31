@@ -32,6 +32,10 @@
   showed there. shared() is then 'locked' (or 'stale'), and 134 offers the box anyway,
   with one step in it: the party password, once (unlockWith). Listeners hear about a
   change of shared(). A restored backup never brings, or loses, the party's copy.
+
+  v50.0 — with a cloud, the shared copy (v: 2) is locked with the campaign's own key, which the cloud gives
+  only to a device that is in (PartyLock.askKey, codex_ask_key). Nobody types a password for it. A v: 1 copy
+  still opens with the party password, and whoever shared it seals it again (sealAgain).
 */
 window.AskBridge = (() => {
   'use strict';

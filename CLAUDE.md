@@ -6,7 +6,7 @@ play. Nobody else is at the table; older boards in `design/` show a player who
 left, so take names from here. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v49.7**.
+Current version: **web-v50.0**.
 
 > **The live site is https://codex-plus.pages.dev** (Cloudflare Pages, deployed from
 > `main`). The old `the-shackles-campaign.pages.dev` no longer exists; nothing should
@@ -2221,8 +2221,8 @@ Cloudflare Access asks for an email and a code. `PartyLock.knock()` then posts t
 three days, never past Cloudflare's own month; `keepIn` asks again with under two days left. **`gate.is_member` is the one place that asks**, and says no to a device that isn't through, so nothing in the app can go round it. `gate.house.door_on` is the switch: off, everything is as in v49. A campaign's own
 password is optional (`locked`): Settings › Party password puts one on, changes it or takes it off. **Never treat an empty `list()` as "no campaigns"**: it means not let in, and `PartyLock.outside()` says why (`out` · `none`); a bad connection is null and signs nobody out. Going to sign in keeps `_syncBase` in sessionStorage
 (`toLogin`), or a number changed while out loses to the cloud's. **The picker** is Codex+'s own book (`BookLogin`, `CODEX`), which opens by itself when the list is in; the first choice of a visit doesn't reload (`BookLogin.turn()`, 26's `begin`), so nothing may read `Campaign.slug` once at load. Who is playing is kept for good
-(`PLAYER_TTL_HOURS`, and `App.keptPlayer` beside the cookie, because Safari drops a page's cookies after a week). **The Ask box** (`askBridge.v` 2) is sealed with the campaign's own key from `codex_ask_key`; a v: 1 copy is sealed again by whoever shared it. Settings of the cloud function: `ACCESS_TEAM`, `ACCESS_AUD` (comma-separated: the site's
-application and the previews'). `tools/v5000-check.py [open|out|stay|lock|new|ask|leave|before|look]` (`cloud.door`, `cloud.knock` in `tools/lock_cloud.py`); `v4600`, `v4605`, `v4900`, `v4940` retargeted.
+(`PLAYER_TTL_HOURS`, and `App.keptPlayer` beside the cookie, because Safari drops a page's cookies after a week). **The Ask box** (`askBridge.v` 2) is sealed with the campaign's own key from `codex_ask_key`; a v: 1 copy is sealed again by whoever shared it. The team name and the two applications' tags are at the top of `door.ts`: an Access application
+made again has a new tag, and nobody gets in until it is there. `tools/v5000-check.py [open|out|stay|lock|new|ask|leave|before|look]` (`cloud.door`, `cloud.knock` in `tools/lock_cloud.py`); `v4600`, `v4605`, `v4900`, `v4940` retargeted.
 
 **Bridge 2.8.4:** an update starts the new copy by itself. A PyInstaller one-file exe leaves its unpacked folder in the environment
 (`_PYI_*`), and another copy of the same exe that inherits it uses that folder, which was deleted by then: "Failed to load Python
