@@ -6,6 +6,11 @@ nothing is sent anywhere. Give Cloud.handle to a browser context's route for Clo
 
     cloud = Cloud(); cloud.seed("salt", "Salt Table", "party-word", dm="seat-word", data={...})
     ctx.add_init_script(cloud.script); ctx.route(cloud.url + "/**", cloud.handle)
+
+v50.0: cloud.door = True puts Cloudflare's login in front (tools/sync/door.sql). Then a campaign has a
+password only if seed(..., locked=True), a device gets nothing until it has been let in, and
+ctx.route("**/door", cloud.knock) is the Pages Function that lets it in; cloud.signed_in = False is
+somebody whose sign-in there has run out.
 """
 import base64
 import datetime
@@ -28,14 +33,15 @@ class Cloud:
     def __init__(self, url="https://lock-fixture.invalid"):
         self.url, self.down, self.clashes = url, False, 0
         self.camps, self.rows, self.seats, self.users, self.tries, self.keys, self.files, self.log = {}, {}, {}, {}, {}, {}, {}, []
+        self.door, self.signed_in, self.let_in, self.knocks, self.ask_keys = False, True, {}, 0, {}
 
     @property
     def script(self):
         return f"window.__SHACKLES_TEST_CLOUD__ = {{ url: '{self.url}', key: '{self.key}' }};"
 
     # --- what a check sets up and looks at -----------------------------------------------------
-    def seed(self, slug, name, party, dm="", data=None):
-        self.camps[slug] = {"name": name, "party": party, "dm": dm, "made": NOW(), "gone": None, "by": None, "kept": None}
+    def seed(self, slug, name, party, dm="", data=None, locked=False):
+        self.camps[slug] = {"locked": locked, "name": name, "party": party, "dm": dm, "made": NOW(), "gone": None, "by": None, "kept": None}
         if data is not None:
             self.rows[slug] = {"id": slug, "data": data, "updated_at": NOW()}
 
@@ -52,15 +58,49 @@ class Cloud:
     def forget_tries(self):
         self.tries = {}
 
+    # --- the door (tools/sync/door.sql, in short) ------------------------------------------------------
+    def through(self, me):
+        return bool(me) and self.let_in.get(me, 0) > time.time()
+
+    def role(self, me, slug):
+        seat = self.seats.get((me, slug))
+        if not self.door:
+            return seat
+        c = self.camps.get(slug)
+        return (seat or (None if not c or c["locked"] else "player")) if self.through(me) else None
+
+    def knock(self, route):
+        req = route.request
+        if req.method != "POST":
+            return route.fulfill(status=302, headers={"location": "/"})
+        self.knocks += 1
+        if self.down:
+            return route.abort("internetdisconnected")
+        if not self.signed_in:
+            return route.fulfill(status=401, body="")
+        me = self.users.get((req.headers.get("authorization") or "").replace("Bearer ", "", 1))
+        if me:
+            self.let_in[me] = time.time() + 3 * 86400
+        body = {"ok": True, "until": self.until(me)} if me else {"ok": False, "why": "session"}
+        return route.fulfill(status=200, content_type="application/json", body=json.dumps(body))
+
+    def until(self, me):
+        t = self.let_in.get(me)
+        return datetime.datetime.fromtimestamp(t, datetime.timezone.utc).isoformat() if t else None
+
     # --- the lock (tools/sync/lock.sql, in short) ---------------------------------------------------
     def rpc(self, fn, a, me):
         c, slug = self.camps.get(a.get("p_campaign")), a.get("p_campaign")
-        role = self.seats.get((me, slug))
+        role = self.role(me, slug)
         no = lambda why, **more: {"ok": False, "why": why, **more}
         dm = role == "dm" or (role and c and not c["dm"])
         if fn == "campaigns":
-            return [{"slug": s, "name": x["name"], "createdAt": x["made"], "role": self.seats.get((me, s)),
-                     "dmLocked": bool(x["dm"]) if (me, s) in self.seats else None} for s, x in self.camps.items() if not x["gone"]]
+            if self.door and not self.through(me):
+                return []
+            return [{"slug": s, "name": x["name"], "createdAt": x["made"], "role": self.role(me, s), "locked": x["locked"] or not self.door, "door": self.door, "until": self.until(me),
+                     "dmLocked": bool(x["dm"]) if self.role(me, s) else None} for s, x in self.camps.items() if not x["gone"]]
+        if self.door and not self.through(me) and fn not in ("leave", "backup_stamp", "backup_copy"):
+            return no("door")
         if fn == "join":
             if not c or c["gone"]:
                 return no("gone")
@@ -75,16 +115,16 @@ class Cloud:
         if fn == "leave":
             return {"ok": True, "left": int(self.seats.pop((me, slug), None) is not None)}
         if fn == "create":
-            if not any(u == me for u, _ in self.seats):
+            if not self.door and not any(u == me for u, _ in self.seats):
                 return no("outside")
             if a["p_slug"] in KINDS:
                 return no("slug")
-            if len(a["p_password"]) < 8:
+            if len(a["p_password"]) < 8 and (a["p_password"] or not self.door):
                 return no("short")
             slug, k = a["p_slug"], 2
             while slug in self.camps:
                 slug, k = f"{a['p_slug']}-{k}", k + 1
-            self.seed(slug, a["p_name"].strip(), a["p_password"], a.get("p_dm_password") or "")
+            self.seed(slug, a["p_name"].strip(), a["p_password"], a.get("p_dm_password") or "", locked=bool(a["p_password"]))
             self.seats[(me, slug)] = "dm"
             return {"ok": True, "slug": slug, "name": a["p_name"].strip()}
         if fn == "deleted":
@@ -101,16 +141,27 @@ class Cloud:
         if fn == "rename":
             c["name"] = a["p_name"].strip()
             return {"ok": True}
+        if fn == "ask_key":
+            return {"ok": True, "key": self.ask_keys.setdefault(slug, base64.b64encode(uuid.uuid4().bytes * 2).decode())}
         if fn == "backup_key":
             k = uuid.uuid4().hex * 2
             self.keys[k] = slug
             return {"ok": True, "key": k}
         if fn == "party_password":
-            if len(a["p_new"]) < 8:
+            was = c["locked"] or not self.door
+            if len(a["p_new"]) < 8 and (a["p_new"] or not self.door):
                 return no("short")
-            r = self.rpc("join", {"p_campaign": slug, "p_password": a["p_now"]}, me)
-            if not r["ok"]:
-                return r
+            if was:
+                r = self.rpc("join", {"p_campaign": slug, "p_password": a["p_now"]}, me)
+                if not r["ok"]:
+                    return r
+            elif not dm:
+                return no("outside")
+            if not a["p_new"]:
+                c["locked"] = False
+                return {"ok": True, "locked": False}
+            self.seats.setdefault((me, slug), role)
+            c["locked"] = True
             if a["p_new"] == c["dm"]:
                 return no("same")
             c["party"] = a["p_new"]
@@ -184,7 +235,7 @@ class Cloud:
             return send(403, {"code": "403", "message": "This device needs to sign in again"})
         one = "vnd.pgrst.object" in (req.headers.get("accept") or "")
         want = (q.get("id") or "").replace("eq.", "", 1)
-        mine = lambda slug: (me, slug) in self.seats
+        mine = lambda slug: bool(self.role(me, slug))
         give = lambda row: send(200, row if one else [row]) if row else (send(406, {"code": "PGRST116", "details": "The result contains 0 rows", "hint": None, "message": "Cannot coerce the result to a single JSON object"}) if one else send(200, []))
         if req.method == "GET":
             return give(self.rows.get(want) if mine(want) else None)
@@ -203,7 +254,7 @@ class Cloud:
 
     def pictures(self, req, path, me, send, body):
         owner = lambda name: "the-eternal" if name.split("/")[0] in KINDS else name.split("/")[0]
-        ok = lambda name: (me, owner(name)) in self.seats
+        ok = lambda name: bool(self.role(me, owner(name)))
         if path.startswith("/storage/v1/object/list/"):
             pre = body().get("prefix", "") + "/"
             return send(200, [{"name": n[len(pre):], "id": n, "metadata": {}} for n in self.files if n.startswith(pre) and ok(n)])

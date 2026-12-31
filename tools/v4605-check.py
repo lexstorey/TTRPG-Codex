@@ -133,7 +133,7 @@ def main():
           head: t.querySelector('.tst-text b')?.textContent, sub: t.querySelector('.tst-text small')?.textContent || '', act: t.querySelector('.tst-act')?.textContent || '', bar: !!t.querySelector('.tst-bar'), left: Math.round(r.left), bottom: Math.round(innerHeight - r.bottom), bg: getComputedStyle(t).backgroundColor }; }"""
         pg.evaluate("(n) => App.selectPlayer(n)", who["other"]); pg.wait_for_timeout(300)
         t1 = pg.evaluate(T)
-        check("7 who you are: their initial, a bold line and a quiet one", t1["on"] and t1["disc"] == who["other"][0].upper() and t1["head"] == f"You're playing as {who['other']}" and t1["sub"] == "This device remembers you for a week.", json.dumps(t1))
+        check("7 who you are: their initial, a bold line and a quiet one", t1["on"] and t1["disc"] == who["other"][0].upper() and t1["head"] == f"You're playing as {who['other']}" and t1["sub"] == "This device will remember you.", json.dumps(t1))
         check("7 a parchment card above the bottom bar, with the time hairline", t1["bg"] == "rgb(244, 236, 216)" and t1["bar"] and t1["left"] == 12 and t1["bottom"] >= 80, json.dumps(t1))
         pg.evaluate("() => Actions.commit('Moved the party')"); pg.wait_for_timeout(300)
         t2 = pg.evaluate(T)

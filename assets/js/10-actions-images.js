@@ -1121,7 +1121,7 @@ const Actions = {
     Render.all();
     if (daddyTriggered && App.isMutinyModeActive()) App.toast('DADDY PROBLEM MODE QUEUED — MUTINY MODE HAS THE FLOOR');
     else if (daddyTriggered) App.toast('DADDY PROBLEM MODE ENABLED — SCRIBNASH IS FOLLOWING, THE CHEESE IS MISSING, AND THE BLAST HAS MISSED');
-    else App.toast(`You're playing as ${name}. This device remembers you for a week.`, { person: name, kind: 'info' });
+    else App.toast(`You're playing as ${name}. This device will remember you.`, { person: name, kind: 'info' });
   },
   saveCloudSettings() {
     if (CLOUD_CONFIG_LOCKED) {

@@ -13,6 +13,11 @@
                    the cloud says this device is out (the party password changed), the gate
                    asks again. What was changed here stays on the device and is saved after.
   - "Keep me signed in" off: the sign-in lives in this tab only.
+  - v50.0: Cloudflare's login can stand in front of the site (Alex: "the cloud their login is
+    more safe than ours"). It asks for an email and a code; knock() hands that sign-in on through
+    /door (functions/door.js) and the cloud lets this device in for three days, and again each
+    day it is used. A campaign then has no password unless somebody puts one on it. outside()
+    says this device has to sign in there first. tools/sync/door.sql is the cloud's half.
   - A full localStorage must not sign anyone out: the sign-in falls back to IndexedDB.
 
   Without a cloud (localhost), nothing here runs but enter(), which checks the way the app
@@ -21,7 +26,7 @@
 const PartyLock = (() => {
   'use strict';
   const KEEP_KEY = 'shackles-keep-signed-in', IN_KEY = 'codex-lock-in', MIN = 8;
-  const AGAIN = 'This device needs the party password again';
+  const AGAIN = 'This device has to sign in again', DOOR = '/door', DAY = 86400000;
   const on = () => !!(DEFAULT_CLOUD_URL && DEFAULT_CLOUD_KEY);
 
   // --- where the sign-in is kept ------------------------------------------------------------
@@ -90,6 +95,58 @@ const PartyLock = (() => {
     if (made.error) throw made.error;
   }
 
+  // --- Cloudflare's login ---------------------------------------------------------------------------
+  let door = false, until = 0, shutOut = '', knocking = null, tried = 0;
+  // 'in' · 'out' (Cloudflare wants an email and a code first) · 'none' (it isn't in front of this
+  // address) · 'offline'
+  function knock() {
+    if (knocking) return knocking;
+    tried = Date.now();
+    const ask = async () => {
+      const { data } = await client().auth.getSession();
+      const stop = new AbortController(), late = setTimeout(() => stop.abort(), 15000);
+      try {
+        const r = await fetch(DOOR, { method: 'POST', cache: 'no-store', redirect: 'manual', signal: stop.signal, headers: { Authorization: `Bearer ${data.session.access_token}`, 'X-Requested-With': 'XMLHttpRequest' } });
+        if (r.type === 'opaqueredirect' || r.status === 401 || r.status === 403) return { why: 'signin' };
+        return /json/.test(r.headers.get('content-type') || '') ? await r.json() : { why: 'nodoor' };
+      } finally { clearTimeout(late); }
+    };
+    knocking = (async () => {
+      try {
+        await signIn();
+        let r = await ask();
+        if (!r.ok && r.why === 'session') { await signIn(true); r = await ask(); }
+        if (r.ok) { until = Date.parse(r.until) || 0; shutOut = ''; return 'in'; }
+        return { signin: 'out', nodoor: 'none' }[r.why] || 'offline';
+      } catch (e) { return 'offline'; }
+    })();
+    knocking.then(() => { knocking = null; });
+    return knocking;
+  }
+  // Used every day, it never runs out: with less than two days left, ask for three more.
+  function keepIn() {
+    if (!(door || location.protocol === 'https:') || until - Date.now() > 2 * DAY || Date.now() - tried < 600000) return;
+    knock();
+  }
+  const outside = () => shutOut;
+  // The page goes away to sign in, and what the cloud last had goes with it: without that, a number
+  // changed on this device while it was out loses to the cloud's when the two are joined.
+  const BASE_KEY = 'codex-door-base';
+  function toLogin() {
+    try { if (Store._syncBase && state?.meta?.localAhead) sessionStorage.setItem(BASE_KEY, JSON.stringify({ slug: Campaign.slug, base: Store._syncBase })); } catch (e) { /* no room: entries are still kept */ }
+    location.assign(DOOR);
+  }
+  const load = Store.load;
+  Store.load = function(...args) {
+    const out = load.apply(this, args);
+    try {
+      const kept = JSON.parse(sessionStorage.getItem(BASE_KEY) || 'null');
+      sessionStorage.removeItem(BASE_KEY);
+      if (kept && kept.slug === Campaign.slug && state.meta?.localAhead && !Store._syncBase) Store._syncBase = kept.base;
+    } catch (e) { /* as if it weren't there */ }
+    return out;
+  };
+
   // --- the password ---------------------------------------------------------------------------------
   const heard = [];
   async function enter(slug, password) {
@@ -109,7 +166,7 @@ const PartyLock = (() => {
       }
       if (!r.ok) return r;
       turn++;
-      mine[slug] = { role: r.role, dmLocked: !!r.dmLocked };
+      mine[slug] = { ...mine[slug], role: r.role, dmLocked: !!r.dmLocked };
       await remember();
       for (const fn of heard) { try { await fn(slug, password, r); } catch (e) { console.warn(e); } }
       return r;
@@ -138,7 +195,8 @@ const PartyLock = (() => {
     same: 'The party’s password and the DM’s have to be different.',
     name: 'Give the campaign a name.',
     slug: 'That short name won’t work. Use letters, numbers and hyphens.',
-    full: 'There are too many campaigns already.'
+    full: 'There are too many campaigns already.',
+    door: 'This device has to sign in again first. Close Codex+ and open it.'
   }[r?.why] || 'That didn’t work. Try again.');
 
   async function leave(slug = Campaign.slug) {
@@ -161,12 +219,28 @@ const PartyLock = (() => {
       const { error } = await client().auth.getSession();
       if (error) return null;
       rows = await rpc('campaigns');
+      // Nothing at all: Cloudflare's login is in front, and this device hasn't been let in yet.
+      if (Array.isArray(rows) && !rows.length) {
+        const k = await knock();
+        if (k === 'offline') return null;
+        if (k === 'in') rows = await rpc('campaigns');
+        shutOut = rows.length ? '' : k === 'none' ? 'none' : 'out';
+      } else shutOut = '';
     } catch (e) { return null; }
     if (!Array.isArray(rows)) return null;
+    if (shutOut) {
+      mine = {};
+      await remember();
+      askAgain();
+      return rows;
+    }
+    door = rows[0].door === true;
+    until = Date.parse(rows[0].until) || 0;
+    setTimeout(keepIn, 4000);
     Campaign.cacheRegistry(rows.map(r => ({ slug: r.slug, name: r.name, createdAt: r.createdAt || '' })));
     if (at !== turn) return rows;                                 // joined or left meanwhile: that is newer
     const was = JSON.stringify(mine), here = !!mine[Campaign.slug];
-    rows.forEach(r => { if (r.role) mine[r.slug] = { role: r.role, dmLocked: !!r.dmLocked }; else delete mine[r.slug]; });
+    rows.forEach(r => { if (r.role) mine[r.slug] = { role: r.role, dmLocked: !!r.dmLocked, locked: r.locked !== false }; else delete mine[r.slug]; });
     if (JSON.stringify(mine) !== was) await remember();
     if (here && !mine[Campaign.slug]) askAgain();
     return rows;
@@ -174,7 +248,7 @@ const PartyLock = (() => {
   function askAgain() {
     if (!App._running || document.getElementById('accessGate')?.classList.contains('active')) return;
     if (document.getElementById('modalBackdrop')?.classList.contains('active')) Modal.close();
-    App.openAccessGate('The party password has changed, or this device was signed out. Type it again; anything you changed here is kept.');
+    App.openAccessGate(shutOut ? '' : 'The password has changed, or this device was signed out. Type it again; anything you changed here is kept.');
   }
 
   // Reads that come back empty ask why before anyone believes them.
@@ -184,16 +258,20 @@ const PartyLock = (() => {
       if (!on()) return inner.apply(this, args);
       if (!(await inside())) throw new Error(AGAIN);
       let out, failed = null;
-      try { out = await inner.apply(this, args); } catch (e) { failed = e; }
-      if (out) return out;
+      const read = async () => { failed = null; try { out = await inner.apply(this, args); } catch (e) { failed = e; } };
+      await read();
+      if (out) { keepIn(); return out; }
+      const was = until;
       await list();
       if (!mine[Campaign.slug]) throw new Error(AGAIN);
+      if (until !== was) await read();                            // let in again just now
       if (failed) throw failed;
       return out;
     };
   });
   const save = Store._saveCloudNow;
   Store._saveCloudNow = async function(...args) {
+    if (door && until && until < Date.now()) await knock();
     if (!on() || !cloudReady || await inside()) return save.apply(this, args);
     Store.markLocalAhead();
     Store.saveLocal();
@@ -208,15 +286,30 @@ const PartyLock = (() => {
   };
   async function create({ slug, name, password, dmPassword = '' }) {
     const r = await ask('create', { p_slug: slug, p_name: name, p_password: password, p_dm_password: dmPassword });
-    if (r.ok) { turn++; mine[r.slug] = { role: 'dm', dmLocked: !!dmPassword }; await remember(); await list(); }
+    if (r.ok) { turn++; mine[r.slug] = { role: 'dm', dmLocked: !!dmPassword, locked: !door || !!password }; await remember(); await list(); }
     return r;
   }
   async function rename(slug, name) { const r = await ask('rename', { p_campaign: slug, p_name: name }); if (r.ok) await list(); return r; }
-  const setPartyPassword = (slug, now, next) => ask('party_password', { p_campaign: slug, p_now: now, p_new: next });
+  // next '' takes the campaign's lock off (only with Cloudflare's login in front).
+  async function setPartyPassword(slug, now, next) {
+    const r = await ask('party_password', { p_campaign: slug, p_now: now, p_new: next });
+    if (r.ok && mine[slug]) { mine[slug].locked = !!next; await remember(); }
+    return r;
+  }
   async function setDmPassword(slug, next) {
     const r = await ask('dm_password', { p_campaign: slug, p_new: next });
-    if (r.ok) { turn++; mine[slug] = { role: 'dm', dmLocked: !!r.dmLocked }; await remember(); }
+    if (r.ok) { turn++; mine[slug] = { ...mine[slug], role: 'dm', dmLocked: !!r.dmLocked }; await remember(); }
     return r;
+  }
+  // Out of everything on this device. Behind Cloudflare's login that is where the sign-in is.
+  async function signOut(slug = Campaign.slug) {
+    await leave(slug);
+    if (!door) return false;
+    mine = {};
+    await remember();
+    try { await client().auth.signOut({ scope: 'local' }); } catch (e) { /* it has forgotten it anyway */ }
+    location.assign('/cdn-cgi/access/logout?returnTo=' + encodeURIComponent(location.origin + '/'));
+    return true;
   }
   async function setKeep(yes) {
     const c = client(), held = c ? await store.getItem('codex-lock-session') : null;
@@ -225,7 +318,9 @@ const PartyLock = (() => {
   }
 
   return {
-    on, client, ready, inside, seat, enter, leave, list, why, create, rename, setPartyPassword, setDmPassword, setKeep, keep, MIN,
+    on, client, ready, inside, seat, enter, leave, signOut, list, why, outside, toLogin, door: () => door, locked: (slug = Campaign.slug) => mine[slug]?.locked !== false,
+    askKey: slug => ask('ask_key', { p_campaign: slug }),
+    create, rename, setPartyPassword, setDmPassword, setKeep, keep, MIN,
     remove: (slug, by) => ask('delete', { p_campaign: slug, p_by: by }), deleted: () => rpc('deleted'),
     restore: slug => ask('restore', { p_campaign: slug }), purge: slug => ask('purge', { p_campaign: slug }),
     backupKey: slug => ask('backup_key', { p_campaign: slug }),

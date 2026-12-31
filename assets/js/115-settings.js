@@ -137,7 +137,7 @@ const SettingsPages = (() => {
       </div>
       ${deviceRows()}
       ${install.available() || install.ios() ? '<button type="button" class="st-btn st-wide" onclick="SettingsPages.install()">Put Codex+ on the home screen</button>' : ''}
-      <button type="button" class="st-btn st-wide st-danger" onclick="SettingsPages.signOut()">Sign out of ${esc(Campaign.displayName())} on this device</button>
+      <button type="button" class="st-btn st-wide st-danger" onclick="SettingsPages.signOut()">Sign out of ${esc(PartyLock.door() ? 'Codex+' : Campaign.displayName())} on this device</button>
       ${dmSeat ? section('The DM seat', [
         row('lock', 'DM password', App.dmHasPassword && App.dmHasPassword() ? 'Set. Anyone taking the DM seat must enter it.' : 'Optional. Stops players who pick the DM profile.', 'Forms.dmPassword()', tag('DM')),
         App.dmHasPassword && App.dmHasPassword() ? row('lock', 'Lock the DM seat now', 'Before you hand the device over', 'App.lockDmNow()', tag('DM')) : ''
@@ -151,7 +151,7 @@ const SettingsPages = (() => {
     const haptics = typeof Haptics !== 'undefined' && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
     return section('This device', [
       haptics ? toggle('Vibrate on taps', 'Small buzz on saves and markers', Haptics.enabled(), 'Haptics.toggle(); Render.more()') : info('Vibrate on taps', 'This device can’t vibrate.'),
-      toggle('Keep me signed in', PartyLock.on() ? 'Off, this device asks again when the tab closes' : 'For a week on this device', keepSignedIn(), 'SettingsPages.setKeepSignedIn(!(this.getAttribute(\'aria-checked\') === \'true\'))')
+      toggle('Keep me signed in', 'Off, this device asks again when the tab closes', keepSignedIn(), 'SettingsPages.setKeepSignedIn(!(this.getAttribute(\'aria-checked\') === \'true\'))')
     ].join(''));
   }
   function setKeepSignedIn(on) {
@@ -163,7 +163,7 @@ const SettingsPages = (() => {
       const v = App.getCookie(k);
       if (!v) return;
       if (on) App.setCookie(k, v, k === access ? ACCESS_TTL_HOURS : PLAYER_TTL_HOURS);
-      else document.cookie = `${k}=${encodeURIComponent(v)}; path=/; SameSite=Lax`;
+      else { App.keptPlayer(k, ''); document.cookie = `${k}=${encodeURIComponent(v)}; path=/; SameSite=Lax`; }
     });
     App.toast(on ? 'This device keeps you signed in.' : 'You’ll be asked again when this tab closes.');
     Render.more();
@@ -172,18 +172,21 @@ const SettingsPages = (() => {
   const setCookie = App.setCookie.bind(App);
   App.setCookie = function(name, value, hours) {
     const session = !keepSignedIn() && hours > 0 && (String(name).startsWith(ACCESS_COOKIE) || String(name).startsWith(PLAYER_COOKIE));
-    if (session) { document.cookie = `${name}=${encodeURIComponent(value)}; path=/; SameSite=Lax`; return; }
+    if (session) { App.keptPlayer(name, ''); document.cookie = `${name}=${encodeURIComponent(value)}; path=/; SameSite=Lax`; return; }
     return setCookie(name, value, hours);
   };
   async function signOut() {
-    const ok = await App.confirmSheet({ title: `Sign out of ${Campaign.displayName()}?`, body: 'This device forgets the party password and who you are. Nothing in the campaign changes.', note: 'You’ll need the party password to come back.', confirmLabel: 'Sign out' });
+    const ok = await App.confirmSheet(PartyLock.door()
+      ? { title: 'Sign out of Codex+?', body: 'This device forgets who you are and which campaign you had open. Nothing in the campaigns changes.', note: 'Cloudflare will ask for your email again, on every device you use.', confirmLabel: 'Sign out' }
+      : { title: `Sign out of ${Campaign.displayName()}?`, body: 'This device forgets the party password and who you are. Nothing in the campaign changes.', note: 'You’ll need the party password to come back.', confirmLabel: 'Sign out' });
     if (!ok) return;
-    await PartyLock.leave(Campaign.slug);
     App.setCookie(Campaign.localKey(ACCESS_COOKIE), '', -1);
     App.setCookie(Campaign.localKey(PLAYER_COOKIE), '', -1);
     state.settings.playerName = '';
     try { Store.saveLocal(); } catch (e) { /* the cloud copy is untouched */ }
-    Campaign.forget();
+    const slug = Campaign.slug;
+    Campaign.forget({ reload: false });
+    if (!(await PartyLock.signOut(slug))) location.reload();
   }
   // Installing the app: Chrome and Android hand us a prompt; iOS needs Share.
   const install = (() => {
@@ -317,7 +320,7 @@ const SettingsPages = (() => {
       </div><div class="st-col">
       ${section('The campaign', [
         row('', 'Name', '', 'Forms.renameCampaign()', `<span class="st-value">${esc(Campaign.displayName())}</span>`),
-        row('', 'Party password', '', 'SettingsPages.password()', '<span class="st-value">Set · change</span>'),
+        row('', 'Party password', '', 'SettingsPages.password()', `<span class="st-value">${unlocked() ? 'None · put one on' : 'Set · change'}</span>`),
         Forms.codexCategories ? row('', 'Codex categories', cats ? `${cats} hidden · People, Quests and Places always are` : 'All on · People, Quests and Places always are', 'Forms.codexCategories()') : '',
         on('calendar') ? row('', 'Calendar', esc(Calendar.preset ? Calendar.preset().label : 'Golarion'), 'Forms.campaignCalendar()') : '',
         on('calendar') && !(Calendar.isSimple && Calendar.isSimple()) ? row('', 'Festival manager', 'The festival year: built-ins and your own', 'Forms.festivalManager()') : '',
@@ -341,18 +344,22 @@ const SettingsPages = (() => {
   }
 
   // --- the party password (the ChangePassword board) ---------------------------------------------
+  // v50.0: behind Cloudflare's login a campaign has no password unless one is put on it here.
+  const unlocked = () => PartyLock.door() && !PartyLock.locked();
   function password() {
     if (!isDM()) return App.toast('Only the DM (or dev mode) can change the party password.');
+    const none = unlocked();
     CampaignBar.openSheet('password', `<span class="cb-grabber" aria-hidden="true"></span>
       <h2 class="cb-sync-title">Party password</h2>
-      <p class="cb-sync-body">Everyone at the table uses this to open ${esc(Campaign.displayName())}. ${PartyLock.on() ? 'Every other device asks for the new one straight away.' : 'Devices already in stay in until their remembered sign-in runs out, then ask for the new one.'}</p>
-      ${PartyLock.on() ? '<div class="st-field"><label for="stPw0">The password now</label><input id="stPw0" type="password" autocomplete="current-password" oninput="SettingsPages.checkPassword()"></div>' : ''}
+      <p class="cb-sync-body">${none ? `${esc(Campaign.displayName())} opens for everyone who can sign in to Codex+. Put a password on it, and each device types it once.` : `Everyone at the table uses this to open ${esc(Campaign.displayName())}.`} ${none ? '' : PartyLock.on() ? 'Every other device asks for the new one straight away.' : 'Devices already in stay in until their remembered sign-in runs out, then ask for the new one.'}</p>
+      ${PartyLock.on() && !none ? '<div class="st-field"><label for="stPw0">The password now</label><input id="stPw0" type="password" autocomplete="current-password" oninput="SettingsPages.checkPassword()"></div>' : ''}
       <div class="st-field"><label for="stPw1">New password</label><input id="stPw1" type="password" autocomplete="new-password" oninput="SettingsPages.checkPassword()"></div>
       <div class="st-field"><label for="stPw2">Type it again</label><input id="stPw2" type="password" autocomplete="new-password" oninput="SettingsPages.checkPassword()"></div>
       <label class="st-check"><input type="checkbox" id="stPwShow" onchange="SettingsPages.showPassword(this.checked)"> Show what I’m typing</label>
       <div class="st-match" id="stPwMatch" aria-live="polite"></div>
       <p class="st-pw-error" id="stPwError" role="alert" hidden></p>
-      <button type="button" class="cb-btn cb-primary" id="stPwSave" disabled onclick="SettingsPages.savePassword()">Save the new password</button>
+      <button type="button" class="cb-btn cb-primary" id="stPwSave" disabled onclick="SettingsPages.savePassword()">${none ? 'Put it on' : 'Save the new password'}</button>
+      ${PartyLock.door() && !none ? '<button type="button" class="cb-btn" id="stPwOff" onclick="SettingsPages.takePasswordOff()">Take the password off</button>' : ''}
       <div class="st-pwfoot"><span>The DM seat has its own password.</span><button type="button" class="cb-link" onclick="CampaignBar.close(); Forms.dmPassword()">Change it</button></div>`, 'Party password');
   }
   function checkPassword() {
@@ -368,21 +375,34 @@ const SettingsPages = (() => {
     if (s) s.disabled = !ok;
     return ok;
   }
+  const pwFail = (r, btn) => {
+    const e = document.getElementById('stPwError');
+    if (e) { e.textContent = r.why === 'wrong' ? 'That’s not the password in use now.' : r.why === 'outside' ? 'Only a device that has typed the DM’s password can do that.' : PartyLock.why(r); e.hidden = false; }
+    if (btn) btn.disabled = false;
+    return false;
+  };
+  async function takePasswordOff() {
+    const btn = document.getElementById('stPwOff'), now = document.getElementById('stPw0');
+    if (!now.value) { pwFail({ why: 'wrong' }); document.getElementById('stPwError').textContent = 'Type the password it has now, above.'; return now.focus(); }
+    btn.disabled = true;
+    const r = await PartyLock.setPartyPassword(Campaign.slug, now.value, '');
+    if (!r.ok) return pwFail(r, btn);
+    CampaignBar.close();
+    Render.more();
+    App.toast(`${Campaign.displayName()} has no password now. Signing in to Codex+ is enough.`);
+  }
   function showPassword(on) { ['stPw0', 'stPw1', 'stPw2'].forEach(id => { const el = document.getElementById(id); if (el) el.type = on ? 'text' : 'password'; }); }
   async function savePassword() {
     if (!checkPassword()) return;
     const pw = document.getElementById('stPw1').value;
     const btn = document.getElementById('stPwSave'); if (btn) btn.disabled = true;
     if (PartyLock.on()) {
-      const r = await PartyLock.setPartyPassword(Campaign.slug, document.getElementById('stPw0').value, pw);
-      if (!r.ok) {
-        const e = document.getElementById('stPwError');
-        if (e) { e.textContent = r.why === 'wrong' ? 'That’s not the password in use now.' : PartyLock.why(r); e.hidden = false; }
-        if (btn) btn.disabled = false;
-        return false;
-      }
+      const r = await PartyLock.setPartyPassword(Campaign.slug, document.getElementById('stPw0')?.value || '', pw);
+      if (!r.ok) return pwFail(r, btn);
+      const first = !document.getElementById('stPw0');
       CampaignBar.close();
-      App.toast('The party password is changed. Tell the table the new one.');
+      Render.more();
+      App.toast(first ? 'The campaign has a password now. Tell the table what it is.' : 'The party password is changed. Tell the table the new one.');
       return true;
     }
     try {
@@ -421,5 +441,5 @@ const SettingsPages = (() => {
     if (e.key === 'Escape' && current && activeScreen === 'more' && !document.getElementById('modalBackdrop')?.classList.contains('active') && !(typeof CampaignBar !== 'undefined' && CampaignBar.isOpen())) { e.preventDefault(); back(); }
   });
   return { open, back, leave, setup: () => open('setup'), you: () => open('you'), device: () => open('device'), backups: () => open('backups'), changes: () => open('changes'), about: () => open('about'),
-    current: () => current, title: () => current ? PAGES[current] : 'Settings', sidebar, setFeature, setKeepSignedIn, setSplashMode, setSplashSound, playSplash, setAutoPull, signOut, install: () => install.run(), password, checkPassword, showPassword, savePassword };
+    current: () => current, title: () => current ? PAGES[current] : 'Settings', sidebar, setFeature, setKeepSignedIn, setSplashMode, setSplashSound, playSplash, setAutoPull, signOut, install: () => install.run(), password, checkPassword, showPassword, savePassword, takePasswordOff };
 })();

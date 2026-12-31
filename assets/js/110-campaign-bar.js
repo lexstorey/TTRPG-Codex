@@ -264,7 +264,7 @@ const CampaignBar = (() => {
     const rows = Campaign.registry().map(r => {
       const on = r.slug === current;
       const name = r.name || r.slug;
-      const sub = on ? [you, modules.length ? modules.join(', ') : 'Core only'].filter(Boolean).join(' · ') : 'Opens with its own password';
+      const sub = on ? [you, modules.length ? modules.join(', ') : 'Core only'].filter(Boolean).join(' · ') : PartyLock.on() && PartyLock.seat(r.slug) ? 'Opens straight away' : 'Opens with its own password';
       const initial = name.replace(/^the\s+/i, '').charAt(0).toUpperCase() || '?';
       return `<button type="button" class="cb-camp${on ? ' is-on' : ''}" ${on ? 'aria-current="true"' : ''} onclick="${on ? 'CampaignBar.close()' : `App.chooseCampaign(decodeURIComponent(${Utils.jsArg(r.slug)}))`}">
         <span class="cb-camp-badge" style="background:${on ? '#c18a2a' : tint(r.slug)}" aria-hidden="true">${esc(initial)}</span>

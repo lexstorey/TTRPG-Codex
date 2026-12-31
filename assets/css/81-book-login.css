@@ -24,6 +24,7 @@
 .bk-inside { border-radius: 9px 4px 4px 9px; background: linear-gradient(#d9c597, #d9c597) 9px 8px / 349px 518px no-repeat var(--l3); }
 .bk-title { position: absolute; left: 58px; right: 30px; top: 64px; text-align: center; }
 .bk-title span { display: block; font-size: 20px; line-height: 1.3; color: #d8bf8c; }
+.bk-title span:empty, .bk-left p:empty { display: none; }
 .bk-title strong { display: block; margin-top: 6px; font-size: calc(var(--size) * 3.58px); line-height: 1.1; font-weight: 700; text-wrap: balance; overflow-wrap: anywhere; text-shadow: 0 2px 0 rgba(30,14,6,.75); }
 .bk-boss { position: absolute; left: 114px; top: 262px; width: 150px; height: 150px; }
 .bk-plus { position: absolute; inset: 0; }

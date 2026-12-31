@@ -29,7 +29,7 @@ const NewCampaign = (() => {
   let d = null;
 
   function fresh() {
-    return { step: 1, name: '', pw: '', dmOn: false, dmPw: '', ship: false, holdings: false, calendar: true, crafting: true, preset: 'golarion', start: null, busy: false, error: '' };
+    return { step: 1, name: '', lockOn: !PartyLock.door(), pw: '', dmOn: false, dmPw: '', ship: false, holdings: false, calendar: true, crafting: true, preset: 'golarion', start: null, busy: false, error: '' };
   }
   const steps = () => d.calendar ? ['Name', 'Password', 'Modules', 'Calendar'] : ['Name', 'Password', 'Modules'];
   const presetOf = id => (Calendar.PRESETS || {})[id] || null;
@@ -62,7 +62,7 @@ const NewCampaign = (() => {
 
   function canNext() {
     if (d.step === 1) return d.name.trim().length > 0;
-    if (d.step === 2) return d.pw.length >= PartyLock.MIN && (!d.dmOn || (d.dmPw.length >= 4 && d.dmPw !== d.pw));
+    if (d.step === 2) return (!d.lockOn || d.pw.length >= PartyLock.MIN) && (!d.dmOn || (d.dmPw.length >= 4 && d.dmPw !== d.pw));
     return true;
   }
   function render() {
@@ -76,9 +76,10 @@ const NewCampaign = (() => {
     if (i === 1) body = `<h1 class="nc-title" id="ncTitle">What’s it called?</h1><p class="nc-help">The name everyone sees at the top. You can change it later.</p>
       <label class="nc-label" for="ncName">Campaign name</label><input class="nc-input" id="ncName" autocomplete="off" value="${esc(d.name)}" oninput="NewCampaign.field('name', this.value)">
       <div class="nc-preview"><span class="gate-badge" style="background:#c79a8a" aria-hidden="true">${esc((name.replace(/^the\s+/i, '').charAt(0) || '?').toUpperCase())}</span><span class="gate-camp-text"><span class="gate-camp-name">${esc(name || 'Your campaign')}</span><span class="gate-camp-sub">You’ll be its DM</span></span></div>`;
-    else if (i === 2) body = `<h1 class="nc-title" id="ncTitle">A party password</h1><p class="nc-help">Tell it to the people at your table. They type it once, and their device stays signed in. You can change it in Settings.</p>
-      <label class="nc-label" for="ncPw">Password</label><input class="nc-input" id="ncPw" autocomplete="new-password" value="${esc(d.pw)}" oninput="NewCampaign.field('pw', this.value)">
-      ${d.pw && d.pw.length < PartyLock.MIN ? `<p class="nc-warn">At least ${PartyLock.MIN} characters.</p>` : ''}
+    else if (i === 2) body = `<h1 class="nc-title" id="ncTitle">${PartyLock.door() ? 'Who can open it?' : 'A party password'}</h1><p class="nc-help">${PartyLock.door() ? 'Everyone who can sign in to Codex+, unless you put a password on it. You can change this in Settings.' : 'Tell it to the people at your table. They type it once, and their device stays signed in. You can change it in Settings.'}</p>
+      ${PartyLock.door() ? sw('lockOn', 'A party password', 'Each device types it once', 'lock') : ''}
+      ${!d.lockOn ? '' : `<label class="nc-label" for="ncPw">Password</label><input class="nc-input" id="ncPw" autocomplete="new-password" value="${esc(d.pw)}" oninput="NewCampaign.field('pw', this.value)">`}
+      ${d.lockOn && d.pw && d.pw.length < PartyLock.MIN ? `<p class="nc-warn">At least ${PartyLock.MIN} characters.</p>` : ''}
       <div class="nc-mod${d.dmOn ? ' is-on' : ''}"><div class="nc-mod-row"><span class="nc-mod-text"><span class="nc-mod-name">A DM password too</span><span class="nc-mod-sub">So only you can take the DM seat</span></span><button type="button" class="st-switch" role="switch" aria-checked="${d.dmOn}" aria-label="A DM password too" onclick="NewCampaign.set('dmOn', ${!d.dmOn})"><span></span></button></div></div>
       ${d.dmOn ? `<label class="nc-label" for="ncDmPw">DM password</label><input class="nc-input" id="ncDmPw" type="password" autocomplete="new-password" value="${esc(d.dmPw)}" oninput="NewCampaign.field('dmPw', this.value)">` : ''}`;
     else if (i === 3) body = `<h1 class="nc-title" id="ncTitle">What does it use?</h1><p class="nc-help">Turn on what your game needs. Anything off stays hidden, and you can change it later.</p>
@@ -137,7 +138,7 @@ const NewCampaign = (() => {
     if (key === 'calendar' && !value) d.crafting = false;
     if (key === 'calendar' && value) d.crafting = true;
     render();
-    document.querySelector(`#newCampaignFlow [aria-label="${key === 'dmOn' ? 'A DM password too' : ''}"]`)?.focus();
+    document.querySelector(`#newCampaignFlow [aria-label="${{ dmOn: 'A DM password too', lockOn: 'A party password' }[key] || ''}"]`)?.focus();
   }
   function preset(id) { if (!id) return; d.preset = id; d.start = null; render(); }
   function date(part, value) {
@@ -170,7 +171,7 @@ const NewCampaign = (() => {
     const dmNamed = String(state?.settings?.playerName || '').trim() || 'DM';
     if (PartyLock.on()) {
       const base = Campaign.normalizeSlug(name.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40).replace(/^-+|-+$/g, '')) || 'campaign';
-      const r = await timed(PartyLock.create({ slug: base, name, password: d.pw, dmPassword: d.dmOn ? d.dmPw : '' }), WAIT_MS).catch(e => ({ ok: false, why: 'offline', e }));
+      const r = await timed(PartyLock.create({ slug: base, name, password: d.lockOn ? d.pw : '', dmPassword: d.dmOn ? d.dmPw : '' }), WAIT_MS).catch(e => ({ ok: false, why: 'offline', e }));
       if (!d) return;
       if (!r.ok) {
         d.busy = false;
@@ -277,7 +278,7 @@ const NewCampaign = (() => {
     const items = [
       { done: true, title: 'Make the campaign', sub: `${esc(Calendar.preset ? Calendar.preset().label : '')}${App.featureEnabled('bastions') ? ' · Holdings' : ''}${App.featureEnabled('crafting') ? ' · Crafting on' : ''}` },
       { done: charts, title: 'Add your first chart', sub: 'A world map or a town; markers come later', go: 'Maps', call: "AppNav.openGroup('maps')" },
-      { done: party, title: 'Add the party', sub: 'A profile for each player, then share the name and password', go: 'Table', call: 'Forms.crewManager()' },
+      { done: party, title: 'Add the party', sub: PartyLock.door() && !PartyLock.locked() ? 'A profile for each player' : 'A profile for each player, then share the name and password', go: 'Table', call: 'Forms.crewManager()' },
       ship ? { done: named, title: 'Name the ship', sub: 'Its name, crew and stores', go: 'Ship', call: "AppNav.openGroup('ship')" } : null
     ].filter(Boolean);
     const done = items.filter(x => x.done).length;

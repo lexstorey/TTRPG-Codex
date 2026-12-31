@@ -3,7 +3,7 @@
   Global configuration, local-storage keys, and cloud defaults.
 */
 
-const APP_VERSION = 'web-v49.7';
+const APP_VERSION = 'web-v50.0';
 
 // Optional: paste your Supabase details here before hosting so friends do not need to configure it manually.
 // Use the anon/public key only. Never use a service-role/secret key in a browser file.
@@ -76,15 +76,15 @@ const UI_EASTER_EGG_MUTINY = 'mutiny';
 const MUTINY_MORALE_THRESHOLD = 5;
 // Legacy key from v34.41-v34.44. Kept only to migrate existing devices cleanly.
 const GAY_MODE_KEY = 'shacklesGayModeV1';
-// Player selection is remembered on this device for PLAYER_TTL_HOURS via a
-// cookie (same mechanism as the access password). These legacy localStorage
-// keys are no longer used and are cleared on load.
+// Player selection is remembered on this device for good: a cookie for PLAYER_TTL_HOURS (as long as
+// a browser allows), set again on every visit, and a copy beside it (App.setCookie), because Safari
+// drops a page's own cookies after a week. These legacy localStorage keys are cleared on load.
 const PLAYER_KEY = 'shacklesCrewProfileV15';
 const PLAYER_CONFIRMED_KEY = 'shacklesCrewProfileConfirmedV15';
 // Base name — scoped via Campaign.localKey(). Which player you are is a
 // per-campaign fact, so two campaigns must not share the remembered profile.
 const PLAYER_COOKIE = 'shacklesPlayerV1';
-const PLAYER_TTL_HOURS = 168;
+const PLAYER_TTL_HOURS = 9600;   // 400 days
 // v41.3: the campaign state row id now comes from Campaign.rowId().
 
 // --- The party password ---

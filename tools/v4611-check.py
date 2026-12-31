@@ -234,13 +234,13 @@ def main():
         lock_cloud = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(lock_cloud)
         lock = lock_cloud.Cloud(FAKE)
+        lock.seed("the-eternal", "A made-up table", "first-party")   # v50.0: nothing is loaded until a campaign is chosen; the only one there is chooses itself
         ctx.route(f"{FAKE}/**", handle)
         pg = ctx.new_page()
         pg.goto(BASE, wait_until="load")
         pg.wait_for_function("() => typeof Store !== 'undefined' && typeof Store.fetchCloudStamp === 'function' && !!state", timeout=20000)
         pg.wait_for_timeout(1500)
         # v49.0: the signed-in client, on a device that is in (04b).
-        lock.seed("the-eternal", "A made-up table", "first-party")
         pg.evaluate("async () => { await PartyLock.enter('the-eternal', 'first-party'); }")
         pg.evaluate(f"() => {{ supabaseClient = PartyLock.client(); cloudReady = true; state.settings.autoPull = true; state.meta.cloudUpdatedAt = '{stamp['v']}'; Store.applyCloudRow = async () => true; }}")
         seen["stamp"] = 0; seen["full"] = 0

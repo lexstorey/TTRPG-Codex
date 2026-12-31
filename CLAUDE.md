@@ -6,7 +6,7 @@ play. Nobody else is at the table; older boards in `design/` show a player who
 left, so take names from here. It is a vanilla-JS PWA — no build step, no framework, no bundler —
 deployed to Cloudflare Pages with Supabase behind it.
 
-Current version: **web-v49.7**.
+Current version: **web-v50.0**.
 
 > **The live site is https://codex-plus.pages.dev** (Cloudflare Pages, deployed from
 > `main`). The old `the-shackles-campaign.pages.dev` no longer exists; nothing should
@@ -95,7 +95,7 @@ does it.
 
 ### Data and sync
 
-A device types the party password once and the cloud lets it into that campaign (v49.0, §5: `PartyLock`).
+Cloudflare's login stands in front of the site and the cloud lets in only devices signed in there; a campaign has a password only if somebody puts one on it (v50.0, §5: `PartyLock`).
 
 One Supabase row per campaign holding the whole state as JSON, with optimistic
 concurrency on `updated_at`. `Store.saveCloud` → conflict → `_mergeAndRetrySave`
@@ -2215,6 +2215,14 @@ Anybody at the table can do all of it (Alex: "the DM gets lazy sometimes"). `Log
 **The roll-off is before each log, between whoever is left this round** (`left`). `writer()` is whoever was picked (`nextId`), else the last one left, who has no say in it, else nobody: then the page hangs a sign, "Time for a roll-off", and `pick()` is the tap on who writes, volunteers too.
 **The app never rolls and never asks what anybody rolled** (Alex, twice). A row (`.lt-row`) holds its plank and the rope above it, all one height, because `Reorder` slides the others by the height of the one held.
 Table has six tabs now, so 112 shortens Documents to "Docs". `tools/v4970-check.py [stack|drag|round|people|two|look]`; `v4604`, `v4609` retargeted.
+
+**v50.0 — Cloudflare's login is the front door** (04b, 05, 26, 114, 145, 115, 116, 132, 60, 81; `functions/door.js`, `tools/sync/door.sql`, `tools/sync/door.ts`; Alex: "the cloud their login is more safe than ours").
+Cloudflare Access asks for an email and a code. `PartyLock.knock()` then posts the device's cloud sign-in to `/door`, a Pages Function that adds the note Cloudflare signs on every request; the Supabase function `door` checks that note (its signature, team, application and date) and lets the device in for
+three days, never past Cloudflare's own month; `keepIn` asks again with under two days left. **`gate.is_member` is the one place that asks**, and says no to a device that isn't through, so nothing in the app can go round it. `gate.house.door_on` is the switch: off, everything is as in v49. A campaign's own
+password is optional (`locked`): Settings › Party password puts one on, changes it or takes it off. **Never treat an empty `list()` as "no campaigns"**: it means not let in, and `PartyLock.outside()` says why (`out` · `none`); a bad connection is null and signs nobody out. Going to sign in keeps `_syncBase` in sessionStorage
+(`toLogin`), or a number changed while out loses to the cloud's. **The picker** is Codex+'s own book (`BookLogin`, `CODEX`), which opens by itself when the list is in; the first choice of a visit doesn't reload (`BookLogin.turn()`, 26's `begin`), so nothing may read `Campaign.slug` once at load. Who is playing is kept for good
+(`PLAYER_TTL_HOURS`, and `App.keptPlayer` beside the cookie, because Safari drops a page's cookies after a week). **The Ask box** (`askBridge.v` 2) is sealed with the campaign's own key from `codex_ask_key`; a v: 1 copy is sealed again by whoever shared it. The team name and the two applications' tags are at the top of `door.ts`: an Access application
+made again has a new tag, and nobody gets in until it is there. `tools/v5000-check.py [open|out|stay|lock|new|ask|leave|before|look]` (`cloud.door`, `cloud.knock` in `tools/lock_cloud.py`); `v4600`, `v4605`, `v4900`, `v4940` retargeted.
 
 **Bridge 2.8.4:** an update starts the new copy by itself. A PyInstaller one-file exe leaves its unpacked folder in the environment
 (`_PYI_*`), and another copy of the same exe that inherits it uses that folder, which was deleted by then: "Failed to load Python

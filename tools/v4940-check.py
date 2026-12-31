@@ -7,7 +7,7 @@ Every campaign, name and password here is made up; the cloud is tools/lock_cloud
   words   shut, a wrong password, the names on the page, the DM's page, back, picking a name
   ways    straight in (the DM's password, a name this device knows), asked again after a new password,
           a slow cloud, less motion, no opening before it, somebody who is in never sees it
-  shelf   a book per campaign, long names, the way back
+  shelf   a small book per campaign on Codex+'s page (v50.0), long names, the way back
   look    360, 390 and 1280: sizes, nothing off the page, both pages on a wide screen
   smooth  only moves and fades, few of them; it keeps moving while the app is busy; no page loses a
           piece as it turns, on a sharp screen either
@@ -186,7 +186,7 @@ def shelf(b):
     got = pg.evaluate("""() => [...document.querySelectorAll('#campaignChoiceGrid .campaign-choice')].map(b => { const c = b.querySelector('.bk-leather'), n = b.querySelector('.gate-camp-name'), C = c.getBoundingClientRect(), N = n.getBoundingClientRect();
       return [n.textContent, N.left >= C.left && N.right <= C.right + .5 && N.bottom < C.bottom && n.scrollWidth <= n.clientWidth + 1, c.style.getPropertyValue('--l1')]; })""")
     check("shelf: a book per campaign, every name inside its cover", {"The Salt Road", long, "Wed"} <= {g[0] for g in got} and all(g[1] for g in got), got)
-    check("shelf: no book login behind the shelf", scene(pg) is None and gate(pg) == "campaignGate")
+    check("shelf: they are on the page of Codex+'s own book", scene(pg) is not None and gate(pg) == "campaignGate" and pg.locator("#bookLogin .bk-title strong").text_content() == "Codex+")
     check("shelf: Start a new campaign comes last", pg.evaluate("() => document.getElementById('campaignChoiceGrid').lastElementChild.classList.contains('gate-new-campaign')"))
     pg.click(".campaign-choice:has-text('The Salt Road')")
     pg.wait_for_function("() => document.querySelector('#accessGate.active') && document.getElementById('bookLogin')", timeout=15000)
@@ -195,7 +195,7 @@ def shelf(b):
     pg.wait_for_timeout(300)
     pg.click("#accessGateBack")
     pg.wait_for_timeout(500)
-    check("shelf: A different campaign, and Back to this one", gate(pg) == "campaignGate" and scene(pg) is None and pg.locator("#campaignGateBack").inner_text() == "Back to The Salt Road")
+    check("shelf: A different campaign, and Back to this one", gate(pg) == "campaignGate" and "is-still" in (scene(pg) or "") and pg.locator("#campaignGateBack").inner_text() == "Back to The Salt Road")
     pg.click("#campaignGateBack")
     pg.wait_for_timeout(500)
     check("shelf: back at the shut book", gate(pg) == "accessGate" and scene(pg) == "bk")

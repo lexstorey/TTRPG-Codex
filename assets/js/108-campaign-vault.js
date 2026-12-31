@@ -198,7 +198,7 @@
    <div><label>Backup file</label><input id="importCampaignFile" type="file" accept=".json,application/json"></div>
    <div><label>Campaign name</label><input id="newCampaignName" autocomplete="off" oninput="Forms.suggestCampaignSlug()"></div>
    <div><label>Short name</label><input id="newCampaignSlug" autocomplete="off" placeholder="letters, numbers and hyphens"></div>
-   <div><label>Party password</label><input id="newCampaignPw" type="password" autocomplete="new-password" placeholder="At least 4 characters"></div>
+   <div><label>Party password</label><input id="newCampaignPw" type="password" autocomplete="new-password" placeholder="${PartyLock.door()?'Leave blank for none':`At least ${PartyLock.MIN} characters`}"></div>
    <div><label>Party password again</label><input id="newCampaignPw2" type="password" autocomplete="new-password"></div>
   </div><div class="form-actions"><button class="button primary" onclick="App.importCampaign()">Import</button><button class="button secondary" onclick="Modal.close()">Cancel</button></div>`);
  };

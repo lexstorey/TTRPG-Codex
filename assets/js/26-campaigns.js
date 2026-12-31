@@ -20,7 +20,7 @@
   campaign is a built-in fallback entry (see Campaign.registry), so an empty or
   unreadable registry can never lock the table out of The Eternal.
 
-  Switching reloads the page. A campaign owns the state object, the realtime
+  Switching reloads the page (but the first choice of a visit doesn't: nothing is loaded yet). A campaign owns the state object, the realtime
   subscription, the IndexedDB photo cache and any open sheet; a reload is one
   already-cached round trip through the service worker and leaves no chance of
   a stale reference surviving into the next campaign.
@@ -101,25 +101,35 @@
     else App.ensurePlayerSelected();
   };
 
-  App.openCampaignPicker = function() {
+  // waiting: the list is still on its way, and the book (145) stays shut until it is here.
+  App.openCampaignPicker = function({ waiting = false, fresh = false } = {}) {
     const gate = document.getElementById('campaignGate');
     if (!gate) return;
     document.getElementById('accessGate')?.classList.remove('active');
-    renderPicker();
+    if (!waiting) renderPicker();
+    gate.classList.toggle('is-waiting', waiting);
     gate.classList.add('active');
     document.body.style.overflow = 'hidden';
+    if (waiting || fresh) return;
     // Refresh in the background so a campaign added on another device appears
     // without blocking the list that is already on screen.
     fetchRegistry().then(rows => { if (rows) renderPicker(); });
   };
 
-  App.chooseCampaign = function(slug) {
+  App.chooseCampaign = async function(slug) {
     const next = Campaign.normalizeSlug(slug);
     if (!next) return;
     // Picking the campaign you are already in is a no-op for the campaign, but
     // NOT for the gates: closing the picker has to put the password gate back.
     if (Campaign.isSelected() && Campaign.slug === next) return App.closeCampaignPicker();
-    Campaign.select(next);   // persists, then reloads into that campaign
+    if (loaded) return Campaign.select(next);   // persists, then reloads into that campaign
+    // v50.0: nothing is loaded yet, so there is nothing to reload: the page turns to the names.
+    if (!Campaign.select(next, { reload: false })) return;
+    App.restoreDmUnlock?.();
+    if (await (PartyLock.on() ? PartyLock.inside(next) : App.checkAccess())) BookLogin.turn();
+    document.getElementById('campaignGate').classList.remove('active');
+    document.body.style.overflow = '';
+    return begin();
   };
 
   App.switchCampaign = function() {
@@ -137,27 +147,29 @@
   };
 
   const originalInit = App.init.bind(App);
-  App.init = async function(...args) {
-    if (!Campaign.isSelected()) {
-      // Refresh the list before deciding, but never hang on it — an offline
-      // first run falls through to the cached list or the built-in fallback.
-      await fetchRegistry();
-      const rows = Campaign.registry();
-      if (rows.length === 1) {
-        // Only one campaign exists, so there is nothing to choose. Existing
-        // players of The Eternal see no change at all.
-        Campaign.select(rows[0].slug, { reload: false });
-      } else {
-        App.bindMobileViewport?.();
-        App.registerServiceWorker?.();
-        App.openCampaignPicker();
-        return;
-      }
-    }
+  let loaded = false;                            // a campaign's copy is in memory
+  async function begin(...args) {
+    loaded = true;
     const result = await originalInit(...args);
     // Keep the cached list fresh for the next boot and for the gate copy.
     fetchRegistry();
     return result;
+  }
+  App.init = async function(...args) {
+    if (Campaign.isSelected()) return begin(...args);
+    App.bindMobileViewport?.();
+    // Refresh the list before deciding, but never hang on it — an offline
+    // first run falls through to the cached list or the built-in fallback.
+    App.openCampaignPicker({ waiting: true });
+    await Promise.race([fetchRegistry(), new Promise(go => setTimeout(go, 9000))]);
+    if (PartyLock.outside()) {
+      document.getElementById('campaignGate').classList.remove('active');
+      return App.openAccessGate();
+    }
+    const rows = Campaign.registry();
+    // Only one campaign exists, so there is nothing to choose.
+    if (rows.length === 1) return App.chooseCampaign(rows[0].slug);
+    App.openCampaignPicker({ fresh: true });
   };
 
   // --- v45.1: renaming this campaign (DM/dev only) -------------------------
@@ -191,7 +203,7 @@
     if (!name) return App.toast('Give the campaign a name.');
     const slug = Campaign.normalizeSlug(rawSlug || name.toLowerCase().replace(/[^a-z0-9]+/g, '-'));
     if (!slug) return App.toast('That short name will not work. Use letters, numbers and hyphens.');
-    if (pw.length < PartyLock.MIN) return App.toast(`Set a password of at least ${PartyLock.MIN} characters.`);
+    if (pw.length < PartyLock.MIN && !(PartyLock.door() && !pw)) return App.toast(`Set a password of at least ${PartyLock.MIN} characters.`);
     if (pw !== pw2) return App.toast('The two passwords do not match.');
 
     // Re-read before writing so a campaign added on another device is not lost.
@@ -217,7 +229,7 @@
     Modal.close();
     Modal.open('Campaign created', `<div class="form-grid">
       <div class="row-sub"><b>${Utils.esc(name)}</b> is ready. It starts empty: no party, no records, every feature on. Switching to it reloads the app; you can come back here any time from Settings.</div>
-      <div class="rule-note compact-rule">Add its party in Settings &rarr; Campaign app settings once you are inside, and share the password with that table.</div>
+      <div class="rule-note compact-rule">Add its party in Settings &rarr; Campaign app settings once you are inside.</div>
     </div><div class="form-actions"><button class="button primary" onclick="App.chooseCampaign(decodeURIComponent(${Utils.jsArg(slug)}))">Switch to it now</button><button class="button secondary" onclick="Modal.close()">Stay here</button></div>`);
   }
 })();
