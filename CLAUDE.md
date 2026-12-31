@@ -2223,6 +2223,7 @@ password is optional (`locked`): Settings › Party password puts one on, change
 (`toLogin`), or a number changed while out loses to the cloud's. **The picker** is Codex+'s own book (`BookLogin`, `CODEX`), which opens by itself when the list is in; the first choice of a visit doesn't reload (`BookLogin.turn()`, 26's `begin`), so nothing may read `Campaign.slug` once at load. Who is playing is kept for good
 (`PLAYER_TTL_HOURS`, and `App.keptPlayer` beside the cookie, because Safari drops a page's cookies after a week). **The Ask box** (`askBridge.v` 2) is sealed with the campaign's own key from `codex_ask_key`; a v: 1 copy is sealed again by whoever shared it. The team name and the two applications' tags are at the top of `door.ts`: an Access application
 made again has a new tag, and nobody gets in until it is there. `tools/v5000-check.py [open|out|stay|lock|new|ask|leave|before|look]` (`cloud.door`, `cloud.knock` in `tools/lock_cloud.py`); `v4600`, `v4605`, `v4900`, `v4940` retargeted.
+**The door is on in production since 2026-12-31** (migration `cloudflare_door`; the cloud function `door` is deployed from `door.ts` by hand, not by a merge) and neither campaign has a password. The way back is `update gate.house set door_on = false`: the party password is asked for again.
 
 **Bridge 2.8.4:** an update starts the new copy by itself. A PyInstaller one-file exe leaves its unpacked folder in the environment
 (`_PYI_*`), and another copy of the same exe that inherits it uses that folder, which was deleted by then: "Failed to load Python

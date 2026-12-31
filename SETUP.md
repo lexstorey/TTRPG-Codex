@@ -11,7 +11,7 @@
 
 **To put somebody out,** do both: take their email off that policy, then Zero Trust › Team & Resources › Users, tick them, Action › Revoke. Their devices are out within three days.
 
-**To turn it on:** the steps are under v49.5 below, "Turning on Cloudflare's login".
+**It has been on since 31 December 2026.** The steps that turned it on are under v49.5 below, "Turning on Cloudflare's login".
 
 **Gate:** `tools/v5000-check.py`.
 
