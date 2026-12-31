@@ -9,6 +9,10 @@
    taps who writes (or who volunteered). The last one left has to. Nobody
    types a roll in, and the app never makes one up.
    Drawn as hanging planks with chalk tallies (design/logs, board C).
+   v50.1, Alex: it wasn't clear what comes after whoever is up. The stack is in
+   the order it will happen, with a small sign where each part starts: the
+   writer, who rolls off after them, and who sits out until the new round.
+   Dragged past that last sign, somebody sits out, or is back in.
 
    state.logTurns = {
      orderIds: [roster id…]   the stack, top first
@@ -35,9 +39,12 @@ const LogTurns = (() => {
   function stack() {
     const d = data(), players = App.activeRoster().filter(r => r && r.role !== 'dm');
     const at = new Map(d.orderIds.map((id, i) => [id, i])), done = new Set(d.doneIds);
-    return players.map((r, i) => ({ r, id: String(r.id), i: at.has(String(r.id)) ? at.get(String(r.id)) : d.orderIds.length + i }))
+    const list = players.map((r, i) => ({ r, id: String(r.id), i: at.has(String(r.id)) ? at.get(String(r.id)) : d.orderIds.length + i }))
       .sort((a, b) => a.i - b.i)
       .map(x => ({ id: x.id, r: x.r, name: nameOf(x.r), logs: count(d.counts[x.id]), done: done.has(x.id) }));
+    if (isOver(list)) return list;
+    const up = writer(list), part = x => x === up ? 0 : x.done ? 2 : 1;
+    return list.sort((a, b) => part(a) - part(b));   // each part keeps its own order
   }
   const isOver = list => list.length > 0 && list.every(x => x.done);
   // Who still has to write one this round: everybody, once the last round is finished.
@@ -83,7 +90,8 @@ const LogTurns = (() => {
       return `${who.name}’s log is done. ${last ? (last.id === who.id ? '' : `${last.name} is the last one left, so ${last.name} is up next.`) : 'Time for a roll-off.'}`.trim();
     }));
   }
-  // Dragged to the top is picked; dragging the writer down leaves it to whoever is now on top.
+  // Dragged to the top is picked; dragging the writer down leaves it to whoever is now on top. Anywhere else,
+  // whoever they land on says which part they're in: still to go this round, or sitting out until the new one.
   function move(ids, from, to) {
     if (from === to || !ids[from]) return;
     const list = stack(), who = list.find(x => x.id === ids[from]), had = writer(list);
@@ -91,10 +99,13 @@ const LogTurns = (() => {
     const order = ids.slice();
     order.splice(Math.max(0, Math.min(order.length - 1, to)), 0, order.splice(from, 1)[0]);
     const live = order.filter(id => list.some(x => x.id === id)), top = live[0];
+    const onto = list.find(x => x.id === ids[to]), sits = isOver(list) || !onto || top === who.id || (who === had && !onto.done) ? who.done : onto.done;
     save(next => {
+      next.doneIds = next.doneIds.filter(id => id !== who.id).concat(sits ? who.id : []);
       next.orderIds = [...live, ...next.orderIds.filter(id => !live.includes(id))];
       if (top === who.id || (had && had.id === who.id)) toTop(next, list, top);
-    }, `Moved ${who.name} in the log order`, now => top === who.id ? `${who.name} writes the next log.` : `${who.name} is ${place(now.findIndex(x => x.id === who.id), now.length)}.`);
+    }, sits === who.done ? `Moved ${who.name} in the log order` : sits ? `${who.name} sits out until the new log round` : `${who.name} is back in this log round`,
+    now => top === who.id ? `${who.name} writes the next log.` : sits !== who.done ? `${who.name} ${sits ? 'sits out until the new round' : 'is back in this round'}.` : `${who.name} is ${place(now.findIndex(x => x.id === who.id), now.length)}.`);
   }
   const place = (i, n) => i === n - 1 ? 'at the bottom' : `number ${i + 1}`;
 
@@ -142,9 +153,13 @@ const LogTurns = (() => {
         ${!up && still.includes(x) ? `<button type="button" class="lt-pick" aria-label="${esc(x.name)} writes the next log" onclick="LogTurns.pick('${esc(x.id)}')">Up next</button>` : ''}
         ${list.length > 1 ? Reorder.grip(x.name) : ''}</div></li>`;
     };
+    // What happens next, where it happens: after the writer, and before whoever has had their turn.
+    const after = still.filter(x => x !== up), n = after.length, out = over ? null : list.find(x => x.done && x !== up);
+    const sign = x => up && x === after[0] ? (n === 1 ? 'Then the last one left, no roll-off' : `Then a roll-off between these ${['two', 'three', 'four', 'five', 'six'][n - 2] || n}`) : x === out ? 'Then a new round with everyone' : '';
+    const item = x => (sign(x) ? `<li class="lt-mark">${Components.icon(x === out ? 'refresh-cw' : 'dices', { size: 18 })}<span>${sign(x)}</span></li>` : '') + row(x);
     return `<div class="tb-sec"><h3 class="tb-head">Who writes the next log</h3><span class="tb-hint">${headline(list)}</span></div>
       <div class="lt-hang">${up ? '' : `<div class="lt-sign" role="status">${Components.icon('dices', { size: 28 })}<span><b>Time for a roll-off</b><small>Lowest roll, or whoever volunteers</small></span></div>`}
-      <ol class="lt-list">${list.map(row).join('')}</ol></div>
+      <ol class="lt-list">${list.map(item).join('')}</ol></div>
       ${up ? `<div class="lt-acts"><button type="button" class="tb-btn is-primary" id="ltDone" onclick="LogTurns.mark()">${esc(up.name)}’s log is done</button></div>` : ''}`;
   }
 

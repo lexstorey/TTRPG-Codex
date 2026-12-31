@@ -1,3 +1,11 @@
+# v50.1 — what comes after whoever is up
+
+**Table › Logs** now shows the round in order: whoever is writing, then "Then a roll-off between these three" above the people who roll, then "Then a new round with everyone" above whoever has had their turn and sits out until then.
+
+**To take somebody out of this round,** drag them below the second sign. Drag them back above it to put them in. Their count stays as it is.
+
+**Gate:** `tools/v4970-check.py`.
+
 # v50.0 — Cloudflare's login is the front door
 
 - **Opening Codex+ on a new device:** type your email, then the code Cloudflare sends you. The book opens by itself, you tap a campaign, a page turns, and you tap your name.

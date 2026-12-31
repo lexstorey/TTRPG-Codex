@@ -20,6 +20,9 @@
 .lt-sign > span { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .lt-sign b { font-size: 18px; font-weight: 700; line-height: 1.25; }
 .lt-sign small { font-size: 13px; line-height: 1.35; color: #5c4a30; }
+.lt-mark { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; box-sizing: border-box; width: fit-content; max-width: 100%; min-height: 34px; margin: 12px 0 0; padding: 5px 12px; border-radius: 7px; background: #f4ead4; color: #231a10; box-shadow: 0 3px 6px rgba(10, 5, 1, .35); font-size: 14px; font-weight: 600; line-height: 1.35; transition: opacity 140ms; }
+.lt-mark .cx-icon { flex-shrink: 0; color: #845c0f; }
+#screen-admin.is-reordering .lt-mark { opacity: 0; }   /* the planks slide over where it hangs */
 .tb-screen button.lt-pick { position: relative; flex-shrink: 0; min-height: 36px !important; padding: 0 12px; border: 1.5px solid #e8c069; border-radius: 999px; background: rgba(20, 11, 4, .35); box-shadow: none; color: #f3d48a; font-size: 13px; font-weight: 600; cursor: pointer; }
 .tb-screen button.lt-pick::after { content: ""; position: absolute; inset: -6px -5px; }   /* a finger */
 .lt-pick + .reorder-grip { margin-left: -6px; }
