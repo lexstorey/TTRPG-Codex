@@ -153,10 +153,10 @@ const LogTurns = (() => {
         ${!up && still.includes(x) ? `<button type="button" class="lt-pick" aria-label="${esc(x.name)} writes the next log" onclick="LogTurns.pick('${esc(x.id)}')">Up next</button>` : ''}
         ${list.length > 1 ? Reorder.grip(x.name) : ''}</div></li>`;
     };
-    // What happens next, where it happens: after the writer, and before whoever has had their turn.
+    // Each sign is about the people under it. ("Then a new round" over Alana read as if she'd go first.)
     const after = still.filter(x => x !== up), n = after.length, out = over ? null : list.find(x => x.done && x !== up);
-    const sign = x => up && x === after[0] ? (n === 1 ? 'Then the last one left, no roll-off' : `Then a roll-off between these ${['two', 'three', 'four', 'five', 'six'][n - 2] || n}`) : x === out ? 'Then a new round with everyone' : '';
-    const item = x => (sign(x) ? `<li class="lt-mark">${Components.icon(x === out ? 'refresh-cw' : 'dices', { size: 18 })}<span>${sign(x)}</span></li>` : '') + row(x);
+    const sign = x => up && x === after[0] ? (n === 1 ? 'Then the last one left, no roll-off' : `Then a roll-off between these ${['two', 'three', 'four', 'five', 'six'][n - 2] || n}`) : x === out ? 'Sitting out until the new round' : '';
+    const item = x => (sign(x) ? `<li class="lt-mark">${Components.icon(x === out ? 'hourglass' : 'dices', { size: 18 })}<span>${sign(x)}</span></li>` : '') + row(x);
     return `<div class="tb-sec"><h3 class="tb-head">Who writes the next log</h3><span class="tb-hint">${headline(list)}</span></div>
       <div class="lt-hang">${up ? '' : `<div class="lt-sign" role="status">${Components.icon('dices', { size: 28 })}<span><b>Time for a roll-off</b><small>Lowest roll, or whoever volunteers</small></span></div>`}
       <ol class="lt-list">${list.map(item).join('')}</ol></div>

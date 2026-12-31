@@ -20,7 +20,7 @@
   ?v= stamps in index.html. The version bump is what evicts the old cache.
 */
 
-const VERSION = 'web-v50.1.1';
+const VERSION = 'web-v50.1.2';
 const SHELL_CACHE = `shackles-shell-${VERSION}`;
 const MEDIA_CACHE = `shackles-media-${VERSION}`;
 const PAGE_WAIT = 1500;   // ms the network has to answer before the copy on the device opens
