@@ -343,8 +343,8 @@ def look(b):
         check(f"look: {w} nothing wider than the screen, every tab in view", m["over"] <= 0 and m["tabs"] <= 0 and m["last"] >= 0, m)
         check(f"look: {w} planks all one height; name, count, tag, tally and grip each in their place", len(m["heights"]) == 1 and m["line"] and m["counts"], m)
         k = pg.evaluate("""() => { const box = e => e.getBoundingClientRect(); return [...document.querySelectorAll('.lt-mark')].map(m => { const l = box(m.parentElement), s = box(m.querySelector('span')), n = box(m.nextElementSibling.querySelector('.lt-plank')), p = box(m.previousElementSibling.querySelector('.lt-plank'));
-          return box(m).left >= l.left && box(m).right <= l.right && s.right <= box(m).right - 10 && Math.round(box(m).top - p.bottom) === 12 && Math.round(n.top - box(m).bottom) === 12 && Math.round(box(m).height); }); }""")
-        check(f"look: {w} two signs, on one line, a gap either side", k == [34, 34], k)
+          return box(m).left >= l.left && box(m).right <= l.right && s.right <= box(m).right - 10 && Math.round(box(m).top - p.bottom) === 12 && Math.round(n.top - box(m).bottom) === 12 && Math.abs((box(m).left + box(m).right) - (n.left + n.right)) <= 2 && Math.round(box(m).height); }); }""")
+        check(f"look: {w} two signs, on one line, in the middle, a gap either side", k == [34, 34], k)
         check(f"look: {w} a tally up to sixty, then the number says it", m["chalk"] == "60 27 0 0", m["chalk"])
         check(f"look: {w} big enough for a finger", min(m["who"]) >= 44 and min(m["grip"]) >= 40 and min(m["btns"]) >= 44, m)
         if w == 1280:
