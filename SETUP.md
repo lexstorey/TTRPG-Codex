@@ -1,3 +1,20 @@
+# v50.0 — Cloudflare's login is the front door
+
+- **Opening Codex+ on a new device:** type your email, then the code Cloudflare sends you. The book opens by itself, you tap a campaign, a page turns, and you tap your name.
+- **After that it goes straight in.** Cloudflare asks for a new code about once a month; that is the longest it allows. Codex+ itself remembers who you are for good.
+- **Campaigns have no password of their own** unless somebody puts one on: Settings › Campaign setup › Party password. It can be changed or taken off there too. The DM's seat keeps its password.
+- **The cloud asks as well.** A device that hasn't been through Cloudflare's login gets nothing, even if it goes round the website.
+- **The shared Ask box** no longer asks anybody for the party password.
+- **Signing out** signs that person out of Cloudflare on every device they use.
+
+**To let somebody new in:** Zero Trust › Access controls › Policies › The table, and add their email.
+
+**To put somebody out,** do both: take their email off that policy, then Zero Trust › Team & Resources › Users, tick them, Action › Revoke. Their devices are out within three days.
+
+**To turn it on:** the steps are under v49.5 below, "Turning on Cloudflare's login".
+
+**Gate:** `tools/v5000-check.py`.
+
 # v49.7 — whose turn it is to write the log
 
 **Table › Logs** is new: the players on hanging planks, whoever writes next at the top, each with how many logs they've written.
@@ -39,7 +56,7 @@ Nothing looks different and no records change.
 
 ## Turning on Cloudflare's login
 
-Everyone types their email once, gets a six-figure code, and is remembered for a month on that device. The party password still comes after it.
+Everyone types their email once, gets a six-figure code, and is remembered for a month on that device.
 All of it is at https://dash.cloudflare.com. Nothing changes for anybody until step 6.
 
 1. **Zero Trust** in the side menu. Pick a team name (it shows in the login page's address) and the **Free** plan. It asks for a card and charges nothing.
